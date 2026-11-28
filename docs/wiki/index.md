@@ -22,6 +22,7 @@ The chief-of-staff's record of decisions, recurring problems and preferences. It
 
 ## Subsystems
 
+- [Factory](factory.md): from 2026-11-28 (DEV-276), the Factory's vocabulary, the model guidance for planning a spec, the paths to keep in step with the risky-path gate, the log of local edits to the vendored `to-spec`, `to-tickets` and `retro` skills, the dated Lessons, and the Revisit list.
 - [Preview](preview.md): from 2026-11-23 (DEV-184), `pnpm preview` runs the app from any checkout on free ports with an in-memory database, and `pnpm screenshots` takes shots at 375 and 1280 px; known gaps DEV-186 and DEV-187, both closed on 2026-11-24; from 2026-11-24 a seed through the app's routes (DEV-197), `--click`, `--sprite-style` and slices (DEV-198), `--dark` and `--2x` (DEV-199), and tips for cropping and measuring; from 2026-11-25, screenshots go to the Linear issue, not the PR, `--click` stopping when two elements match (DEV-227), and `--sprite-style` applying to one path only (DEV-228).
 
 ## Recurring problems
