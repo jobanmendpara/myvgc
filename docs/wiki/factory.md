@@ -58,4 +58,4 @@ Deferred questions from the map, as listed in [DEV-258](https://linear.app/mendp
 - **Third-party push notifications**, such as ntfy or Pushover ([DEV-259](https://linear.app/mendpara/issue/DEV-259)).
 - **Widening what the Factory takes** ([DEV-255](https://linear.app/mendpara/issue/DEV-255)).
 
-Related: [Factory build rollout](factory-build-rollout.md), [shipping flow](shipping-flow.md).
+Related: [Factory build rollout](factory-build-rollout.md), [Factory pilot](factory-pilot.md), [Factory teardown](factory-teardown.md), [shipping flow](shipping-flow.md).
