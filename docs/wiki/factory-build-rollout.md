@@ -136,4 +136,24 @@ The maintainer asked for a retro on the DEV-284 implementer. The sources were it
   - `failedCheckLogs` in `github.ts` filters the failed checks, reads job IDs with a regex and formats the log. The adapter has no tests, so the pilot's first CI failure is the first time this code runs.
 - On 2026-11-28 the maintainer approved a limit on the wait, and the chief-of-staff built it interactively on the branch `jobanmendpara/factory-wait-limit`. A PR with no answer from `wait-for-checks.sh` an hour after its last push parks, with a reason that says whether the checks were pending or `gh` was failing. A `gh` error waits 30 seconds before the next try. A PR that still conflicts after 3 clean rebases parks. The rebases are counted over the whole wait, fix rounds included, rather than in a row as first proposed, so a ticket waits about 6 hours at most. A Run that adopts a ticket after the host died starts its own hour and its own count. All 10 sabotages failed on assertions. (Supersedes the first finding above.)
 
+## The maintainer's set-up (2026-11-28)
+
+- The maintainer closed DEV-270 (the labels already existed) and freed issues in Linear, so H-7 was published as [DEV-307](https://linear.app/mendpara/issue/DEV-307) with the spec's text and blockers. The same day the chief-of-staff built the sandbox image `sandcastle:myvgc` from `.sandcastle/Dockerfile` (Node 24.22.3, pnpm 10.28.0, `gh` 2.106.0, Claude Code 2.1.332).
+- DEV-276 merged in PR #501: the `to-spec`, `to-tickets` and `retro` edits, and [Factory](factory.md). The maintainer reviewed it before it merged.
+- DEV-271 and DEV-272 were done by the maintainer and checked by the chief-of-staff, then closed:
+  - a token minted from `~/.config/myvgc-factory/app.pem` sees only `myvgc`;
+  - the App pushed a throwaway branch over HTTPS and opened PR #502 as `app/myvgc-factory`;
+  - a push touching `.github/workflows/` was refused for lacking the `workflows` permission;
+  - the App's @mention reached the maintainer's email;
+  - `pnpm factory DEV-276 --dry-run` read the whole set-up, then stopped because DEV-276 isn't a spec. DEV-269 was not used, since `pnpm factory` is never pointed at it.
+- A gotcha from that check: the maintainer's global git config rewrites `https://github.com/` to SSH, so a push to a plain HTTPS URL goes out over SSH as the maintainer. The first throwaway push did. A user name in the URL (`https://x-access-token@github.com/...`) avoids the rewrite, as `factory/src/github.ts` does as of `jobanmendpara/myvgc@02489e0`.
+- DEV-289 merged in PR #503 (`jobanmendpara/myvgc@19d7648`) and was closed once every "Done when" check passed on throwaway PRs #509 to #511:
+  - the bot's `approved` failed the gate;
+  - the maintainer's `approved` merged #509 13 seconds after the label was added;
+  - a push after approval removed the label;
+  - a PR touching no risky path passed in 6 seconds.
+
+  The `approved` label had to be created on GitHub first, since GitHub labels are separate from Linear's.
+- By the end of 2026-11-28 every blocker of DEV-307 was Done. Only DEV-275 (the tracker docs) was still open among the set-up tickets, and the pilot doesn't need it. The chief-of-staff started the pilot spec in a new Rex session, `pilot-spec`, on Opus 5.5.
+
 Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md).
