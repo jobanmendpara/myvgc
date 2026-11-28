@@ -1,0 +1,104 @@
+# The risky-path gate (DEV-289, as DEV-250 recommends): a PR that changes a risky path passes only
+# once the maintainer adds `approved` after its last push. Adding the label is the merge, since
+# auto-merge stays queued. A required check on `main`.
+#
+# Its own workflow, because label events in ci.yml would cancel CI's run through its concurrency
+# group. One job with no `paths` filter and no job-level `if:`: a path-skipped required workflow
+# stays pending, and a skipped job counts as passing. The path list and the script are inline and
+# read nothing from the PR's checkout, so a PR can't change what its own gate checks. `.github/**`
+# is itself risky, and the Factory's GitHub App has no Workflows permission.
+#
+# The job's name is the check name scripts/wait-for-checks.sh knows (DEV-273), which exits 5 while
+# this check fails. Keep factory/src/accuracy.ts's ADR 24 paths a subset of RISKY below.
+name: Risky-path gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  # To remove `approved` after a new push.
+  pull-requests: write
+
+# The latest event decides: a push cancels a label run still in progress, and the other way round.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risky-change-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the PR's paths and its approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          MAINTAINER: jobanmendpara
+        run: |
+          set -euo pipefail
+
+          # The risky paths, as of jobanmendpara/myvgc@d51f12f (DEV-250). In a `case` pattern, `*`
+          # matches `/` too.
+          is_risky() {
+            case "$1" in
+              apps/api/drizzle/*) return 0 ;;
+              docs/adr/*) return 0 ;;
+              apps/api/src/team-reader.ts) return 0 ;;
+              packages/core/src/seen-team.ts) return 0 ;;
+              apps/api/src/config.ts) return 0 ;;
+              apps/web/app/lib/shrink-image.ts) return 0 ;;
+              apps/api/test/reading-fixtures/*) return 0 ;;
+              apps/api/test/reading.accuracy.ts) return 0 ;;
+              apps/api/scripts/accuracy.ts) return 0 ;;
+              .github/*) return 0 ;;
+            esac
+            return 1
+          }
+
+          # Every file the PR changes, and where a renamed file came from.
+          risky=()
+          while IFS= read -r file; do
+            if is_risky "$file"; then risky+=("$file"); fi
+          done < <(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+
+          if ((${#risky[@]} == 0)); then
+            echo "The PR changes no risky path."
+            exit 0
+          fi
+          echo "The PR changes risky paths:"
+          printf '  %s\n' "${risky[@]}" | sort -u
+
+          labels=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
+          approved=false
+          if grep -qx approved <<<"$labels"; then approved=true; fi
+
+          # A new push makes an approval stale. Removing the label with GITHUB_TOKEN starts no run.
+          if [[ "$ACTION" == synchronize ]]; then
+            if $approved; then
+              gh api -X DELETE "repos/$REPO/issues/$PR/labels/approved" >/dev/null
+              echo "::error::A new push came after \`approved\`, so the label was removed. The maintainer adds it again to merge."
+            else
+              echo "::error::Waiting on the maintainer to add \`approved\`."
+            fi
+            exit 1
+          fi
+
+          if ! $approved; then
+            echo "::error::Waiting on the maintainer to add \`approved\`."
+            exit 1
+          fi
+
+          # Anyone who can open a PR can add a label, so who added it is what counts.
+          actor=$(gh api --paginate "repos/$REPO/issues/$PR/events" \
+            --jq '.[] | select(.event == "labeled" and .label.name == "approved") | .actor.login' |
+            tail -n 1)
+          if [[ "$actor" != "$MAINTAINER" ]]; then
+            echo "::error::\`approved\` was last added by ${actor:-nobody}, not the maintainer ($MAINTAINER)."
+            exit 1
+          fi
+          echo "Approved by $MAINTAINER after the last push."
