@@ -41,7 +41,17 @@ From [DEV-254](https://linear.app/mendpara/issue/DEV-254): the Implementer runs 
 | Sonnet 5.5 medium (ships) | | | | | | |
 | Opus 5.5 medium (doesn't ship) | | | | | | |
 
-How the Opus run is kept from shipping (H-2): not settled yet.
+How the Opus run is kept from shipping (H-2, [DEV-321](https://linear.app/mendpara/issue/DEV-321)): settled on 2026-11-28 with no change to the Factory, using a throwaway copy of the ticket, as of `jobanmendpara/myvgc@eee7b20`.
+
+- **Why a copy.** A Run that passes the push gate pushes, opens the PR and queues auto-merge in one go. Its claim moves the ticket to In Progress, so a second Run would refuse it, and both Runs would share the ticket's branch.
+- **The copy** is [DEV-331](https://linear.app/mendpara/issue/DEV-331), a sub-issue of DEV-314 with DEV-115's description and `**Covers:**` line, labelled `ready-for-agent`. While it is open, every pilot Run uses `--only`, since a Run of the whole frontier would take DEV-331 too.
+- **The order.**
+  1. Note `origin/main`'s commit, and merge nothing until the Sonnet Run has started.
+  2. Start a script (no model, so it adds no usage) that cancels auto-merge on DEV-331's PR whenever it is queued, polling every 5 seconds. It keeps watching because a CI fix round queues auto-merge again.
+  3. Run `pnpm factory DEV-314 --only DEV-331 --implementer opus-5-5`, reading `/usage` before and after.
+  4. Once that Run ends, stop the script, close DEV-331's PR with its branch, move DEV-331 to Canceled and take it out of DEV-314's sub-issues, so no later Run adopts it.
+  5. With `origin/main` still at the same commit, run `pnpm factory DEV-314 --only DEV-115`, which ships.
+- **A quirk to expect.** `scripts/wait-for-checks.sh` exits 0 when the checks pass and no auto-merge is queued, so the Opus Run reports DEV-331 as merged although its PR never merges. Its `run.json` up to the push is what the comparison uses.
 
 ## What the first Run checks
 
