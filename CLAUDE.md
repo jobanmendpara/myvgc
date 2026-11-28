@@ -27,7 +27,7 @@
 - `apps/web`: Nuxt (`ssr: false`), shadcn-vue components in `app/components/ui`, TanStack Query for server state.
 - `packages/core`: domain logic. `@myvgc/core` loads Showdown's data (about 900 KB gzipped), so the web app imports only `@myvgc/core/schema` and gets display names from the API.
 - `e2e`: the Playwright smoke test, run against the built image in Compose.
-- `factory`: the Factory (DEV-269), which turns a signed-off spec's tickets into merged PRs. Its vocabulary goes in `docs/wiki/factory.md` (to be written in DEV-276), never in `CONTEXT.md`.
+- `factory`: the Factory (DEV-269), which turns a signed-off spec's tickets into merged PRs. Its vocabulary is in `docs/wiki/factory.md`, never in `CONTEXT.md`.
 
 ## Commands
 

@@ -10,7 +10,7 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 1. Call the Skill tool with `writing-for-agents` for the writing style guide.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one. When the user passes a **bundle** path instead (a Factory retro bundle, `.factory/retros/DEV-N/bundle.md`), the bundle is the primary source: read all of it, follow its links for the detail each candidate needs, and finish with **After a bundle retro** below.
 
 3. Look for candidates for improvement in these categories.
 
@@ -23,6 +23,17 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
 4. Present these candidates to the user, in order of severity.
+
+## After a bundle retro
+
+A bundle covers one signed-off spec's Runs. Once the user has picked which candidates go ahead:
+
+1. Turn each accepted change into a Linear issue, labelled Improvement or Chore and never `ready-for-agent`: changes to the Factory are built interactively. The retro edits no prompt, setting, skill or `CLAUDE.md` itself.
+2. Check every item on the "Revisit" list in `docs/wiki/factory.md` against the bundle. Leave each with a dated note, or propose a change for the user to decide. Only the user widens what the Factory takes, recorded as a dated line.
+3. Write the spec's workstream page, `docs/wiki/<spec-slug>-rollout.md`, in the existing rollout pages' format, with its line in `docs/wiki/index.md`. Append dated lessons under "Lessons" in `docs/wiki/factory.md`.
+4. Ship the wiki changes as a normal PR on a `wiki/…` branch.
+
+Done when every accepted candidate has its issue, every Revisit item has a dated note or a proposal, and the wiki PR has merged.
 
 ## Reference
 

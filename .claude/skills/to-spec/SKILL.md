@@ -16,7 +16,18 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below. Give every user story its acceptance criteria (see **Acceptance criteria** below), and put work only a person can do under **Human work**.
+
+4. Publish it to the project issue tracker, labelled `spec` and with no triage label. The maintainer signs it off by adding `signed-off`, and only the maintainer adds it: the criteria are part of what they sign, so publish without it and tell the user the spec waits on their sign-off.
+
+## Acceptance criteria
+
+Each criterion is one Given/When/Then statement under its user story, with a stable ID in bold: `**AC-n.m**` is story n, criterion m. The Factory reads them by that bold ID, and tickets cite them by it.
+
+- **Tested** is the default: behaviour a test can check, at the highest seam the Testing Decisions name.
+- **Seen** is only visible on screen, proven by a `pnpm screenshots` shot judged against the criterion. Write `(Seen)` right after the ID.
+- Make each criterion narrow enough that one small, compiling change to the code could break it and a test would fail on an assertion. A criterion no change could break proves nothing.
+- Criteria are fixed once the spec is signed off. Changing one means the maintainer removes `signed-off` and signs it off again.
 
 <spec-template>
 
@@ -39,6 +50,18 @@ A LONG, numbered list of user stories. Each user story should be in the format o
 </user-story-example>
 
 This list of user stories should be extremely extensive and cover all aspects of the feature.
+
+Under each story, list its acceptance criteria:
+
+<criteria-example>
+3. As the maintainer, I want `--dry-run`, so that I can see what a Run would do before it costs anything.
+   - **AC-3.1** Given a signed-off spec, when run with `--dry-run`, then it prints the frontier in order, and it writes nothing to Linear or GitHub.
+   - **AC-3.2** (Seen) Given a Team with six Pokémon builds, when the page loads at phone width, then every Sprite sits beside its species name.
+</criteria-example>
+
+## Human work
+
+Work only a person can do, such as creating accounts or apps, credentials, settings in a third-party dashboard, or a later sign-off. Number each item `H-n` and end it with a "*Done when:*" check in place of criteria. Leave the section out when there is none.
 
 ## Implementation Decisions
 
