@@ -33,6 +33,8 @@ Planning stays with the maintainer, in interactive sessions: grilling, `/to-spec
 
 As of `jobanmendpara/myvgc@02489e0`, the Factory's list of ADR 24 paths, which decides when it runs `pnpm accuracy` (`factory/src/accuracy.ts`), is a subset of the risky-path gate's inline list in `.github/workflows/risky-change-gate.yml` (the gate is still to be added in [DEV-289](https://linear.app/mendpara/issue/DEV-289)). Changing either list means checking the other.
 
+On 2026-11-28 the gate's workflow was drafted on the branch `jobanmendpara/dev-289-add-the-risky-path-gate`, with the same risky paths as DEV-250's list. It becomes a required check once the maintainer adds it to `main`'s branch protection.
+
 ## Local edits to vendored skills
 
 The skills in `.claude/skills` were installed from `mattpocock/skills` in `jobanmendpara/myvgc@d4956ef`. These edits are made in place. Reapply them after an upstream update.
