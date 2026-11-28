@@ -10,6 +10,8 @@ The record of the Factory's pilot: the pilot spec [DEV-314](https://linear.app/m
 
 **Spec cost** (the maintainer's minutes for grilling, writing and signing off the spec, shared by both sides): not recorded yet.
 
+- On 2026-11-28 the maintainer cut the pilot down, for now, to one end-to-end Factory Run of DEV-115 on the default models: Implementer Sonnet 5.5 medium, Reviewer Opus 5.5 high. There is no paired Opus run, no baseline compared and no 14-day verdict yet: the question is whether the Factory works from claim to a merged PR. The paired run's ticket DEV-323 and its copy DEV-331 are Canceled, and DEV-331 is out of DEV-314's sub-issues. The other pilot tickets stay open. Whether Opus would make a better Implementer default stays open (DEV-254).
+
 ## Tickets
 
 One row per pilot ticket, filled within a day of its merge. The measures are DEV-255's:
@@ -41,7 +43,7 @@ From [DEV-254](https://linear.app/mendpara/issue/DEV-254): the Implementer runs 
 | Sonnet 5.5 medium (ships) | | | | | | |
 | Opus 5.5 medium (doesn't ship) | | | | | | |
 
-How the Opus run is kept from shipping (H-2, [DEV-321](https://linear.app/mendpara/issue/DEV-321)): settled on 2026-11-28 with no change to the Factory, using a throwaway copy of the ticket, as of `jobanmendpara/myvgc@eee7b20`.
+(Superseded later on 2026-11-28: the paired run was dropped, see "The spec" above.) How the Opus run is kept from shipping (H-2, [DEV-321](https://linear.app/mendpara/issue/DEV-321)): settled on 2026-11-28 with no change to the Factory, using a throwaway copy of the ticket, as of `jobanmendpara/myvgc@eee7b20`.
 
 - **Why a copy.** A Run that passes the push gate pushes, opens the PR and queues auto-merge in one go. Its claim moves the ticket to In Progress, so a second Run would refuse it, and both Runs would share the ticket's branch.
 - **The copy** is [DEV-331](https://linear.app/mendpara/issue/DEV-331), a sub-issue of DEV-314 with DEV-115's description and `**Covers:**` line, labelled `ready-for-agent`. While it is open, every pilot Run uses `--only`, since a Run of the whole frontier would take DEV-331 too.
