@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { compress } from 'hono/compress'
 import { type AuthOptions, type SessionUser, createAuth, withClientAddress } from './auth'
 import type { Database } from './db/types'
 import { REGULATION_PERIODS, SEASONS, championsNames, currentRegulation, today } from '@myvgc/core'
@@ -42,6 +43,11 @@ export function createApp({
 }: AppOptions): Hono<AppEnv> {
   const auth = createAuth({ db, ...authOptions })
   const app = new Hono<AppEnv>()
+
+  // API responses go out gzipped when the client accepts it, so the names list and other large
+  // JSON reach the web app small (ADR 17). Types that don't shrink, such as a Teamsheet
+  // attachment's PDF, are sent as they are.
+  app.use('/api/*', compress({ encoding: 'gzip' }))
 
   app.get('/api/health', async (c) => {
     try {
