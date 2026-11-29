@@ -107,7 +107,7 @@ export interface SideStatistics {
 export interface Statistics {
   /** Per species on an Opponent's Team, counting Rounds. */
   speciesFaced: StatisticsTable<string, FacedReason>
-  /** Per species on an Opponent's Team, how often it was Brought, counting Games. */
+  /** Per species on an Opponent's Team or Brought against it, how often it was Brought, counting Games. */
   bringRates: { rows: BringRateRow[]; coverage: Coverage<BringRateReason> }
   /** The User's side of the Games. */
   user: SideStatistics
@@ -259,6 +259,10 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
   const rounds: Record<string, CountedRound> = {}
 
   for (const t of tournaments) {
+    /** Games to count in the bring-rate table, once the species Brought at this Tournament are known. */
+    const pending: { team: object; brought: string[]; counted: Counted }[] = []
+    /** Per Opponent's Team, its recorded species and those its Opponent Brought in a counted Game. */
+    const speciesOf = new Map<object, Set<string>>()
     for (const r of t.rounds) {
       if (r.bye) continue
       const { id, phase, roundNumber, stage, result, gameScore, opponent } = r
@@ -290,14 +294,19 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
         if (!game.result) bringRates.leaveOut('noResult')
         else if (!team) bringRates.leaveOut('noOpponentTeam')
         else if (!game.opponentBrought.length) bringRates.leaveOut('noBrought')
-        else
-          bringRates.count(
-            team.pokemon.map((p) => p.species),
-            game.opponentBrought,
-            counted,
-          )
+        else {
+          pending.push({ team, brought: game.opponentBrought, counted })
+          const species = speciesOf.get(team) ?? new Set(team.pokemon.map((p) => p.species))
+          for (const s of game.opponentBrought) species.add(s)
+          speciesOf.set(team, species)
+        }
       }
     }
+
+    // A species Brought at this Tournament counts as on that Team for every counted Game against
+    // it, even when the recorded Team misses it. The stored Team never changes.
+    for (const { team, brought, counted } of pending)
+      bringRates.count([...(speciesOf.get(team) ?? [])], brought, counted)
   }
 
   return {
