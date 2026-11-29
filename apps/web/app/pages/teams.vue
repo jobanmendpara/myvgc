@@ -17,7 +17,7 @@ const shown = computed(() =>
 const { query, pokemon, searching, results, noMatches } = useListSearch(
   'teams',
   () => shown.value,
-  (items: TeamView[], q: string, found: ReadonlySet<string>) => searchTeams(items, q, found),
+  searchTeams,
 )
 </script>
 

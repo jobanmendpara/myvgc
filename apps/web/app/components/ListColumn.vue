@@ -129,7 +129,7 @@ function clearSearch() {
             <NamePicker
               :id="pickerId"
               v-model="choice"
-              label="Find by Pokémon"
+              label="Search by Pokémon"
               kind="species"
               placeholder="Search for a species"
             />

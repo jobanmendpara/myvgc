@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { newOpponentSchema, type OpponentView } from '@myvgc/core/schema'
+import { newOpponentSchema } from '@myvgc/core/schema'
 import { searchOpponents } from '@myvgc/core/search'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
@@ -26,8 +26,7 @@ const shown = computed(() =>
 const { query, pokemon, searching, results, noMatches } = useListSearch(
   'opponents',
   () => shown.value,
-  (items: OpponentView[], q: string, found: ReadonlySet<string>) =>
-    searchOpponents(items, q, found),
+  searchOpponents,
 )
 
 const adding = ref(false)

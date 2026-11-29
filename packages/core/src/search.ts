@@ -1,4 +1,5 @@
 import uFuzzy from '@leeoniya/ufuzzy'
+import type { OpponentTeamSpecies } from './opponent'
 
 // Searching the Tournaments, Teams and Opponents lists in the browser (DEV-82). Kept apart from
 // `./schema` so the web app can import it as `@myvgc/core/search` without Showdown's data.
@@ -111,7 +112,7 @@ export function searchOpponents<
   T extends {
     displayName: string
     aliases: string[]
-    opponentTeamSpecies?: readonly { species: readonly string[] }[]
+    opponentTeamSpecies?: readonly Pick<OpponentTeamSpecies, 'species'>[]
   },
 >(opponents: readonly T[], query: string, found = NONE): T[] {
   return search(

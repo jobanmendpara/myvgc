@@ -548,10 +548,10 @@ export function applyToOpponentList(
     .filter((o): o is OpponentView => !!o && !opponents.some((x) => x.id === o.id))
   const deleted = deletedOpponents(pending)
   const edits = pending.filter(isOpponentEdit)
-  const teams = pending.filter(isRoundWrite)
+  const roundWrites = pending.filter(isRoundWrite)
   const after = [...opponents, ...added]
     .filter((o) => !deleted.has(o.id))
-    .map((o) => teams.reduce(withOpponentTeam, edits.reduce(editedOpponent, o)))
+    .map((o) => roundWrites.reduce(withOpponentTeam, edits.reduce(editedOpponent, o)))
   if (after.length === opponents.length && sameIfUnchanged(opponents, after) === opponents)
     return opponents
   return after.toSorted(byName)
