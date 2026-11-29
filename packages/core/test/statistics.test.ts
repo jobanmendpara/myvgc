@@ -372,6 +372,14 @@ describe('statistics: a species Brought but missing from a partly recorded Oppon
       { round: 'bo3', game: 2, brought: false },
       { round: 'bo3', game: 3, brought: false },
     ])
+    expect(stats.rounds.bo3).toMatchObject({
+      id: 'bo3',
+      games: [
+        { number: 1, result: 'win' },
+        { number: 2, result: 'loss' },
+        { number: 3, result: 'win' },
+      ],
+    })
   })
 
   it('adds a Game in which a recorded species was Brought once to its played and Brought counts', () => {
@@ -423,10 +431,12 @@ describe('statistics: a species Brought but missing from a partly recorded Oppon
   it('leaves Species faced without the missing species, each recorded one counting the Round once', () => {
     const team = partTeam()
     const stats = statistics([tournament([threeGames()], [team])])
+    const once = { played: 1, wins: 1, losses: 0, ties: 0, winRate: 1, counted: [{ round: 'bo3' }] }
     expect(stats.speciesFaced.rows).toEqual([
-      expect.objectContaining({ species: 'amoonguss', played: 1, counted: [{ round: 'bo3' }] }),
-      expect.objectContaining({ species: 'incineroar', played: 1, counted: [{ round: 'bo3' }] }),
+      { species: 'amoonguss', ...once },
+      { species: 'incineroar', ...once },
     ])
+    expect(stats.speciesFaced.coverage).toEqual({ counted: 1, of: 1, noOpponentTeam: 0 })
     expect(team.pokemon).toEqual([{ species: 'incineroar' }, { species: 'amoonguss' }])
   })
 

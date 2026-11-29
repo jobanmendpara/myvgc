@@ -260,7 +260,7 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
 
   for (const t of tournaments) {
     /** Games to count in the bring-rate table, once the species Brought at this Tournament are known. */
-    const pending: { team: string; brought: string[]; counted: Counted }[] = []
+    const pending: { opponentId: string; brought: string[]; counted: Counted }[] = []
     /** Per Opponent's Team, its recorded species and those its Opponent Brought in a counted Game. */
     const speciesOf = new Map<string, Set<string>>()
     for (const r of t.rounds) {
@@ -295,7 +295,7 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
         else if (!team) bringRates.leaveOut('noOpponentTeam')
         else if (!game.opponentBrought.length) bringRates.leaveOut('noBrought')
         else {
-          pending.push({ team: team.opponentId, brought: game.opponentBrought, counted })
+          pending.push({ opponentId: team.opponentId, brought: game.opponentBrought, counted })
           const species =
             speciesOf.get(team.opponentId) ?? new Set(team.pokemon.map((p) => p.species))
           for (const s of game.opponentBrought) species.add(s)
@@ -306,8 +306,8 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
 
     // A species Brought at this Tournament counts as on that Team for every counted Game against
     // it, even when the recorded Team misses it. The stored Team never changes.
-    for (const { team, brought, counted } of pending)
-      bringRates.count([...(speciesOf.get(team) ?? [])], brought, counted)
+    for (const { opponentId, brought, counted } of pending)
+      bringRates.count([...(speciesOf.get(opponentId) ?? [])], brought, counted)
   }
 
   return {
