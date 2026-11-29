@@ -3,7 +3,10 @@
 # Postgres: the API tests and `pnpm preview` use PGlite. `pnpm install` runs in the container,
 # since the host's node_modules holds macOS binaries.
 #
-#   docker build -t sandcastle:myvgc .sandcastle
+#   docker build -t sandcastle:myvgc --build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g) .sandcastle
+#
+# Pass the host user's IDs: Sandcastle refuses an image whose user doesn't match them ("UID
+# mismatch"), and the defaults below are 1000, not a Mac's 501.
 #
 # Rebuild after changing pnpm's or Playwright's version in package.json or e2e/package.json.
 FROM node:24-bookworm
