@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { searchPokedexSpecies, type TypeId, TYPES } from '@myvgc/core/schema'
+import { searchPokedexSpecies, togglePickedType, type TypeId, TYPES } from '@myvgc/core/schema'
+import { focus, LIST_STYLE_LOOKS } from '@/lib/list-style-look'
 import { pokedexSpeciesPath } from '@/lib/paths'
 
 // The Pokédex's list, as ListDetail's `#list`, laid out like ListColumn: a header with the title,
-// the tabs and the tab's search, then its rows. On wide screens it is a 24 rem column whose header
+// the tabs and the tab's search, then its rows, which look like the Compact List style's. It has
+// no List style of its own, so it isn't a ListColumn. On wide screens it is a 24 rem column whose header
 // stays put while the rows scroll. Only the Pokémon tab exists so far: Moves, Items, Abilities and
 // Types join it later (DEV-299, DEV-301). It reads the names list on the device, so it works with
 // no signal.
@@ -17,13 +19,6 @@ const route = useRoute()
 const query = useState('pokedex-species-query', () => '')
 const types = useState<TypeId[]>('pokedex-species-types', () => [])
 
-/** Picks a type, or unpicks it. A third type replaces the first one picked. */
-function toggleType(type: TypeId) {
-  types.value = types.value.includes(type)
-    ? types.value.filter((picked) => picked !== type)
-    : [...types.value.slice(-1), type]
-}
-
 const rows = computed(() =>
   names.data.value ? searchPokedexSpecies(names.data.value, query.value, types.value) : [],
 )
@@ -33,7 +28,7 @@ function clearFilters() {
   types.value = []
 }
 
-const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const look = LIST_STYLE_LOOKS.compact
 </script>
 
 <template>
@@ -91,7 +86,7 @@ const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
                   : '',
             ]"
             :aria-pressed="types.includes(type.id)"
-            @click="toggleType(type.id)"
+            @click="types = togglePickedType(types, type.id)"
           >
             <TypeIcon :type="type.id" />
           </button>
@@ -119,27 +114,25 @@ const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
         :class="wide ? 'p-3 text-sm' : ''"
         data-testid="list-no-matches"
       >
-        <p class="text-muted-foreground">No Pokémon match.</p>
+        <p class="text-muted-foreground">
+          No Pokémon match<template v-if="query.trim()"> “{{ query.trim() }}”</template
+          ><template v-if="types.length"> with the picked types</template>.
+        </p>
         <Button v-if="filtering" variant="outline" size="sm" @click="clearFilters">
-          Clear search
+          {{ types.length ? 'Clear search and types' : 'Clear search' }}
         </Button>
       </div>
-      <ul
-        v-else
-        :class="
-          wide ? 'flex flex-col py-1' : 'flex flex-col divide-y overflow-hidden rounded-lg border'
-        "
-        data-testid="pokedex-species-list"
-      >
+      <ul v-else :class="look.list(wide)" data-testid="pokedex-species-list">
         <li v-for="row in rows" :key="row.id">
           <NuxtLink
             :to="pokedexSpeciesPath(row.id)"
             :aria-current="route.path === pokedexSpeciesPath(row.id) ? 'page' : undefined"
-            class="hover:bg-muted/50 aria-[current=page]:border-primary aria-[current=page]:bg-muted flex items-center gap-2 border-l-4 border-transparent px-3 py-1 text-sm focus-visible:ring-inset aria-[current=page]:font-medium"
-            :class="focus"
+            :class="look.link(wide)"
           >
-            <Sprite :species="row.id" surface="pokedex-row" />
-            <span class="mr-auto truncate font-medium">{{ row.name }}</span>
+            <span class="flex min-w-0 items-center gap-2">
+              <Sprite :species="row.id" surface="pokedex-row" />
+              <span class="truncate font-medium">{{ row.name }}</span>
+            </span>
             <span class="flex shrink-0 gap-0.5">
               <TypeIcon
                 v-for="type in names.data.value.typesBySpecies[row.id]"

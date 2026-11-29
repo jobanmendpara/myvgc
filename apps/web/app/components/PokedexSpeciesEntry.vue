@@ -32,23 +32,25 @@ const name = computed(() => names.data.value?.species[props.species])
 const details = computed(() => pokedex.data.value?.species[props.species])
 const types = computed<TypeId[]>(() => names.data.value?.typesBySpecies[props.species] ?? [])
 const stats = computed(() => names.data.value?.baseStats[props.species])
-const total = computed(() =>
+const baseStatTotal = computed(() =>
   stats.value ? STAT_IDS.reduce((sum, stat) => sum + stats.value![stat], 0) : 0,
 )
 
-const MULTIPLIER_LABELS: Record<MatchupMultiplier, string> = {
-  4: '×4',
-  2: '×2',
-  1: '×1',
-  0.5: '×½',
-  0.25: '×¼',
-  0: '×0',
+// Written as the glossary writes Type matchups.
+const MULTIPLIER_LABELS: Record<Exclude<MatchupMultiplier, 1>, string> = {
+  4: '4×',
+  2: '2×',
+  0.5: '½×',
+  0.25: '¼×',
+  0: '0×',
 }
 const matchups = computed(() => {
   const [first, second] = types.value
   if (!first) return []
   const found = typeMatchups(second ? [first, second] : [first])
-  return MATCHUP_MULTIPLIERS.filter((multiplier) => multiplier !== 1)
+  return MATCHUP_MULTIPLIERS.filter(
+    (multiplier): multiplier is Exclude<MatchupMultiplier, 1> => multiplier !== 1,
+  )
     .map((multiplier) => ({ multiplier, types: found[multiplier] }))
     .filter((group) => group.types.length > 0)
 })
@@ -92,7 +94,7 @@ const statColor = (value: number) =>
         : 'bg-emerald-500'
 
 const heading = computed(() => (props.compact ? 'h2' : 'h1'))
-const section = computed(() => (props.compact ? 'h3' : 'h2'))
+const sectionHeading = computed(() => (props.compact ? 'h3' : 'h2'))
 const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide uppercase'
 </script>
 
@@ -151,7 +153,7 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
     </p>
 
     <section class="flex flex-col gap-2">
-      <component :is="section" :class="sectionClass">Abilities</component>
+      <component :is="sectionHeading" :class="sectionClass">Abilities</component>
       <ul class="flex flex-col gap-1.5" data-testid="pokedex-abilities">
         <li v-for="ability in abilities" :key="ability.id" class="flex flex-col">
           <span class="flex items-baseline gap-2">
@@ -166,7 +168,7 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
     </section>
 
     <section v-if="stats" class="flex flex-col gap-2">
-      <component :is="section" :class="sectionClass">Base stats</component>
+      <component :is="sectionHeading" :class="sectionClass">Base stats</component>
       <dl
         class="grid grid-cols-[auto_2.5rem_1fr] items-center gap-x-3 gap-y-1 text-sm"
         data-testid="pokedex-base-stats"
@@ -183,12 +185,12 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
           </dd>
         </template>
         <dt class="text-muted-foreground">Total</dt>
-        <dd class="text-right font-semibold tabular-nums">{{ total }}</dd>
+        <dd class="text-right font-semibold tabular-nums">{{ baseStatTotal }}</dd>
       </dl>
     </section>
 
     <section v-if="matchups.length" class="flex flex-col gap-2">
-      <component :is="section" :class="sectionClass">
+      <component :is="sectionHeading" :class="sectionClass">
         Type matchups <span class="font-normal normal-case">(damage taken)</span>
       </component>
       <dl class="flex flex-col gap-1.5" data-testid="pokedex-type-matchups">
@@ -211,7 +213,7 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
     </section>
 
     <section v-if="details" class="flex flex-col gap-1">
-      <component :is="section" :class="sectionClass">Weight</component>
+      <component :is="sectionHeading" :class="sectionClass">Weight</component>
       <p class="text-sm">
         {{ details.weightkg }} kg
         <span class="text-muted-foreground"

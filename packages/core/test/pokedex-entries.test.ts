@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { searchPokedexSpecies, weightPower } from '../src/schema'
+import { searchPokedexSpecies, togglePickedType, weightPower } from '../src/schema'
 
 describe('searchPokedexSpecies', () => {
   const names = {
@@ -53,6 +53,21 @@ describe('searchPokedexSpecies', () => {
       'incineroar',
     ])
     expect(ids(searchPokedexSpecies(names, 'inc', ['dark', 'fire']))).toEqual(['incineroar'])
+  })
+})
+
+describe('togglePickedType', () => {
+  it('picks a type, then a second', () => {
+    expect(togglePickedType([], 'fire')).toEqual(['fire'])
+    expect(togglePickedType(['fire'], 'dark')).toEqual(['fire', 'dark'])
+  })
+
+  it('unpicks a picked type', () => {
+    expect(togglePickedType(['fire', 'dark'], 'fire')).toEqual(['dark'])
+  })
+
+  it('replaces the first type picked when a third is picked', () => {
+    expect(togglePickedType(['fire', 'dark'], 'water')).toEqual(['dark', 'water'])
   })
 })
 

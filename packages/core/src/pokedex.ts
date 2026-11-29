@@ -103,3 +103,13 @@ export function searchPokedexSpecies(
     types.every((type) => names.typesBySpecies[id]?.includes(type)),
   )
 }
+
+/**
+ * The Pokémon tab's type filter after a type is tapped: a picked type is unpicked, and a third
+ * replaces the first one picked, so at most two are ever picked.
+ */
+export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeId[] {
+  return picked.includes(type)
+    ? picked.filter((other) => other !== type)
+    : [...picked.slice(-1), type]
+}
