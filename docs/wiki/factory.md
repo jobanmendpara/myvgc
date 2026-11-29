@@ -1,5 +1,7 @@
 # Factory
 
+**Removed on 2026-11-29.** The maintainer stopped the Factory after the pilot's one Run, which showed no major benefit over interactive sessions (the verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326)). It was removed in [DEV-351](https://linear.app/mendpara/issue/DEV-351), and its code is at the tag `factory-final`. This page is now history.
+
 The Factory's vocabulary, the guidance for planning a spec it will build, the local edits to vendored skills, and what it has learnt. It starts from the spec [DEV-269](https://linear.app/mendpara/issue/DEV-269) (signed off 2026-11-27) and the decisions under its map, [DEV-247](https://linear.app/mendpara/issue/DEV-247). These terms live here, never in `CONTEXT.md`, which holds MyVGC's domain language. How the build went is in [Factory build rollout](factory-build-rollout.md).
 
 ## Vocabulary
@@ -43,9 +45,13 @@ The skills in `.claude/skills` were installed from `mattpocock/skills` in `joban
 - 2026-11-28, `to-tickets` (DEV-276): refuses a `spec` without `signed-off`; gives each ticket a bold `**Covers:**` line and a link to the spec as its parent; refuses a breakdown that leaves a criterion uncovered; labels tickets `ready-for-agent`, or `ready-for-human` for the spec's Human work. Why: the Factory builds only from signed-off criteria, and finds each ticket's criteria through that line (DEV-252).
 - 2026-11-28, `retro` (DEV-276): takes a Factory retro bundle path (`.factory/retros/DEV-N/bundle.md`) as its source. After a bundle retro it files accepted changes as Linear issues, checks the Revisit list, and writes the spec's rollout page. Why: the retro after each spec starts from the bundle `pnpm factory retro DEV-N` writes, and never edits the Factory itself ([DEV-258](https://linear.app/mendpara/issue/DEV-258)).
 
+- 2026-11-29, teardown (DEV-351): `retro` is back to the upstream version from `jobanmendpara/myvgc@d4956ef`. `to-spec` and `to-tickets` keep their acceptance criteria and Covers lines, reworded so they no longer mention the Factory.
+
 ## Lessons
 
-Dated lessons from each spec's retro, appended, never rewritten. None yet as of 2026-11-28.
+Dated lessons from each spec's retro, appended, never rewritten.
+
+- 2026-11-29, the pilot's one Run (DEV-115): a Run was never unattended. Each needed an interactive session to start it, watch it and fix the Factory, and that session cost more than the Run. The Factory's saving per ticket was tokens (about a third, with Sonnet as Implementer), not elapsed time or the maintainer's attention, and on tickets under about 30 interactive minutes there was little attention to save.
 
 ## Revisit
 

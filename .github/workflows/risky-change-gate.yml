@@ -6,10 +6,10 @@
 # group. One job with no `paths` filter and no job-level `if:`: a path-skipped required workflow
 # stays pending, and a skipped job counts as passing. The path list and the script are inline and
 # read nothing from the PR's checkout, so a PR can't change what its own gate checks. `.github/**`
-# is itself risky, and the Factory's GitHub App has no Workflows permission.
+# is itself risky.
 #
 # The job's name is the check name scripts/wait-for-checks.sh knows (DEV-273), which exits 5 while
-# this check fails. Keep factory/src/accuracy.ts's ADR 24 paths a subset of RISKY below.
+# this check fails.
 name: Risky-path gate
 
 on:

@@ -2,7 +2,6 @@ packages:
   - apps/*
   - packages/*
   - e2e
-  - factory
 
 # Refuse to install or run scripts on a Node outside `engines` (^24, matching .nvmrc and CI).
 engineStrict: true
