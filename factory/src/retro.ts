@@ -237,7 +237,7 @@ function ticketSection(ticket: TicketRecord, runDir: string): string[] {
       ticket.replays.map((replay) => [
         String(replay.round),
         replay.criterion,
-        replay.confirmed ? 'yes' : 'no',
+        replay.confirmed ? 'yes' : `no: ${replay.why ?? 'no reason was recorded'}`,
       ]),
     ),
   ]

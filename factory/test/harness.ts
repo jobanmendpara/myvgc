@@ -132,6 +132,8 @@ export interface Script {
   accuracy?: Partial<Record<'base' | 'branch', string>>
   /** Which checkout for `pnpm accuracy` fails, if one does. */
   checkoutFails?: 'base' | 'branch'
+  /** The criteria whose sabotage `git apply` turns down. */
+  applyFails?: string[]
   /** The failed CI checks' logs, as the Forge reads them after an exit 1. */
   ciLog?: string
   /** How `git rebase origin/main` goes after an exit 4; clean by default. */
@@ -832,7 +834,11 @@ function fakeSandbox(
         return exit(code, `pnpm ${check} output`)
       }
       if (command.startsWith('git apply')) {
-        sabotaged = /broken (AC-\d+\.\d+)/.exec(options?.stdin ?? '')?.[1] ?? null
+        const id = /broken (AC-\d+\.\d+)/.exec(options?.stdin ?? '')?.[1] ?? null
+        if (id && script.applyFails?.includes(id)) {
+          return { exitCode: 1, stdout: '', stderr: 'error: patch failed: src/a.ts:3\n' }
+        }
+        sabotaged = id
         return ok()
       }
       if (command.startsWith('git checkout -- .')) {

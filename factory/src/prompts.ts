@@ -2,6 +2,7 @@
 // the criteria it covers into each prompt (How a factory Run works, DEV-253).
 import type { Criterion } from './criteria.ts'
 import type { Ticket } from './ports.ts'
+import { TEST_COMMAND_RULE } from './review.ts'
 import { modelName } from './settings.ts'
 
 /** Where the Implementer writes the criterion → test or screenshot table: outside the worktree. */
@@ -71,7 +72,7 @@ Don't run the full \`pnpm test\`: run single test files.
 
 Do the sabotage and verdict work yourself. Use subagents (Haiku 5.5) only to find code.
 
-For every Tested criterion, write a sabotage: the smallest change to the implementation, never to a test file, that breaks that criterion's behaviour while everything still compiles. Apply it, run the criterion's test and check it fails on an assertion, not on a load or compile error. Undo it with \`git checkout -- .\` and check the test passes again. The host replays every sabotage itself, so each must apply with \`git apply\` to the committed branch, and its test command must be a Vitest run of the files that prove the criterion.
+For every Tested criterion, write a sabotage: the smallest change to the implementation, never to a test file, that breaks that criterion's behaviour while everything still compiles. Apply it, run the criterion's test and check it fails on an assertion, not on a load or compile error. Undo it with \`git checkout -- .\` and check the test passes again. The host replays every sabotage itself, so each must apply with \`git apply\` to the committed branch, and its test command must be a Vitest run of the files that prove the criterion. The host runs a test command only if it is ${TEST_COMMAND_RULE}; to pick a test whose name has any other character, give \`-t\` part of its name.
 
 For every Seen criterion, see it yourself: start the app with \`pnpm preview\`, take the shots that show the criterion with \`pnpm screenshots <path> [options]\` (docs/wiki/preview.md lists the options), and look at each shot. Judge whether the shots show what the criterion says, at every width they were taken. List each shot by the path \`pnpm screenshots\` printed, in .preview/screenshots/. Stop the app with \`pnpm preview:stop\` when you're done. The host copies the shots and shows them in the PR, so list only shots of this criterion.
 
