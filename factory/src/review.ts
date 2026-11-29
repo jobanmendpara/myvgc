@@ -98,28 +98,54 @@ interface VitestReport {
 }
 
 /**
- * Whether a sabotaged run's Vitest JSON report shows the sabotage caught by an assertion: at least
- * one failed test, no suite errors (a file that failed to load or compile, or a hook that threw),
- * and an assertion failure message. Matching text in the output instead was too weak in the spike (DEV-251).
+ * The only test commands a replay runs: a Vitest run in one workspace package, then only
+ * letters and digits in any script, spaces and the punctuation in `TEST_COMMAND_RULE`. The Reviewer
+ * writes them and the sandbox runs them in a shell, so nothing that could start another command, a
+ * substitution or a redirect is let through. Test names here have commas, "’" and "é".
  */
-export function caughtByAssertion(reportJson: string): boolean {
+export const TEST_COMMAND =
+  /^pnpm --filter [@\w./-]+ exec vitest run [\p{L}\p{M}\p{N} @./'"*:,_%()[\]‘’“”-]+$/u
+
+/** What `TEST_COMMAND` lets through, in words, for the Reviewer and for a replay refused. */
+export const TEST_COMMAND_RULE =
+  '`pnpm --filter <package> exec vitest run`, then only letters, digits, spaces and . / \' " * : , _ % ( ) [ ] - ‘ ’ “ ” @'
+
+/** A sabotage's replay: confirmed, or why it wasn't, in words that finish "its replay wasn't confirmed: …". */
+export type Replay = { confirmed: true } | { confirmed: false; why: string }
+
+/** A replay as a run.json from before the reasons were kept may hold it: true or false. */
+export function replayOf(saved: Replay | boolean): Replay {
+  if (typeof saved !== 'boolean') return saved
+  return saved ? { confirmed: true } : { confirmed: false, why: 'no reason was recorded' }
+}
+
+/**
+ * Why a sabotaged run's Vitest JSON report doesn't show the sabotage caught by an assertion, or
+ * null when it does: at least one failed test, no suite errors (a file that failed to load or
+ * compile, or a hook that threw), and an assertion failure message. Matching text in the output
+ * instead was too weak in the spike (DEV-251).
+ */
+export function notCaught(reportJson: string): string | null {
   let report: VitestReport
   try {
     report = JSON.parse(reportJson) as VitestReport
   } catch {
-    return false
+    return 'Vitest wrote no readable report under its sabotage'
   }
-  if (!(report.numFailedTests >= 1)) return false
   // A file that failed to load or compile, or whose hooks threw, reports a message of its own.
   const suiteError = report.testResults.some(
     (file) => file.status === 'failed' && Boolean(file.message),
   )
-  if (suiteError) return false
-  return report.testResults.some((file) =>
+  if (suiteError) {
+    return 'under its sabotage a test file failed to load or compile, or a hook threw'
+  }
+  if (!(report.numFailedTests >= 1)) return 'the tests passed under its sabotage'
+  const assertion = report.testResults.some((file) =>
     file.assertionResults.some(
       (test) =>
         test.status === 'failed' &&
         test.failureMessages.some((message) => message.includes('AssertionError')),
     ),
   )
+  return assertion ? null : 'the tests failed under its sabotage, but not on an assertion'
 }

@@ -77,7 +77,9 @@ describe('parking a ticket', () => {
     const [pr] = openedPrs(result.events)
     expect(pr?.draft).toBe(true)
     expect(pr?.body).toContain('| AC-1.1 | test/AC-1.1.test.ts › AC-1.1 | confirmed |')
-    expect(pr?.body).toContain('| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed |')
+    expect(pr?.body).toContain(
+      '| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed: the tests passed under its sabotage |',
+    )
     expect(calls(result.events, 'forge', 'queueAutoMerge')).toEqual([])
     const prComments = calls(result.events, 'forge', 'commentOnPr').map((event) =>
       String(event.args[1]),
@@ -92,7 +94,9 @@ describe('parking a ticket', () => {
     expect(comment).toContain('the Reviewer failed it')
     expect(comment).toContain("AC-1.2's replay wasn't confirmed")
     expect(comment).toContain('Last verdict: **fail**')
-    expect(comment).toContain('| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed |')
+    expect(comment).toContain(
+      '| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed: the tests passed under its sabotage |',
+    )
     expect(comment).toContain(`.factory/runs/${RUN_ID}/DEV-2`)
     expect(comment).toContain('https://github.com/o/r/pull/')
   })

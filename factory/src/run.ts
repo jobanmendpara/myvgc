@@ -51,11 +51,15 @@ import {
   type TicketBrief,
 } from './prompts.ts'
 import {
-  caughtByAssertion,
   lastTag,
+  notCaught,
   readReview,
+  type Replay,
+  replayOf,
   type Review,
   type ReviewRow,
+  TEST_COMMAND,
+  TEST_COMMAND_RULE,
   type TestedRow,
 } from './review.ts'
 import type { CheckResults, Checkpoint, RunLog, TicketLog } from './runlog.ts'
@@ -73,11 +77,6 @@ import { CONTINUE, isUsageLimit, type UsageLimit } from './usage.ts'
 const IDLE_TIMEOUT_SECONDS = 1800
 const REPLAY_REPORT = '/home/agent/factory/replay.json'
 const CLEAN = 'git checkout -- . && git clean -fd'
-/**
- * The only test commands a replay runs: a Vitest run in one workspace package. The Reviewer writes
- * them, so nothing else it could put there (another command, a redirect) reaches the shell.
- */
-const TEST_COMMAND = /^pnpm --filter [@\w./-]+ exec vitest run [\w@./ '"*:-]+$/
 /** A full commit ID, as `git rev-parse HEAD` prints it. */
 const COMMIT = /^[0-9a-f]{40}$/
 /** How much of a CI log goes in a fix round's prompt: its end, where the failures are. */
@@ -353,7 +352,7 @@ async function turnOf(
       shots = await copyScreenshots(sandbox, review, roundDir(logDir, round))
       replays = await replayAll(sandbox, review)
       log.replays(round, replays)
-      const confirmed = [...replays.values()].filter(Boolean).length
+      const confirmed = [...replays.values()].filter((replay) => replay.confirmed).length
       say('replay', `${confirmed} of ${replays.size} confirmed`)
 
       const gate = pushGate(
@@ -579,7 +578,7 @@ interface Resumed {
   /** The Implementer's session. */
   session?: string
   review?: Review
-  replays?: Map<string, boolean>
+  replays?: Map<string, Replay>
   pr?: { number: number; url: string }
   /** The Implementer's step, the way to the push gate, or the wait on a shipped PR's checks. */
   next: 'implement' | From | 'wait'
@@ -604,7 +603,9 @@ function resumedFrom(resume: Checkpoint | undefined): Resumed {
         round,
         session,
         review: resume.review,
-        replays: new Map(Object.entries(resume.replays)),
+        replays: new Map(
+          Object.entries(resume.replays).map(([id, saved]) => [id, replayOf(saved)]),
+        ),
         pr: resume.pr,
         next: 'wait',
       }
@@ -708,7 +709,7 @@ interface Work {
   commits: number
   /** The last review, when one ran; with the host's replays of its sabotages. */
   review?: Review | null
-  replays?: Map<string, boolean>
+  replays?: Map<string, Replay>
   /** GitHub already turned the branch's push down: don't try again. */
   pushRefused?: boolean
 }
@@ -876,8 +877,8 @@ const tested = <T extends { kind: Criterion['kind'] }>(items: T[]) =>
  * Replays each Tested row's sabotage, each on a clean checkout: confirmed when the test fails on
  * an assertion under the sabotage and passes again once it's undone.
  */
-async function replayAll(sandbox: Sandbox, review: Review): Promise<Map<string, boolean>> {
-  const replays = new Map<string, boolean>()
+async function replayAll(sandbox: Sandbox, review: Review): Promise<Map<string, Replay>> {
+  const replays = new Map<string, Replay>()
   for (const row of review.criteria) {
     if (row.kind === 'tested') replays.set(row.id, await replay(sandbox, row))
   }
@@ -885,23 +886,35 @@ async function replayAll(sandbox: Sandbox, review: Review): Promise<Map<string, 
   return replays
 }
 
-async function replay(sandbox: Sandbox, row: TestedRow): Promise<boolean> {
-  if (!TEST_COMMAND.test(row.testCommand)) return false
+async function replay(sandbox: Sandbox, row: TestedRow): Promise<Replay> {
+  const notConfirmed = (why: string): Replay => ({ confirmed: false, why })
+  if (!TEST_COMMAND.test(row.testCommand)) {
+    return notConfirmed(`its test command isn't one the host runs: ${TEST_COMMAND_RULE}`)
+  }
   await sandbox.exec(CLEAN)
   const patch = row.sabotagePatch.endsWith('\n') ? row.sabotagePatch : `${row.sabotagePatch}\n`
   const applied = await sandbox.exec('git apply --whitespace=nowarn -', { stdin: patch })
-  if (applied.exitCode !== 0) return false
+  if (applied.exitCode !== 0) {
+    const error = applied.stderr.trim().split('\n')[0]?.slice(0, 200)
+    return notConfirmed(`its sabotage didn't apply with git apply${error ? ` (${error})` : ''}`)
+  }
   await sandbox.exec(`rm -f ${REPLAY_REPORT}`)
   await sandbox.exec(`${row.testCommand} --reporter=json --outputFile=${REPLAY_REPORT}`)
   const report = await sandbox.exec(`cat ${REPLAY_REPORT}`)
   await sandbox.exec(CLEAN)
   const restored = await sandbox.exec(row.testCommand)
-  return report.exitCode === 0 && caughtByAssertion(report.stdout) && restored.exitCode === 0
+  const why =
+    report.exitCode === 0 ? notCaught(report.stdout) : 'Vitest wrote no report under its sabotage'
+  if (why) return notConfirmed(why)
+  if (restored.exitCode !== 0) {
+    return notConfirmed('its test still failed once its sabotage was undone')
+  }
+  return { confirmed: true }
 }
 
 interface Outcome {
   review: Review | null
-  replays: Map<string, boolean>
+  replays: Map<string, Replay>
   /** The Seen rows' screenshots, as the host copied them to the run log. */
   shots: Map<string, CopiedShots>
   checksPassed: boolean
@@ -920,9 +933,11 @@ function pushGate(
   if (!review) return [...reasons, 'no readable review']
   if (review.verdict !== 'pass') reasons.push('the Reviewer failed it')
   for (const criterion of tested(criteria)) {
-    if (replays.get(criterion.id) !== true) {
-      reasons.push(`${criterion.id}'s replay wasn't confirmed`)
-    }
+    const replay = replays.get(criterion.id)
+    if (replay?.confirmed) continue
+    reasons.push(
+      `${criterion.id}'s replay wasn't confirmed: ${replay?.why ?? 'the review has no Tested row for it'}`,
+    )
   }
   reasons.push(...seenGate(criteria, review, shots))
   return reasons
@@ -980,7 +995,7 @@ function prBody(
 const GENERATED = '🤖 Generated with [Claude Code](https://claude.com/claude-code)'
 
 /** The Reviewer's rows as a Markdown table, with each replay's result. */
-function reviewRows(review: Review, replays: Map<string, boolean>): string[] {
+function reviewRows(review: Review, replays: Map<string, Replay>): string[] {
   return [
     '| Criterion | Test | Sabotage replay |',
     '| -- | -- | -- |',
@@ -992,9 +1007,11 @@ function reviewRows(review: Review, replays: Map<string, boolean>): string[] {
 }
 
 /** How a row was proven: its sabotage's replay (Tested), or the Reviewer's judgement (Seen). */
-function proven(row: ReviewRow, replays: Map<string, boolean>): string {
+function proven(row: ReviewRow, replays: Map<string, Replay>): string {
   if (row.kind === 'seen') return `Seen: ${row.matches ? 'matches' : 'not matching'}`
-  return replays.get(row.id) ? 'confirmed' : 'not confirmed'
+  const replay = replays.get(row.id)
+  if (replay?.confirmed) return 'confirmed'
+  return `not confirmed: ${(replay?.why ?? 'not replayed').replace(/\|/g, '\\|')}`
 }
 
 /**
@@ -1003,7 +1020,7 @@ function proven(row: ReviewRow, replays: Map<string, boolean>): string {
  */
 function reviewComment(
   review: Review,
-  replays: Map<string, boolean>,
+  replays: Map<string, Replay>,
   shots: Map<string, CopiedShots>,
   urls: Map<string, string>,
 ): string {

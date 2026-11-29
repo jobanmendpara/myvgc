@@ -76,7 +76,7 @@ describe('fix rounds', () => {
     for (const text of [
       'the Reviewer failed it',
       "AC-1.2's replay wasn't confirmed",
-      '| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed |',
+      '| AC-1.2 | test/AC-1.2.test.ts › AC-1.2 | not confirmed: the tests passed under its sabotage |',
       '- hard, src/a.ts: AC-1.2 refuses with the wrong exit code.',
     ]) {
       expect(round1?.prompt).toContain(text)

@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join, relative } from 'node:path'
 import { sessionCost, type StepCost } from './cost.ts'
 import type { AgentResult, AgentStep, AgentStop, Ticket } from './ports.ts'
-import type { Finding, Review } from './review.ts'
+import type { Finding, Replay, Review } from './review.ts'
 import type { TicketOutcome } from './run.ts'
 
 export interface StepRecord {
@@ -53,7 +53,8 @@ export interface TicketRecord {
     verdict: Review['verdict'] | 'unreadable'
     findings: Finding[]
   }[]
-  replays: { round: number; criterion: string; confirmed: boolean }[]
+  /** Each replay; `why` says why one wasn't confirmed. */
+  replays: { round: number; criterion: string; confirmed: boolean; why?: string }[]
   /** The last step it finished that a later Run can resume from, if the host dies. */
   checkpoint: Checkpoint | null
 }
@@ -89,7 +90,8 @@ export type Checkpoint =
       session: string | null
       pr: { number: number; url: string }
       review: Review
-      replays: Record<string, boolean>
+      /** Booleans in a run.json from before the reasons were kept. */
+      replays: Record<string, Replay | boolean>
     }
 
 /** A pause for the usage limit (AC-27.2). */
@@ -346,9 +348,13 @@ export class TicketLog {
     this.#run.save()
   }
 
-  replays(round: number, replays: Map<string, boolean>): void {
-    for (const [criterion, confirmed] of replays) {
-      this.#record.replays.push({ round, criterion, confirmed })
+  replays(round: number, replays: Map<string, Replay>): void {
+    for (const [criterion, replay] of replays) {
+      this.#record.replays.push(
+        replay.confirmed
+          ? { round, criterion, confirmed: true }
+          : { round, criterion, confirmed: false, why: replay.why },
+      )
     }
     this.#run.save()
   }
