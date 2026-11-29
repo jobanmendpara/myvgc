@@ -11,6 +11,7 @@ The record of the Factory's pilot: the pilot spec [DEV-314](https://linear.app/m
 **Spec cost** (the maintainer's minutes for grilling, writing and signing off the spec, shared by both sides): not recorded yet.
 
 - On 2026-11-28 the maintainer cut the pilot down, for now, to one end-to-end Factory Run of DEV-115 on the default models: Implementer Sonnet 5.5 medium, Reviewer Opus 5.5 high. There is no paired Opus run, no baseline compared and no 14-day verdict yet: the question is whether the Factory works from claim to a merged PR. The paired run's ticket DEV-323 and its copy DEV-331 are Canceled, and DEV-331 is out of DEV-314's sub-issues. The other pilot tickets stay open. Whether Opus would make a better Implementer default stays open (DEV-254).
+- On 2026-11-29 the first Run of DEV-115 (`2026-11-29-1602-DEV-314`) claimed the ticket, then crashed making its sandbox: "UID mismatch: image 'sandcastle:myvgc' was built with UID 1000, but the expected UID is 501". The documented `docker build` command didn't pass the host user's IDs. The image was rebuilt with `--build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g)`, the command in `CLAUDE.md` and the Dockerfile now says so, and running the same `pnpm factory` command again adopted the dead Run from its claim.
 
 ## Tickets
 
