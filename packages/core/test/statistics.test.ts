@@ -333,6 +333,119 @@ describe('statistics: how often a species on an Opponent’s Team was Brought', 
   })
 })
 
+describe('statistics: a species Brought but missing from a partly recorded Opponent’s Team', () => {
+  const pick = (number: Game['number'], result: Game['result'], opponentBrought: string[]) => ({
+    ...game(number, result, []),
+    opponentBrought,
+  })
+  const threeGames = () =>
+    round('win', {
+      id: 'bo3',
+      games: [
+        pick(1, 'win', ['incineroar', 'rillaboom']),
+        pick(2, 'loss', ['incineroar', 'amoonguss']),
+        pick(3, 'win', ['amoonguss']),
+      ],
+    })
+  const partTeam = () => teamOf(wolfe, 'incineroar', 'amoonguss')
+  const rillaboom = (stats: ReturnType<typeof statistics>) =>
+    stats.bringRates.rows.find((r) => r.species === 'rillaboom')
+
+  const incineroar = (stats: ReturnType<typeof statistics>) =>
+    stats.bringRates.rows.find((r) => r.species === 'incineroar')
+
+  it('gives the missing species a row with every counted Game against the Team played', () => {
+    const stats = statistics([tournament([threeGames()], [partTeam()])])
+    expect(rillaboom(stats)).toEqual({
+      species: 'rillaboom',
+      played: 3,
+      brought: 1,
+      bringRate: 1 / 3,
+      counted: expect.any(Array),
+    })
+  })
+
+  it('lists the three Games on the missing species’ row, marking where it was Brought', () => {
+    const stats = statistics([tournament([threeGames()], [partTeam()])])
+    expect(rillaboom(stats)?.counted).toEqual([
+      { round: 'bo3', game: 1, brought: true },
+      { round: 'bo3', game: 2, brought: false },
+      { round: 'bo3', game: 3, brought: false },
+    ])
+    expect(stats.rounds.bo3).toMatchObject({
+      id: 'bo3',
+      games: [
+        { number: 1, result: 'win' },
+        { number: 2, result: 'loss' },
+        { number: 3, result: 'win' },
+      ],
+    })
+  })
+
+  it('adds a Game in which a recorded species was Brought once to its played and Brought counts', () => {
+    const before = statistics([
+      tournament([round('win', { games: [pick(1, 'win', ['amoonguss'])] })], [partTeam()]),
+    ])
+    const after = statistics([
+      tournament(
+        [
+          round('win', {
+            id: 'g',
+            games: [pick(1, 'win', ['amoonguss']), pick(2, 'win', ['incineroar', 'rillaboom'])],
+          }),
+        ],
+        [partTeam()],
+      ),
+    ])
+    expect(incineroar(before)).toMatchObject({ played: 1, brought: 0 })
+    expect(incineroar(after)).toMatchObject({ played: 2, brought: 1 })
+    expect(incineroar(after)?.counted).toEqual([
+      { round: 'g', game: 1, brought: false },
+      { round: 'g', game: 2, brought: true },
+    ])
+  })
+
+  it('does not count Games at another Tournament towards it', () => {
+    const stats = statistics([
+      tournament([threeGames()], [partTeam()]),
+      tournament(
+        [round('win', { games: [pick(1, 'win', ['incineroar']), pick(2, 'win', ['amoonguss'])] })],
+        [partTeam()],
+      ),
+    ])
+    expect(rillaboom(stats)).toMatchObject({ played: 3, brought: 1 })
+    expect(rillaboom(stats)?.counted).toHaveLength(3)
+  })
+
+  it('ignores a species Brought only in a Game left out of the table', () => {
+    const stats = statistics([
+      tournament(
+        [round('win', { games: [pick(1, null, ['rillaboom']), pick(2, 'win', ['incineroar'])] })],
+        [partTeam()],
+      ),
+    ])
+    expect(rillaboom(stats)).toBeUndefined()
+    expect(stats.bringRates.rows.map((r) => r.species).sort()).toEqual(['amoonguss', 'incineroar'])
+  })
+
+  it('leaves Species faced without the missing species, each recorded one counting the Round once', () => {
+    const team = partTeam()
+    const stats = statistics([tournament([threeGames()], [team])])
+    const once = { played: 1, wins: 1, losses: 0, ties: 0, winRate: 1, counted: [{ round: 'bo3' }] }
+    expect(stats.speciesFaced.rows).toEqual([
+      { species: 'amoonguss', ...once },
+      { species: 'incineroar', ...once },
+    ])
+    expect(stats.speciesFaced.coverage).toEqual({ counted: 1, of: 1, noOpponentTeam: 0 })
+    expect(team.pokemon).toEqual([{ species: 'incineroar' }, { species: 'amoonguss' }])
+  })
+
+  it('writes the bring-rate coverage line as all the Games', () => {
+    const stats = statistics([tournament([threeGames()], [partTeam()])])
+    expect(describeCoverage(stats.bringRates.coverage, 'Games')).toBe('Based on all 3 Games')
+  })
+})
+
 describe('statistics: the Rounds and Games behind a row', () => {
   it('lists the Rounds a species faced row counts, and looks each Round up', () => {
     const won = round('win', { id: 'won', roundNumber: 1 })
