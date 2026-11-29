@@ -1,4 +1,5 @@
-// The paths to the web app's Tournament, Round, Team and Opponent pages, built in one place.
+// The paths to the web app's Tournament, Round, Team, Opponent and Pokédex pages, built in one
+// place.
 
 /** The path to a Tournament's page, such as "/tournaments/abc". */
 export const tournamentPath = (tournamentId: string) => `/tournaments/${tournamentId}`
@@ -21,3 +22,6 @@ export const editTeamPath = (teamId: string) => `${teamPath(teamId)}/edit`
 
 /** The path to an Opponent's page, such as "/opponents/abc". */
 export const opponentPath = (opponentId: string) => `/opponents/${opponentId}`
+
+/** The path to a species' or form's Pokédex entry, such as "/pokedex/species/incineroar". */
+export const pokedexSpeciesPath = (species: string) => `/pokedex/species/${species}`

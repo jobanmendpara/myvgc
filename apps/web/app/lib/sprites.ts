@@ -32,6 +32,9 @@ export const SPRITE_SURFACES = [
   'species-picker-option',
   'tournament-team',
   'build-editor-heading',
+  'pokedex-row',
+  'pokedex-entry',
+  'pokedex-form',
 ] as const
 export type SpriteSurface = (typeof SPRITE_SURFACES)[number]
 
@@ -50,6 +53,9 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'species-picker-option': 24,
     'tournament-team': 20,
     'build-editor-heading': 32,
+    'pokedex-row': 32,
+    'pokedex-entry': 48,
+    'pokedex-form': 24,
   },
   'leading-slot': {
     'build-card': 48,
@@ -64,6 +70,9 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'species-picker-option': 32,
     'tournament-team': 28,
     'build-editor-heading': 48,
+    'pokedex-row': 32,
+    'pokedex-entry': 48,
+    'pokedex-form': 24,
   },
   'stacked-tiles': {
     'build-card': 48,
@@ -78,6 +87,9 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'species-picker-option': 32,
     'tournament-team': 40,
     'build-editor-heading': 48,
+    'pokedex-row': 40,
+    'pokedex-entry': 48,
+    'pokedex-form': 24,
   },
 }
 

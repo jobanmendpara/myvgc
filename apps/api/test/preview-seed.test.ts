@@ -20,9 +20,14 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
 
   // Every page the start-up message lists has data behind it.
   for (const { path } of seed.pages) {
-    // A Round has no route of its own; its Tournament's has it.
+    // A Round has no route of its own; its Tournament's has it. Every Pokédex entry is in
+    // `/api/pokedex`.
     const api =
-      path === '/statistics' ? '/api/statistics' : `/api${path.replace(/\/rounds\/.*/, '')}`
+      path === '/statistics'
+        ? '/api/statistics'
+        : path.startsWith('/pokedex/')
+          ? '/api/pokedex'
+          : `/api${path.replace(/\/rounds\/.*/, '')}`
     expect((await get(t.app, api, cookie)).status, path).toBe(200)
   }
 

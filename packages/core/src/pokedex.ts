@@ -2,6 +2,8 @@
 // the names list (ADR 17). This module holds only the shape and the look-ups, so the web app can
 // use it through `@myvgc/core/schema`; the data itself is built from Showdown's Champions data in
 // `pokedex-data.ts`, with Champions' corrections applied.
+import { type ChampionsNames, type Named, searchNames } from './names-list'
+import type { TypeId } from './pokemon-type'
 
 /** A move's damage category. */
 export type MoveCategory = 'Physical' | 'Special' | 'Status'
@@ -72,4 +74,42 @@ export function speciesLearnset(pokedex: Pokedex, species: string): string[] {
  */
 export function championsPp(move: { pp: number; noPPBoosts?: boolean }): number {
   return move.noPPBoosts ? move.pp : (Math.min(move.pp, 20) / 5 + 1) * 4
+}
+
+/** The weights, in kg, at which Low Kick's and Grass Knot's power goes up, heaviest first. */
+const WEIGHT_POWERS = [
+  [200, 120],
+  [100, 100],
+  [50, 80],
+  [25, 60],
+  [10, 40],
+] as const
+
+/** Low Kick's and Grass Knot's power against a Pokémon of this weight, in kg. */
+export function weightPower(weightkg: number): number {
+  return WEIGHT_POWERS.find(([kg]) => weightkg >= kg)?.[1] ?? 20
+}
+
+/**
+ * The Pokédex's Pokémon tab: the species and forms whose name matches the query, as the pickers
+ * search, that have every picked type (up to two, in either order).
+ */
+export function searchPokedexSpecies(
+  names: Pick<ChampionsNames, 'species' | 'typesBySpecies'>,
+  query: string,
+  types: readonly TypeId[],
+): Named[] {
+  return searchNames(names.species, query).filter(({ id }) =>
+    types.every((type) => names.typesBySpecies[id]?.includes(type)),
+  )
+}
+
+/**
+ * The Pokémon tab's type filter after a type is tapped: a picked type is unpicked, and a third
+ * replaces the first one picked, so at most two are ever picked.
+ */
+export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeId[] {
+  return picked.includes(type)
+    ? picked.filter((other) => other !== type)
+    : [...picked.slice(-1), type]
 }

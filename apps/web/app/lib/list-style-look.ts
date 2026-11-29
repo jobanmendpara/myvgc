@@ -16,7 +16,8 @@ export interface ListStyleLook {
   link: (wide: boolean) => ClassValue
 }
 
-const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+/** A focused row's or control's ring, as every list shows it. */
+export const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /**
  * Every List style's look, in one place: ListColumn and ListRows read it and the row components

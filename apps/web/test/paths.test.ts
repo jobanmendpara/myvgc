@@ -4,6 +4,7 @@ import {
   editTournamentPath,
   newRoundPath,
   opponentPath,
+  pokedexSpeciesPath,
   roundPath,
   teamPath,
   tournamentPath,
@@ -32,5 +33,11 @@ describe('Team and Opponent links', () => {
 
   it("links to an Opponent's page", () => {
     expect(opponentPath('opponent')).toBe('/opponents/opponent')
+  })
+})
+
+describe('Pokédex links', () => {
+  it("links to a species' or form's entry", () => {
+    expect(pokedexSpeciesPath('charizardmegax')).toBe('/pokedex/species/charizardmegax')
   })
 })
