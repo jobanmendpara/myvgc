@@ -15,7 +15,7 @@ import { forgetPokedex } from './device-pokedex'
  * The query cache's version. Bump it when the API's answers change shape, so a cache saved by an
  * older version of the app is thrown away rather than shown. It never touches the outbox.
  */
-export const CACHE_VERSION = '1'
+export const CACHE_VERSION = '2'
 
 /** How long a saved query cache is kept without the app being opened. */
 export const CACHE_MAX_AGE = 14 * 24 * 60 * 60 * 1000

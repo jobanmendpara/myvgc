@@ -517,8 +517,7 @@ function withOpponentTeam<T extends OpponentView>(opponent: T, write: OutboxWrit
   const parsed = roundInputSchema.safeParse(write.request.body)
   const team = parsed.success ? parsed.data.opponentTeam : undefined
   if (team === undefined) return opponent
-  // Kept on the device before Opponents carried species, a list has none.
-  const others = (opponent.opponentTeamSpecies ?? []).filter((t) => t.tournamentId !== tournamentId)
+  const others = opponent.opponentTeamSpecies.filter((t) => t.tournamentId !== tournamentId)
   const species = team.map((p) => p.species)
   return {
     ...opponent,

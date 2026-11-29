@@ -57,11 +57,14 @@ export function speciesFound(
   )
 }
 
-/** Whether a row with these species is kept: any picked one does, and no picks keep every row. */
-const hasAny = (found: ReadonlySet<string>, species: Iterable<string>) => {
-  if (found.size === 0) return true
-  for (const s of species) if (found.has(s)) return true
-  return false
+/** The items with any of the `found` species. Nothing found to look for keeps every item. */
+function withAnyOf<T>(
+  items: readonly T[],
+  found: ReadonlySet<string>,
+  speciesOf: (item: T) => string[],
+): readonly T[] {
+  if (found.size === 0) return items
+  return items.filter((item) => speciesOf(item).some((species) => found.has(species)))
 }
 
 type WithSpecies = { pokemon: readonly { species: string }[] }
@@ -84,7 +87,7 @@ export function searchTournaments<
   },
 >(tournaments: readonly T[], query: string, found = NONE): T[] {
   return search(
-    tournaments.filter((t) => hasAny(found, speciesOf([t.team, ...(t.opponentTeams ?? [])]))),
+    withAnyOf(tournaments, found, (t) => speciesOf([t.team, ...(t.opponentTeams ?? [])])),
     query,
     (t) => [t.name, t.organizer ?? '', t.location ?? ''],
   )
@@ -98,7 +101,7 @@ export function searchTeams<
   T extends { name: string; pokemon: readonly { species: string; names: { species: string } }[] },
 >(teams: readonly T[], query: string, found = NONE): T[] {
   return search(
-    teams.filter((team) => hasAny(found, speciesOf([team]))),
+    withAnyOf(teams, found, (team) => speciesOf([team])),
     query,
     (team) => [team.name, ...team.pokemon.map((p) => p.names.species)],
   )
@@ -112,14 +115,11 @@ export function searchOpponents<
   T extends {
     displayName: string
     aliases: string[]
-    opponentTeamSpecies?: readonly Pick<OpponentTeamSpecies, 'species'>[]
+    opponentTeamSpecies: readonly Pick<OpponentTeamSpecies, 'species'>[]
   },
 >(opponents: readonly T[], query: string, found = NONE): T[] {
   return search(
-    opponents.filter((o) =>
-      // A list kept on the device before Opponents carried species has none.
-      hasAny(found, o.opponentTeamSpecies?.flatMap((t) => t.species) ?? []),
-    ),
+    withAnyOf(opponents, found, (o) => o.opponentTeamSpecies.flatMap((t) => t.species)),
     query,
     (o) => [o.displayName, ...o.aliases],
   )

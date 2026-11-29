@@ -3,8 +3,17 @@ import { FetchError } from 'ofetch'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { opponentOptions, suggestOpponents } from '../app/lib/opponent-suggestions'
 
-const opponent = (id: string, displayName: string, aliases: string[] = []) =>
-  ({ id, displayName, aliases }) as OpponentView
+const opponent = (id: string, displayName: string, aliases: string[] = []): OpponentView => ({
+  id,
+  displayName,
+  aliases,
+  notes: '',
+  headToHead: { wins: 0, losses: 0, ties: 0 },
+  roundCount: 0,
+  opponentTeamSpecies: [],
+  createdAt: '2026-11-01T00:00:00.000Z',
+  updatedAt: '2026-11-01T00:00:00.000Z',
+})
 
 const names = (opponents: OpponentView[]) => opponents.map((o) => o.displayName)
 

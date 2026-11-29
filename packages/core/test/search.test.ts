@@ -5,6 +5,7 @@ const opponent = (displayName: string, aliases: string[] = []) => ({
   id: displayName,
   displayName,
   aliases,
+  opponentTeamSpecies: [],
 })
 
 const opponents = [
