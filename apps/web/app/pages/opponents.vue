@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { newOpponentSchema, type OpponentView } from '@myvgc/core/schema'
+import { newOpponentSchema } from '@myvgc/core/schema'
 import { searchOpponents } from '@myvgc/core/search'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
@@ -23,10 +23,10 @@ const outbox = useOutbox()
 const shown = computed(() =>
   opponents.data.value ? opponentRows(opponents.data.value, outbox.state.value) : undefined,
 )
-const { query, searching, results, noMatches } = useListSearch(
+const { query, pokemon, searching, results, noMatches } = useListSearch(
   'opponents',
   () => shown.value,
-  (items: OpponentView[], q: string) => searchOpponents(items, q),
+  searchOpponents,
 )
 
 const adding = ref(false)
@@ -60,6 +60,7 @@ const addError = computed(
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"
+        v-model:pokemon="pokemon"
         list="opponents"
         title="Opponents"
         noun="Opponents"

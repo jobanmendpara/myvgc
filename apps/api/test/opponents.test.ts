@@ -107,6 +107,38 @@ describe('Opponents', () => {
     ])
   })
 
+  it("lists each Opponent with the species of every Opponent's Team they brought", async () => {
+    await setUp()
+    const { id } = await json(
+      await post(t.app, '/api/opponents', { displayName: 'Wolfe Glick' }, ash),
+    )
+    const toronto = await playedAt('Toronto Regional', '2026-09-19', [
+      {
+        result: 'win',
+        opponentId: id,
+        opponentTeam: [{ species: 'rotomwash' }, { species: 'incineroar' }],
+      },
+      { result: 'loss', newOpponentName: 'Aaron Zheng', opponentTeam: [{ species: 'kingambit' }] },
+    ])
+    const online = await playedAt('Online Challenge', '2026-10-03', [
+      { result: 'loss', opponentId: id, opponentTeam: [{ species: 'garchomp' }] },
+    ])
+    await playedAt('Locals', '2026-10-10', [{ result: 'win', newOpponentName: 'Sejun Park' }])
+
+    const list = await json(await get(t.app, '/api/opponents', ash))
+    const speciesOf = (name: string) =>
+      list.find((o: { displayName: string }) => o.displayName === name).opponentTeamSpecies
+    expect(speciesOf('Wolfe Glick')).toEqual(
+      expect.arrayContaining([
+        { tournamentId: toronto, species: ['rotomwash', 'incineroar'] },
+        { tournamentId: online, species: ['garchomp'] },
+      ]),
+    )
+    expect(speciesOf('Wolfe Glick')).toHaveLength(2)
+    expect(speciesOf('Aaron Zheng')).toEqual([{ tournamentId: toronto, species: ['kingambit'] }])
+    expect(speciesOf('Sejun Park')).toEqual([])
+  })
+
   it('renames an Opponent and replaces their Aliases', async () => {
     await setUp()
     const { id } = await json(

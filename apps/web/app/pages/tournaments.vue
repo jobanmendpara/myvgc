@@ -16,10 +16,10 @@ const { state } = useOutbox()
 const shown = computed(() =>
   tournaments.data.value ? tournamentRows(tournaments.data.value, state.value) : undefined,
 )
-const { query, searching, results, noMatches } = useListSearch(
+const { query, pokemon, searching, results, noMatches } = useListSearch(
   'tournaments',
   () => shown.value,
-  (items: TournamentView[], q: string) => searchTournaments(items, q),
+  searchTournaments,
 )
 </script>
 
@@ -28,6 +28,7 @@ const { query, searching, results, noMatches } = useListSearch(
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"
+        v-model:pokemon="pokemon"
         list="tournaments"
         title="Your Tournaments"
         noun="Tournaments"

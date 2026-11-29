@@ -59,8 +59,19 @@ export interface OpponentView {
   /** The User's results against them. Byes never count, as they have no Opponent. */
   headToHead: Tally
   roundCount: number
+  /**
+   * The species of each Opponent's Team they brought, by Tournament, so the Opponents list can
+   * Search by Pokémon.
+   */
+  opponentTeamSpecies: OpponentTeamSpecies[]
   createdAt: string
   updatedAt: string
+}
+
+/** The species of the Opponent's Team an Opponent brought to one Tournament. */
+export interface OpponentTeamSpecies {
+  tournamentId: string
+  species: string[]
 }
 
 /** A Round against an Opponent, with the Tournament it was in. */

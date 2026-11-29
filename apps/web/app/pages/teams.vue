@@ -14,10 +14,10 @@ const outbox = useOutbox()
 const shown = computed(() =>
   teams.data.value ? teamRows(teams.data.value, outbox.state.value) : undefined,
 )
-const { query, searching, results, noMatches } = useListSearch(
+const { query, pokemon, searching, results, noMatches } = useListSearch(
   'teams',
   () => shown.value,
-  (items: TeamView[], q: string) => searchTeams(items, q),
+  searchTeams,
 )
 </script>
 
@@ -26,6 +26,7 @@ const { query, searching, results, noMatches } = useListSearch(
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"
+        v-model:pokemon="pokemon"
         list="teams"
         title="Your Teams"
         noun="Teams"

@@ -457,6 +457,7 @@ function newOpponent(id: string, displayName: string, createdAt: string): Oppone
     notes: '',
     headToHead: { wins: 0, losses: 0, ties: 0 },
     roundCount: 0,
+    opponentTeamSpecies: [],
     createdAt,
     updatedAt: createdAt,
   }
@@ -504,6 +505,27 @@ function editedOpponent<T extends OpponentView>(opponent: T, write: OutboxWrite)
 
 const isOpponentEdit = (write: OutboxWrite) => write.kind === 'edit-opponent'
 
+/**
+ * An Opponent with the Opponent's Team a logged or changed Round records for them: its species
+ * replace what they brought to that Tournament, so Search by Pokémon finds them before the Round
+ * syncs (DEV-300). An empty Team takes that Tournament's species away.
+ */
+function withOpponentTeam<T extends OpponentView>(opponent: T, write: OutboxWrite): T {
+  const { opponentId, tournamentId } = write.subject
+  if (write.kind === 'delete-round' || !isRoundWrite(write)) return opponent
+  if (opponentId !== opponent.id || !tournamentId) return opponent
+  const parsed = roundInputSchema.safeParse(write.request.body)
+  const team = parsed.success ? parsed.data.opponentTeam : undefined
+  if (team === undefined) return opponent
+  // Kept on the device before Opponents carried species, a list has none.
+  const others = (opponent.opponentTeamSpecies ?? []).filter((t) => t.tournamentId !== tournamentId)
+  const species = team.map((p) => p.species)
+  return {
+    ...opponent,
+    opponentTeamSpecies: species.length ? [...others, { tournamentId, species }] : others,
+  }
+}
+
 /** The IDs of the Opponents that pending writes delete. */
 const deletedOpponents = (writes: readonly OutboxWrite[]) =>
   new Set(
@@ -526,9 +548,10 @@ export function applyToOpponentList(
     .filter((o): o is OpponentView => !!o && !opponents.some((x) => x.id === o.id))
   const deleted = deletedOpponents(pending)
   const edits = pending.filter(isOpponentEdit)
+  const roundWrites = pending.filter(isRoundWrite)
   const after = [...opponents, ...added]
     .filter((o) => !deleted.has(o.id))
-    .map((o) => edits.reduce(editedOpponent, o))
+    .map((o) => roundWrites.reduce(withOpponentTeam, edits.reduce(editedOpponent, o)))
   if (after.length === opponents.length && sameIfUnchanged(opponents, after) === opponents)
     return opponents
   return after.toSorted(byName)
