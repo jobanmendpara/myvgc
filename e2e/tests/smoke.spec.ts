@@ -511,6 +511,51 @@ test('see a Statistic, and the Rounds and Games behind it', async ({ page }) => 
   await expect(page.getByTestId('game-2').getByRole('radio', { name: 'Loss' })).toBeChecked()
 })
 
+test('find a Pokémon in the Pokédex by name or by type, and follow its forms, also with no signal', async ({
+  page,
+}) => {
+  await signUp(page, 'pokedex')
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Pokédex' })
+    .click()
+  await expect(page).toHaveURL(/\/pokedex$/)
+
+  // By name.
+  await page.getByRole('searchbox', { name: 'Find a Pokémon' }).fill('Incineroar')
+  await page.getByRole('link', { name: /Incineroar/ }).click()
+  await expect(page).toHaveURL(/\/pokedex\/species\/incineroar$/)
+  const entry = page.getByRole('article', { name: 'Incineroar' })
+  await expect(entry.getByRole('heading', { name: 'Incineroar' })).toBeVisible()
+  // The Pokédex's details have arrived and are kept on the device.
+  await expect(entry).toContainText('Intimidate')
+  await expect(entry).toContainText('Low Kick and Grass Knot: 80 power')
+
+  // With no signal, by type, then from Charizard to Charizard-Mega-X.
+  await goOffline(page)
+  await page.goto('/pokedex')
+  await page.getByRole('searchbox', { name: 'Find a Pokémon' }).fill('')
+  const types = page.getByRole('group', { name: 'Filter by type, up to two' })
+  await types.getByRole('button', { name: 'Fire' }).click()
+  await types.getByRole('button', { name: 'Dark' }).click()
+  const list = page.getByTestId('pokedex-species-list')
+  await expect(list.getByRole('link', { name: /Incineroar/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /Charizard/ })).toHaveCount(0)
+  await types.getByRole('button', { name: 'Fire' }).click()
+  await types.getByRole('button', { name: 'Dark' }).click()
+
+  await page.getByRole('searchbox', { name: 'Find a Pokémon' }).fill('Charizard')
+  await list.getByRole('link', { name: /^Charizard Fire Flying$/ }).click()
+  await page
+    .getByRole('navigation', { name: 'Forms' })
+    .getByRole('link', { name: 'Charizard-Mega-X' })
+    .click()
+  await expect(page).toHaveURL(/\/pokedex\/species\/charizardmegax$/)
+  const mega = page.getByRole('article', { name: 'Charizard-Mega-X' })
+  await expect(mega.getByTestId('mega-stone')).toHaveText('Charizardite X')
+  await page.context().setOffline(false)
+})
+
 test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {
   await signUp(page, 'smoke-teamsheet')
   await createTournament(page, 'Teamsheet Regional')

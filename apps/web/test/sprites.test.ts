@@ -35,6 +35,9 @@ describe('Sprite sizes', () => {
     expect(spriteSize('species-picker-option', 'inline')).toBe(24)
     expect(spriteSize('tournament-team', 'inline')).toBe(20)
     expect(spriteSize('build-editor-heading', 'inline')).toBe(32)
+    expect(spriteSize('pokedex-row', 'inline')).toBe(32)
+    expect(spriteSize('pokedex-entry', 'inline')).toBe(48)
+    expect(spriteSize('pokedex-form', 'inline')).toBe(24)
   })
 
   it('sizes each surface in the Leading slot style', () => {
@@ -50,6 +53,9 @@ describe('Sprite sizes', () => {
     expect(spriteSize('species-picker-option', 'leading-slot')).toBe(32)
     expect(spriteSize('tournament-team', 'leading-slot')).toBe(28)
     expect(spriteSize('build-editor-heading', 'leading-slot')).toBe(48)
+    expect(spriteSize('pokedex-row', 'leading-slot')).toBe(32)
+    expect(spriteSize('pokedex-entry', 'leading-slot')).toBe(48)
+    expect(spriteSize('pokedex-form', 'leading-slot')).toBe(24)
   })
 
   it('sizes each surface in the Stacked tiles style', () => {
@@ -65,6 +71,9 @@ describe('Sprite sizes', () => {
     expect(spriteSize('species-picker-option', 'stacked-tiles')).toBe(32)
     expect(spriteSize('tournament-team', 'stacked-tiles')).toBe(40)
     expect(spriteSize('build-editor-heading', 'stacked-tiles')).toBe(48)
+    expect(spriteSize('pokedex-row', 'stacked-tiles')).toBe(40)
+    expect(spriteSize('pokedex-entry', 'stacked-tiles')).toBe(48)
+    expect(spriteSize('pokedex-form', 'stacked-tiles')).toBe(24)
   })
 
   it('shows Inline when no style is given', () => {

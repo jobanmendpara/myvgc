@@ -2,13 +2,14 @@
 import { CloudOffIcon } from '@lucide/vue'
 
 // The main areas of the app: the Dashboard is home, then the order a User reaches for the rest
-// at an event.
+// at an event, and last the Pokédex, for looking things up.
 const areas = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/tournaments', label: 'Tournaments' },
   { to: '/teams', label: 'Teams' },
   { to: '/opponents', label: 'Opponents' },
   { to: '/statistics', label: 'Statistics' },
+  { to: '/pokedex', label: 'Pokédex' },
 ]
 const route = useRoute()
 const isCurrent = (to: string) => route.path === to || route.path.startsWith(`${to}/`)

@@ -391,6 +391,7 @@ export async function seedPreview(
       },
       { label: 'Opponents', path: '/opponents' },
       { label: 'Statistics', path: '/statistics' },
+      { label: 'Pokédex entry with forms and Megas', path: '/pokedex/species/charizard' },
     ],
   }
 }
