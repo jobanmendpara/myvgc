@@ -199,6 +199,7 @@ const opponentBefore = (opponent: OpponentView): OpponentView => ({
   notes: opponent.notes,
   headToHead: opponent.headToHead,
   roundCount: opponent.roundCount,
+  opponentTeamSpecies: opponent.opponentTeamSpecies,
   createdAt: opponent.createdAt,
   updatedAt: opponent.updatedAt,
 })

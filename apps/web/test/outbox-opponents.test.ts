@@ -67,6 +67,7 @@ function opponent(id: string, displayName: string, fields: Partial<OpponentView>
     notes: '',
     headToHead: { wins: 0, losses: 0, ties: 0 },
     roundCount: 0,
+    opponentTeamSpecies: [],
     createdAt: '2026-11-01T00:00:00.000Z',
     updatedAt: '2026-11-01T00:00:00.000Z',
     ...fields,
@@ -229,6 +230,56 @@ describe('An Opponent changed or deleted on the phone', () => {
       method: 'PATCH',
       body: { displayName: 'Wolfe' },
     })
+  })
+})
+
+describe("An Opponent's Team recorded on the phone (DEV-300)", () => {
+  const ROUND = { phase: 'swiss', result: 'win', bye: false, notes: '', games: [] }
+  const team = (...species: string[]) => species.map((s) => ({ species: s }))
+  const speciesIn = (list: unknown, id: string) =>
+    (list as OpponentView[]).find((o) => o.id === id)?.opponentTeamSpecies
+
+  it('gives the Opponents list their species before it syncs', () => {
+    const round = kept(
+      logRound(
+        TOURNAMENT,
+        { ...ROUND, opponentId: WOLFE.id, opponentTeam: team('rotomwash', 'incineroar') } as never,
+        null,
+      ),
+    )
+    const before = opponent(WOLFE.id, 'Wolfe Glick', {
+      opponentTeamSpecies: [
+        { tournamentId: TOURNAMENT.id, species: ['garchomp'] },
+        { tournamentId: 'elsewhere', species: ['kingambit'] },
+      ],
+    })
+    expect(speciesIn(applyPending(LIST, [AARON, before], [round]), WOLFE.id)).toEqual([
+      { tournamentId: 'elsewhere', species: ['kingambit'] },
+      { tournamentId: TOURNAMENT.id, species: ['rotomwash', 'incineroar'] },
+    ])
+  })
+
+  it('gives a new Opponent added with a Round the species they brought', () => {
+    const round = kept(
+      logRound(
+        TOURNAMENT,
+        { ...ROUND, newOpponentName: 'Sam Ortiz', opponentTeam: team('rotomwash') } as never,
+        'Sam Ortiz',
+      ),
+    )
+    expect(speciesIn(applyPending(LIST, [WOLFE], [round]), round.subject.opponentId!)).toEqual([
+      { tournamentId: TOURNAMENT.id, species: ['rotomwash'] },
+    ])
+  })
+
+  it('drops the species once their Team there is emptied', () => {
+    const round = kept(
+      logRound(TOURNAMENT, { ...ROUND, opponentId: WOLFE.id, opponentTeam: [] } as never, null),
+    )
+    const before = opponent(WOLFE.id, 'Wolfe Glick', {
+      opponentTeamSpecies: [{ tournamentId: TOURNAMENT.id, species: ['garchomp'] }],
+    })
+    expect(speciesIn(applyPending(LIST, [before], [round]), WOLFE.id)).toEqual([])
   })
 })
 

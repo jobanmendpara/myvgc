@@ -36,25 +36,90 @@ function search<T>(items: readonly T[], query: string, fieldsOf: (item: T) => st
     .map(({ i }) => items[i]!)
 }
 
-/** Tournaments matching `query` by name, Organizer or location. */
+/** Each species' or form's family, as the Pokédex on the device has it. */
+export type SpeciesFamilies = Record<string, { baseSpecies: string; forms: string[] }>
+
+/**
+ * The species a Search by Pokémon finds for the picked ones: a base species finds itself, its
+ * forms and its Megas (Rotom finds Rotom-Wash); a form finds only itself. Until the Pokédex is
+ * on the device, each pick finds only itself. No picks find everything.
+ */
+export function speciesFound(
+  picks: readonly string[],
+  families: SpeciesFamilies | undefined,
+): ReadonlySet<string> {
+  return new Set(
+    picks.flatMap((pick) => {
+      const family = families?.[pick]
+      return family?.baseSpecies === pick ? family.forms : [pick]
+    }),
+  )
+}
+
+/** Whether a row with these species is kept: any picked one does, and no picks keep every row. */
+const hasAny = (found: ReadonlySet<string>, species: Iterable<string>) => {
+  if (found.size === 0) return true
+  for (const s of species) if (found.has(s)) return true
+  return false
+}
+
+type WithSpecies = { pokemon: readonly { species: string }[] }
+const speciesOf = (teams: readonly (WithSpecies | null | undefined)[]) =>
+  teams.flatMap((team) => team?.pokemon.map((p) => p.species) ?? [])
+
+const NONE: ReadonlySet<string> = new Set()
+
+/**
+ * Tournaments matching `query` by name, Organizer or location, that have any of the `found`
+ * species in the User's Team snapshot or an Opponent's Team there.
+ */
 export function searchTournaments<
-  T extends { name: string; organizer: string | null; location: string | null },
->(tournaments: readonly T[], query: string): T[] {
-  return search(tournaments, query, (t) => [t.name, t.organizer ?? '', t.location ?? ''])
+  T extends {
+    name: string
+    organizer: string | null
+    location: string | null
+    team?: WithSpecies | null
+    opponentTeams?: readonly WithSpecies[]
+  },
+>(tournaments: readonly T[], query: string, found = NONE): T[] {
+  return search(
+    tournaments.filter((t) => hasAny(found, speciesOf([t.team, ...(t.opponentTeams ?? [])]))),
+    query,
+    (t) => [t.name, t.organizer ?? '', t.location ?? ''],
+  )
 }
 
-/** Teams matching `query` by name or by the species of a Pokémon build. */
-export function searchTeams<T extends { name: string; pokemon: { names: { species: string } }[] }>(
-  teams: readonly T[],
-  query: string,
-): T[] {
-  return search(teams, query, (team) => [team.name, ...team.pokemon.map((p) => p.names.species)])
+/**
+ * Teams matching `query` by name or by the species of a Pokémon build, that have any of the
+ * `found` species in a Pokémon build.
+ */
+export function searchTeams<
+  T extends { name: string; pokemon: readonly { species: string; names: { species: string } }[] },
+>(teams: readonly T[], query: string, found = NONE): T[] {
+  return search(
+    teams.filter((team) => hasAny(found, speciesOf([team]))),
+    query,
+    (team) => [team.name, ...team.pokemon.map((p) => p.names.species)],
+  )
 }
 
-/** Opponents matching `query` by display name or Alias. */
-export function searchOpponents<T extends { displayName: string; aliases: string[] }>(
-  opponents: readonly T[],
-  query: string,
-): T[] {
-  return search(opponents, query, (o) => [o.displayName, ...o.aliases])
+/**
+ * Opponents matching `query` by display name or Alias, who brought any of the `found` species in
+ * one of their Opponent's Teams.
+ */
+export function searchOpponents<
+  T extends {
+    displayName: string
+    aliases: string[]
+    opponentTeamSpecies?: readonly { species: readonly string[] }[]
+  },
+>(opponents: readonly T[], query: string, found = NONE): T[] {
+  return search(
+    opponents.filter((o) =>
+      // A list kept on the device before Opponents carried species has none.
+      hasAny(found, o.opponentTeamSpecies?.flatMap((t) => t.species) ?? []),
+    ),
+    query,
+    (o) => [o.displayName, ...o.aliases],
+  )
 }

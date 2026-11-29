@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { XIcon } from '@lucide/vue'
 import { DEFAULT_LIST_STYLES, type ListStyle, type ListStyles } from '@myvgc/core/schema'
 import { LIST_STYLE_LOOKS } from '@/lib/list-style-look'
 
 // The list of Tournaments, Teams or Opponents, as ListDetail's `#list`: a header with the title,
-// the List style control, the page's actions and the search box, then the rows in the list's
+// the List style control, the page's actions, the search box and its Search by Pokémon (a
+// Pokémon button opening a species picker, each pick a removable chip), then the rows in the list's
 // List style, or the loading, error, empty or no-matches state. On wide screens it is the list
 // column: its width follows the List style, and the header stays put while the rows scroll.
 const props = defineProps<{
@@ -25,6 +27,8 @@ const props = defineProps<{
 }>()
 /** The search box's query. */
 const query = defineModel<string>('query', { required: true })
+/** The species picked to Search by Pokémon, by Showdown ID. */
+const pokemon = defineModel<string[]>('pokemon', { required: true })
 defineSlots<{
   /** Beside the title, such as the New button. */
   actions(): unknown
@@ -42,6 +46,40 @@ const showControl = computed(() => !loading.value && !props.loadFailed && !props
 const width = computed(
   () => LIST_STYLE_LOOKS[style.value ?? DEFAULT_LIST_STYLES[props.list]].columnWidth,
 )
+
+const names = useChampionsNames()
+const nameOf = (species: string) => names.data.value?.species[species] ?? species
+const pickerId = computed(() => `pick-pokemon-${props.list}`)
+const picking = ref(false)
+// The species picker's choice: each one is added to the picks, and the picker clears for the
+// next, keeping the focus.
+const choice = ref<string | null>(null)
+watch(choice, async (species) => {
+  if (!species) return
+  if (!pokemon.value.includes(species)) pokemon.value = [...pokemon.value, species]
+  choice.value = null
+  await nextTick()
+  document.getElementById(pickerId.value)?.focus()
+})
+const unpick = (species: string) => (pokemon.value = pokemon.value.filter((s) => s !== species))
+
+const typed = computed(() => query.value.trim())
+/** What a search that found nothing looked for, such as `have Rotom or Incineroar`. */
+const noMatchesText = computed(() => {
+  const parts = []
+  if (pokemon.value.length) {
+    const picked = new Intl.ListFormat('en', { type: 'disjunction' }).format(
+      pokemon.value.map(nameOf),
+    )
+    parts.push(`have ${picked}`)
+  }
+  if (typed.value) parts.push(`match “${typed.value}”`)
+  return `No ${props.noun} ${parts.join(' and ')}.`
+})
+function clearSearch() {
+  query.value = ''
+  pokemon.value = []
+}
 </script>
 
 <template>
@@ -68,13 +106,60 @@ const width = computed(
       <slot name="header" />
       <template v-if="showControl">
         <Label :for="`search-${list}`" class="sr-only">Search {{ noun }}</Label>
-        <Input
-          :id="`search-${list}`"
-          v-model="query"
-          type="search"
-          autocomplete="off"
-          :placeholder="searchPlaceholder"
-        />
+        <div class="flex flex-col gap-2">
+          <div class="flex gap-2">
+            <Input
+              :id="`search-${list}`"
+              v-model="query"
+              type="search"
+              autocomplete="off"
+              class="flex-1"
+              :placeholder="searchPlaceholder"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              :aria-expanded="picking"
+              :aria-controls="`${pickerId}-panel`"
+              @click="picking = !picking"
+              >Pokémon</Button
+            >
+          </div>
+          <div v-if="picking" :id="`${pickerId}-panel`">
+            <NamePicker
+              :id="pickerId"
+              v-model="choice"
+              label="Find by Pokémon"
+              kind="species"
+              placeholder="Search for a species"
+            />
+          </div>
+          <ul
+            v-if="pokemon.length"
+            class="flex flex-wrap gap-2"
+            aria-label="Picked Pokémon"
+            data-testid="pokemon-picks"
+          >
+            <li
+              v-for="species in pokemon"
+              :key="species"
+              class="bg-muted flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2 text-sm"
+            >
+              <Sprite :species="species" surface="pokemon-pick" />
+              <span>{{ nameOf(species) }}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                class="size-6 rounded-full"
+                :aria-label="`Remove ${nameOf(species)}`"
+                @click="unpick(species)"
+              >
+                <XIcon class="size-3.5" aria-hidden="true" />
+              </Button>
+            </li>
+          </ul>
+        </div>
       </template>
     </div>
 
@@ -96,8 +181,8 @@ const width = computed(
         :class="wide ? 'p-3 text-sm' : ''"
         data-testid="list-no-matches"
       >
-        <p class="text-muted-foreground">No {{ noun }} match “{{ query.trim() }}”.</p>
-        <Button variant="outline" size="sm" @click="query = ''">Clear search</Button>
+        <p class="text-muted-foreground">{{ noMatchesText }}</p>
+        <Button variant="outline" size="sm" @click="clearSearch">Clear search</Button>
       </div>
       <slot v-else :list-style="style!" />
     </div>

@@ -1,5 +1,6 @@
 import {
   type OpponentDetailView,
+  type OpponentTeamSpecies,
   type OpponentView,
   type Tally,
   mergeOpponentSchema,
@@ -33,11 +34,12 @@ type OpponentRow = typeof opponent.$inferSelect
 export const ownOpponent = (id: string, ownerId: string) =>
   and(eq(opponent.id, id), eq(opponent.ownerId, ownerId))
 
-/** Aliases and Head-to-head records for some Opponents. */
+/** Aliases, Head-to-head records and Opponent's Teams' species for some Opponents. */
 async function opponentFacts(db: Database, ids: string[]) {
   const aliases = new Map<string, string[]>(ids.map((id) => [id, []]))
   const tallies = new Map<string, Tally>(ids.map((id) => [id, { wins: 0, losses: 0, ties: 0 }]))
-  if (ids.length === 0) return { aliases, tallies }
+  const teams = new Map<string, OpponentTeamSpecies[]>(ids.map((id) => [id, []]))
+  if (ids.length === 0) return { aliases, tallies, teams }
 
   const aliasRows = await db
     .select()
@@ -51,7 +53,21 @@ async function opponentFacts(db: Database, ids: string[]) {
     .from(round)
     .where(inArray(round.opponentId, ids))
   for (const row of resultRows) tallyResult(tallies.get(row.opponentId!)!, row.result)
-  return { aliases, tallies }
+
+  const teamRows = await db
+    .select({
+      opponentId: opponentTeam.opponentId,
+      tournamentId: opponentTeam.tournamentId,
+      pokemon: opponentTeam.pokemon,
+    })
+    .from(opponentTeam)
+    .where(inArray(opponentTeam.opponentId, ids))
+  for (const row of teamRows)
+    teams.get(row.opponentId)!.push({
+      tournamentId: row.tournamentId,
+      species: row.pokemon.map((p) => p.species),
+    })
+  return { aliases, tallies, teams }
 }
 
 function toOpponentView(
@@ -66,6 +82,7 @@ function toOpponentView(
     notes: row.notes,
     headToHead,
     roundCount: headToHead.wins + headToHead.losses + headToHead.ties,
+    opponentTeamSpecies: facts.teams.get(row.id)!,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }

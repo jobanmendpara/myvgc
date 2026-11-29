@@ -23,10 +23,11 @@ const outbox = useOutbox()
 const shown = computed(() =>
   opponents.data.value ? opponentRows(opponents.data.value, outbox.state.value) : undefined,
 )
-const { query, searching, results, noMatches } = useListSearch(
+const { query, pokemon, searching, results, noMatches } = useListSearch(
   'opponents',
   () => shown.value,
-  (items: OpponentView[], q: string) => searchOpponents(items, q),
+  (items: OpponentView[], q: string, found: ReadonlySet<string>) =>
+    searchOpponents(items, q, found),
 )
 
 const adding = ref(false)
@@ -60,6 +61,7 @@ const addError = computed(
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"
+        v-model:pokemon="pokemon"
         list="opponents"
         title="Opponents"
         noun="Opponents"
