@@ -182,8 +182,8 @@ class Table<S, Reason extends LeftOutReason> extends Covered<Reason> {
 }
 
 /**
- * The bring-rate table being counted: per species on an Opponent's Team, the Games played
- * against that Team and the Games it was Brought in.
+ * The bring-rate table being counted: per species on an Opponent's Team or Brought against it,
+ * the Games played against that Team and the Games it was Brought in.
  */
 class BringRates extends Covered<BringRateReason> {
   private readonly bySpecies = new Map<
@@ -260,9 +260,9 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
 
   for (const t of tournaments) {
     /** Games to count in the bring-rate table, once the species Brought at this Tournament are known. */
-    const pending: { team: object; brought: string[]; counted: Counted }[] = []
+    const pending: { team: string; brought: string[]; counted: Counted }[] = []
     /** Per Opponent's Team, its recorded species and those its Opponent Brought in a counted Game. */
-    const speciesOf = new Map<object, Set<string>>()
+    const speciesOf = new Map<string, Set<string>>()
     for (const r of t.rounds) {
       if (r.bye) continue
       const { id, phase, roundNumber, stage, result, gameScore, opponent } = r
@@ -295,10 +295,11 @@ export function statistics(tournaments: StatisticsTournament[]): Statistics {
         else if (!team) bringRates.leaveOut('noOpponentTeam')
         else if (!game.opponentBrought.length) bringRates.leaveOut('noBrought')
         else {
-          pending.push({ team, brought: game.opponentBrought, counted })
-          const species = speciesOf.get(team) ?? new Set(team.pokemon.map((p) => p.species))
+          pending.push({ team: team.opponentId, brought: game.opponentBrought, counted })
+          const species =
+            speciesOf.get(team.opponentId) ?? new Set(team.pokemon.map((p) => p.species))
           for (const s of game.opponentBrought) species.add(s)
-          speciesOf.set(team, species)
+          speciesOf.set(team.opponentId, species)
         }
       }
     }
