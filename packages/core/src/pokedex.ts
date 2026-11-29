@@ -1,0 +1,75 @@
+// The Pokédex's details: what `GET /api/pokedex` sends and the web app keeps on the device beside
+// the names list (ADR 17). This module holds only the shape and the look-ups, so the web app can
+// use it through `@myvgc/core/schema`; the data itself is built from Showdown's Champions data in
+// `pokedex-data.ts`, with Champions' corrections applied.
+
+/** A move's damage category. */
+export type MoveCategory = 'Physical' | 'Special' | 'Status'
+
+/** Both of an entry's descriptions: the short one for detail tooltips, the long one for entries. */
+export interface Described {
+  shortDesc: string
+  /** The long description, or the short one when the data has no long one. */
+  desc: string
+}
+
+export interface PokedexMove extends Described {
+  category: MoveCategory
+  /** The PP Champions shows, which isn't the stored PP (see `championsPp`). */
+  pp: number
+  priority: number
+  /** Showdown's target, such as `normal`, `allAdjacentFoes` (a spread move) or `self`. */
+  target: string
+  /** Whether the move makes contact. */
+  contact: boolean
+}
+
+export interface PokedexItem extends Described {
+  /** The Megas a Mega Stone makes: one, or one per form (Meowsticite). */
+  megas?: string[]
+}
+
+export interface PokedexSpecies {
+  weightkg: number
+  /** The abilities in its ordinary slots, by ID. */
+  abilities: string[]
+  hiddenAbility?: string
+  /**
+   * Its base species, or, when Champions doesn't have the base species, its family's first form
+   * that Champions does have (Floette-Mega's is Floette-Eternal).
+   */
+  baseSpecies: string
+  /** Every form of its family that Champions has, base species first, itself included. */
+  forms: string[]
+  /** The Mega Stone a Mega needs. */
+  megaStone?: string
+  /** Its list of learnable moves in `learnsets.lists`; none when the data has none for it. */
+  learnset?: number
+}
+
+export interface Pokedex {
+  species: Record<string, PokedexSpecies>
+  moves: Record<string, PokedexMove>
+  items: Record<string, PokedexItem>
+  abilities: Record<string, Described>
+  /**
+   * The moves each species or form can learn, packed: each distinct list once, as indexes into
+   * `moves`. Forms that learn what their base species learns share its list.
+   */
+  learnsets: { moves: string[]; lists: number[][] }
+}
+
+/** The moves a species or form can learn, by ID; none for one the Pokédex doesn't have. */
+export function speciesLearnset(pokedex: Pokedex, species: string): string[] {
+  const list = pokedex.species[species]?.learnset
+  if (list === undefined) return []
+  return (pokedex.learnsets.lists[list] ?? []).map((index) => pokedex.learnsets.moves[index]!)
+}
+
+/**
+ * The PP Champions shows for a move. Champions caps every move at 20 PP and then counts its PP
+ * boosts, as `(min(pp, 20) / 5 + 1) × 4`; a move that takes no boosts keeps its own.
+ */
+export function championsPp(move: { pp: number; noPPBoosts?: boolean }): number {
+  return move.noPPBoosts ? move.pp : (Math.min(move.pp, 20) / 5 + 1) * 4
+}

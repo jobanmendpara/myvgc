@@ -31,6 +31,29 @@ export const modLearnsets: Record<ChampionsMod, Learnsets[]> = {
   championsregmb: [championsRegMbMod.Learnsets as Learnsets, latestLearnsets],
 }
 
+type Species = ReturnType<(typeof modDexes)[ChampionsMod]['species']['get']>
+
+/**
+ * The moves a species can learn in a mod's data, or undefined if the data has none for it. A Mega
+ * or other battle-only form, and a cosmetic form such as a Vivillon pattern, has no learnset of its
+ * own and learns what the form it comes from learns.
+ */
+export function learnsetOf(
+  mod: ChampionsMod,
+  species: Species,
+): Record<string, unknown> | undefined {
+  const dex = modDexes[mod]
+  const forms = [species.id, species.changesFrom, species.baseSpecies].filter((form) => form)
+  for (const form of forms) {
+    const id = dex.species.get(form!).id
+    for (const learnsets of modLearnsets[mod]) {
+      const learnset = learnsets[id]?.learnset
+      if (learnset) return learnset
+    }
+  }
+  return undefined
+}
+
 interface DexEntry {
   id: string
   name: string
