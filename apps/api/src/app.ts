@@ -3,7 +3,14 @@ import { Hono } from 'hono'
 import { compress } from 'hono/compress'
 import { type AuthOptions, type SessionUser, createAuth, withClientAddress } from './auth'
 import type { Database } from './db/types'
-import { REGULATION_PERIODS, SEASONS, championsNames, currentRegulation, today } from '@myvgc/core'
+import {
+  REGULATION_PERIODS,
+  SEASONS,
+  championsNames,
+  championsPokedex,
+  currentRegulation,
+  today,
+} from '@myvgc/core'
 import { accountRoutes } from './routes/account'
 import { type ImageReading, teamReadingRoutes } from './routes/team-reading'
 import { teamRoutes } from './routes/teams'
@@ -105,6 +112,11 @@ export function createApp({
   // The names list for pickers (ADR 17). The web app caches it on the device, so pickers work
   // with no signal, and never loads Showdown's full data. Stored values stay Showdown IDs (ADR 14).
   app.get('/api/names', (c) => c.json(championsNames()))
+
+  // The Pokédex's details (ADR 17): descriptions, move fields, weights, forms and learnsets. A
+  // second download the web app keeps on the device beside the names list, so the Pokédex and
+  // detail tooltips work with no signal. About 78 KB gzipped.
+  app.get('/api/pokedex', (c) => c.json(championsPokedex()))
 
   app.notFound((c) =>
     c.req.path.startsWith('/api') ? c.json({ error: 'Not found' }, 404) : c.text('Not found', 404),

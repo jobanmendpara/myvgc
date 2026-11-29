@@ -246,7 +246,7 @@ describe('The device database', () => {
       request.onerror = () => reject(request.error)
     })
     expect(db.version).toBe(DATABASE_VERSION)
-    expect([...db.objectStoreNames].sort()).toEqual(['outbox', 'query-cache', 'user'])
+    expect([...db.objectStoreNames].sort()).toEqual(['outbox', 'pokedex', 'query-cache', 'user'])
     db.close()
   })
 

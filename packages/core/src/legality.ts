@@ -1,5 +1,5 @@
-import { type ChampionsMod, REGULATION_MODS } from './calendar'
-import { champions, modDexes, modLearnsets } from './champions'
+import { REGULATION_MODS } from './calendar'
+import { champions, learnsetOf, modDexes } from './champions'
 import type { Legality, LegalityBuild, LegalityProblem, Regulation } from './team'
 
 /** Species tags a Regulation bans. Sub-Legendary Pokémon are allowed. */
@@ -8,26 +8,6 @@ const BANNED_TAGS = ['Mythical', 'Restricted Legendary']
 /** An entry's display name, or the stored ID when the data doesn't have it. */
 const nameOf = (entry: { exists: boolean; name: string }, id: string) =>
   entry.exists ? entry.name : id
-
-type Species = ReturnType<(typeof modDexes)[ChampionsMod]['species']['get']>
-
-/**
- * The moves a species can learn in a mod's data, or undefined if the data has none for it. A Mega
- * or other battle-only form, and a cosmetic form such as a Vivillon pattern, has no learnset of its
- * own and learns what the form it comes from learns.
- */
-function learnsetOf(mod: ChampionsMod, species: Species): Record<string, unknown> | undefined {
-  const dex = modDexes[mod]
-  const forms = [species.id, species.changesFrom, species.baseSpecies].filter((form) => form)
-  for (const form of forms) {
-    const id = dex.species.get(form!).id
-    for (const learnsets of modLearnsets[mod]) {
-      const learnset = learnsets[id]?.learnset
-      if (learnset) return learnset
-    }
-  }
-  return undefined
-}
 
 /** The first entry of each group sharing a key with another entry. */
 function repeatedBy<T>(entries: readonly T[], key: (entry: T) => unknown): T[] {

@@ -5,10 +5,11 @@ import {
 } from '@tanstack/query-persist-client-core'
 import type { Query, QueryClient } from '@tanstack/vue-query'
 import { deviceStore } from './device-database'
+import { forgetPokedex } from './device-pokedex'
 
 // What the app keeps on this device so it can open with no connection (ADR 17): the last known
-// User and that User's query cache. Both are a copy of what the server holds, so clearing them
-// loses nothing. Pending writes are not here: they belong to the outbox (DEV-48).
+// User and that User's query cache, beside the Pokédex's details (`device-pokedex.ts`). Each is
+// a copy of what the server holds, so clearing them loses nothing. Pending writes are not here: they belong to the outbox (DEV-48).
 
 /**
  * The query cache's version. Bump it when the API's answers change shape, so a cache saved by an
@@ -91,12 +92,15 @@ function cachePersister(userId: string) {
 /**
  * Whether a query is saved on the device: any query that has data, even when its last fetch
  * failed (DEV-209). A failed refetch with no signal, or on venue Wi-Fi with no internet, must not
- * make the next save forget a list the app already has. The names list is left out: it has its
- * own copy on the device and is the same for every User.
+ * make the next save forget a list the app already has. The names list and the Pokédex are left
+ * out: each has its own copy on the device and is the same for every User.
  */
 function shouldSaveQuery(query: Query): boolean {
-  return query.state.data !== undefined && query.queryKey[0] !== 'names'
+  return query.state.data !== undefined && !OWN_COPIES.includes(query.queryKey[0])
 }
+
+/** Queries kept on the device by their own code, not in the saved query cache. */
+const OWN_COPIES: unknown[] = ['names', 'pokedex']
 
 let persisting: { userId: string; stop: () => void; restored: Promise<void> } | undefined
 
@@ -148,12 +152,12 @@ export function stopPersisting() {
 }
 
 /**
- * Removes everything the app keeps on this device for any User: the last known User and every
- * saved query cache, and empties `queryClient`. Used on logging out, on the server answering
- * "logged out", and by Settings' "Clear data on this device".
+ * Removes everything the app keeps on this device for any User: the last known User, every
+ * saved query cache and the Pokédex's details, and empties `queryClient`. Used on logging out,
+ * on the server answering "logged out", and by Settings' "Clear data on this device".
  */
 export async function forgetDevice(queryClient: QueryClient) {
   stopPersisting()
   queryClient.clear()
-  await Promise.all([userStore.clear(), cacheStore.clear()]).catch(() => {})
+  await Promise.all([userStore.clear(), cacheStore.clear(), forgetPokedex()]).catch(() => {})
 }

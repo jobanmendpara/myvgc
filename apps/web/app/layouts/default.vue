@@ -27,6 +27,10 @@ const shownBar = computed(() => (onRoundForm.value ? undefined : bar.value))
 const syncBarShown = useSyncBarShown()
 watchEffect(() => (syncBarShown.value = !!shownBar.value))
 onUnmounted(() => (syncBarShown.value = false))
+
+// Fetches the Pokédex's details in the background, so they are on the device before the User is
+// somewhere with no signal (ADR 17).
+useChampionsPokedex()
 </script>
 
 <template>

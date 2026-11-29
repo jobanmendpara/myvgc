@@ -3,6 +3,7 @@
 // `@myvgc/core/schema` instead.
 export * from './schema'
 export { champions, championsNames, displayName, type ChampionsKind } from './champions'
+export { championsPokedex } from './pokedex-data'
 export { checkGames, checkPokemon, type PokemonIssue } from './check-pokemon'
 export { judgeTeam } from './legality'
 export { POKEAPI_SPRITES, SPRITE_FILES } from './sprites'

@@ -1,6 +1,6 @@
 // The app's IndexedDB database on this device (ADR 17). Each kind of data has its own object
 // store, so clearing or versioning one never touches another: the query cache, the last known
-// User and the outbox of pending writes each have their own.
+// User, the outbox of pending writes and the Pokédex's details each have their own.
 
 export const DATABASE_NAME = 'myvgc'
 
@@ -16,11 +16,13 @@ export const STORES = {
   user: {},
   /** Writes not yet sent to the server, one record per write, keyed `[userId, order, id]`. */
   outbox: {},
+  /** The Pokédex's details, the same for every User, keyed by their format version. */
+  pokedex: {},
 } satisfies Record<string, IDBObjectStoreParameters>
 
 export type StoreName = keyof typeof STORES
 
-export const DATABASE_VERSION = 2
+export const DATABASE_VERSION = 3
 
 let connection: Promise<IDBDatabase> | undefined
 
