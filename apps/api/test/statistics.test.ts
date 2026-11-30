@@ -73,9 +73,15 @@ describe('GET /api/statistics', () => {
     })
     expect(logged.status).toBe(201)
 
-    const body = await json(await get(t.app, '/api/statistics?regulation=M-C', ash))
-    expect(body.statistics.bringRates.rows).not.toHaveLength(0)
-    expect(statisticsViewSchema.safeParse(body).success).toBe(true)
+    // `statistics` parses the body with the schema and checks nothing was dropped.
+    const { statistics: stats } = await statistics('?regulation=M-C')
+    for (const table of [
+      stats.speciesFaced,
+      stats.bringRates,
+      stats.user.leads,
+      stats.opponent.leads,
+    ])
+      expect(table.rows).not.toHaveLength(0)
   })
 
   it('counts species faced from Opponent’s Teams, and Leads and Brought Pokémon from Games', async () => {

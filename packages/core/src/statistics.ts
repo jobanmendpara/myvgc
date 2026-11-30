@@ -12,12 +12,6 @@ import {
   tallyResult,
 } from './round'
 
-/** What a Round shows when it is listed behind a Statistics row: where it was, who, and how. */
-type RoundListing = Pick<
-  RoundView,
-  'id' | 'phase' | 'roundNumber' | 'stage' | 'result' | 'gameScore' | 'opponent'
->
-
 /** A Round as Statistics need it. */
 export type StatisticsRound = RoundListing & Pick<RoundView, 'bye' | 'games'>
 
@@ -53,7 +47,7 @@ type LeadReason = (typeof LEAD_REASONS)[number]
 type BroughtReason = (typeof BROUGHT_REASONS)[number]
 type BringRateReason = (typeof BRING_RATE_REASONS)[number]
 
-const count = z.int().nonnegative()
+const nonNegativeInt = z.int().nonnegative()
 const share = z.number().min(0).max(1)
 
 /**
@@ -76,7 +70,7 @@ const countedRoundSchema = z.object({
   roundNumber: z.int().nullable(),
   stage: z.enum(TOP_CUT_STAGES).nullable(),
   result: z.enum(ROUND_RESULTS),
-  gameScore: z.object({ won: count, lost: count }).nullable(),
+  gameScore: z.object({ won: nonNegativeInt, lost: nonNegativeInt }).nullable(),
   opponent: z.object({ id: z.string(), displayName: z.string() }).nullable(),
   games: z.array(
     z.object({ number: z.literal(GAME_NUMBERS), result: z.enum(ROUND_RESULTS).nullable() }),
@@ -84,15 +78,25 @@ const countedRoundSchema = z.object({
 })
 export type CountedRound = z.output<typeof countedRoundSchema>
 
+/** What a Round shows when it is listed behind a Statistics row: where it was, who, and how. */
+type RoundListing = Omit<CountedRound, 'tournament' | 'games'>
+
 /**
  * How many Rounds or Games a table counted, out of how many, and how many were left out for
  * each reason.
  */
 function coverageSchema<Reason extends LeftOutReason>(reasons: readonly Reason[]) {
-  const shape = { counted: count, of: count } as Record<'counted' | 'of' | Reason, typeof count>
-  for (const reason of reasons) shape[reason] = count
+  const shape = { counted: nonNegativeInt, of: nonNegativeInt } as Record<
+    'counted' | 'of' | Reason,
+    typeof nonNegativeInt
+  >
+  for (const reason of reasons) shape[reason] = nonNegativeInt
   return z.object(shape)
 }
+/**
+ * A table's coverage while it is counted. Zod can't infer this for any `Reason`, so it is
+ * written out; `statistics()` returning `Statistics` checks it against `coverageSchema`.
+ */
 export type Coverage<Reason extends LeftOutReason> = { counted: number; of: number } & Record<
   Reason,
   number
@@ -111,10 +115,10 @@ function tableSchema<S extends z.ZodType, Reason extends LeftOutReason>(
     rows: z.array(
       z.object({
         species,
-        played: count,
-        wins: count,
-        losses: count,
-        ties: count,
+        played: nonNegativeInt,
+        wins: nonNegativeInt,
+        losses: nonNegativeInt,
+        ties: nonNegativeInt,
         winRate: share.nullable(),
         counted: z.array(countedSchema),
       }),
@@ -129,8 +133,8 @@ function tableSchema<S extends z.ZodType, Reason extends LeftOutReason>(
  */
 const bringRateRowSchema = z.object({
   species: z.string(),
-  played: count,
-  brought: count,
+  played: nonNegativeInt,
+  brought: nonNegativeInt,
   bringRate: share,
   /** Every Game played against a Team holding the species, saying whether it was Brought. */
   counted: z.array(countedSchema),
