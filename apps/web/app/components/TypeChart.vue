@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
+import { type TypeChartCell, typeChartHighlights } from '@/lib/type-chart'
 
 /**
  * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
  * the side, defending types across the top. Both headers stay put while it scrolls inside its box,
- * sideways on a phone. Cells show 2, ½ or 0, with 1× blank. The picked types' columns are
- * highlighted, and hovering a cell highlights its row and column. The rules come from core, so it
- * works with no signal.
+ * sideways on a phone. Cells show 2, ½ or 0, with 1× blank. The first picked type's column and the
+ * second's row are highlighted, so they cross, and hovering a cell highlights its row and column.
+ * The rules come from core, so it works with no signal.
  */
 const props = defineProps<{
-  /** The types picked on the Types page, whose columns are highlighted. */
+  /** The types picked on the Types page: the first's column and the second's row are highlighted. */
   picked: readonly TypeId[]
 }>()
 
-const hovered = ref<{ attacker: TypeId; defender: TypeId }>()
+const hovered = ref<TypeChartCell>()
 
 const CELL_TEXT: Record<Effectiveness, string> = { 2: '2', 1: '', 0.5: '½', 0: '0' }
 const CELL_CLASSES: Record<Effectiveness, string> = {
@@ -37,9 +38,9 @@ const rows = computed(() =>
   })),
 )
 
-const columnLit = (defender: TypeId) =>
-  props.picked.includes(defender) || hovered.value?.defender === defender
-const rowLit = (attacker: TypeId) => hovered.value?.attacker === attacker
+const highlights = computed(() => typeChartHighlights(props.picked, hovered.value))
+const columnLit = (defender: TypeId) => highlights.value.columns.includes(defender)
+const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
 </script>
 
 <template>
@@ -71,7 +72,7 @@ const rowLit = (attacker: TypeId) => hovered.value?.attacker === attacker
               scope="col"
               class="sticky top-0 z-10 border-b p-1 transition-colors"
               :class="columnLit(defender.id) ? LIT : 'bg-background'"
-              :data-picked="picked.includes(defender.id) || undefined"
+              :data-picked="highlights.pickedColumn === defender.id ? 'column' : undefined"
             >
               <TypeIcon :type="defender.id" :size="22" class="mx-auto" />
             </th>
@@ -83,6 +84,7 @@ const rowLit = (attacker: TypeId) => hovered.value?.attacker === attacker
               scope="row"
               class="sticky left-0 z-10 border-r p-1 transition-colors"
               :class="rowLit(row.id) ? LIT : 'bg-background'"
+              :data-picked="highlights.pickedRow === row.id ? 'row' : undefined"
             >
               <TypeIcon :type="row.id" :size="22" />
             </th>
