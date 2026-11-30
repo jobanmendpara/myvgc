@@ -33,3 +33,14 @@ export function typeChartHighlights(
     rows: [pickedRow, hovered?.attacker].filter((type) => type !== undefined),
   }
 }
+
+/**
+ * Whether a cell is lit: it is in a highlighted row or column, whatever its multiplier, so the
+ * coloured 2, ½ and 0 cells light up with the blank ones.
+ */
+export function typeChartCellLit(
+  highlights: Pick<ReturnType<typeof typeChartHighlights>, 'columns' | 'rows'>,
+  cell: TypeChartCell,
+): boolean {
+  return highlights.columns.includes(cell.defender) || highlights.rows.includes(cell.attacker)
+}

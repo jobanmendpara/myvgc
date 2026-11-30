@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
-import { type TypeChartCell, typeChartHighlights } from '@/lib/type-chart'
+import { type TypeChartCell, typeChartCellLit, typeChartHighlights } from '@/lib/type-chart'
 
 /**
  * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
@@ -28,6 +28,10 @@ const CELL_CLASSES: Record<Effectiveness, string> = {
 
 // Opaque, so the cells don't show through the sticky headers as they scroll under them.
 const LIT = 'bg-[color-mix(in_oklab,var(--primary)_15%,var(--background))]'
+// A lit coloured cell keeps its colour inside a frame of the same tint, so the whole row and
+// column read as lit and the 2, ½ and 0 stay readable.
+const LIT_FRAME =
+  'shadow-[inset_0_0_0_3px_color-mix(in_oklab,var(--primary)_15%,var(--background))]'
 
 // The picked types' crossing cell: a foreground line with a background-coloured band inside it,
 // so one of the two stands out on green, red, black and blank cells in either theme.
@@ -53,6 +57,16 @@ const isCell = (cell: TypeChartCell | undefined, attacker: TypeId, defender: Typ
 const isCrossing = (attacker: TypeId, defender: TypeId) =>
   isCell(highlights.value.crossing, attacker, defender)
 const isHovered = (attacker: TypeId, defender: TypeId) => isCell(hovered.value, attacker, defender)
+// A lit blank cell takes the tint, a lit coloured one the frame. The crossing cell's own band
+// replaces the frame, since both are inset shadows.
+const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
+  !typeChartCellLit(highlights.value, { attacker, defender })
+    ? ''
+    : value === 1
+      ? LIT
+      : isCrossing(attacker, defender)
+        ? ''
+        : LIT_FRAME
 </script>
 
 <template>
@@ -106,7 +120,7 @@ const isHovered = (attacker: TypeId, defender: TypeId) => isCell(hovered.value, 
               class="border-border/60 size-8 min-w-8 border-b border-l text-center tabular-nums"
               :class="[
                 CELL_CLASSES[cell.value],
-                cell.value === 1 && (columnLit(cell.id) || rowLit(row.id)) ? LIT : '',
+                cellLight(row.id, cell.id, cell.value),
                 isCrossing(row.id, cell.id) ? CROSSING : isHovered(row.id, cell.id) ? HOVERED : '',
               ]"
               :data-picked="isCrossing(row.id, cell.id) ? 'crossing' : undefined"

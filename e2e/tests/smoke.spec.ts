@@ -611,6 +611,11 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
     chart.getByTitle('Electric on Ground: 0×').locator('[aria-hidden="true"]'),
   ).toHaveText('0')
 
+  // The picks last for the browser tab's session, so a reload keeps them.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Water / Ground', level: 2 })).toBeVisible()
+  await expect(chart.locator('[data-picked="row"]').getByRole('img')).toHaveAccessibleName('Ground')
+
   await page.getByRole('button', { name: 'Clear' }).click()
   await expect(matchups).toHaveCount(0)
   await page.context().setOffline(false)
