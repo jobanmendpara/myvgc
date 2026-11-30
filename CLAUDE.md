@@ -27,7 +27,6 @@
 - `apps/web`: Nuxt (`ssr: false`), shadcn-vue components in `app/components/ui`, TanStack Query for server state.
 - `packages/core`: domain logic. `@myvgc/core` loads Showdown's data (about 900 KB gzipped), so the web app imports only `@myvgc/core/schema` and gets display names from the API.
 - `e2e`: the Playwright smoke test, run against the built image in Compose.
-- `factory`: the Factory (DEV-269), which turns a signed-off spec's tickets into merged PRs. Its vocabulary is in `docs/wiki/factory.md`, never in `CONTEXT.md`.
 
 ## Commands
 
@@ -38,5 +37,4 @@
 - `pnpm up:local`: build the image from this checkout and start it with Postgres (`compose.yaml` plus `compose.build.yaml`). Plain `compose.yaml` pulls the published GHCR image.
 - `pnpm accuracy`: the image reader against the real model on the fixtures in `apps/api/test/reading-fixtures` (costs money, needs `ANTHROPIC_API_KEY`; `--repeat n` runs each case n times). Never in CI. `pnpm --filter @myvgc/e2e reading-fixtures <folder> <team>` remakes a Team's fixtures from screenshots.
 - `pnpm smoke`: the Playwright smoke test against a running app (default `http://localhost:3000`).
-- `pnpm factory <spec> [--dry-run] [--only DEV-M]`: checks the Factory's set-up (`~/.config/myvgc-factory/app.pem` and `config.env` with `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID` and `LINEAR_API_KEY`; `.sandcastle/.env` with `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`) and that the spec carries `signed-off`, then reads its frontier: the open, unblocked `ready-for-agent` sub-issues, in Linear's order. `--dry-run` prints them with each one's steps and models. `--only DEV-M` works that one ticket in a Docker sandbox to a merged PR, as the `myvgc-factory` App, or names why it isn't takeable. When the push gate fails it runs up to two fix rounds, resuming the Implementer's session on Sonnet 5.5 high, then Opus 5.5 high; `--implementer`, `--fix-round-1`, `--fix-round-2` and `--reviewer` take a model such as `opus-5-5` for one Run. A ticket it still can't finish is parked: Todo with `needs-human`, its branch on a draft PR, and a Linear comment saying why; answer there and swap `needs-human` for `ready-for-agent` to send it back. It needs the image, built with your user's IDs (`docker build -t sandcastle:myvgc --build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g) .sandcastle`); built without them, the first sandbox fails with "UID mismatch". Working the whole frontier isn't built yet (DEV-285). Never point it at DEV-269 itself: changes to the Factory are built interactively (DEV-269, Out of Scope).
 - Releases: pushing a tag such as `v0.1.0` runs the smoke test, then publishes `ghcr.io/jobanmendpara/myvgc:0.1.0` and `:latest`.

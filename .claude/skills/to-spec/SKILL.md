@@ -22,7 +22,7 @@ Check with the user that these seams match their expectations.
 
 ## Acceptance criteria
 
-Each criterion is one Given/When/Then statement under its user story, with a stable ID in bold: `**AC-n.m**` is story n, criterion m. The Factory reads them by that bold ID, and tickets cite them by it.
+Each criterion is one Given/When/Then statement under its user story, with a stable ID in bold: `**AC-n.m**` is story n, criterion m. Tickets, tests and reviews cite them by that bold ID.
 
 - **Tested** is the default: behaviour a test can check, at the highest seam the Testing Decisions name.
 - **Seen** is only visible on screen, proven by a `pnpm screenshots` shot judged against the criterion. Write `(Seen)` right after the ID.

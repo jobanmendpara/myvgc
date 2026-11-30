@@ -1,5 +1,7 @@
 # Factory pilot
 
+**Removed on 2026-11-29.** The maintainer stopped the Factory after the pilot's one Run, which showed no major benefit over interactive sessions (the verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326)). It was removed in [DEV-351](https://linear.app/mendpara/issue/DEV-351), and its code is at the tag `factory-final`. This page is now history.
+
 The record of the Factory's pilot: the pilot spec [DEV-314](https://linear.app/mendpara/issue/DEV-314), written for [DEV-307](https://linear.app/mendpara/issue/DEV-307) as step H-7 of the Factory spec [DEV-269](https://linear.app/mendpara/issue/DEV-269). The plan, the measures and the go, iterate or stop thresholds were decided in [DEV-255](https://linear.app/mendpara/issue/DEV-255) ("## Resolution" comment, 2026-11-27) and are cited here, not copied. The spec and its acceptance criteria are in Linear; this page holds the numbers. Factory vocabulary is in [Factory](factory.md).
 
 ## The spec
@@ -30,7 +32,7 @@ A Factory Run and an interactive session never overlap.
 
 | Ticket | Kind | Side | Order | Minutes | Elapsed | Usage (session / weekly) | Fix rounds / CI failures | Judgement calls | Defects | API $ |
 | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| [DEV-115](https://linear.app/mendpara/issue/DEV-115) Count Brought species missing from an Opponent's Team | Core / Statistics | Factory (paired Sonnet/Opus run) | 1st of its pair | | | | | | | |
+| [DEV-115](https://linear.app/mendpara/issue/DEV-115) Count Brought species missing from an Opponent's Team | Core / Statistics | Factory (paired run dropped) | 1st of its pair | not timed | 43 min | 8% / 0% at 22:01 → 45% / 5% at 22:48 UTC: +37 / +5 across every session, the Run's share about 9 / 1 by token cost | 2 / 0 | [DEV-350](https://linear.app/mendpara/issue/DEV-350) | n/a, pilot stopped | 2.72 |
 | [DEV-141](https://linear.app/mendpara/issue/DEV-141) Check Statistics responses against a shared Zod schema | Core / Statistics | Baseline, interactive | 2nd of its pair | | | | | | | n/a |
 | [DEV-105](https://linear.app/mendpara/issue/DEV-105) Default the Teamsheet's Battle Team box to the Replica Team ID | API / Teamsheet | Baseline, interactive | 1st of its pair | | | | | | | n/a |
 | [DEV-156](https://linear.app/mendpara/issue/DEV-156) Put a Replica Team ID read from a Teamsheet PDF in its own field | API / Teamsheet | Factory | 2nd of its pair | | | | | | | |
@@ -68,5 +70,7 @@ From [DEV-253](https://linear.app/mendpara/issue/DEV-253), the things the DEV-17
 ## Verdict
 
 Judged 14 days after the last pilot merge, against DEV-255's go, iterate and stop thresholds. DEV-237 has no baseline: it counts towards the merges and parks, and its minutes and usage aren't compared. Not judged yet.
+
+On 2026-11-29 the maintainer stopped the pilot after DEV-115, before the 14-day verdict: the Run showed no major benefit over interactive sessions, and DEV-156, DEV-237 and the baselines couldn't plausibly show one. The verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326); the teardown is [DEV-351](https://linear.app/mendpara/issue/DEV-351). DEV-156, DEV-237, DEV-141 and DEV-105 went back to the backlog as interactive work.
 
 Related: [Factory](factory.md), [Factory build rollout](factory-build-rollout.md), [shipping flow](shipping-flow.md).

@@ -1,5 +1,7 @@
 # Factory build rollout
 
+**Removed on 2026-11-29.** The maintainer stopped the Factory after the pilot's one Run, which showed no major benefit over interactive sessions (the verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326)). It was removed in [DEV-351](https://linear.app/mendpara/issue/DEV-351), and its code is at the tag `factory-final`. This page is now history.
+
 How the Factory spec ([DEV-269](https://linear.app/mendpara/issue/DEV-269)) was planned and built. The spec, its acceptance criteria and its tickets are in Linear; this page records how the work went. The Factory's own vocabulary is to go in `docs/wiki/factory.md` (DEV-276).
 
 ## Planning (2026-11-26 to 2026-11-27)

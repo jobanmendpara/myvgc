@@ -1,5 +1,7 @@
 # Factory teardown
 
+**Used on 2026-11-29** for [DEV-351](https://linear.app/mendpara/issue/DEV-351), after the maintainer stopped the Factory ([DEV-326](https://linear.app/mendpara/issue/DEV-326)). Kept: the risky-path gate and the `to-spec` and `to-tickets` edits. Dropped: sabotage replays. The steps were checked against `jobanmendpara/myvgc@c7e3856`; nothing added since `1c869f7` needed a step of its own.
+
 How to remove the Factory if it is stopped: before the pilot runs, or by the pilot's verdict ([DEV-326](https://linear.app/mendpara/issue/DEV-326), judged against [DEV-255](https://linear.app/mendpara/issue/DEV-255)). Written on 2026-11-28 at the maintainer's request, before the pilot's first Run, from the repo as of `jobanmendpara/myvgc@6f32c54`, and checked against `jobanmendpara/myvgc@1c869f7` the same day. Check each step against the repo of the day: anything added to the Factory after that commit isn't listed here.
 
 Nothing in MyVGC itself depends on the Factory. The pilot's tickets (DEV-115, DEV-156, DEV-237, DEV-141 and DEV-105) are ordinary MyVGC work: any already merged stay, and any not yet built go back to the backlog (step 6). Expect about an hour in an interactive session for the repo, and about 10 minutes by hand for the rest.
