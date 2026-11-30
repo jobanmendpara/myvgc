@@ -556,6 +556,41 @@ test('find a Pokémon in the Pokédex by name or by type, and follow its forms, 
   await page.context().setOffline(false)
 })
 
+test("pick two types on the Pokédex's Types page and see their Type matchups, also with no signal", async ({
+  page,
+}) => {
+  await signUp(page, 'pokedex-types')
+  await goOffline(page)
+  await page.goto('/pokedex')
+  await page.getByRole('link', { name: 'Types', exact: true }).click()
+  await expect(page).toHaveURL(/\/pokedex\/types$/)
+  await expect(page.getByRole('heading', { name: 'Types', level: 1 })).toBeVisible()
+
+  const picker = page.getByRole('group', { name: 'Pick one or two types' })
+  await picker.getByRole('button', { name: 'Water' }).click()
+  await picker.getByRole('button', { name: 'Ground' }).click()
+  const matchups = page.getByTestId('types-matchups')
+  await expect(matchups.locator('[data-multiplier="4"]').getByRole('img')).toHaveAccessibleName(
+    'Grass',
+  )
+  await expect(matchups.locator('[data-multiplier="0"]').getByRole('img')).toHaveAccessibleName(
+    'Electric',
+  )
+  await expect(page.getByRole('heading', { name: 'Ground attacks' })).toBeVisible()
+
+  // The whole chart: Electric on Ground is 0, and the picked types' columns are highlighted.
+  const chart = page.getByRole('table', { name: 'Type chart' })
+  await expect(chart.getByRole('row')).toHaveCount(19)
+  await expect(chart.locator('[data-picked]')).toHaveCount(2)
+  await expect(
+    chart.getByTitle('Electric on Ground: ×0').locator('[aria-hidden="true"]'),
+  ).toHaveText('0')
+
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(matchups).toHaveCount(0)
+  await page.context().setOffline(false)
+})
+
 test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {
   await signUp(page, 'smoke-teamsheet')
   await createTournament(page, 'Teamsheet Regional')

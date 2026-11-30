@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { searchPokedexSpecies, togglePickedType, type TypeId, TYPES } from '@myvgc/core/schema'
 import { focus, LIST_STYLE_LOOKS } from '@/lib/list-style-look'
-import { pokedexSpeciesPath } from '@/lib/paths'
+import { pokedexSpeciesPath, pokedexTypesPath } from '@/lib/paths'
 
 // The Pokédex's list, as ListDetail's `#list`, laid out like ListColumn: a header with the title,
 // the tabs and the tab's search, then its rows, which look like the Compact List style's. It has
 // no List style of its own, so it isn't a ListColumn. On wide screens it is a 24 rem column whose header
-// stays put while the rows scroll. Only the Pokémon tab exists so far: Moves, Items, Abilities and
-// Types join it later (DEV-299, DEV-301). It reads the names list on the device, so it works with
-// no signal.
+// stays put while the rows scroll. Moves, Items and Abilities join the Pokémon tab later (DEV-299).
+// Types is a tab that opens the Types page beside the column, or as its own page on a phone, while
+// the column keeps the Pokémon tab's rows; the Pokémon tab then leads back to the Pokédex. It reads
+// the names list on the device, so it works with no signal.
 defineProps<{ wide: boolean }>()
 
 const names = useChampionsNames()
@@ -28,6 +29,10 @@ function clearFilters() {
   types.value = []
 }
 
+const onTypes = computed(() => route.path.replace(/\/$/, '') === pokedexTypesPath)
+const tabClass = (current: boolean) =>
+  current ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'
+
 const look = LIST_STYLE_LOOKS.compact
 </script>
 
@@ -35,22 +40,30 @@ const look = LIST_STYLE_LOOKS.compact
   <div :class="wide ? 'flex min-h-0 w-96 flex-1 flex-col' : 'flex flex-col gap-4'">
     <div class="flex flex-col gap-3" :class="wide ? 'shrink-0 border-b p-3' : ''">
       <h1 :class="wide ? 'text-lg font-semibold' : 'text-2xl font-semibold'">Pokédex</h1>
-      <div
-        role="tablist"
-        aria-label="Pokédex"
-        class="bg-muted flex gap-0.5 rounded-lg p-0.5 text-sm"
-      >
-        <button
-          id="pokedex-tab-species"
-          type="button"
-          role="tab"
-          aria-selected="true"
-          aria-controls="pokedex-panel-species"
-          class="bg-background flex-1 rounded-md px-2 py-1 font-medium shadow-sm"
-          :class="focus"
+      <!-- Types opens a page rather than a panel, so it is a link beside the tablist, in the same bar. -->
+      <div class="bg-muted flex gap-0.5 rounded-lg p-0.5 text-sm">
+        <div role="tablist" aria-label="Pokédex" class="flex flex-1 gap-0.5">
+          <button
+            id="pokedex-tab-species"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="pokedex-panel-species"
+            class="flex-1 rounded-md px-2 py-1"
+            :class="[focus, tabClass(!onTypes)]"
+            @click="onTypes && navigateTo('/pokedex')"
+          >
+            Pokémon
+          </button>
+        </div>
+        <NuxtLink
+          :to="pokedexTypesPath"
+          class="flex-1 rounded-md px-2 py-1 text-center"
+          :class="[focus, tabClass(onTypes)]"
+          :aria-current="onTypes ? 'page' : undefined"
         >
-          Pokémon
-        </button>
+          Types
+        </NuxtLink>
       </div>
       <div
         id="pokedex-panel-species"

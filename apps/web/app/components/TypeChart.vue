@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
+
+/**
+ * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
+ * the side, defending types across the top. Both headers stay put while it scrolls inside its box,
+ * sideways on a phone. Cells show 2, ½ or 0, with ×1 blank. The picked types' columns are
+ * highlighted, and hovering a cell highlights its row and column. The rules come from core, so it
+ * works with no signal.
+ */
+const props = defineProps<{
+  /** The types picked on the Types page, whose columns are highlighted. */
+  picked: readonly TypeId[]
+}>()
+
+const hovered = ref<{ attacker: TypeId; defender: TypeId }>()
+
+const CELL_TEXT: Record<Effectiveness, string> = { 2: '2', 1: '', 0.5: '½', 0: '0' }
+const CELL_CLASSES: Record<Effectiveness, string> = {
+  2: 'bg-emerald-600 font-semibold text-white',
+  1: '',
+  0.5: 'bg-red-500 font-semibold text-white',
+  0: 'bg-black font-semibold text-white dark:ring-1 dark:ring-white/25 dark:ring-inset',
+}
+
+// Opaque, so the cells don't show through the sticky headers as they scroll under them.
+const LIT = 'bg-[color-mix(in_oklab,var(--primary)_15%,var(--background))]'
+
+const rows = computed(() =>
+  TYPES.map((attacker) => ({
+    ...attacker,
+    cells: TYPES.map((defender) => ({
+      ...defender,
+      value: effectiveness(attacker.id, defender.id),
+    })),
+  })),
+)
+
+const columnLit = (defender: TypeId) =>
+  props.picked.includes(defender) || hovered.value?.defender === defender
+const rowLit = (attacker: TypeId) => hovered.value?.attacker === attacker
+</script>
+
+<template>
+  <section aria-labelledby="type-chart-heading" class="flex min-w-0 flex-col gap-2">
+    <h2 id="type-chart-heading" class="font-semibold">Type chart</h2>
+    <p id="type-chart-note" class="text-muted-foreground text-sm">
+      Attacking type down the side, defending type across the top.
+    </p>
+    <div
+      class="max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border"
+      data-testid="type-chart"
+    >
+      <table
+        class="border-separate border-spacing-0 text-xs"
+        aria-labelledby="type-chart-heading"
+        aria-describedby="type-chart-note"
+        @mouseleave="hovered = undefined"
+      >
+        <thead>
+          <tr>
+            <td
+              class="bg-background text-muted-foreground sticky top-0 left-0 z-20 border-r border-b p-1 text-center text-[0.625rem] leading-tight whitespace-nowrap"
+            >
+              <span aria-hidden="true">Atk ↓<br />Def →</span>
+            </td>
+            <th
+              v-for="defender in TYPES"
+              :key="defender.id"
+              scope="col"
+              class="sticky top-0 z-10 border-b p-1 transition-colors"
+              :class="columnLit(defender.id) ? LIT : 'bg-background'"
+              :data-picked="picked.includes(defender.id) || undefined"
+            >
+              <TypeIcon :type="defender.id" :size="22" class="mx-auto" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.id">
+            <th
+              scope="row"
+              class="sticky left-0 z-10 border-r p-1 transition-colors"
+              :class="rowLit(row.id) ? LIT : 'bg-background'"
+            >
+              <TypeIcon :type="row.id" :size="22" />
+            </th>
+            <td
+              v-for="cell in row.cells"
+              :key="cell.id"
+              class="border-border/60 size-8 min-w-8 border-b border-l text-center tabular-nums"
+              :class="[
+                CELL_CLASSES[cell.value],
+                cell.value === 1 && (columnLit(cell.id) || rowLit(row.id)) ? LIT : '',
+                hovered?.attacker === row.id && hovered?.defender === cell.id
+                  ? 'outline-primary outline-2 -outline-offset-2'
+                  : '',
+              ]"
+              :title="`${row.name} on ${cell.name}: ×${cell.value === 0.5 ? '½' : cell.value}`"
+              @mouseenter="hovered = { attacker: row.id, defender: cell.id }"
+            >
+              <span aria-hidden="true">{{ CELL_TEXT[cell.value] }}</span>
+              <span class="sr-only">×{{ cell.value === 0.5 ? '½' : cell.value }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</template>

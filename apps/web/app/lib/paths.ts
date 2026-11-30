@@ -25,3 +25,6 @@ export const opponentPath = (opponentId: string) => `/opponents/${opponentId}`
 
 /** The path to a species' or form's Pokédex entry, such as "/pokedex/species/incineroar". */
 export const pokedexSpeciesPath = (species: string) => `/pokedex/species/${species}`
+
+/** The path to the Pokédex's Types page, with the type chart and the two-type picker. */
+export const pokedexTypesPath = '/pokedex/types'
