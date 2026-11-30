@@ -1,18 +1,30 @@
-# On a version tag such as v0.1.0: run the smoke test, then build the image for amd64 and
+# On a version tag such as v0.1.0, pushed or called: run the smoke test, then build the image for amd64 and
 # arm64 and publish it to GHCR as ghcr.io/jobanmendpara/myvgc:0.1.0 and :latest (ADR 15).
 # Each platform builds on its own native runner and is pushed by digest; the publish job then
 # combines the two into one multi-arch image under the version tags.
+#
+# Auto-release (auto-release.yml) also calls it with the tag it has just pushed, since a tag pushed
+# with GITHUB_TOKEN starts no workflow (ADR 34). Called, it runs on the caller's commit, which is the
+# one that tag points at, and does the same as on a tag push.
 name: Release
 
 on:
   push:
     tags: ['v*.*.*']
+  workflow_call:
+    inputs:
+      tag:
+        description: The version tag to release, such as v0.3.1, already pushed on this commit.
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # The tag being released: the called one, or else the pushed one. Called, github.ref is main.
+  VERSION_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   smoke:
@@ -51,6 +63,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          # Only for the image's version label; the publish job sets the tags.
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.VERSION_TAG }}
           labels: |
             org.opencontainers.image.title=MyVGC
             org.opencontainers.image.description=Track your Pokémon VGC tournaments, Teams and opponents in Pokémon Champions.
@@ -109,7 +124,7 @@ jobs:
           images: ${{ env.IMAGE }}
           # v0.1.0 becomes 0.1.0, plus latest. Pre-releases (v0.2.0-rc.1) don't move latest.
           tags: |
-            type=semver,pattern={{version}}
+            type=semver,pattern={{version}},value=${{ env.VERSION_TAG }}
           flavor: |
             latest=auto
           annotations: |
