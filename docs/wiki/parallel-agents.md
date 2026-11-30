@@ -25,6 +25,8 @@ On 2026-11-25 the maintainer explained the SSH failures: 1Password, which suppli
 - On 2026-11-11 the DEV-85 agent merged PR #115 second. It rebased onto #114 without conflicts, re-ran CI and merged. Running the two in parallel worked.
 - On 2026-11-11 the DEV-86 agent merged PR #114 with both checks green on the first run. It didn't need to rebase, because it merged first.
 
+- On 2026-11-29 the DEV-141 session (a Rex tab, see [Pokédex round](pokedex-round-2026-11-29.md)) waited for its checks with `until ! pgrep -f "pnpm format:check|pnpm lint|pnpm typecheck"`. The pattern is in the loop's own command line, and other worktrees ran lint at the same time, so the loop could never end. The chief-of-staff interrupted it after about 6 minutes. From 2026-11-29 briefs add: never wait with `pgrep -f`; run a check in the foreground, or in the background and read its output file when notified.
+
 ## Worktree gotchas (DEV-86 agent report, 2026-11-11)
 
 - A fresh worktree has no `node_modules`. Run `pnpm install --frozen-lockfile` first.
