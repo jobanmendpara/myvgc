@@ -2,7 +2,18 @@
 // This entry point loads the Champions data (about 900 KB gzipped); the web app imports
 // `@myvgc/core/schema` instead.
 export * from './schema'
-export { champions, championsNames, displayName, type ChampionsKind } from './champions'
+export {
+  champions,
+  championsNames,
+  displayName,
+  upstreamValue,
+  type ChampionsKind,
+} from './champions'
+export {
+  BALANCE_CORRECTIONS,
+  balanceCorrectionProblems,
+  type BalanceCorrection,
+} from './balance-corrections'
 export { championsPokedex } from './pokedex-data'
 export { checkGames, checkPokemon, type PokemonIssue } from './check-pokemon'
 export { judgeTeam } from './legality'

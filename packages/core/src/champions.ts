@@ -4,6 +4,14 @@
 import { Dex, type ID, type ModData } from '@pkmn/dex'
 import * as championsMod from '@pkmn/mods/champions'
 import * as championsRegMbMod from '@pkmn/mods/championsregmb'
+import {
+  BALANCE_CORRECTIONS,
+  type BalanceCorrection,
+  correctedBaseStats,
+  correctedField,
+  correctedMoveNumbers,
+  moveNumbers,
+} from './balance-corrections'
 import type { ChampionsMod } from './calendar'
 import type { ChampionsNames, Named, NamesTable } from './names-list'
 import { type MovePowerAccuracy, type TypeId, typeName } from './pokemon-type'
@@ -149,10 +157,12 @@ function abilitiesBySpecies(): Record<string, string[]> {
   return abilities
 }
 
-function baseStatsBySpecies(): Record<string, BaseStats> {
+function baseStatsBySpecies(corrections: readonly BalanceCorrection[]): Record<string, BaseStats> {
   const baseStats: Record<string, BaseStats> = {}
   for (const species of allDexes.flatMap((modDex) => modDex.species.all())) {
-    if (inChampions(species)) baseStats[species.id] ??= { ...species.baseStats }
+    if (inChampions(species)) {
+      baseStats[species.id] ??= correctedBaseStats(species.id, species.baseStats, corrections)
+    }
   }
   return baseStats
 }
@@ -187,17 +197,19 @@ function moveTypes(): Record<string, TypeId> {
 
 // Showdown gives a move whose power varies, or that deals fixed damage, a base power of 0, and a
 // move that never misses an accuracy of `true`.
-function powerAndAccuracy(): Record<string, MovePowerAccuracy> {
+function powerAndAccuracy(
+  corrections: readonly BalanceCorrection[],
+): Record<string, MovePowerAccuracy> {
   return Object.fromEntries(
     inChampionsMoves()
       .filter((move) => move.category !== 'Status')
-      .map((move) => [
-        move.id,
-        {
-          power: move.basePower > 0 ? move.basePower : null,
-          accuracy: move.accuracy === true ? null : move.accuracy,
-        },
-      ]),
+      .map((move) => {
+        const { power, accuracy } = correctedMoveNumbers(move, corrections)
+        return [
+          move.id,
+          { power: power > 0 ? power : null, accuracy: accuracy === true ? null : accuracy },
+        ]
+      }),
   )
 }
 
@@ -205,19 +217,39 @@ function powerAndAccuracy(): Record<string, MovePowerAccuracy> {
  * The names list for pickers: every species and form, move, item and ability in any Regulation,
  * keyed by Showdown ID, each species' or form's own abilities, base stats and types, and each
  * move's type, power and accuracy. About 31 KB gzipped, against about 900 KB for the full data.
- * Built once, on first use.
+ * Base stats, power and accuracy carry the Balance corrections. Built once, on first use; tests
+ * pass their own corrections and get a fresh list.
  */
-export function championsNames(): ChampionsNames {
-  names ??= {
+export function championsNames(
+  corrections: readonly BalanceCorrection[] = BALANCE_CORRECTIONS,
+): ChampionsNames {
+  const build = (): ChampionsNames => ({
     species: table((modDex) => modDex.species.all()),
     moves: table((modDex) => modDex.moves.all()),
     items: table((modDex) => modDex.items.all()),
     abilities: table((modDex) => modDex.abilities.all()),
     abilitiesBySpecies: abilitiesBySpecies(),
-    baseStats: baseStatsBySpecies(),
+    baseStats: baseStatsBySpecies(corrections),
     typesBySpecies: typesBySpecies(),
     moveTypes: moveTypes(),
-    powerAndAccuracy: powerAndAccuracy(),
-  }
+    powerAndAccuracy: powerAndAccuracy(corrections),
+  })
+  if (corrections !== BALANCE_CORRECTIONS) return build()
+  names ??= build()
   return names
+}
+
+/**
+ * What @pkmn's data has for a Balance correction's field, in the latest mod, or undefined when
+ * Champions has no such species or move. The expiry test compares it with `from` and `to`.
+ */
+export function upstreamValue(correction: BalanceCorrection): number | true | undefined {
+  if ('species' in correction) {
+    const species = dex.species.get(correction.species)
+    if (species.id !== correction.species || !inChampions(species)) return undefined
+    return correctedField(correction, species.baseStats)
+  }
+  const move = dex.moves.get(correction.move)
+  if (move.id !== correction.move || !inChampions(move)) return undefined
+  return correctedField(correction, moveNumbers(move))
 }
