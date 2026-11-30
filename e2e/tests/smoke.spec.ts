@@ -594,10 +594,15 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   )
   await expect(page.getByRole('heading', { name: 'Ground attacks' })).toBeVisible()
 
-  // The whole chart: Electric on Ground is 0, and the picked types' columns are highlighted.
+  // The whole chart: Electric on Ground is 0. The first pick's column and the second pick's row
+  // are highlighted, so they cross.
   const chart = page.getByRole('table', { name: 'Type chart' })
   await expect(chart.getByRole('row')).toHaveCount(19)
   await expect(chart.locator('[data-picked]')).toHaveCount(2)
+  await expect(chart.locator('[data-picked="column"]').getByRole('img')).toHaveAccessibleName(
+    'Water',
+  )
+  await expect(chart.locator('[data-picked="row"]').getByRole('img')).toHaveAccessibleName('Ground')
   await expect(
     chart.getByTitle('Electric on Ground: 0×').locator('[aria-hidden="true"]'),
   ).toHaveText('0')

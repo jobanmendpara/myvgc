@@ -1,0 +1,23 @@
+import type { TypeId } from '@myvgc/core/schema'
+
+/** A cell of the type chart: the attacking type's row and the defending type's column. */
+export interface TypeChartCell {
+  attacker: TypeId
+  defender: TypeId
+}
+
+/**
+ * The type chart's highlighted columns (defending types) and rows (attacking types). The first
+ * picked type takes its column and the second its row, so the two cross at the second attacking
+ * the first. Hovering a cell adds its row and column.
+ */
+export function typeChartHighlights(
+  picked: readonly TypeId[],
+  hovered?: TypeChartCell,
+): { columns: TypeId[]; rows: TypeId[] } {
+  const [column, row] = picked
+  return {
+    columns: [column, hovered?.defender].filter((type) => type !== undefined),
+    rows: [row, hovered?.attacker].filter((type) => type !== undefined),
+  }
+}
