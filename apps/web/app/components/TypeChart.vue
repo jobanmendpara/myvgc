@@ -7,7 +7,8 @@ import { type TypeChartCell, typeChartHighlights } from '@/lib/type-chart'
  * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
  * the side, defending types across the top. Both headers stay put while it scrolls inside its box,
  * sideways on a phone. Cells show 2, ½ or 0, with 1× blank. The first picked type's column and the
- * second's row are highlighted, so they cross, and hovering a cell highlights its row and column.
+ * second's row are highlighted, and the cell where they cross is outlined. Hovering a cell
+ * highlights its row and column.
  * The rules come from core, so it works with no signal.
  */
 const props = defineProps<{
@@ -28,6 +29,12 @@ const CELL_CLASSES: Record<Effectiveness, string> = {
 // Opaque, so the cells don't show through the sticky headers as they scroll under them.
 const LIT = 'bg-[color-mix(in_oklab,var(--primary)_15%,var(--background))]'
 
+// The picked types' crossing cell: a foreground line with a background-coloured band inside it,
+// so one of the two stands out on green, red, black and blank cells in either theme.
+const CROSSING =
+  'outline-foreground outline-2 -outline-offset-2 shadow-[inset_0_0_0_4px_var(--background)]'
+const HOVERED = 'outline-primary outline-2 -outline-offset-2'
+
 const rows = computed(() =>
   TYPES.map((attacker) => ({
     ...attacker,
@@ -41,6 +48,11 @@ const rows = computed(() =>
 const highlights = computed(() => typeChartHighlights(props.picked, hovered.value))
 const columnLit = (defender: TypeId) => highlights.value.columns.includes(defender)
 const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
+const isCrossing = (attacker: TypeId, defender: TypeId) =>
+  highlights.value.crossing?.attacker === attacker &&
+  highlights.value.crossing?.defender === defender
+const isHovered = (attacker: TypeId, defender: TypeId) =>
+  hovered.value?.attacker === attacker && hovered.value?.defender === defender
 </script>
 
 <template>
@@ -95,10 +107,9 @@ const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
               :class="[
                 CELL_CLASSES[cell.value],
                 cell.value === 1 && (columnLit(cell.id) || rowLit(row.id)) ? LIT : '',
-                hovered?.attacker === row.id && hovered?.defender === cell.id
-                  ? 'outline-primary outline-2 -outline-offset-2'
-                  : '',
+                isCrossing(row.id, cell.id) ? CROSSING : isHovered(row.id, cell.id) ? HOVERED : '',
               ]"
+              :data-picked="isCrossing(row.id, cell.id) ? 'crossing' : undefined"
               :title="`${row.name} on ${cell.name}: ${multiplierLabel(cell.value)}`"
               @mouseenter="hovered = { attacker: row.id, defender: cell.id }"
             >
