@@ -33,29 +33,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Find the release tag on the commit
+      - name: Decide whether :latest moved
         id: release
-        if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          if [[ $EVENT == workflow_dispatch ]]; then
+            echo "Run by hand: redeploying whatever :latest is now."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # A failed call fails the step, rather than passing for "no tag".
           tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags" \
             --jq ".[] | select(.commit.sha == \"$SHA\") | .name")
           tag=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<<"$tags" | head -n 1 || true)
           if [[ -z $tag ]]; then
-            echo "::notice title=Deploy skipped::No release tag points at $SHA, so nothing new was published."
+            echo "::notice title=Deploy skipped::No release tag points at $SHA, so :latest didn't move."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
           else
             echo "Released $tag from $SHA."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
-        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.tag != ''
+        if: steps.release.outputs.deploy == 'true'
 
       - name: Redeploy on Coolify
-        if: github.event_name == 'workflow_dispatch' || steps.release.outputs.tag != ''
+        if: steps.release.outputs.deploy == 'true'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}

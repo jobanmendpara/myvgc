@@ -11,12 +11,14 @@
 #       Then it prints a GitHub Actions notice and asks Coolify nothing.
 #   1   the deploy failed: Coolify refused it, queued nothing (some refusals answer 200, so the
 #       reply must carry a `deployment_uuid`), ended it as `failed`, `cancelled-by-user` or
-#       `skipped`, didn't answer the status poll COOLIFY_POLL_ERRORS times in a row, or didn't
+#       `skipped` (as when someone redeploys in Coolify at the same moment, a false alarm
+#       worth knowing about), a queue-full 429 (also passing), didn't answer the status poll COOLIFY_POLL_ERRORS times in a row, or didn't
 #       reach a final status within COOLIFY_DEPLOY_TIMEOUT seconds.
 #
 # COOLIFY_DEPLOY_TIMEOUT (default 900) covers the image pull, migrations and the health check
 # (ADR 35); COOLIFY_POLL_INTERVAL (default 5) is the wait between polls, and COOLIFY_POLL_ERRORS
 # (default 3) the poll failures in a row it puts up with.
+# No -e: each failing call is checked where it happens, so its reply can be shown.
 set -uo pipefail
 
 if [[ -z ${COOLIFY_URL:-} || -z ${COOLIFY_TOKEN:-} || -z ${COOLIFY_APP_UUID:-} ]]; then
