@@ -2,6 +2,7 @@ import type { ChampionsNames } from '@myvgc/core/schema'
 import { QueryClient, QueryObserver } from '@tanstack/vue-query'
 import { FetchError } from 'ofetch'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { NAMES_STORAGE_KEY } from '../app/lib/device-names'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -40,7 +41,7 @@ async function openApp(fetchNames: () => Promise<ChampionsNames>) {
 /** Writes a copy to the device as an older release of the app saved it. */
 function saveCopy(dataVersion: string | undefined, saved: ChampionsNames) {
   localStorage.setItem(
-    'myvgc-names-v4',
+    NAMES_STORAGE_KEY,
     JSON.stringify({ savedAt: Date.now(), dataVersion, names: saved }),
   )
 }

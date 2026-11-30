@@ -7,7 +7,7 @@ import { readStored, removeStored, writeStored } from './storage'
 // release); with no signal, the copy is used whatever its age or data version.
 
 // Bump when the shape of the names list changes, so old copies on devices are ignored.
-const STORAGE_KEY = 'myvgc-names-v4'
+export const NAMES_STORAGE_KEY = 'myvgc-names-v4'
 const OLD_STORAGE_KEYS = ['myvgc-names-v1', 'myvgc-names-v2', 'myvgc-names-v3']
 const DAY = 24 * 60 * 60 * 1000
 
@@ -21,7 +21,7 @@ interface StoredNames {
 function readStoredNames(): StoredNames | undefined {
   OLD_STORAGE_KEYS.forEach(removeStored)
   try {
-    const parsed = JSON.parse(readStored(STORAGE_KEY) ?? 'null') as StoredNames | null
+    const parsed = JSON.parse(readStored(NAMES_STORAGE_KEY) ?? 'null') as StoredNames | null
     const complete =
       typeof parsed?.savedAt === 'number' &&
       typeof parsed.names?.abilitiesBySpecies === 'object' &&
@@ -46,7 +46,7 @@ function cached(): StoredNames | undefined {
 
 /** Drops the copy kept on this device, so local data stays disposable (ADR 17). */
 export function forgetChampionsNames() {
-  removeStored(STORAGE_KEY)
+  removeStored(NAMES_STORAGE_KEY)
   OLD_STORAGE_KEYS.forEach(removeStored)
   storedNames = undefined
 }
@@ -62,7 +62,7 @@ export function namesQuery(fetchNames: () => Promise<ChampionsNames>) {
     queryFn: async () => {
       const names = await fetchNames()
       const saved: StoredNames = { savedAt: Date.now(), dataVersion: DATA_VERSION, names }
-      writeStored(STORAGE_KEY, JSON.stringify(saved))
+      writeStored(NAMES_STORAGE_KEY, JSON.stringify(saved))
       return names
     },
     initialData: () => cached()?.names,
