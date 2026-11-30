@@ -57,11 +57,15 @@ function add() {
 // entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1280 px the
 // entry has a column of its own; below that it folds into the top of the editor.
 const wide = useWideLayout()
-const wider = useMediaQuery('(min-width: 1280px)')
+const roomForEntryColumn = useMediaQuery('(min-width: 1280px)')
 const docked = computed(() => wide.value && editing.value !== null)
-const focus = useDetailFocus()
-watchEffect(() => (focus.value = docked.value))
-onUnmounted(() => (focus.value = false))
+const wholeWidth = useWholeWidth()
+watchEffect(() => (wholeWidth.value = docked.value))
+onUnmounted(() => (wholeWidth.value = false))
+const editingSpecies = computed(() =>
+  editing.value === null ? null : (draft.pokemon[editing.value]?.species ?? null),
+)
+/** Classes for the editor and entry columns: bordered, in view, each scrolling on its own. */
 const COLUMN = 'sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-lg border p-4'
 
 function reorder(from: number, to: number) {
@@ -153,7 +157,9 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
       docked
         ? [
             'grid items-start gap-5',
-            wider ? 'grid-cols-[minmax(0,1fr)_26rem_20rem]' : 'grid-cols-[minmax(0,1fr)_26rem]',
+            roomForEntryColumn
+              ? 'grid-cols-[minmax(0,1fr)_26rem_20rem]'
+              : 'grid-cols-[minmax(0,1fr)_26rem]',
           ]
         : ''
     "
@@ -256,18 +262,22 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         v-model:open="editorOpen"
         v-model:build="draft.pokemon[editing]!"
         :layout="docked ? 'column' : 'sheet'"
-        :class="COLUMN"
+        :class="docked ? COLUMN : undefined"
         :index="editing"
         :errors="errors"
         :problems="problemsOf(editing)"
       >
-        <details v-if="docked && !wider" class="rounded-lg border p-3" data-testid="folded-entry">
+        <details
+          v-if="docked && !roomForEntryColumn"
+          class="rounded-lg border p-3"
+          data-testid="folded-entry"
+        >
           <summary class="cursor-pointer text-sm font-medium">Pokédex entry</summary>
-          <BuildSpeciesEntry :species="draft.pokemon[editing]!.species" class="pt-3" />
+          <BuildSpeciesEntry :species="editingSpecies" class="pt-3" />
         </details>
       </BuildEditor>
-      <aside v-if="docked && wider" :class="COLUMN" aria-label="Pokédex entry">
-        <BuildSpeciesEntry :species="draft.pokemon[editing]!.species" />
+      <aside v-if="docked && roomForEntryColumn" :class="COLUMN" aria-label="Pokédex entry">
+        <BuildSpeciesEntry :species="editingSpecies" />
       </aside>
     </template>
 

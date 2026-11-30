@@ -73,11 +73,11 @@ async function save(body: TeamBody) {
   }
 }
 // With a Pokémon build open in columns, the page takes the whole width.
-const focus = useDetailFocus()
+const wholeWidth = useWholeWidth()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full flex-col gap-6" :class="focus ? 'max-w-none' : 'max-w-3xl'">
+  <div class="mx-auto flex w-full flex-col gap-6" :class="wholeWidth ? 'max-w-none' : 'max-w-3xl'">
     <h1 class="text-2xl font-semibold">{{ rejected ? 'Fix Team' : 'Edit Team' }}</h1>
     <p v-if="teamQuery.isPending.value && !team" class="text-muted-foreground">Loading…</p>
     <template v-else-if="team">

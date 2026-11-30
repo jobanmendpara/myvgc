@@ -57,12 +57,28 @@ const speciesName = computed(() =>
     : '',
 )
 
-// The column stays open from slot to slot, so each build starts at the top.
+// The column stays open from slot to slot, so each build starts at the top, with the keyboard
+// in the editor as the sheet would have it. Moving the slot keeps the build, so it stays put.
 const column = useTemplateRef('column')
 watch(
-  () => props.index,
-  () => column.value?.scrollTo({ top: 0 }),
+  [() => build.value.key, column],
+  () => {
+    column.value?.scrollTo({ top: 0 })
+    column.value?.focus({ preventScroll: true })
+  },
+  { flush: 'post' },
 )
+
+// The column sits inside the Team's form, so Enter in one of its fields would save the Team, and
+// Escape closes it as it closes the sheet. A picker that used the key has already claimed it.
+function columnKeys(event: KeyboardEvent) {
+  if (event.defaultPrevented) return
+  if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    open.value = false
+  }
+}
 
 const [DefineBody, Body] = createReusableTemplate()
 
@@ -281,9 +297,11 @@ function setStat(stat: StatId, value: string | number) {
     v-if="layout === 'column'"
     ref="column"
     v-bind="$attrs"
+    tabindex="-1"
     aria-labelledby="build-editor-title"
-    class="flex flex-col gap-5"
+    class="flex flex-col gap-5 outline-none"
     data-testid="build-editor"
+    @keydown="columnKeys"
   >
     <Body />
   </section>

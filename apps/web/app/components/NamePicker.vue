@@ -71,7 +71,9 @@ function onKeydown(event: KeyboardEvent) {
       event.preventDefault()
       pick(active.value)
     }
-  } else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape' && open.value) {
+    // Closing the list uses the key, so the build editor's column stays open.
+    event.preventDefault()
     open.value = false
   }
 }
