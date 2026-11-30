@@ -614,6 +614,9 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   // The picks last for the browser tab's session, so a reload keeps them.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Water / Ground', level: 2 })).toBeVisible()
+  await expect(chart.locator('[data-picked="column"]').getByRole('img')).toHaveAccessibleName(
+    'Water',
+  )
   await expect(chart.locator('[data-picked="row"]').getByRole('img')).toHaveAccessibleName('Ground')
 
   await page.getByRole('button', { name: 'Clear' }).click()

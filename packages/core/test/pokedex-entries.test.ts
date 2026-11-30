@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   moveTargetLabel,
-  readPickedTypes,
+  pickedTypesFrom,
   searchPokedexItems,
   searchPokedexMoves,
   searchPokedexSpecies,
@@ -79,28 +79,25 @@ describe('togglePickedType', () => {
   })
 })
 
-describe('readPickedTypes', () => {
+describe('pickedTypesFrom', () => {
   it('reads back the picked types it was saved as, in order', () => {
-    expect(readPickedTypes(JSON.stringify(['water', 'ground']))).toEqual(['water', 'ground'])
-    expect(readPickedTypes(JSON.stringify(['fire']))).toEqual(['fire'])
-    expect(readPickedTypes(JSON.stringify([]))).toEqual([])
+    expect(pickedTypesFrom(['water', 'ground'])).toEqual(['water', 'ground'])
+    expect(pickedTypesFrom(['fire'])).toEqual(['fire'])
+    expect(pickedTypesFrom([])).toEqual([])
   })
 
-  it('picks nothing when nothing was saved or the saved value is not JSON', () => {
-    expect(readPickedTypes(null)).toEqual([])
-    expect(readPickedTypes('water')).toEqual([])
-    expect(readPickedTypes('{"water":true}')).toEqual([])
+  it('picks nothing when nothing was saved or the saved value is not a list', () => {
+    expect(pickedTypesFrom(undefined)).toEqual([])
+    expect(pickedTypesFrom('water')).toEqual([])
+    expect(pickedTypesFrom({ water: true })).toEqual([])
   })
 
   it('leaves out anything that is not one of the 18 types, and repeats', () => {
-    expect(readPickedTypes(JSON.stringify(['water', 'stellar', 3, 'water', 'ground']))).toEqual([
-      'water',
-      'ground',
-    ])
+    expect(pickedTypesFrom(['water', 'stellar', 3, 'water', 'ground'])).toEqual(['water', 'ground'])
   })
 
   it('keeps at most two, like togglePickedType', () => {
-    expect(readPickedTypes(JSON.stringify(['fire', 'dark', 'water']))).toEqual(['fire', 'dark'])
+    expect(pickedTypesFrom(['fire', 'dark', 'water'])).toEqual(['fire', 'dark'])
   })
 })
 

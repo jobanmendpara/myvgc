@@ -6,6 +6,18 @@ export interface TypeChartCell {
   defender: TypeId
 }
 
+/** The type chart's lit columns (defending types) and rows (attacking types). */
+export interface TypeChartHighlights {
+  /** The first picked type, whose column is lit. */
+  pickedColumn?: TypeId
+  /** The second picked type, whose row is lit. */
+  pickedRow?: TypeId
+  /** The cell where the picked column and row cross, once two types are picked. */
+  crossing?: TypeChartCell
+  columns: TypeId[]
+  rows: TypeId[]
+}
+
 /**
  * The type chart's highlighted columns (defending types) and rows (attacking types). The first
  * picked type takes its column and the second its row, so the two cross at the second attacking
@@ -14,13 +26,7 @@ export interface TypeChartCell {
 export function typeChartHighlights(
   picked: readonly TypeId[],
   hovered?: TypeChartCell,
-): {
-  pickedColumn?: TypeId
-  pickedRow?: TypeId
-  crossing?: TypeChartCell
-  columns: TypeId[]
-  rows: TypeId[]
-} {
+): TypeChartHighlights {
   const [pickedColumn, pickedRow] = picked
   return {
     pickedColumn,
@@ -39,7 +45,7 @@ export function typeChartHighlights(
  * coloured 2, ½ and 0 cells light up with the blank ones.
  */
 export function typeChartCellLit(
-  highlights: Pick<ReturnType<typeof typeChartHighlights>, 'columns' | 'rows'>,
+  highlights: Pick<TypeChartHighlights, 'columns' | 'rows'>,
   cell: TypeChartCell,
 ): boolean {
   return highlights.columns.includes(cell.defender) || highlights.rows.includes(cell.attacker)

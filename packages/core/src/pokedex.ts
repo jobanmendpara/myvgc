@@ -121,16 +121,10 @@ export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeI
 }
 
 /**
- * Picked types read back from where the web app saved them as JSON: the first two of the 18 types
- * in the saved list, without repeats. Anything else, or nothing saved, picks nothing.
+ * Picked types from a value saved earlier: the first two of the 18 types in the saved list,
+ * without repeats. Anything that isn't a list picks nothing.
  */
-export function readPickedTypes(saved: string | null): TypeId[] {
-  let value: unknown
-  try {
-    value = JSON.parse(saved ?? '[]')
-  } catch {
-    return []
-  }
+export function pickedTypesFrom(value: unknown): TypeId[] {
   if (!Array.isArray(value)) return []
   const isType = (type: unknown): type is TypeId =>
     typeof type === 'string' && typeName(type) !== undefined
