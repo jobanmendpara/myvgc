@@ -1,4 +1,4 @@
-# When Release or Auto-release fails, open a Bug in Linear, or comment on the one already open
+# When Release, Auto-release or Deploy fails, open a Bug in Linear, or comment on the one already open
 # (DEV-379, as the research in DEV-368 suggests). Auto-release calls release.yml, and that run
 # belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:` and the
 # dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under .github/ so
@@ -15,14 +15,14 @@ name: Report a failed release
 
 on:
   workflow_run:
-    workflows: [Release, Auto-release]
+    workflows: [Release, Auto-release, Deploy]
     types: [completed]
   workflow_dispatch:
     inputs:
       workflow:
         description: The workflow to report a test failure for
         type: choice
-        options: [Release, Auto-release]
+        options: [Release, Auto-release, Deploy]
         required: true
 
 permissions:
