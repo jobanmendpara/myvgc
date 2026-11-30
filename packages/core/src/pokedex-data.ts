@@ -2,6 +2,7 @@
 // names list has one, and everything in the Champions data is in the latest mod, so this reads
 // that mod alone. Champions' own corrections are applied here, before anything is sent.
 import { championsNames, learnsetOf, modDexes } from './champions'
+import { secondaryChances, trueToNumbers } from './move-numbers'
 import {
   type Described,
   type Pokedex,
@@ -29,7 +30,9 @@ const SHEER_FORCE = [
 /**
  * Texts Showdown leaves stale for Champions: the mod changes how these work in code only, so the
  * Scarlet/Violet text is inherited (DEV-262). Each one is checked by a test; when the pin is
- * bumped, compare the mod's overrides again.
+ * bumped, compare the mod's overrides again. A move whose stated chance or accuracy the data no
+ * longer matches, and `trueToNumbers` can't rewrite, fails `move-numbers.test.ts` and needs an
+ * entry here.
  */
 const MOVE_CORRECTIONS: Record<string, (move: Described) => Correction> = {
   // Champions aims it at the user or an adjacent ally.
@@ -85,6 +88,19 @@ function described(
 
 const speciesId = (name: string) => dex.species.get(name).id
 
+/**
+ * A move's text, with the numbers it states rewritten from the data first (so the text follows a
+ * Balance patch whose numbers land before its text), then Champions' own corrections.
+ */
+export function moveText(id: string, move: ReturnType<typeof dex.moves.get>): Described {
+  const chances = secondaryChances(move)
+  const fresh = (text: string) => trueToNumbers(text, chances, move.accuracy)
+  return described(
+    { shortDesc: fresh(move.shortDesc), desc: fresh(move.desc) },
+    MOVE_CORRECTIONS[id],
+  )
+}
+
 function moveEntry(id: string): PokedexMove {
   const move = dex.moves.get(id)
   return {
@@ -94,7 +110,7 @@ function moveEntry(id: string): PokedexMove {
     priority: move.priority,
     target: move.target,
     contact: !!move.flags.contact,
-    ...described(move, MOVE_CORRECTIONS[id]),
+    ...moveText(id, move),
   }
 }
 

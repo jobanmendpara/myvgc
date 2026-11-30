@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { modDexes } from '../src/champions'
 import { SEASONS, ageDivisionIn, currentRegulation, regulationOn, seasonOf } from '../src/schema'
 
 describe('regulationOn', () => {
@@ -67,5 +69,23 @@ describe('ageDivisionIn', () => {
     expect(ageDivisionIn('2014-12-31', season2026)).toBe('Junior')
     expect(ageDivisionIn('2010-12-31', season2026)).toBe('Senior')
     expect(ageDivisionIn('2009-12-31', season2026)).toBe('Masters')
+  })
+})
+
+describe('ChampionsMod', () => {
+  it('lists every Champions mod @pkmn/mods ships', () => {
+    const packageJson = new URL('../node_modules/@pkmn/mods/package.json', import.meta.url)
+    const { exports } = JSON.parse(readFileSync(packageJson, 'utf8')) as {
+      exports: Record<string, unknown>
+    }
+    const unknown = Object.keys(exports)
+      .map((path) => path.replace(/^\.\//, ''))
+      .filter((mod) => mod.startsWith('champions') && !(mod in modDexes))
+    expect(
+      unknown,
+      '@pkmn/mods ships a Champions mod that ChampionsMod (packages/core/src/calendar.ts) ' +
+        'doesn’t list, so a new Regulation has probably arrived. Follow ' +
+        'docs/wiki/adding-a-regulation.md.',
+    ).toEqual([])
   })
 })
