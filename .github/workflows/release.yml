@@ -1,4 +1,4 @@
-# On a version tag such as v0.1.0: run the smoke test, then build the image for amd64 and
+# On a version tag such as v0.1.0, pushed or called: run the smoke test, then build the image for amd64 and
 # arm64 and publish it to GHCR as ghcr.io/jobanmendpara/myvgc:0.1.0 and :latest (ADR 15).
 # Each platform builds on its own native runner and is pushed by digest; the publish job then
 # combines the two into one multi-arch image under the version tags.
@@ -23,6 +23,8 @@ permissions:
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}
+  # The tag being released: the called one, or else the pushed one. Called, github.ref is main.
+  VERSION_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   smoke:
@@ -61,6 +63,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
+          # Only for the image's version label; the publish job sets the tags.
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.VERSION_TAG }}
           labels: |
             org.opencontainers.image.title=MyVGC
             org.opencontainers.image.description=Track your Pokémon VGC tournaments, Teams and opponents in Pokémon Champions.
@@ -118,9 +123,8 @@ jobs:
         with:
           images: ${{ env.IMAGE }}
           # v0.1.0 becomes 0.1.0, plus latest. Pre-releases (v0.2.0-rc.1) don't move latest.
-          # The version comes from the called tag, or else the pushed one.
           tags: |
-            type=semver,pattern={{version}},value=${{ inputs.tag || github.ref_name }}
+            type=semver,pattern={{version}},value=${{ env.VERSION_TAG }}
           flavor: |
             latest=auto
           annotations: |

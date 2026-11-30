@@ -4,7 +4,8 @@
 # release.yml (ADR 34). Any other push does nothing; other releases stay manual.
 #
 # A tag pushed with GITHUB_TOKEN starts no workflow, so release.yml doesn't run on the tag itself
-# and is called here instead.
+# and is called here instead. Its jobs run inside this workflow's run, as `release / …`: there is no
+# separate "Release" run for an automatic release.
 name: Auto-release
 
 on:
@@ -14,27 +15,19 @@ on:
 permissions:
   contents: read
 
-# Two merges in quick succession would otherwise both pick the same next tag. A run waits for the
-# one in progress, so the second sees the first's tag. GitHub keeps only the newest waiting run: if
-# three runs queue up, the middle one is cancelled.
-concurrency:
-  group: auto-release
-  cancel-in-progress: false
-
 jobs:
-  tag:
+  decide:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
+      release: ${{ steps.decide.outputs.release }}
     steps:
       - uses: actions/checkout@v7
         with:
-          # The whole history and every tag, to read the pushed range and the highest tag.
+          # The whole history, to read the commit before the push.
           fetch-depth: 0
 
+      # Fails rather than releasing when it can't read either commit.
       - name: Decide whether this push is a data bump or a Balance-corrections change
         id: decide
         env:
@@ -49,23 +42,55 @@ jobs:
               jq -c '[.dependencies["@pkmn/dex"], .dependencies["@pkmn/mods"]]'
           }
 
+          before=$(pkmn_versions "$BEFORE")
+          after=$(pkmn_versions "$AFTER")
           release=false
-          if [[ "$(pkmn_versions "$BEFORE")" != "$(pkmn_versions "$AFTER")" ]]; then
-            echo "Data bump: @pkmn went from $(pkmn_versions "$BEFORE") to $(pkmn_versions "$AFTER")."
+          if [[ "$before" != "$after" ]]; then
+            echo "Data bump: @pkmn went from $before to $after."
             release=true
           fi
-          if ! git diff --quiet "$BEFORE" "$AFTER" -- packages/core/src/balance-corrections.ts; then
+
+          # git diff --quiet exits 1 when the file changed, and above 1 on an error.
+          status=0
+          git diff --quiet "$BEFORE" "$AFTER" -- packages/core/src/balance-corrections.ts || status=$?
+          if ((status == 1)); then
             echo "Balance-corrections change: packages/core/src/balance-corrections.ts changed."
             release=true
+          elif ((status != 0)); then
+            exit "$status"
           fi
+
           if ! $release; then
             echo "Neither a data bump nor a Balance-corrections change, so no release."
           fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
 
+  # The tag and release jobs share a group that only releasing pushes join, so an ordinary push
+  # never waits for or cancels one. A job waits for the one tagging or releasing before it, so two
+  # merges can't pick the same tag. GitHub keeps only the newest waiting job in a group: a cancelled
+  # one is always followed by a later releasing run, whose commit on main includes the cancelled
+  # one's. When that cancels a release job, its tag stays without an image, and :latest still ends
+  # on the newer commit.
+  tag:
+    needs: decide
+    if: needs.decide.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: auto-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every tag, to find the highest.
+          fetch-depth: 0
+
       - name: Tag the next patch version
         id: tag
-        if: steps.decide.outputs.release == 'true'
         env:
           AFTER: ${{ github.sha }}
         run: |
@@ -99,7 +124,9 @@ jobs:
 
   release:
     needs: tag
-    if: needs.tag.outputs.tag != ''
+    concurrency:
+      group: auto-release
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
