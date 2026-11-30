@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/vue-query'
 import { authClient } from '@/lib/auth-client'
 import { forgetDevice } from '@/lib/device-cache'
+import { forgetChampionsNames } from '@/lib/device-names'
 
 /**
  * Logs out and goes to /login, removing what the app keeps on this device: the last known User,

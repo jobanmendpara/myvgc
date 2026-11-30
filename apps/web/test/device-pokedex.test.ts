@@ -85,6 +85,36 @@ describe('The Pokédex on the device', () => {
     await expect(loadPokedex(noSignal)).rejects.toThrow('fetch failed')
   })
 
+  it('is fetched again at once when it was saved under another data version', async () => {
+    await deviceStore('pokedex').set(POKEDEX_VERSION, {
+      savedAt: Date.now(),
+      dataVersion: 'an older release',
+      pokedex: today,
+    })
+    const fetchPokedex = vi.fn(async () => tomorrow)
+
+    expect(await loadPokedex(fetchPokedex)).toEqual(tomorrow)
+    expect(fetchPokedex).toHaveBeenCalledOnce()
+    await reload()
+    expect(await loadPokedex(noSignal)).toEqual(tomorrow)
+  })
+
+  it('is fetched again at once when it was saved before data versions', async () => {
+    await deviceStore('pokedex').set(POKEDEX_VERSION, { savedAt: Date.now(), pokedex: today })
+
+    expect(await loadPokedex(async () => tomorrow)).toEqual(tomorrow)
+  })
+
+  it('stays in use under another data version when the server can’t be reached', async () => {
+    await deviceStore('pokedex').set(POKEDEX_VERSION, {
+      savedAt: Date.now(),
+      dataVersion: 'an older release',
+      pokedex: today,
+    })
+
+    expect(await loadPokedex(noSignal)).toEqual(today)
+  })
+
   it('ignores a copy saved in an older shape', async () => {
     await deviceStore('pokedex').set('0', { savedAt: Date.now(), pokedex: { moves: {} } })
     await expect(loadPokedex(noSignal)).rejects.toThrow('fetch failed')
