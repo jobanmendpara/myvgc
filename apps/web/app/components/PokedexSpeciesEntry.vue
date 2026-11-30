@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  MATCHUP_MULTIPLIERS,
-  type MatchupMultiplier,
-  STAT_IDS,
-  STAT_NAMES,
-  type TypeId,
-  typeMatchups,
-  weightPower,
-} from '@myvgc/core/schema'
+import { STAT_IDS, STAT_NAMES, type TypeId, weightPower } from '@myvgc/core/schema'
 import { pokedexSpeciesPath } from '@/lib/paths'
 
 /**
@@ -35,25 +27,6 @@ const stats = computed(() => names.data.value?.baseStats[props.species])
 const baseStatTotal = computed(() =>
   stats.value ? STAT_IDS.reduce((sum, stat) => sum + stats.value![stat], 0) : 0,
 )
-
-// Written as the glossary writes Type matchups.
-const MULTIPLIER_LABELS: Record<Exclude<MatchupMultiplier, 1>, string> = {
-  4: '4×',
-  2: '2×',
-  0.5: '½×',
-  0.25: '¼×',
-  0: '0×',
-}
-const matchups = computed(() => {
-  const [first, second] = types.value
-  if (!first) return []
-  const found = typeMatchups(second ? [first, second] : [first])
-  return MATCHUP_MULTIPLIERS.filter(
-    (multiplier): multiplier is Exclude<MatchupMultiplier, 1> => multiplier !== 1,
-  )
-    .map((multiplier) => ({ multiplier, types: found[multiplier] }))
-    .filter((group) => group.types.length > 0)
-})
 
 /**
  * Its abilities, hidden one last and marked, each with its short description. Until the Pokédex's
@@ -189,27 +162,11 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
       </dl>
     </section>
 
-    <section v-if="matchups.length" class="flex flex-col gap-2">
+    <section v-if="types.length" class="flex flex-col gap-2">
       <component :is="sectionHeading" :class="sectionClass">
         Type matchups <span class="font-normal normal-case">(damage taken)</span>
       </component>
-      <dl class="flex flex-col gap-1.5" data-testid="pokedex-type-matchups">
-        <div v-for="group in matchups" :key="group.multiplier" class="flex items-start gap-3">
-          <dt
-            class="w-8 shrink-0 pt-0.5 text-sm font-semibold tabular-nums"
-            :class="
-              group.multiplier > 1
-                ? 'text-red-600 dark:text-red-400'
-                : 'text-emerald-600 dark:text-emerald-400'
-            "
-          >
-            {{ MULTIPLIER_LABELS[group.multiplier] }}
-          </dt>
-          <dd class="flex flex-wrap gap-1">
-            <TypeIcon v-for="type in group.types" :key="type" :type="type" :labelled="!compact" />
-          </dd>
-        </div>
-      </dl>
+      <TypeMatchupsList :types="types" :labelled="!compact" data-testid="pokedex-type-matchups" />
     </section>
 
     <section v-if="details" class="flex flex-col gap-1">

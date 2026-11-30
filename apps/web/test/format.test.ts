@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   countedListing,
   formatDates,
+  multiplierLabel,
   ordinal,
   percent,
   roundLabel,
@@ -123,5 +124,18 @@ describe('The Rounds and Games behind a Statistics row', () => {
 
   it('skips a Round it has no details for', () => {
     expect(countedListing([{ round: 'gone' }], {})).toEqual([])
+  })
+})
+
+describe('multiplierLabel', () => {
+  it('writes damage multipliers as the glossary writes Type matchups', () => {
+    expect([4, 2, 1, 0.5, 0.25, 0].map(multiplierLabel)).toEqual([
+      '4×',
+      '2×',
+      '1×',
+      '½×',
+      '¼×',
+      '0×',
+    ])
   })
 })
