@@ -34,18 +34,39 @@ const draft = reactive(props.read ? readTeamToDraft(props.read) : teamToDraft(pr
 const savedBody = props.read ? '' : JSON.stringify(draftToBody(draft))
 const flagged = computed(() => draft.pokemon.some((build) => build.readFlags.length > 0))
 
-const editing = ref<number | null>(null)
+// The build open in the editor, followed by its key so it stays open when slots move.
+const editingKey = ref<number | null>(null)
+const editing = computed(() => {
+  const index = draft.pokemon.findIndex((build) => build.key === editingKey.value)
+  return index === -1 ? null : index
+})
+const edit = (index: number) => (editingKey.value = draft.pokemon[index]?.key ?? null)
 const editorOpen = computed({
   get: () => editing.value !== null,
   set: (open) => {
-    if (!open) editing.value = null
+    if (!open) editingKey.value = null
   },
 })
 
 function add() {
   draft.pokemon.push(blankBuild())
-  editing.value = draft.pokemon.length - 1
+  edit(draft.pokemon.length - 1)
 }
+
+// On a wide screen the build opens in columns beside the Team form, with the species' Pokédex
+// entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1280 px the
+// entry has a column of its own; below that it folds into the top of the editor.
+const wide = useWideLayout()
+const roomForEntryColumn = useMediaQuery('(min-width: 1280px)')
+const docked = computed(() => wide.value && editing.value !== null)
+const wholeWidth = useWholeWidth()
+watchEffect(() => (wholeWidth.value = docked.value))
+onUnmounted(() => (wholeWidth.value = false))
+const editingSpecies = computed(() =>
+  editing.value === null ? null : (draft.pokemon[editing.value]?.species ?? null),
+)
+/** Classes for the editor and entry columns: bordered, in view, each scrolling on its own. */
+const COLUMN = 'sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-lg border p-4'
 
 function reorder(from: number, to: number) {
   if (to < 0 || to >= draft.pokemon.length || from === to) return
@@ -117,112 +138,148 @@ function submit() {
   if (body.success) save.mutate(body.data)
 }
 
-// Leaving with unsaved edits asks first. On a phone the editor is a step inside this page, so
-// the back button closes it rather than leaving.
+// Leaving with unsaved edits asks first. In the sheet the editor is a step inside this page, so
+// the back button closes it rather than leaving; the columns are part of the page, so leaving
+// goes straight to that question.
 const dirty = computed(() => !saved.value && JSON.stringify(draftToBody(draft)) !== savedBody)
 
 onBeforeRouteLeave(() => {
-  if (editing.value === null) return true
-  editing.value = null
+  if (editing.value === null || docked.value) return true
+  editingKey.value = null
   return false
 })
 const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
 </script>
 
 <template>
-  <form class="flex flex-col gap-5" novalidate @submit.prevent="submit">
-    <TeamFieldsSection v-model:fields="draft" :errors="errors">
-      <section class="flex flex-col gap-2" aria-labelledby="slots-title">
-        <h2 id="slots-title" class="text-sm leading-none font-medium">Pokémon</h2>
-        <Alert v-if="flagged || draft.readFlags.length" data-testid="read-flags-note">
-          <AlertDescription>
-            <ul v-if="draft.readFlags.length" class="list-disc pl-5" data-testid="team-read-flags">
-              <li v-for="flag in draft.readFlags" :key="flag">{{ flag }}</li>
-            </ul>
-            <p v-if="flagged">
-              MyVGC wasn't sure of everything on the file. Check the Pokémon marked below before
-              saving.
-            </p>
-          </AlertDescription>
-        </Alert>
-        <ol class="flex flex-col gap-2" data-testid="build-slots">
-          <BuildSlot
-            v-for="(build, index) in draft.pokemon"
-            :key="build.key"
-            :build="build"
-            :index="index"
-            :count="draft.pokemon.length"
-            :error="slotError(index)"
-            :problems="problemsOf(index)"
-            :flags="build.readFlags"
-            :draggable="finePointer"
-            @dragstart="startDrag($event, index)"
-            @dragend="dragging = null"
-            @dragover.prevent
-            @drop.prevent="drop(index)"
-            @edit="editing = index"
-            @remove="draft.pokemon.splice(index, 1)"
-            @reorder="(to: number) => reorder(index, to)"
-          />
-          <li
-            v-for="empty in MAX_TEAM_SIZE - draft.pokemon.length"
-            :key="`empty-${empty}`"
-            data-testid="empty-slot"
-          >
-            <button
-              type="button"
-              class="text-muted-foreground hover:bg-muted focus-visible:ring-ring/50 min-h-14 w-full rounded-lg border border-dashed px-4 text-left text-sm outline-none focus-visible:ring-3"
-              @click="add"
+  <form
+    :class="
+      docked
+        ? [
+            'grid items-start gap-5',
+            roomForEntryColumn
+              ? 'grid-cols-[minmax(0,1fr)_26rem_20rem]'
+              : 'grid-cols-[minmax(0,1fr)_26rem]',
+          ]
+        : ''
+    "
+    novalidate
+    @submit.prevent="submit"
+  >
+    <div class="flex min-w-0 flex-col gap-5">
+      <TeamFieldsSection v-model:fields="draft" :errors="errors">
+        <section class="flex flex-col gap-2" aria-labelledby="slots-title">
+          <h2 id="slots-title" class="text-sm leading-none font-medium">Pokémon</h2>
+          <Alert v-if="flagged || draft.readFlags.length" data-testid="read-flags-note">
+            <AlertDescription>
+              <ul
+                v-if="draft.readFlags.length"
+                class="list-disc pl-5"
+                data-testid="team-read-flags"
+              >
+                <li v-for="flag in draft.readFlags" :key="flag">{{ flag }}</li>
+              </ul>
+              <p v-if="flagged">
+                MyVGC wasn't sure of everything on the file. Check the Pokémon marked below before
+                saving.
+              </p>
+            </AlertDescription>
+          </Alert>
+          <ol class="flex flex-col gap-2" data-testid="build-slots">
+            <BuildSlot
+              v-for="(build, index) in draft.pokemon"
+              :key="build.key"
+              :build="build"
+              :index="index"
+              :count="draft.pokemon.length"
+              :error="slotError(index)"
+              :problems="problemsOf(index)"
+              :flags="build.readFlags"
+              :active="docked && editing === index"
+              :draggable="finePointer"
+              @dragstart="startDrag($event, index)"
+              @dragend="dragging = null"
+              @dragover.prevent
+              @drop.prevent="drop(index)"
+              @edit="edit(index)"
+              @remove="draft.pokemon.splice(index, 1)"
+              @reorder="(to: number) => reorder(index, to)"
+            />
+            <li
+              v-for="empty in MAX_TEAM_SIZE - draft.pokemon.length"
+              :key="`empty-${empty}`"
+              data-testid="empty-slot"
             >
-              Add a Pokémon
-            </button>
-          </li>
-        </ol>
-        <p v-if="errors.pokemon" class="text-destructive text-sm">{{ errors.pokemon }}</p>
-        <LegalityWarnings
-          v-if="legality && teamProblems(legality).length"
-          :problems="teamProblems(legality)"
-          data-testid="team-problems"
-        />
-      </section>
-    </TeamFieldsSection>
+              <button
+                type="button"
+                class="text-muted-foreground hover:bg-muted focus-visible:ring-ring/50 min-h-14 w-full rounded-lg border border-dashed px-4 text-left text-sm outline-none focus-visible:ring-3"
+                @click="add"
+              >
+                Add a Pokémon
+              </button>
+            </li>
+          </ol>
+          <p v-if="errors.pokemon" class="text-destructive text-sm">{{ errors.pokemon }}</p>
+          <LegalityWarnings
+            v-if="legality && teamProblems(legality).length"
+            :problems="teamProblems(legality)"
+            data-testid="team-problems"
+          />
+        </section>
+      </TeamFieldsSection>
 
-    <Alert v-if="blocked" variant="destructive" role="alert">
-      <AlertDescription>Fix the problems marked above. Nothing was saved.</AlertDescription>
-    </Alert>
-    <Alert v-else-if="failure" variant="destructive" role="alert">
-      <AlertDescription>{{ failure }}</AlertDescription>
-    </Alert>
+      <Alert v-if="blocked" variant="destructive" role="alert">
+        <AlertDescription>Fix the problems marked above. Nothing was saved.</AlertDescription>
+      </Alert>
+      <Alert v-else-if="failure" variant="destructive" role="alert">
+        <AlertDescription>{{ failure }}</AlertDescription>
+      </Alert>
 
-    <p class="text-sm empty:hidden sm:text-right" role="status" data-testid="legality-note">
-      <template v-if="legality?.status === 'illegal'"
-        >This Team isn't legal in {{ legality.regulation }}.</template
-      >
-      <template v-else-if="legality?.status === 'unchecked'"
-        >MyVGC has no rules for {{ legality.regulation }}, so this Team isn't checked.</template
-      >
-      <template v-else-if="checkedOnSync"
-        >No signal. This Team will be checked when it syncs.</template
-      >
-    </p>
+      <p class="text-sm empty:hidden sm:text-right" role="status" data-testid="legality-note">
+        <template v-if="legality?.status === 'illegal'"
+          >This Team isn't legal in {{ legality.regulation }}.</template
+        >
+        <template v-else-if="legality?.status === 'unchecked'"
+          >MyVGC has no rules for {{ legality.regulation }}, so this Team isn't checked.</template
+        >
+        <template v-else-if="checkedOnSync"
+          >No signal. This Team will be checked when it syncs.</template
+        >
+      </p>
 
-    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-      <Button as-child variant="outline" size="lg"
-        ><NuxtLink :to="props.cancelTo">Cancel</NuxtLink></Button
-      >
-      <Button type="submit" size="lg" :disabled="save.isPending.value">
-        {{ save.isPending.value ? 'Saving…' : 'Save Team' }}
-      </Button>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button as-child variant="outline" size="lg"
+          ><NuxtLink :to="props.cancelTo">Cancel</NuxtLink></Button
+        >
+        <Button type="submit" size="lg" :disabled="save.isPending.value">
+          {{ save.isPending.value ? 'Saving…' : 'Save Team' }}
+        </Button>
+      </div>
     </div>
 
-    <BuildEditor
-      v-if="editing !== null && draft.pokemon[editing]"
-      v-model:open="editorOpen"
-      v-model:build="draft.pokemon[editing]!"
-      :index="editing"
-      :errors="errors"
-      :problems="problemsOf(editing)"
-    />
+    <template v-if="editing !== null">
+      <BuildEditor
+        v-model:open="editorOpen"
+        v-model:build="draft.pokemon[editing]!"
+        :layout="docked ? 'column' : 'sheet'"
+        :class="docked ? COLUMN : undefined"
+        :index="editing"
+        :errors="errors"
+        :problems="problemsOf(editing)"
+      >
+        <details
+          v-if="docked && !roomForEntryColumn"
+          class="rounded-lg border p-3"
+          data-testid="folded-entry"
+        >
+          <summary class="cursor-pointer text-sm font-medium">Pokédex entry</summary>
+          <BuildSpeciesEntry :species="editingSpecies" class="pt-3" />
+        </details>
+      </BuildEditor>
+      <aside v-if="docked && roomForEntryColumn" :class="COLUMN" aria-label="Pokédex entry">
+        <BuildSpeciesEntry :species="editingSpecies" />
+      </aside>
+    </template>
 
     <DiscardDialog />
   </form>

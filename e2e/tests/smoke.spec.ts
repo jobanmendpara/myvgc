@@ -215,7 +215,22 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   }
 
   await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+  // On wide screens the build opens in columns beside the Team form, with the species' Pokédex
+  // entry, and the Teams list steps aside (DEV-302).
+  const entry = page.getByRole('complementary', { name: 'Pokédex entry' })
+  if (wide) {
+    await expect(page.getByRole('complementary', { name: 'Teams' })).toBeHidden()
+    await expect(page.getByTestId('build-slot')).toHaveAttribute('aria-current', 'true')
+    await expect(entry).toContainText('Pick a species')
+  }
   await pick('Species', 'Incineroar')
+  if (wide) {
+    await expect(entry).toContainText('Intimidate')
+    await expect(entry.getByRole('link', { name: 'Open the full entry ↗' })).toHaveAttribute(
+      'href',
+      '/pokedex/species/incineroar',
+    )
+  }
   await page.getByRole('combobox', { name: 'Ability' }).click()
   await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['Blaze', 'Intimidate'])
   // Only a convenience: an ability that isn't the species' own can still be found and saved,
@@ -247,6 +262,7 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await expect(page.getByTestId('build-move-2-field')).toContainText(moveWarning)
   await expect(page.getByTestId('build-move-1-field')).not.toContainText(moveWarning)
   await page.getByRole('button', { name: 'Done' }).click()
+  if (wide) await expect(page.getByRole('complementary', { name: 'Teams' })).toBeVisible()
   await expect(page.getByTestId('build-warning')).toHaveText([warning, moveWarning])
   await expect(page.getByTestId('legality-note')).toHaveText("This Team isn't legal in M-C.")
   await page.getByRole('button', { name: 'Save Team' }).click()
