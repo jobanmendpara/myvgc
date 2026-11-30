@@ -72,7 +72,7 @@ const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
               scope="col"
               class="sticky top-0 z-10 border-b p-1 transition-colors"
               :class="columnLit(defender.id) ? LIT : 'bg-background'"
-              :data-picked="picked[0] === defender.id ? 'column' : undefined"
+              :data-picked="highlights.pickedColumn === defender.id ? 'column' : undefined"
             >
               <TypeIcon :type="defender.id" :size="22" class="mx-auto" />
             </th>
@@ -84,7 +84,7 @@ const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
               scope="row"
               class="sticky left-0 z-10 border-r p-1 transition-colors"
               :class="rowLit(row.id) ? LIT : 'bg-background'"
-              :data-picked="picked[1] === row.id ? 'row' : undefined"
+              :data-picked="highlights.pickedRow === row.id ? 'row' : undefined"
             >
               <TypeIcon :type="row.id" :size="22" />
             </th>

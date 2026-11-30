@@ -14,10 +14,12 @@ export interface TypeChartCell {
 export function typeChartHighlights(
   picked: readonly TypeId[],
   hovered?: TypeChartCell,
-): { columns: TypeId[]; rows: TypeId[] } {
-  const [column, row] = picked
+): { pickedColumn?: TypeId; pickedRow?: TypeId; columns: TypeId[]; rows: TypeId[] } {
+  const [pickedColumn, pickedRow] = picked
   return {
-    columns: [column, hovered?.defender].filter((type) => type !== undefined),
-    rows: [row, hovered?.attacker].filter((type) => type !== undefined),
+    pickedColumn,
+    pickedRow,
+    columns: [pickedColumn, hovered?.defender].filter((type) => type !== undefined),
+    rows: [pickedRow, hovered?.attacker].filter((type) => type !== undefined),
   }
 }
