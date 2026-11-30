@@ -84,3 +84,8 @@ export function ordinal(n: number): string {
 
 /** A rate as a whole percentage, such as "67%", or a dash when there is none. */
 export const percent = (rate: number | null) => (rate === null ? '—' : `${Math.round(rate * 100)}%`)
+
+const FRACTIONS: Record<number, string> = { 0.5: '½', 0.25: '¼' }
+
+/** A damage multiplier as the glossary writes Type matchups, such as "4×", "½×" or "0×". */
+export const multiplierLabel = (multiplier: number) => `${FRACTIONS[multiplier] ?? multiplier}×`

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { togglePickedType, type TypeId, typeAttacks, typeName, TYPES } from '@myvgc/core/schema'
+import { multiplierLabel } from '@/lib/format'
 import { focus } from '@/lib/list-style-look'
 
 // The Pokédex's Types page, in the Chart layout (DEV-301): a picker for up to two types, their Type
@@ -10,17 +11,12 @@ useHead({ title: 'Types · Pokédex · MyVGC' })
 // The picks last for the session, like the Pokémon tab's type filter.
 const picked = useState<TypeId[]>('pokedex-types-picked', () => [])
 
-const pair = computed(() => {
-  const [first, second] = picked.value
-  if (!first) return undefined
-  return second ? ([first, second] as const) : ([first] as const)
-})
-const pairName = computed(() => picked.value.map(typeName).join(' / '))
+const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 
 const ATTACK_GROUPS = [
-  { value: 2, label: 'Super effective (2×)' },
-  { value: 0.5, label: 'Not very effective (½×)' },
-  { value: 0, label: 'No effect (0×)' },
+  { value: 2, label: 'Super effective' },
+  { value: 0.5, label: 'Not very effective' },
+  { value: 0, label: 'No effect' },
 ] as const
 const attacks = computed(() =>
   picked.value.map((type) => ({
@@ -79,7 +75,7 @@ const attacks = computed(() =>
     </div>
 
     <section
-      v-if="pair"
+      v-if="picked.length"
       aria-labelledby="types-picked-heading"
       class="flex flex-col gap-5 rounded-lg border p-4"
       data-testid="types-results"
@@ -88,7 +84,7 @@ const attacks = computed(() =>
         <span class="flex gap-0.5" aria-hidden="true">
           <TypeIcon v-for="type in picked" :key="type" :type="type" />
         </span>
-        {{ pairName }}
+        {{ pickedName }}
       </h2>
       <section aria-labelledby="types-matchups-heading" class="flex flex-col gap-2">
         <h3
@@ -97,7 +93,7 @@ const attacks = computed(() =>
         >
           Type matchups <span class="font-normal normal-case">(damage taken)</span>
         </h3>
-        <TypeMatchupsList :types="pair" data-testid="types-matchups" />
+        <TypeMatchupsList :types="picked" data-testid="types-matchups" />
       </section>
       <section
         v-for="{ type, groups } in attacks"
@@ -118,7 +114,9 @@ const attacks = computed(() =>
             :key="group.value"
             class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3"
           >
-            <dt class="text-muted-foreground w-44 shrink-0 text-xs sm:pt-1">{{ group.label }}</dt>
+            <dt class="text-muted-foreground w-44 shrink-0 text-xs sm:pt-1">
+              {{ group.label }} ({{ multiplierLabel(group.value) }})
+            </dt>
             <dd class="flex flex-wrap gap-1">
               <TypeIcon v-for="hit in group.types" :key="hit" :type="hit" />
             </dd>

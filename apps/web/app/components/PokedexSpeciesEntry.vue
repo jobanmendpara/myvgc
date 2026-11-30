@@ -28,13 +28,6 @@ const baseStatTotal = computed(() =>
   stats.value ? STAT_IDS.reduce((sum, stat) => sum + stats.value![stat], 0) : 0,
 )
 
-// Its one or two types, for its Type matchups; none until the names list arrives.
-const matchupTypes = computed(() => {
-  const [first, second] = types.value
-  if (!first) return undefined
-  return second ? ([first, second] as const) : ([first] as const)
-})
-
 /**
  * Its abilities, hidden one last and marked, each with its short description. Until the Pokédex's
  * details arrive, the names list's abilities show without either.
@@ -169,15 +162,11 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
       </dl>
     </section>
 
-    <section v-if="matchupTypes" class="flex flex-col gap-2">
+    <section v-if="types.length" class="flex flex-col gap-2">
       <component :is="sectionHeading" :class="sectionClass">
         Type matchups <span class="font-normal normal-case">(damage taken)</span>
       </component>
-      <TypeMatchupsList
-        :types="matchupTypes"
-        :labelled="!compact"
-        data-testid="pokedex-type-matchups"
-      />
+      <TypeMatchupsList :types="types" :labelled="!compact" data-testid="pokedex-type-matchups" />
     </section>
 
     <section v-if="details" class="flex flex-col gap-1">

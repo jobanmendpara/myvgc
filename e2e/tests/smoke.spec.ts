@@ -583,7 +583,7 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   await expect(chart.getByRole('row')).toHaveCount(19)
   await expect(chart.locator('[data-picked]')).toHaveCount(2)
   await expect(
-    chart.getByTitle('Electric on Ground: ×0').locator('[aria-hidden="true"]'),
+    chart.getByTitle('Electric on Ground: 0×').locator('[aria-hidden="true"]'),
   ).toHaveText('0')
 
   await page.getByRole('button', { name: 'Clear' }).click()

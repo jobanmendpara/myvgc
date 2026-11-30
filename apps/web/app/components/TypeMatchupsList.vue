@@ -1,35 +1,23 @@
 <script setup lang="ts">
-import {
-  MATCHUP_MULTIPLIERS,
-  type MatchupMultiplier,
-  type TypeId,
-  typeMatchups,
-} from '@myvgc/core/schema'
+import { MATCHUP_MULTIPLIERS, type TypeId, typeMatchups } from '@myvgc/core/schema'
+import { multiplierLabel } from '@/lib/format'
 
 /**
  * One or two types' Type matchups (damage taken), grouped 4× / 2× / ½× / ¼× / 0×, as a species'
- * Pokédex entry and the Types page show them. ×1 isn't listed.
+ * Pokédex entry and the Types page show them. 1× isn't listed, and with no types nothing shows.
  */
 const props = defineProps<{
-  types: readonly [TypeId] | readonly [TypeId, TypeId]
+  /** One or two types; only the first two count. */
+  types: readonly TypeId[]
   /** Type icons with their names, as pills. */
   labelled?: boolean
 }>()
 
-// Written as the glossary writes Type matchups.
-const MULTIPLIER_LABELS: Record<Exclude<MatchupMultiplier, 1>, string> = {
-  4: '4×',
-  2: '2×',
-  0.5: '½×',
-  0.25: '¼×',
-  0: '0×',
-}
-
 const groups = computed(() => {
-  const found = typeMatchups(props.types)
-  return MATCHUP_MULTIPLIERS.filter(
-    (multiplier): multiplier is Exclude<MatchupMultiplier, 1> => multiplier !== 1,
-  )
+  const [first, second] = props.types
+  if (!first) return []
+  const found = typeMatchups(second ? [first, second] : [first])
+  return MATCHUP_MULTIPLIERS.filter((multiplier) => multiplier !== 1)
     .map((multiplier) => ({ multiplier, types: found[multiplier] }))
     .filter((group) => group.types.length > 0)
 })
@@ -51,7 +39,7 @@ const groups = computed(() => {
             : 'text-emerald-600 dark:text-emerald-400'
         "
       >
-        {{ MULTIPLIER_LABELS[group.multiplier] }}
+        {{ multiplierLabel(group.multiplier) }}
       </dt>
       <dd class="flex flex-wrap gap-1">
         <TypeIcon v-for="type in group.types" :key="type" :type="type" :labelled="labelled" />

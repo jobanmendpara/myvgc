@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
+import { multiplierLabel } from '@/lib/format'
 
 /**
  * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
  * the side, defending types across the top. Both headers stay put while it scrolls inside its box,
- * sideways on a phone. Cells show 2, ½ or 0, with ×1 blank. The picked types' columns are
+ * sideways on a phone. Cells show 2, ½ or 0, with 1× blank. The picked types' columns are
  * highlighted, and hovering a cell highlights its row and column. The rules come from core, so it
  * works with no signal.
  */
@@ -96,11 +97,11 @@ const rowLit = (attacker: TypeId) => hovered.value?.attacker === attacker
                   ? 'outline-primary outline-2 -outline-offset-2'
                   : '',
               ]"
-              :title="`${row.name} on ${cell.name}: ×${cell.value === 0.5 ? '½' : cell.value}`"
+              :title="`${row.name} on ${cell.name}: ${multiplierLabel(cell.value)}`"
               @mouseenter="hovered = { attacker: row.id, defender: cell.id }"
             >
               <span aria-hidden="true">{{ CELL_TEXT[cell.value] }}</span>
-              <span class="sr-only">×{{ cell.value === 0.5 ? '½' : cell.value }}</span>
+              <span class="sr-only">{{ multiplierLabel(cell.value) }}</span>
             </td>
           </tr>
         </tbody>
