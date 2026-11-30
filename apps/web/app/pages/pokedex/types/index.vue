@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { togglePickedType, type TypeId, typeAttacks, typeName, TYPES } from '@myvgc/core/schema'
+import { togglePickedType, typeAttacks, typeName, TYPES } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
 import { focus } from '@/lib/list-style-look'
 
@@ -8,8 +8,9 @@ import { focus } from '@/lib/list-style-look'
 // works with no signal.
 useHead({ title: 'Types · Pokédex · MyVGC' })
 
-// The picks last for the session, like the Pokémon tab's type filter.
-const picked = useState<TypeId[]>('pokedex-types-picked', () => [])
+// The picks last for the browser tab's session, a reload included, like the Pokémon tab's type
+// filter.
+const picked = usePickedTypes('pokedex-types-picked')
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 

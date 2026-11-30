@@ -3,7 +3,7 @@
 // use it through `@myvgc/core/schema`; the data itself is built from Showdown's Champions data in
 // `pokedex-data.ts`, with Champions' corrections applied.
 import { type ChampionsNames, type Named, searchNames } from './names-list'
-import type { TypeId } from './pokemon-type'
+import { type TypeId, typeName } from './pokemon-type'
 
 /** A move's damage category. */
 export const MOVE_CATEGORIES = ['Physical', 'Special', 'Status'] as const
@@ -118,6 +118,17 @@ export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeI
   return picked.includes(type)
     ? picked.filter((other) => other !== type)
     : [...picked.slice(-1), type]
+}
+
+/**
+ * Picked types from a value saved earlier: the first two of the 18 types in the saved list,
+ * without repeats. Anything that isn't a list picks nothing.
+ */
+export function pickedTypesFrom(value: unknown): TypeId[] {
+  if (!Array.isArray(value)) return []
+  const isType = (type: unknown): type is TypeId =>
+    typeof type === 'string' && typeName(type) !== undefined
+  return [...new Set(value.filter(isType))].slice(0, 2)
 }
 
 /**

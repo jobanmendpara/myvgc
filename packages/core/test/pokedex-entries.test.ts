@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   moveTargetLabel,
+  pickedTypesFrom,
   searchPokedexItems,
   searchPokedexMoves,
   searchPokedexSpecies,
@@ -75,6 +76,28 @@ describe('togglePickedType', () => {
 
   it('replaces the first type picked when a third is picked', () => {
     expect(togglePickedType(['fire', 'dark'], 'water')).toEqual(['dark', 'water'])
+  })
+})
+
+describe('pickedTypesFrom', () => {
+  it('reads back the picked types it was saved as, in order', () => {
+    expect(pickedTypesFrom(['water', 'ground'])).toEqual(['water', 'ground'])
+    expect(pickedTypesFrom(['fire'])).toEqual(['fire'])
+    expect(pickedTypesFrom([])).toEqual([])
+  })
+
+  it('picks nothing when nothing was saved or the saved value is not a list', () => {
+    expect(pickedTypesFrom(undefined)).toEqual([])
+    expect(pickedTypesFrom('water')).toEqual([])
+    expect(pickedTypesFrom({ water: true })).toEqual([])
+  })
+
+  it('leaves out anything that is not one of the 18 types, and repeats', () => {
+    expect(pickedTypesFrom(['water', 'stellar', 3, 'water', 'ground'])).toEqual(['water', 'ground'])
+  })
+
+  it('keeps at most two, like togglePickedType', () => {
+    expect(pickedTypesFrom(['fire', 'dark', 'water'])).toEqual(['fire', 'dark'])
   })
 })
 

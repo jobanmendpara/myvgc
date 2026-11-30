@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { typeChartHighlights as fullHighlights } from '../app/lib/type-chart'
+import { typeChartHighlights as fullHighlights, typeChartCellLit } from '../app/lib/type-chart'
 
 // The lit columns and rows, for the tests that don't look at which picks they came from.
 const typeChartHighlights = (...args: Parameters<typeof fullHighlights>) => {
@@ -60,5 +60,22 @@ describe("the type chart's highlights", () => {
       columns: ['grass'],
       rows: ['fire'],
     })
+  })
+})
+
+describe("the type chart's lit cells", () => {
+  // Fire hovered on Grass: Fire's row has 2s and ½s, Grass's column has ½s and 2s.
+  const highlights = fullHighlights([], { attacker: 'fire', defender: 'grass' })
+
+  it('lights every cell in a lit row or column, the coloured 2, ½ and 0 cells too', () => {
+    expect(typeChartCellLit(highlights, { attacker: 'fire', defender: 'normal' })).toBe(true) // 1×
+    expect(typeChartCellLit(highlights, { attacker: 'fire', defender: 'bug' })).toBe(true) // 2×
+    expect(typeChartCellLit(highlights, { attacker: 'fire', defender: 'water' })).toBe(true) // ½×
+    expect(typeChartCellLit(highlights, { attacker: 'normal', defender: 'grass' })).toBe(true)
+    expect(typeChartCellLit(highlights, { attacker: 'ground', defender: 'grass' })).toBe(true) // ½×
+  })
+
+  it('leaves the cells outside the lit rows and columns unlit', () => {
+    expect(typeChartCellLit(highlights, { attacker: 'water', defender: 'fire' })).toBe(false)
   })
 })
