@@ -1,7 +1,7 @@
 # 12. Pokémon Champions only
 
 Date: 2026-11-03
-Status: Accepted
+Status: Accepted. Amended by ADR 34: still pinned exactly, but the pin is now bumped by Renovate.
 
 ## Decision
 MyVGC supports only Pokémon Champions. Every Team and Tournament is tagged with a Regulation, defaulting to the current one. Every Showdown paste is read in Champions format, where the `EVs:` line holds Stat Points. Pokémon data comes from Showdown's Champions data through `@pkmn/dex` and `@pkmn/mods` (MIT), pinned to a version.
