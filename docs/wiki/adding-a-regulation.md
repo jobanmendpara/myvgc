@@ -5,7 +5,7 @@ The checklist for the human PR that adds a new Regulation. Written on 2026-11-30
 ## Why this is a human PR
 
 - A new Regulation needs a release (ADR 16, `docs/adr/0016-season-and-regulation-calendar-in-core.md`). Its dates are announced at least 30 days ahead, so on 2026-11-30 the DEV-363 map kept it a human PR and only automated noticing it.
-- The notice: a test fails when `@pkmn/mods` ships a Champions mod (`champions*`) that `ChampionsMod` doesn't list, and its message points at this page. That test arrives with [DEV-374](https://linear.app/mendpara/issue/DEV-374); as of `jobanmendpara/myvgc@2b845aa` it isn't on `main` yet.
+- The notice: a test fails when `@pkmn/mods` ships a Champions mod (`champions*`) that `ChampionsMod` doesn't list, and its message points at this page. That test arrives with [DEV-374](https://linear.app/mendpara/issue/DEV-374); as of `jobanmendpara/myvgc@2b845aa` it isn't on `main` yet. (Superseded 2026-11-30: DEV-374 merged in PR #609 (`jobanmendpara/myvgc@f438333`); the test, "lists every Champions mod @pkmn/mods ships", is in `packages/core/test/calendar.test.ts` (`jobanmendpara/myvgc@508f859`).)
 - When @pkmn ships a new Regulation, the `champions` mod silently moves to it and the previous Regulation gets its own mod (ADR 18, `docs/adr/0018-warn-about-illegal-teams.md`: "Context" and "Consequences"). A data bump that brings a new mod therefore can't merge on its own: the mapping below must change in the same PR, or every Team in the old Regulation would be judged against the new rules.
 
 ## The worked example
