@@ -1,3 +1,4 @@
+import { statisticsViewSchema } from '@myvgc/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type TestApp, createTestApp, get, json, post, put, signUp } from './app'
 
@@ -36,7 +37,52 @@ describe('GET /api/statistics', () => {
     ).id as string
   const logRound = (tournamentId: string, body: object) =>
     post(t.app, `/api/tournaments/${tournamentId}/rounds`, body, ash)
-  const statistics = async (query = '') => json(await get(t.app, `/api/statistics${query}`, ash))
+  /** The Statistics a User gets, checked against the shared schema first. */
+  const statistics = async (query = '') => {
+    const body = await json(await get(t.app, `/api/statistics${query}`, ash))
+    expect(statisticsViewSchema.parse(body)).toStrictEqual(body)
+    return body
+  }
+
+  it('answers with a body the shared Statistics schema accepts', async () => {
+    await setUp()
+    const id = await addTournament()
+    const logged = await logRound(id, {
+      bestOf: 3,
+      result: 'win',
+      newOpponentName: 'Wolfe',
+      opponentTeam: [{ species: 'rillaboom' }, { species: 'kingambit' }],
+      games: [
+        {
+          number: 1,
+          result: 'win',
+          brought: ['incineroar', 'sneasler'],
+          leads: ['incineroar', 'sneasler'],
+          opponentBrought: ['rillaboom', 'kingambit'],
+          opponentLeads: ['rillaboom', 'kingambit'],
+        },
+        {
+          number: 2,
+          result: 'win',
+          brought: ['incineroar'],
+          leads: ['incineroar'],
+          opponentBrought: ['rillaboom'],
+          opponentLeads: ['rillaboom'],
+        },
+      ],
+    })
+    expect(logged.status).toBe(201)
+
+    // `statistics` parses the body with the schema and checks nothing was dropped.
+    const { statistics: stats } = await statistics('?regulation=M-C')
+    for (const table of [
+      stats.speciesFaced,
+      stats.bringRates,
+      stats.user.leads,
+      stats.opponent.leads,
+    ])
+      expect(table.rows).not.toHaveLength(0)
+  })
 
   it('counts species faced from Opponent’s Teams, and Leads and Brought Pokémon from Games', async () => {
     await setUp()

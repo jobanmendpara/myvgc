@@ -223,14 +223,16 @@ export const dashboardFiltersSchema = dashboardFilterFields.refine(seasonOrDates
 export type DashboardFilters = z.output<typeof dashboardFiltersSchema>
 
 /** The filters the dashboard applied, with the Season's dates and the Regulation filled in. */
-export interface AppliedFilters {
-  regulation: (typeof REGULATIONS)[number] | 'all'
-  season: string | null
-  from: CalendarDate | null
-  to: CalendarDate | null
-  eventTier: (typeof EVENT_TIERS)[number][]
-  setting: 'online' | 'in-person' | null
-}
+export const appliedFiltersSchema = z.object({
+  regulation: z.enum([...REGULATIONS, 'all']),
+  season: z.string().nullable(),
+  from: calendarDate.nullable(),
+  to: calendarDate.nullable(),
+  eventTier: z.array(z.enum(EVENT_TIERS)),
+  setting: z.enum(['online', 'in-person']).nullable(),
+})
+
+export type AppliedFilters = z.output<typeof appliedFiltersSchema>
 
 /**
  * Dashboard filters with a Season's dates and the Regulation current on `today` filled in, or

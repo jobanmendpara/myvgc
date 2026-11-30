@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { StatisticsView, TeamView } from '@myvgc/core/schema'
+import type { TeamView } from '@myvgc/core/schema'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { fetchStatistics } from '@/lib/statistics-fetch'
 import { statisticsTables } from '@/lib/statistics-tables'
 
 useHead({ title: 'Statistics · MyVGC' })
@@ -10,7 +11,7 @@ useHead({ title: 'Statistics · MyVGC' })
 const { query, setFilters } = useFilterQuery(['team'])
 const view = useQuery({
   queryKey: computed(() => ['statistics', query.value]),
-  queryFn: () => $fetch<StatisticsView>('/api/statistics', { query: query.value }),
+  queryFn: () => fetchStatistics(query.value),
   placeholderData: keepPreviousData,
 })
 const filters = computed(() => view.data.value?.filters)
