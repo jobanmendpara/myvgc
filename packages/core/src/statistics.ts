@@ -1,10 +1,13 @@
-import { type AppliedFilters, type Rate, rate, tally } from './dashboard'
+import { z } from 'zod'
+import { type Rate, appliedFiltersSchema, rate, tally } from './dashboard'
 import { type OpponentTeamView, opponentTeamOf } from './opponent-team'
 import {
-  type Game,
-  type GameNumber,
+  GAME_NUMBERS,
+  ROUND_PHASES,
+  ROUND_RESULTS,
   type RoundResult,
   type RoundView,
+  TOP_CUT_STAGES,
   type Tally,
   tallyResult,
 } from './round'
@@ -27,57 +30,6 @@ export interface StatisticsTournament {
   opponentTeams: { opponentId: OpponentTeamView['opponentId']; pokemon: { species: string }[] }[]
 }
 
-/**
- * A Round or Game a Statistics row counted: the Round's id, and the Game's number when the
- * table counts Games. The Round is looked up in `Statistics.rounds`.
- */
-export interface Counted {
-  round: string
-  game?: GameNumber
-  /** On a bring-rate row: whether the species was Brought in that Game. */
-  brought?: boolean
-}
-
-/** A Round behind a Statistics row, with its Tournament and its Game results. */
-export type CountedRound = RoundListing & {
-  tournament: { id: string; name: string }
-  games: Pick<Game, 'number' | 'result'>[]
-}
-
-/**
- * A row of a Statistics table: its record, how many Rounds or Games it was counted in, and
- * which ones, in the order the Tournaments were given and then as played.
- */
-export type StatisticsRow<S> = Rate & { species: S; played: number; counted: Counted[] }
-
-/**
- * How many Rounds or Games a table counted, out of how many, and how many were left out for
- * each reason.
- */
-export type Coverage<Reason extends LeftOutReason> = { counted: number; of: number } & Record<
-  Reason,
-  number
->
-
-export interface StatisticsTable<S, Reason extends LeftOutReason> {
-  /** Largest sample first. */
-  rows: StatisticsRow<S>[]
-  coverage: Coverage<Reason>
-}
-
-/**
- * A row of the bring-rate table: a species on an Opponent's Team, the Games played against that
- * Team, and in how many of them the species was Brought.
- */
-export interface BringRateRow {
-  species: string
-  played: number
-  brought: number
-  bringRate: number
-  /** Every Game played against a Team holding the species, saying whether it was Brought. */
-  counted: Counted[]
-}
-
 /** Why a Round or Game was left out of a table, as it reads after "7 have". */
 const LEFT_OUT = {
   noOpponentTeam: 'no Opponent’s Team',
@@ -88,39 +40,146 @@ const LEFT_OUT = {
 } as const
 export type LeftOutReason = keyof typeof LEFT_OUT
 
-type FacedReason = 'noOpponentTeam'
-type LeadPairReason = 'noResult' | 'noLeads' | 'oneLead'
-type LeadReason = 'noResult' | 'noLeads'
-type BroughtReason = 'noResult' | 'noBrought'
-type BringRateReason = 'noResult' | 'noOpponentTeam' | 'noBrought'
+/** The reasons each table can leave a Round or Game out for. */
+const FACED_REASONS = ['noOpponentTeam'] as const
+const LEAD_PAIR_REASONS = ['noResult', 'noLeads', 'oneLead'] as const
+const LEAD_REASONS = ['noResult', 'noLeads'] as const
+const BROUGHT_REASONS = ['noResult', 'noBrought'] as const
+const BRING_RATE_REASONS = ['noResult', 'noOpponentTeam', 'noBrought'] as const
+
+type FacedReason = (typeof FACED_REASONS)[number]
+type LeadPairReason = (typeof LEAD_PAIR_REASONS)[number]
+type LeadReason = (typeof LEAD_REASONS)[number]
+type BroughtReason = (typeof BROUGHT_REASONS)[number]
+type BringRateReason = (typeof BRING_RATE_REASONS)[number]
+
+const count = z.int().nonnegative()
+const share = z.number().min(0).max(1)
+
+/**
+ * A Round or Game a Statistics row counted: the Round's id, and the Game's number when the
+ * table counts Games. The Round is looked up in `Statistics.rounds`.
+ */
+const countedSchema = z.object({
+  round: z.string(),
+  game: z.literal(GAME_NUMBERS).optional(),
+  /** On a bring-rate row: whether the species was Brought in that Game. */
+  brought: z.boolean().optional(),
+})
+export type Counted = z.output<typeof countedSchema>
+
+/** A Round behind a Statistics row, with its Tournament and its Game results. */
+const countedRoundSchema = z.object({
+  id: z.string(),
+  tournament: z.object({ id: z.string(), name: z.string() }),
+  phase: z.enum(ROUND_PHASES),
+  roundNumber: z.int().nullable(),
+  stage: z.enum(TOP_CUT_STAGES).nullable(),
+  result: z.enum(ROUND_RESULTS),
+  gameScore: z.object({ won: count, lost: count }).nullable(),
+  opponent: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  games: z.array(
+    z.object({ number: z.literal(GAME_NUMBERS), result: z.enum(ROUND_RESULTS).nullable() }),
+  ),
+})
+export type CountedRound = z.output<typeof countedRoundSchema>
+
+/**
+ * How many Rounds or Games a table counted, out of how many, and how many were left out for
+ * each reason.
+ */
+function coverageSchema<Reason extends LeftOutReason>(reasons: readonly Reason[]) {
+  const shape = { counted: count, of: count } as Record<'counted' | 'of' | Reason, typeof count>
+  for (const reason of reasons) shape[reason] = count
+  return z.object(shape)
+}
+export type Coverage<Reason extends LeftOutReason> = { counted: number; of: number } & Record<
+  Reason,
+  number
+>
+
+/**
+ * A Statistics table: per species (or Lead pair), its record, how many Rounds or Games it was
+ * counted in, and which ones, in the order the Tournaments were given and then as played.
+ */
+function tableSchema<S extends z.ZodType, Reason extends LeftOutReason>(
+  species: S,
+  reasons: readonly Reason[],
+) {
+  return z.object({
+    /** Largest sample first. */
+    rows: z.array(
+      z.object({
+        species,
+        played: count,
+        wins: count,
+        losses: count,
+        ties: count,
+        winRate: share.nullable(),
+        counted: z.array(countedSchema),
+      }),
+    ),
+    coverage: coverageSchema(reasons),
+  })
+}
+
+/**
+ * A row of the bring-rate table: a species on an Opponent's Team, the Games played against that
+ * Team, and in how many of them the species was Brought.
+ */
+const bringRateRowSchema = z.object({
+  species: z.string(),
+  played: count,
+  brought: count,
+  bringRate: share,
+  /** Every Game played against a Team holding the species, saying whether it was Brought. */
+  counted: z.array(countedSchema),
+})
+export type BringRateRow = z.output<typeof bringRateRowSchema>
 
 /** The tables counted once for each side of the Games: the User's and the Opponent's. */
-export interface SideStatistics {
+const sideStatisticsSchema = z.object({
   /** Per Lead pair, counting Games. Each pair is in alphabetical order. */
-  leadPairs: StatisticsTable<[string, string], LeadPairReason>
+  leadPairs: tableSchema(z.tuple([z.string(), z.string()]), LEAD_PAIR_REASONS),
   /** Per species that was one of the side's Leads, counting Games. */
-  leads: StatisticsTable<string, LeadReason>
+  leads: tableSchema(z.string(), LEAD_REASONS),
   /** Per species the side Brought, counting Games. */
-  brought: StatisticsTable<string, BroughtReason>
-}
+  brought: tableSchema(z.string(), BROUGHT_REASONS),
+})
+export type SideStatistics = z.output<typeof sideStatisticsSchema>
 
-export interface Statistics {
+const statisticsSchema = z.object({
   /** Per species on an Opponent's Team, counting Rounds. */
-  speciesFaced: StatisticsTable<string, FacedReason>
+  speciesFaced: tableSchema(z.string(), FACED_REASONS),
   /** Per species on an Opponent's Team or Brought against it, how often it was Brought, counting Games. */
-  bringRates: { rows: BringRateRow[]; coverage: Coverage<BringRateReason> }
+  bringRates: z.object({
+    rows: z.array(bringRateRowSchema),
+    coverage: coverageSchema(BRING_RATE_REASONS),
+  }),
   /** The User's side of the Games. */
-  user: SideStatistics
+  user: sideStatisticsSchema,
   /** The Opponent's side of the Games, counted the same way. */
-  opponent: SideStatistics
+  opponent: sideStatisticsSchema,
   /** Every Round the tables could count (all but Byes), by id, to list what a row counts. */
-  rounds: Record<string, CountedRound>
-}
+  rounds: z.record(z.string(), countedRoundSchema),
+})
+export type Statistics = z.output<typeof statisticsSchema>
 
-/** What the Statistics endpoint answers: the tables and the filters it applied. */
-export interface StatisticsView {
-  filters: AppliedFilters & { team: string | null }
-  statistics: Statistics
+/**
+ * What the Statistics endpoint answers: the tables and the filters it applied. The API's tests
+ * check its answers against it and the web app parses them with it, so the two can't drift.
+ */
+export const statisticsViewSchema = z.object({
+  filters: appliedFiltersSchema.extend({ team: z.uuid().nullable() }),
+  statistics: statisticsSchema,
+})
+export type StatisticsView = z.output<typeof statisticsViewSchema>
+
+/** A row and a table as they are counted. `statistics()` returns them as `Statistics` says. */
+type StatisticsRow<S> = Rate & { species: S; played: number; counted: Counted[] }
+interface StatisticsTable<S, Reason extends LeftOutReason> {
+  rows: StatisticsRow<S>[]
+  coverage: Coverage<Reason>
 }
 
 const played = (t: Tally) => t.wins + t.losses + t.ties
@@ -214,13 +273,9 @@ class BringRates extends Covered<BringRateReason> {
 
 /** The Lead pair, single Lead and Brought Pokémon tables for one side of a Game. */
 class Side {
-  readonly leadPairs = new Table<[string, string], LeadPairReason>([
-    'noResult',
-    'noLeads',
-    'oneLead',
-  ])
-  readonly leads = new Table<string, LeadReason>(['noResult', 'noLeads'])
-  readonly brought = new Table<string, BroughtReason>(['noResult', 'noBrought'])
+  readonly leadPairs = new Table<[string, string], LeadPairReason>(LEAD_PAIR_REASONS)
+  readonly leads = new Table<string, LeadReason>(LEAD_REASONS)
+  readonly brought = new Table<string, BroughtReason>(BROUGHT_REASONS)
 
   /** Counts one Game by this side's Leads and Brought Pokémon. */
   count(leads: string[], brought: string[], result: RoundResult | null, counted: Counted) {
@@ -252,10 +307,10 @@ class Side {
  * that have already been filtered. Byes are left out; Ties count as played but not won.
  */
 export function statistics(tournaments: StatisticsTournament[]): Statistics {
-  const faced = new Table<string, FacedReason>(['noOpponentTeam'])
+  const faced = new Table<string, FacedReason>(FACED_REASONS)
   const mine = new Side()
   const theirs = new Side()
-  const bringRates = new BringRates(['noResult', 'noOpponentTeam', 'noBrought'])
+  const bringRates = new BringRates(BRING_RATE_REASONS)
   const rounds: Record<string, CountedRound> = {}
 
   for (const t of tournaments) {
