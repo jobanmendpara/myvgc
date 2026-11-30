@@ -6,7 +6,8 @@ import { type ChampionsNames, type Named, searchNames } from './names-list'
 import type { TypeId } from './pokemon-type'
 
 /** A move's damage category. */
-export type MoveCategory = 'Physical' | 'Special' | 'Status'
+export const MOVE_CATEGORIES = ['Physical', 'Special', 'Status'] as const
+export type MoveCategory = (typeof MOVE_CATEGORIES)[number]
 
 /** Both of an entry's descriptions: the short one for detail tooltips, the long one for entries. */
 export interface Described {
@@ -19,6 +20,11 @@ export interface PokedexMove extends Described {
   category: MoveCategory
   /** The PP Champions shows, which isn't the stored PP (see `championsPp`). */
   pp: number
+  /**
+   * Its accuracy as a percentage, or null when it never misses (Swords Dance, Aerial Ace). The
+   * names list has only damaging moves' accuracy; this has every move's.
+   */
+  accuracy: number | null
   priority: number
   /** Showdown's target, such as `normal`, `allAdjacentFoes` (a spread move) or `self`. */
   target: string
@@ -113,3 +119,112 @@ export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeI
     ? picked.filter((other) => other !== type)
     : [...picked.slice(-1), type]
 }
+
+/**
+ * The Pokédex's Moves tab: the moves whose name matches the query, as the pickers search, of the
+ * picked type and category. The category comes from the Pokédex's details, so until they arrive
+ * no move matches a picked category.
+ */
+export function searchPokedexMoves(
+  names: Pick<ChampionsNames, 'moves' | 'moveTypes'>,
+  pokedex: Pick<Pokedex, 'moves'> | undefined,
+  query: string,
+  filter: { type?: TypeId; category?: MoveCategory } = {},
+): Named[] {
+  return searchNames(names.moves, query).filter(
+    ({ id }) =>
+      (!filter.type || names.moveTypes[id] === filter.type) &&
+      (!filter.category || pokedex?.moves[id]?.category === filter.category),
+  )
+}
+
+/** The Items tab's filter: every item, only held items, or only Mega Stones. */
+export const ITEM_FILTERS = ['all', 'held', 'megaStones'] as const
+export type ItemFilter = (typeof ITEM_FILTERS)[number]
+
+/** Whether an item is a Mega Stone: one that makes a Mega. */
+export const isMegaStone = (item: PokedexItem | undefined) => !!item?.megas?.length
+
+/**
+ * The Pokédex's Items tab: the items whose name matches the query, as the pickers search, kept
+ * to held items or Mega Stones. Which are Mega Stones comes from the Pokédex's details, so until
+ * they arrive only `all` finds anything.
+ */
+export function searchPokedexItems(
+  names: Pick<ChampionsNames, 'items'>,
+  pokedex: Pick<Pokedex, 'items'> | undefined,
+  query: string,
+  filter: ItemFilter = 'all',
+): Named[] {
+  const found = searchNames(names.items, query)
+  if (filter === 'all') return found
+  if (!pokedex) return []
+  return found.filter(({ id }) => isMegaStone(pokedex.items[id]) === (filter === 'megaStones'))
+}
+
+const inNameOrder = (ids: Iterable<string>, table: Record<string, string>): Named[] =>
+  [...ids].map((id) => ({ id, name: table[id] ?? id })).sort((a, b) => a.name.localeCompare(b.name))
+
+/** The moves a species or form can learn, in name order. */
+export function movesItCanLearn(
+  pokedex: Pokedex,
+  moveNames: Record<string, string>,
+  species: string,
+): Named[] {
+  return inNameOrder(speciesLearnset(pokedex, species), moveNames)
+}
+
+/** Every species and form that can learn a move, in name order: 44 for Fake Out. */
+export function pokemonThatLearn(
+  pokedex: Pokedex,
+  speciesNames: Record<string, string>,
+  move: string,
+): Named[] {
+  const index = pokedex.learnsets.moves.indexOf(move)
+  if (index < 0) return []
+  const lists = new Set(
+    pokedex.learnsets.lists.flatMap((list, at) => (list.includes(index) ? [at] : [])),
+  )
+  return inNameOrder(
+    Object.entries(pokedex.species)
+      .filter(([, entry]) => entry.learnset !== undefined && lists.has(entry.learnset))
+      .map(([id]) => id),
+    speciesNames,
+  )
+}
+
+/** Every species and form with an ability, in an ordinary slot or hidden, in name order. */
+export function pokemonWithAbility(
+  pokedex: Pick<Pokedex, 'species'>,
+  speciesNames: Record<string, string>,
+  ability: string,
+): Named[] {
+  return inNameOrder(
+    Object.entries(pokedex.species)
+      .filter(([, entry]) => entry.abilities.includes(ability) || entry.hiddenAbility === ability)
+      .map(([id]) => id),
+    speciesNames,
+  )
+}
+
+/** What each of Showdown's targets means in a Doubles battle, as a move's entry says it. */
+const TARGET_LABELS: Record<string, string> = {
+  normal: 'One adjacent Pokémon',
+  any: 'Any one Pokémon',
+  adjacentAlly: 'One ally',
+  adjacentAllyOrSelf: 'The user or an ally',
+  adjacentFoe: 'One adjacent foe',
+  allAdjacent: 'All adjacent Pokémon (spread)',
+  allAdjacentFoes: 'Both foes (spread)',
+  allies: 'The user and its ally',
+  allySide: "The user's side",
+  allyTeam: "The user's team",
+  all: 'The whole field',
+  foeSide: "The foes' side",
+  randomNormal: 'A random foe',
+  scripted: 'Depends on the move',
+  self: 'The user',
+}
+
+/** A move's target in words, such as "Both foes (spread)" for Heat Wave. */
+export const moveTargetLabel = (target: string) => TARGET_LABELS[target] ?? target

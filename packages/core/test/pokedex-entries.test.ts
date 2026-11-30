@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { searchPokedexSpecies, togglePickedType, weightPower } from '../src/schema'
+import {
+  moveTargetLabel,
+  searchPokedexItems,
+  searchPokedexMoves,
+  searchPokedexSpecies,
+  togglePickedType,
+  weightPower,
+} from '../src/schema'
 
 describe('searchPokedexSpecies', () => {
   const names = {
@@ -88,5 +95,131 @@ describe('weightPower', () => {
     [999.9, 120],
   ])('gives Low Kick and Grass Knot %s kg → %s power', (kg, power) => {
     expect(weightPower(kg)).toBe(power)
+  })
+})
+
+describe('searchPokedexMoves', () => {
+  const names = {
+    moves: {
+      fakeout: 'Fake Out',
+      flareblitz: 'Flare Blitz',
+      heatwave: 'Heat Wave',
+      willowisp: 'Will-O-Wisp',
+      protect: 'Protect',
+    },
+    moveTypes: {
+      fakeout: 'normal',
+      flareblitz: 'fire',
+      heatwave: 'fire',
+      willowisp: 'fire',
+      protect: 'normal',
+    },
+  } satisfies Parameters<typeof searchPokedexMoves>[0]
+  const pokedex = {
+    moves: {
+      fakeout: { category: 'Physical' },
+      flareblitz: { category: 'Physical' },
+      heatwave: { category: 'Special' },
+      willowisp: { category: 'Status' },
+      protect: { category: 'Status' },
+    },
+  } as unknown as Parameters<typeof searchPokedexMoves>[1]
+  const ids = (found: { id: string }[]) => found.map(({ id }) => id)
+
+  it('lists every move in name order with no query and no filters', () => {
+    expect(ids(searchPokedexMoves(names, pokedex, ''))).toEqual([
+      'fakeout',
+      'flareblitz',
+      'heatwave',
+      'protect',
+      'willowisp',
+    ])
+  })
+
+  it('finds a move by name', () => {
+    expect(ids(searchPokedexMoves(names, pokedex, 'fla'))).toEqual(['flareblitz'])
+  })
+
+  it('keeps only moves of the picked type and category', () => {
+    expect(ids(searchPokedexMoves(names, pokedex, '', { type: 'fire' }))).toEqual([
+      'flareblitz',
+      'heatwave',
+      'willowisp',
+    ])
+    expect(ids(searchPokedexMoves(names, pokedex, '', { category: 'Status' }))).toEqual([
+      'protect',
+      'willowisp',
+    ])
+    expect(
+      ids(searchPokedexMoves(names, pokedex, '', { type: 'fire', category: 'Physical' })),
+    ).toEqual(['flareblitz'])
+  })
+
+  it('finds no move in a category until the Pokédex’s details arrive', () => {
+    expect(searchPokedexMoves(names, undefined, '', { category: 'Physical' })).toEqual([])
+    expect(ids(searchPokedexMoves(names, undefined, '', { type: 'normal' }))).toEqual([
+      'fakeout',
+      'protect',
+    ])
+  })
+})
+
+describe('searchPokedexItems', () => {
+  const names = {
+    items: {
+      charizarditex: 'Charizardite X',
+      sitrusberry: 'Sitrus Berry',
+      meowsticite: 'Meowsticite',
+      choicescarf: 'Choice Scarf',
+    },
+  }
+  const pokedex = {
+    items: {
+      charizarditex: { megas: ['charizardmegax'] },
+      sitrusberry: {},
+      meowsticite: { megas: ['meowsticmmega', 'meowsticfmega'] },
+      choicescarf: {},
+    },
+  } as unknown as Parameters<typeof searchPokedexItems>[1]
+  const ids = (found: { id: string }[]) => found.map(({ id }) => id)
+
+  it('lists every item in name order', () => {
+    expect(ids(searchPokedexItems(names, pokedex, ''))).toEqual([
+      'charizarditex',
+      'choicescarf',
+      'meowsticite',
+      'sitrusberry',
+    ])
+  })
+
+  it('keeps only held items, or only Mega Stones', () => {
+    expect(ids(searchPokedexItems(names, pokedex, '', 'held'))).toEqual([
+      'choicescarf',
+      'sitrusberry',
+    ])
+    expect(ids(searchPokedexItems(names, pokedex, '', 'megaStones'))).toEqual([
+      'charizarditex',
+      'meowsticite',
+    ])
+    expect(ids(searchPokedexItems(names, pokedex, 'char', 'megaStones'))).toEqual(['charizarditex'])
+  })
+
+  it('finds nothing in a filter until the Pokédex’s details arrive', () => {
+    expect(searchPokedexItems(names, undefined, '', 'megaStones')).toEqual([])
+    expect(searchPokedexItems(names, undefined, 'sitrus')).toEqual([
+      { id: 'sitrusberry', name: 'Sitrus Berry' },
+    ])
+  })
+})
+
+describe('moveTargetLabel', () => {
+  it('says what a target means in a Doubles battle', () => {
+    expect(moveTargetLabel('allAdjacentFoes')).toBe('Both foes (spread)')
+    expect(moveTargetLabel('normal')).toBe('One adjacent Pokémon')
+    expect(moveTargetLabel('self')).toBe('The user')
+  })
+
+  it('falls back to the data’s own word for a target it doesn’t know', () => {
+    expect(moveTargetLabel('somethingnew')).toBe('somethingnew')
   })
 })

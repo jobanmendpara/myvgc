@@ -90,6 +90,7 @@ function moveEntry(id: string): PokedexMove {
   return {
     category: move.category,
     pp: championsPp(move),
+    accuracy: move.accuracy === true ? null : move.accuracy,
     priority: move.priority,
     target: move.target,
     contact: !!move.flags.contact,

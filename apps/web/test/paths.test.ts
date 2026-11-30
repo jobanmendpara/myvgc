@@ -4,6 +4,9 @@ import {
   editTournamentPath,
   newRoundPath,
   opponentPath,
+  pokedexAbilityPath,
+  pokedexItemPath,
+  pokedexMovePath,
   pokedexSpeciesPath,
   roundPath,
   teamPath,
@@ -39,5 +42,11 @@ describe('Team and Opponent links', () => {
 describe('Pokédex links', () => {
   it("links to a species' or form's entry", () => {
     expect(pokedexSpeciesPath('charizardmegax')).toBe('/pokedex/species/charizardmegax')
+  })
+
+  it("links to a move's, an item's and an ability's entry", () => {
+    expect(pokedexMovePath('fakeout')).toBe('/pokedex/moves/fakeout')
+    expect(pokedexItemPath('charizarditex')).toBe('/pokedex/items/charizarditex')
+    expect(pokedexAbilityPath('intimidate')).toBe('/pokedex/abilities/intimidate')
   })
 })

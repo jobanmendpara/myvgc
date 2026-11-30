@@ -1,12 +1,20 @@
 <script setup lang="ts">
-import { STAT_IDS, STAT_NAMES, type TypeId, weightPower } from '@myvgc/core/schema'
-import { pokedexSpeciesPath } from '@/lib/paths'
+import { movesItCanLearn, STAT_IDS, STAT_NAMES, type TypeId, weightPower } from '@myvgc/core/schema'
+import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
+import {
+  pokedexAbilityPath,
+  pokedexItemPath,
+  pokedexMovePath,
+  pokedexSpeciesPath,
+} from '@/lib/paths'
 
 /**
  * A species' or form's Pokédex entry: its Sprite, name and Type icons, links to the family's other
- * forms and Megas, the Mega Stone a Mega needs, its abilities, base stats, Type matchups and
- * weight. `compact` is the same entry at 20 rem wide, without the form links, for the build
- * editor's columns (DEV-302).
+ * forms and Megas, the Mega Stone a Mega needs, its abilities, base stats, Type matchups, weight
+ * and the moves it can learn, closed at first. Its abilities and Mega Stone link to their
+ * entries. `compact` is the same entry at 20 rem wide, without the form links, the learnset or
+ * the links to other entries, for the build editor's columns (DEV-302), where following a link
+ * would leave the build being edited.
  *
  * Everything comes from the device: the names list first, then the Pokédex's details, which load
  * in the background (ADR 17). Until those arrive, the parts they hold wait and the rest shows.
@@ -51,6 +59,12 @@ const abilities = computed(() => {
   }))
 })
 
+const learnset = computed(() =>
+  !props.compact && pokedex.data.value && names.data.value
+    ? movesItCanLearn(pokedex.data.value, names.data.value.moves, props.species)
+    : [],
+)
+
 const forms = computed(() =>
   !props.compact && details.value && details.value.forms.length > 1 ? details.value.forms : [],
 )
@@ -69,6 +83,11 @@ const statColor = (value: number) =>
 const heading = computed(() => (props.compact ? 'h2' : 'h1'))
 const sectionHeading = computed(() => (props.compact ? 'h3' : 'h2'))
 const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide uppercase'
+const linkClass =
+  'focus-visible:ring-ring/50 rounded-sm outline-none hover:underline focus-visible:ring-3'
+// A name in running text that links to its entry, underlined so it reads as a link.
+const textLinkClass =
+  'focus-visible:ring-ring/50 decoration-muted-foreground/50 hover:decoration-foreground rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3'
 </script>
 
 <template>
@@ -119,10 +138,20 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
 
     <p v-if="details?.megaStone" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <span class="text-muted-foreground">Mega Evolves with</span>
-      <span class="flex items-center gap-1 font-medium" data-testid="mega-stone">
+      <span v-if="compact" class="flex items-center gap-1 font-medium" data-testid="mega-stone">
         <ItemIcon :item="details.megaStone" />
         {{ names.data.value.items[details.megaStone] ?? details.megaStone }}
       </span>
+      <NuxtLink
+        v-else
+        :to="pokedexItemPath(details.megaStone)"
+        class="flex items-center gap-1 font-medium"
+        :class="textLinkClass"
+        data-testid="mega-stone"
+      >
+        <ItemIcon :item="details.megaStone" />
+        {{ names.data.value.items[details.megaStone] ?? details.megaStone }}
+      </NuxtLink>
     </p>
 
     <section class="flex flex-col gap-2">
@@ -130,7 +159,14 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
       <ul class="flex flex-col gap-1.5" data-testid="pokedex-abilities">
         <li v-for="ability in abilities" :key="ability.id" class="flex flex-col">
           <span class="flex items-baseline gap-2">
-            <span class="font-medium">{{ ability.name }}</span>
+            <span v-if="compact" class="font-medium">{{ ability.name }}</span>
+            <NuxtLink
+              v-else
+              :to="pokedexAbilityPath(ability.id)"
+              class="font-medium"
+              :class="textLinkClass"
+              >{{ ability.name }}</NuxtLink
+            >
             <span v-if="ability.hidden" class="text-muted-foreground text-xs">Hidden</span>
           </span>
           <span v-if="ability.shortDesc" class="text-muted-foreground text-sm">
@@ -178,6 +214,27 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
         >
       </p>
     </section>
+
+    <PokedexDisclosure
+      v-if="details && !compact"
+      title="Moves it can learn"
+      :count="learnset.length"
+      :entry="species"
+      data-testid="pokedex-learnset"
+    >
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-3 gap-y-0.5 text-sm">
+        <li v-for="move in learnset" :key="move.id">
+          <NuxtLink
+            :to="pokedexMovePath(move.id)"
+            class="flex items-center gap-1.5 py-0.5"
+            :class="linkClass"
+          >
+            <TypeIcon :type="names.data.value.moveTypes[move.id]" :size="MOVE_TYPE_ICON_SIZE" />
+            <span class="truncate">{{ move.name }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+    </PokedexDisclosure>
 
     <p v-if="!details && pokedex.isPending.value" class="text-muted-foreground text-sm">
       Loading the rest of the entry…

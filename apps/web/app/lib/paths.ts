@@ -28,3 +28,12 @@ export const pokedexSpeciesPath = (species: string) => `/pokedex/species/${speci
 
 /** The path to the Pokédex's Types page, with the type chart and the two-type picker. */
 export const pokedexTypesPath = '/pokedex/types'
+
+/** The path to a move's Pokédex entry, such as "/pokedex/moves/fakeout". */
+export const pokedexMovePath = (move: string) => `/pokedex/moves/${move}`
+
+/** The path to an item's Pokédex entry, such as "/pokedex/items/sitrusberry". */
+export const pokedexItemPath = (item: string) => `/pokedex/items/${item}`
+
+/** The path to an ability's Pokédex entry, such as "/pokedex/abilities/intimidate". */
+export const pokedexAbilityPath = (ability: string) => `/pokedex/abilities/${ability}`
