@@ -9,7 +9,7 @@ export interface TypeChartCell {
 /**
  * The type chart's highlighted columns (defending types) and rows (attacking types). The first
  * picked type takes its column and the second its row, so the two cross at the second attacking
- * the first: that crossing cell is the pair's matchup. Hovering a cell adds its row and column.
+ * the first, and that crossing cell is named. Hovering a cell adds its row and column.
  */
 export function typeChartHighlights(
   picked: readonly TypeId[],

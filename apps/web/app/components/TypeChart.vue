@@ -48,11 +48,11 @@ const rows = computed(() =>
 const highlights = computed(() => typeChartHighlights(props.picked, hovered.value))
 const columnLit = (defender: TypeId) => highlights.value.columns.includes(defender)
 const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
+const isCell = (cell: TypeChartCell | undefined, attacker: TypeId, defender: TypeId) =>
+  cell?.attacker === attacker && cell?.defender === defender
 const isCrossing = (attacker: TypeId, defender: TypeId) =>
-  highlights.value.crossing?.attacker === attacker &&
-  highlights.value.crossing?.defender === defender
-const isHovered = (attacker: TypeId, defender: TypeId) =>
-  hovered.value?.attacker === attacker && hovered.value?.defender === defender
+  isCell(highlights.value.crossing, attacker, defender)
+const isHovered = (attacker: TypeId, defender: TypeId) => isCell(hovered.value, attacker, defender)
 </script>
 
 <template>
