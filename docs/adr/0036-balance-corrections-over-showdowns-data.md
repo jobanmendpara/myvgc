@@ -1,4 +1,4 @@
-# 33. Balance corrections over Showdown's data
+# 36. Balance corrections over Showdown's data
 
 Date: 2026-11-30
 Status: Accepted (DEV-369, DEV-375). Builds on ADR 12.

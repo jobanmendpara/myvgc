@@ -1,4 +1,4 @@
-// Balance corrections (ADR 33): a Balance patch's numbers, set by hand over Showdown's data until
+// Balance corrections (ADR 36): a Balance patch's numbers, set by hand over Showdown's data until
 // @pkmn publishes them. Each one records what @pkmn has now (`from`) and the patched number
 // (`to`), and a test checks it against @pkmn's data, so it fails once @pkmn catches up and the
 // correction is removed in the bump that brings the patch. `docs/wiki/patch-day.md` says how to
