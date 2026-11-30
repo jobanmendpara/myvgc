@@ -25,4 +25,5 @@ Some numbers can't wait. The image reader checks the stat values on a screenshot
 - Showdown's own data, read anywhere other than the names list and the Pokédex (battle logic MyVGC doesn't use), doesn't carry the corrections.
 - Every correction ends in a failing bump: removing it is part of the bump's work, not a later clean-up.
 - A merged change to the Balance corrections is to release like a data bump, through the auto-release planned in map DEV-363.
+- The data version (`DATA_VERSION`, DEV-376) ends in a short hash of the table, so devices fetch the names list and the Pokédex again once a correction ships.
 - Two corrections to the same number, or one naming a species or move @pkmn's data doesn't have, fail the same test.
