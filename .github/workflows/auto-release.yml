@@ -1,0 +1,108 @@
+# On a push to main that is a data bump (the @pkmn/dex or @pkmn/mods version changed in
+# packages/core/package.json) or a Balance-corrections change (packages/core/src/
+# balance-corrections.ts changed): tag the next patch version on that commit and release it with
+# release.yml (ADR 34). Any other push does nothing; other releases stay manual.
+#
+# A tag pushed with GITHUB_TOKEN starts no workflow, so release.yml doesn't run on the tag itself
+# and is called here instead.
+name: Auto-release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Two merges in quick succession would otherwise both pick the same next tag. A run waits for the
+# one in progress, so the second sees the first's tag. GitHub keeps only the newest waiting run: if
+# three runs queue up, the middle one is cancelled.
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history and every tag, to read the pushed range and the highest tag.
+          fetch-depth: 0
+
+      - name: Decide whether this push is a data bump or a Balance-corrections change
+        id: decide
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # The @pkmn versions in core's package.json at a commit, as one line.
+          pkmn_versions() {
+            git show "$1:packages/core/package.json" |
+              jq -c '[.dependencies["@pkmn/dex"], .dependencies["@pkmn/mods"]]'
+          }
+
+          release=false
+          if [[ "$(pkmn_versions "$BEFORE")" != "$(pkmn_versions "$AFTER")" ]]; then
+            echo "Data bump: @pkmn went from $(pkmn_versions "$BEFORE") to $(pkmn_versions "$AFTER")."
+            release=true
+          fi
+          if ! git diff --quiet "$BEFORE" "$AFTER" -- packages/core/src/balance-corrections.ts; then
+            echo "Balance-corrections change: packages/core/src/balance-corrections.ts changed."
+            release=true
+          fi
+          if ! $release; then
+            echo "Neither a data bump nor a Balance-corrections change, so no release."
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+      - name: Tag the next patch version
+        id: tag
+        if: steps.decide.outputs.release == 'true'
+        env:
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # Version tags only: pre-releases such as v0.1.1-rc.1 are left out.
+          release_tags() { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; }
+
+          # A re-run finds its own tag already on the commit and releases that.
+          existing=$(git tag --points-at "$AFTER" | release_tags | sort -V | tail -n 1)
+          if [[ -n "$existing" ]]; then
+            echo "$AFTER is already tagged $existing."
+            echo "tag=$existing" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest=$(git tag --list 'v*' | release_tags | sort -V | tail -n 1)
+          if [[ -z "$latest" ]]; then
+            echo "::error::No vX.Y.Z tag to count up from."
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<<"${latest#v}"
+          next="v$major.$minor.$((patch + 1))"
+          echo "The highest tag is $latest, so this release is $next."
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$next" -m "$next" "$AFTER"
+          git push origin "refs/tags/$next"
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
