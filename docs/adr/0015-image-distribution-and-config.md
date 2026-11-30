@@ -1,7 +1,7 @@
 # 15. Distributing the Docker image and configuring it
 
 Date: 2026-11-03
-Status: Accepted. Amended by ADR 34: data bumps and Balance-corrections changes also release automatically.
+Status: Accepted. Amended by ADR 34: data bumps and Balance-corrections changes also release automatically. Amended by ADR 35: migrations on start-up must keep the previous release working.
 
 ## Decision
 - GitHub Actions builds the image and publishes it to GHCR (GitHub's container registry), tagged with version numbers (for example `1.2.0`) and `latest`.
