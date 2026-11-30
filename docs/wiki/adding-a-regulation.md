@@ -6,11 +6,11 @@ The checklist for the human PR that adds a new Regulation. Written on 2026-11-30
 
 - A new Regulation needs a release (ADR 16, `docs/adr/0016-season-and-regulation-calendar-in-core.md`). Its dates are announced at least 30 days ahead, so on 2026-11-30 the DEV-363 map kept it a human PR and only automated noticing it.
 - The notice: a test fails when `@pkmn/mods` ships a Champions mod (`champions*`) that `ChampionsMod` doesn't list, and its message points at this page. That test arrives with [DEV-374](https://linear.app/mendpara/issue/DEV-374); as of `jobanmendpara/myvgc@2b845aa` it isn't on `main` yet.
-- When @pkmn ships a new Regulation, the `champions` mod silently moves to it and the previous Regulation gets its own mod (ADR 18, "Consequences", `docs/adr/0018-warn-about-illegal-teams.md`). A data bump that brings a new mod therefore can't merge on its own: the mapping below must change in the same PR, or every Team in the old Regulation would be judged against the new rules.
+- When @pkmn ships a new Regulation, the `champions` mod silently moves to it and the previous Regulation gets its own mod (ADR 18, `docs/adr/0018-warn-about-illegal-teams.md`: "Context" and "Consequences"). A data bump that brings a new mod therefore can't merge on its own: the mapping below must change in the same PR, or every Team in the old Regulation would be judged against the new rules.
 
 ## The worked example
 
-- MyVGC has not been through a Regulation change yet. Both mods it uses, `champions` (M-C) and `championsregmb` (M-B), were already in `@pkmn/mods` 0.10.13 when legality was added on 2026-11-05: DEV-53 (`jobanmendpara/myvgc@4ca3782`) added `REGULATION_MODS`, `modDexes` and the `championsregmb` import, and DEV-54 (`jobanmendpara/myvgc@13bcf87`) added learnsets, with M-B's mod inheriting M-C's. Those two commits (`git log -S championsregmb`) are the closest thing to a worked example: they show every place a second mod had to be wired in. The first real change will be the one after M-C.
+- MyVGC has not been through a Regulation change yet. Both mods it uses, `champions` (M-C) and `championsregmb` (M-B), were already in `@pkmn/mods` 0.10.13 when legality was added on 2026-11-05: DEV-53 (`jobanmendpara/myvgc@4ca3782`) added `REGULATION_MODS`, `modDexes` and the `championsregmb` import, and DEV-54 (`jobanmendpara/myvgc@13bcf87`) added learnsets, with M-B's mod inheriting M-C's. Those two commits, among those `git log -S championsregmb` lists, are the closest thing to a worked example: they show every place a second mod had to be wired in. The first real change will be the one after M-C.
 - As of 2026-11-30, `packages/core/src/calendar.ts` gives M-C the end date 2026-12-01, and no later Regulation is listed. Per DEV-363, `@pkmn/mods` 0.11.0 (published 2026-11-09) still ships only `champions` and `championsregmb`. Until a release adds the next one, `regulationOn()` gives M-C for every later day.
 
 ## Before you start
@@ -43,7 +43,7 @@ The checklist for the human PR that adds a new Regulation. Written on 2026-11-30
 
 ### 4. Legality rules
 
-- [ ] `packages/core/src/legality.ts`: `BANNED_TAGS` (Mythical, Restricted Legendary) is hard-coded, not read from each mod (ADR 18). Compare the new Regulation's rules (Showdown's `data/mods/champions/rulesets.ts` and the format in `formats.ts`) with it, and with Species Clause and Item Clause. If a rule changed, the change needs a per-Regulation rule and an ADR 18 amendment; ADRs are a risky path, so that PR waits for the `approved` label.
+- [ ] `packages/core/src/legality.ts`: `BANNED_TAGS` (Mythical, Restricted Legendary) is hard-coded, not read from each mod (ADR 18). Compare the new Regulation's rules (Showdown's `data/mods/champions/rulesets.ts` and the format in `formats.ts`) with it, and with Species Clause and Item Clause. If a rule changed, the change needs a per-Regulation rule and an amendment to `docs/adr/0018-warn-about-illegal-teams.md`; ADRs are a risky path, so that PR waits for the `approved` label.
 - [ ] Look at what the new Regulation adds and drops (new species, Megas, items, moves) and pick one of each for the tests below.
 
 ### 5. The Official Team List PDF
@@ -78,6 +78,6 @@ These tests name Regulations or depend on today's date, as of `jobanmendpara/myv
 
 ### 8. Ship it
 
-- [ ] Ship per [shipping flow](shipping-flow.md). Merging releases nothing by itself; a new Regulation needs a release (ADR 16), so tag one after it merges if the auto-release from DEV-363 doesn't already.
+- [ ] Ship per [shipping flow](shipping-flow.md). Merging releases nothing by itself; a new Regulation needs a release (ADR 16), so tag one after it merges. As of 2026-11-30 the [DEV-363](https://linear.app/mendpara/issue/DEV-363) map plans an auto-release for every data bump, but it isn't built; once it is, check whether it covers this PR.
 
 Related: [shipping flow](shipping-flow.md), [preview](preview.md).
