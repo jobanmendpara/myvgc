@@ -80,7 +80,7 @@ describe('Balance corrections', () => {
   it('throw when a chance correction doesn’t say which of two secondary effects it sets', () => {
     expect(() =>
       championsPokedex([{ move: 'firefang', field: 'chance', from: 10, to: 20 }]),
-    ).toThrow('must name one of its 2 secondary effects')
+    ).toThrow('must name one of its 2 secondary effects with a chance')
   })
 })
 
@@ -101,7 +101,13 @@ describe('the expiry test', () => {
 
   it('fails when @pkmn has some other number', () => {
     expect(problems(25)).toEqual([
-      'rockslide chance 30 → 20: @pkmn disagrees with this correction (it has 25): decide which is right.',
+      'rockslide chance 30 → 20: @pkmn disagrees with this correction: decide which is right. @pkmn has 25.',
+    ])
+  })
+
+  it('fails a second correction to the same number', () => {
+    expect(balanceCorrectionProblems([correction, { ...correction, to: 10 }], () => 30)).toEqual([
+      'rockslide chance 30 → 10: another correction sets this too.',
     ])
   })
 

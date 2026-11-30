@@ -1,12 +1,12 @@
 # Patch day
 
-From 2026-11-30 (DEV-375, ADR 33): what to do when Pokémon Champions ships a Balance patch before @pkmn publishes it. Decided in DEV-369.
+From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before @pkmn publishes it. Decided in DEV-369; ADR 33 is the source of truth, and DEV-375 built the Balance corrections.
 
 ## Patch day
 
-1. **Ask @pkmn for a release.** Open an issue on [pkmn/ps](https://github.com/pkmn/ps/issues) asking for a release with the Champions patch, or ask on @pkmn's Discord (linked from the [pkmn/ps README](https://github.com/pkmn/ps)). The FAQ invites requests for a one-off release (DEV-364).
-2. **Decide whether to correct.** Always correct base stats: the image reader checks screenshot stat values against them. Correct a move's power, accuracy, PP, priority or secondary-effect chance when the wait would cause faults; cosmetic changes can wait for @pkmn.
-3. **Write a Balance correction** in `packages/core/src/balance-corrections.ts`, one entry per number, with Showdown IDs and Showdown's numbers:
+1. **Ask @pkmn for a release.** Open an issue on [pkmn/ps](https://github.com/pkmn/ps/issues) asking for a release with the Champions patch, or ask on @pkmn's Discord (linked from the [pkmn/ps README](https://github.com/pkmn/ps)). DEV-364 found the FAQ invites requests for a one-off release.
+2. **Decide whether to correct**, by ADR 33's rule: base stats always, other numbers when the wait would cause faults.
+3. **Write a Balance correction** in `packages/core/src/balance-corrections.ts`, one entry per number, with Showdown IDs and Showdown's numbers (`pp` is the stored PP):
 
    ```ts
    export const BALANCE_CORRECTIONS: readonly BalanceCorrection[] = [
@@ -24,6 +24,5 @@ From 2026-11-30 (DEV-375, ADR 33): what to do when Pokémon Champions ships a Ba
    ]
    ```
 
-   `from` is what @pkmn has now; `to` is the patched number. `pp` is the stored PP, not the PP Champions shows. The one-percentage rule rewrites a single "N% chance" and stated accuracy by itself.
-4. **Ship it.** `pnpm test` runs the expiry test, which passes while @pkmn still has `from`. A merged change to the file releases like a data bump.
-5. **When @pkmn's bump arrives**, the expiry test fails it on purpose: "@pkmn has this now: remove the correction" (remove the entry in the bump's PR), or "@pkmn disagrees with this correction: decide which is right".
+4. **Run `pnpm test`.** The expiry test in `packages/core/test/balance-corrections.test.ts` passes while @pkmn still has `from`.
+5. **When @pkmn's bump arrives**, that test fails it on purpose (ADR 33, "Expiry"). Remove the entry in the bump's PR, or decide which number is right.

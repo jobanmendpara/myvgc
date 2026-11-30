@@ -2,12 +2,12 @@
 // @pkmn publishes them. Each one records what @pkmn has now (`from`) and the patched number
 // (`to`), and a test checks it against @pkmn's data, so it fails once @pkmn catches up and the
 // correction is removed in the bump that brings the patch. `docs/wiki/patch-day.md` says how to
-// write one. The auto-release workflow watches this file by its path: don't rename it.
+// write one. Keep this file's path: the auto-release planned in map DEV-363 watches it.
 import type { StatId } from './build'
 import type { BaseStats } from './stat-values'
 
 /** The move fields a Balance correction can set, in Showdown's numbers. */
-export type CorrectedMoveField = 'power' | 'accuracy' | 'pp' | 'priority' | 'chance'
+type CorrectedMoveField = 'power' | 'accuracy' | 'pp' | 'priority' | 'chance'
 
 /** Sentences to swap in a move's text: [what @pkmn's text says, what it should say]. */
 type TextSwap = [stale: string, fresh: string]
@@ -28,7 +28,10 @@ export interface SpeciesBalanceCorrection {
 export interface MoveBalanceCorrection {
   move: string
   field: CorrectedMoveField
-  /** For `chance` on a move with more than one secondary effect (the Fangs): which, from 0. */
+  /**
+   * For `chance` on a move with more than one secondary effect that has a chance (the Fangs):
+   * which, from 0, in Showdown's order.
+   */
   secondary?: number
   from: number
   to: number
@@ -45,6 +48,12 @@ export type BalanceCorrection = SpeciesBalanceCorrection | MoveBalanceCorrection
 /** Empty until a Balance patch arrives before @pkmn publishes it. */
 export const BALANCE_CORRECTIONS: readonly BalanceCorrection[] = []
 
+/** What @pkmn's data has for a correction's field: a number, `true` for never misses, or nothing. */
+type DataValue = number | true | undefined
+
+const isSpecies = (correction: BalanceCorrection): correction is SpeciesBalanceCorrection =>
+  'species' in correction
+
 /** A species' or form's base stats with its Balance corrections. */
 export function correctedBaseStats(
   species: string,
@@ -53,26 +62,26 @@ export function correctedBaseStats(
 ): BaseStats {
   const corrected = { ...baseStats }
   for (const correction of corrections) {
-    if ('species' in correction && correction.species === species) {
+    if (isSpecies(correction) && correction.species === species) {
       corrected[correction.field] = correction.to
     }
   }
   return corrected
 }
 
-/** The numbers of a move that a Balance correction can set, as Showdown's data holds them. */
+/** The numbers of a move that a Balance correction can set. */
 export interface MoveNumbers {
   power: number
   /** A percentage, or `true` for a move that never misses. */
   accuracy: number | true
   pp: number
   priority: number
-  /** Each secondary effect's chance, in Showdown's order; undefined for one with none. */
-  chances: (number | undefined)[]
+  /** The chance of each secondary effect that has one, in Showdown's order. */
+  chances: number[]
 }
 
 /** The parts of a Showdown move that `moveNumbers` reads. */
-export interface ShowdownMove {
+interface ShowdownMove {
   id: string
   basePower: number
   accuracy: number | true
@@ -88,22 +97,34 @@ export function moveNumbers(move: ShowdownMove): MoveNumbers {
     accuracy: move.accuracy,
     pp: move.pp,
     priority: move.priority,
-    chances: (move.secondaries ?? []).map((secondary) => secondary.chance),
+    chances: (move.secondaries ?? [])
+      .map(({ chance }) => chance)
+      .filter((chance) => chance !== undefined),
   }
 }
 
 /**
- * Which secondary effect a chance correction sets: the one it names, or the move's only one. It
- * throws when that is unclear, so a wrong entry fails every test that builds the data.
+ * Which chance a chance correction sets: the one it names, or the move's only one. It throws when
+ * that is unclear, so a wrong entry fails every test that builds the data.
  */
-function secondaryIndex(correction: MoveBalanceCorrection, chances: unknown[]): number {
+function chanceIndex(correction: MoveBalanceCorrection, chances: readonly number[]): number {
   const index = correction.secondary ?? (chances.length === 1 ? 0 : undefined)
   if (index === undefined || index >= chances.length) {
     throw new Error(
-      `The Balance correction for ${correction.move}'s chance must name one of its ${chances.length} secondary effects.`,
+      `The Balance correction for ${correction.move}'s chance must name one of its ${chances.length} secondary effects with a chance.`,
     )
   }
   return index
+}
+
+function correctionsFor(
+  move: string,
+  corrections: readonly BalanceCorrection[],
+): MoveBalanceCorrection[] {
+  return corrections.filter(
+    (correction): correction is MoveBalanceCorrection =>
+      !isSpecies(correction) && correction.move === move,
+  )
 }
 
 /** A move's numbers with its Balance corrections. */
@@ -112,24 +133,14 @@ export function correctedMoveNumbers(
   corrections: readonly BalanceCorrection[],
 ): MoveNumbers {
   const numbers = moveNumbers(move)
-  for (const correction of movesCorrections(move.id, corrections)) {
+  for (const correction of correctionsFor(move.id, corrections)) {
     if (correction.field === 'chance') {
-      numbers.chances[secondaryIndex(correction, numbers.chances)] = correction.to
+      numbers.chances[chanceIndex(correction, numbers.chances)] = correction.to
     } else {
       numbers[correction.field] = correction.to
     }
   }
   return numbers
-}
-
-function movesCorrections(
-  move: string,
-  corrections: readonly BalanceCorrection[],
-): MoveBalanceCorrection[] {
-  return corrections.filter(
-    (correction): correction is MoveBalanceCorrection =>
-      'move' in correction && correction.move === move,
-  )
 }
 
 /** Replaces one sentence, throwing if the text no longer has it. */
@@ -145,31 +156,26 @@ export function correctedMoveText<Text extends { shortDesc: string; desc: string
   corrections: readonly BalanceCorrection[],
 ): Text {
   const corrected = { ...text }
-  for (const { shortDesc, desc } of movesCorrections(move, corrections)) {
+  for (const { shortDesc, desc } of correctionsFor(move, corrections)) {
     if (shortDesc) corrected.shortDesc = replacing(corrected.shortDesc, ...shortDesc)
     if (desc) corrected.desc = replacing(corrected.desc, ...desc)
   }
   return corrected
 }
 
-/** What @pkmn's data has for a correction's field, or undefined when it has no such thing. */
-export type UpstreamValue = (correction: BalanceCorrection) => number | true | undefined
-
-/** The number a correction sets, as @pkmn's data holds it for one species' or move's numbers. */
-export function correctedField(
-  correction: BalanceCorrection,
-  numbers: BaseStats | MoveNumbers,
-): number | true | undefined {
-  if ('species' in correction) return (numbers as BaseStats)[correction.field]
-  const move = numbers as MoveNumbers
-  if (correction.field !== 'chance') return move[correction.field]
-  return move.chances[secondaryIndex(correction, move.chances)]
+/** The value, in a move's numbers, of the field a move correction sets. */
+export function targetedValue(
+  correction: MoveBalanceCorrection,
+  numbers: MoveNumbers,
+): number | true {
+  if (correction.field !== 'chance') return numbers[correction.field]
+  return numbers.chances[chanceIndex(correction, numbers.chances)]!
 }
 
 function correctionName(correction: BalanceCorrection): string {
-  const what = 'species' in correction ? correction.species : correction.move
+  const what = isSpecies(correction) ? correction.species : correction.move
   const secondary =
-    'move' in correction && correction.secondary !== undefined
+    !isSpecies(correction) && correction.secondary !== undefined
       ? ` (secondary effect ${correction.secondary})`
       : ''
   return `${what} ${correction.field}${secondary} ${correction.from} → ${correction.to}`
@@ -179,10 +185,7 @@ function correctionName(correction: BalanceCorrection): string {
  * Whether a correction still has work to do, given @pkmn's value: undefined when @pkmn still has
  * `from`, or the reason the test fails.
  */
-export function expiryProblem(
-  correction: BalanceCorrection,
-  upstream: number | true | undefined,
-): string | undefined {
+function expiryProblem(correction: BalanceCorrection, upstream: DataValue): string | undefined {
   const name = correctionName(correction)
   if (upstream === correction.from) return undefined
   if (upstream === correction.to) {
@@ -191,16 +194,30 @@ export function expiryProblem(
   if (upstream === undefined) {
     return `${name}: @pkmn's data has no such species or move.`
   }
-  return `${name}: @pkmn disagrees with this correction (it has ${upstream}): decide which is right.`
+  return `${name}: @pkmn disagrees with this correction: decide which is right. @pkmn has ${upstream}.`
 }
 
-/** Every correction that no longer has work to do, each with its reason. */
+/** A key for the one number a correction sets, so two entries can't set the same one. */
+function target(correction: BalanceCorrection): string {
+  return isSpecies(correction)
+    ? `species ${correction.species} ${correction.field}`
+    : `move ${correction.move} ${correction.field} ${correction.secondary ?? ''}`
+}
+
+/**
+ * Every correction that no longer has work to do, each with its reason, given what @pkmn's data
+ * has for a correction's field. Two corrections to the same number are a problem too.
+ */
 export function balanceCorrectionProblems(
   corrections: readonly BalanceCorrection[],
-  upstream: UpstreamValue,
+  upstream: (correction: BalanceCorrection) => DataValue,
 ): string[] {
+  const seen = new Set<string>()
   return corrections.flatMap((correction) => {
-    let value: number | true | undefined
+    const key = target(correction)
+    if (seen.has(key)) return [`${correctionName(correction)}: another correction sets this too.`]
+    seen.add(key)
+    let value: DataValue
     try {
       value = upstream(correction)
     } catch (error) {

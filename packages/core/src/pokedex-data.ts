@@ -81,7 +81,7 @@ const ABILITY_CORRECTIONS: Record<string, (ability: Described) => Correction> = 
 }
 
 /** Both texts, the long one falling back to the short one. */
-function texts(entry: { shortDesc: string; desc: string }): Described {
+function descriptions(entry: { shortDesc: string; desc: string }): Described {
   return { shortDesc: entry.shortDesc, desc: entry.desc || entry.shortDesc }
 }
 
@@ -105,7 +105,7 @@ export function moveText(
 ): Described {
   const { chances, accuracy } = correctedMoveNumbers(move, corrections)
   const fresh = (text: string) => trueToNumbers(text, chances, accuracy)
-  const text = correctedMoveText(id, texts(move), corrections)
+  const text = correctedMoveText(id, descriptions(move), corrections)
   return described(
     { shortDesc: fresh(text.shortDesc), desc: fresh(text.desc) },
     MOVE_CORRECTIONS[id],
@@ -131,7 +131,7 @@ function itemEntry(id: string, species: Record<string, string>): PokedexItem {
   const megas = Object.values(item.megaStone ?? {})
     .map(speciesId)
     .filter((mega) => mega in species)
-  return { ...texts(item), ...(megas.length ? { megas } : {}) }
+  return { ...descriptions(item), ...(megas.length ? { megas } : {}) }
 }
 
 /** Packs each distinct learnset once, as indexes into a list of move IDs. */
@@ -202,7 +202,7 @@ export function championsPokedex(
 }
 
 function buildPokedex(corrections: readonly BalanceCorrection[]): Pokedex {
-  const names = championsNames()
+  const names = championsNames(corrections)
   const pack = learnsetPacker(names.moves)
   const byId = <T>(table: Record<string, string>, entry: (id: string) => T) =>
     Object.fromEntries(Object.keys(table).map((id) => [id, entry(id)]))
@@ -211,7 +211,7 @@ function buildPokedex(corrections: readonly BalanceCorrection[]): Pokedex {
     moves: byId(names.moves, (id) => moveEntry(id, corrections)),
     items: byId(names.items, (id) => itemEntry(id, names.species)),
     abilities: byId(names.abilities, (id) =>
-      described(texts(dex.abilities.get(id)), ABILITY_CORRECTIONS[id]),
+      described(descriptions(dex.abilities.get(id)), ABILITY_CORRECTIONS[id]),
     ),
     learnsets: pack.learnsets,
   }

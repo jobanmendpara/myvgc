@@ -8,9 +8,9 @@ import {
   BALANCE_CORRECTIONS,
   type BalanceCorrection,
   correctedBaseStats,
-  correctedField,
   correctedMoveNumbers,
   moveNumbers,
+  targetedValue,
 } from './balance-corrections'
 import type { ChampionsMod } from './calendar'
 import type { ChampionsNames, Named, NamesTable } from './names-list'
@@ -240,16 +240,23 @@ export function championsNames(
 }
 
 /**
- * What @pkmn's data has for a Balance correction's field, in the latest mod, or undefined when
- * Champions has no such species or move. The expiry test compares it with `from` and `to`.
+ * What @pkmn's data has for a Balance correction's field, read as the names list reads it (the
+ * first mod that has the species or move), or undefined when Champions has no such species or
+ * move. The expiry test compares it with `from` and `to`.
  */
 export function upstreamValue(correction: BalanceCorrection): number | true | undefined {
-  if ('species' in correction) {
-    const species = dex.species.get(correction.species)
-    if (species.id !== correction.species || !inChampions(species)) return undefined
-    return correctedField(correction, species.baseStats)
+  for (const modDex of allDexes) {
+    if ('species' in correction) {
+      const species = modDex.species.get(correction.species)
+      if (species.id === correction.species && inChampions(species)) {
+        return species.baseStats[correction.field]
+      }
+    } else {
+      const move = modDex.moves.get(correction.move)
+      if (move.id === correction.move && inChampions(move)) {
+        return targetedValue(correction, moveNumbers(move))
+      }
+    }
   }
-  const move = dex.moves.get(correction.move)
-  if (move.id !== correction.move || !inChampions(move)) return undefined
-  return correctedField(correction, moveNumbers(move))
+  return undefined
 }

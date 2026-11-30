@@ -24,4 +24,5 @@ Some numbers can't wait. The image reader checks the stat values on a screenshot
 - MyVGC can show a Balance patch's numbers on patch day, at the cost of numbers written by hand. A wrong `to` stays wrong until @pkmn's bump disagrees with it.
 - Showdown's own data, read anywhere other than the names list and the Pokédex (battle logic MyVGC doesn't use), doesn't carry the corrections.
 - Every correction ends in a failing bump: removing it is part of the bump's work, not a later clean-up.
-- A merged change to the Balance corrections releases like a data bump (DEV-363).
+- A merged change to the Balance corrections is to release like a data bump, through the auto-release planned in map DEV-363.
+- Two corrections to the same number, or one naming a species or move @pkmn's data doesn't have, fail the same test.
