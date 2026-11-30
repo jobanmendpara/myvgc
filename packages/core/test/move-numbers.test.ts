@@ -1,7 +1,8 @@
 import { Dex, type ID, type ModData } from '@pkmn/dex'
 import * as championsMod from '@pkmn/mods/champions'
 import { describe, expect, it } from 'vitest'
-import { championsPokedex } from '../src'
+import { BALANCE_CORRECTIONS, championsPokedex } from '../src'
+import { correctedMoveNumbers } from '../src/balance-corrections'
 import { modDexes } from '../src/champions'
 import { secondaryChances, staleNumbers, trueToNumbers } from '../src/move-numbers'
 import { moveText } from '../src/pokedex-data'
@@ -96,9 +97,9 @@ describe('the Champions data', () => {
   it('gives every move text that agrees with its numbers', () => {
     const stale = Object.entries(pokedex.moves).flatMap(([id, entry]) => {
       const move = dex.moves.get(id)
-      const chances = secondaryChances(move)
+      const { chances, accuracy } = correctedMoveNumbers(move, BALANCE_CORRECTIONS)
       return (['shortDesc', 'desc'] as const).flatMap((field) => {
-        const reason = staleNumbers(entry[field], chances, move.accuracy)
+        const reason = staleNumbers(entry[field], chances, accuracy)
         return reason ? [`${move.name}'s ${field} ${reason}`] : []
       })
     })

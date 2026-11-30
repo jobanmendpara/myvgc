@@ -4,6 +4,7 @@
 // correction is removed in the bump that brings the patch. `docs/wiki/patch-day.md` says how to
 // write one. Keep this file's path: the auto-release planned in map DEV-363 watches it.
 import type { StatId } from './build'
+import { secondaryChances } from './move-numbers'
 import type { BaseStats } from './stat-values'
 
 /** The move fields a Balance correction can set, in Showdown's numbers. */
@@ -97,9 +98,7 @@ export function moveNumbers(move: ShowdownMove): MoveNumbers {
     accuracy: move.accuracy,
     pp: move.pp,
     priority: move.priority,
-    chances: (move.secondaries ?? [])
-      .map(({ chance }) => chance)
-      .filter((chance) => chance !== undefined),
+    chances: secondaryChances(move),
   }
 }
 

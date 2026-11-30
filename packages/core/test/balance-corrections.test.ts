@@ -48,6 +48,14 @@ describe('Balance corrections', () => {
     expect(championsPokedex().moves.rockslide?.shortDesc).toContain('30% chance')
   })
 
+  it('rewrite a stated accuracy through the rule when the accuracy changes', () => {
+    const { thunder } = championsPokedex([
+      { move: 'thunder', field: 'accuracy', from: 70, to: 80 },
+    ]).moves
+    expect(thunder?.accuracy).toBe(80)
+    expect(thunder?.desc).toContain('accuracy remains at 80%')
+  })
+
   it('swap the text the rule can’t fix, for a move with two chances', () => {
     const { firefang } = championsPokedex([
       {
