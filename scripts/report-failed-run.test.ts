@@ -12,7 +12,7 @@ const script = join(import.meta.dirname, '..', '.github', 'scripts', 'report-fai
 // Saves each request's --data and Authorization header as one JSON line in CURL_CALLS, then answers
 // by the request's kind. OPEN_BUG is the open Bug the search finds (none when unset). CURL_FAIL names
 // a kind that fails with HTTP 500 the way `curl --fail-with-body` does; GRAPHQL_ERROR names one that
-// answers 200 with GraphQL `errors`.
+// answers 200 with GraphQL `errors`; NOT_DONE names a mutation that answers `success: false`.
 const CURL_STUB = `#!/usr/bin/env bash
 data= auth=
 while (($#)); do
@@ -35,6 +35,10 @@ if [[ $kind == "\${CURL_FAIL:-}" ]]; then
 fi
 if [[ $kind == "\${GRAPHQL_ERROR:-}" ]]; then
   echo '{"errors":[{"message":"Forbidden"}]}'
+  exit 0
+fi
+if [[ $kind == "\${NOT_DONE:-}" ]]; then
+  echo '{"data":{"commentCreate":{"success":false},"issueCreate":{"success":false,"issue":null}}}'
   exit 0
 fi
 case $kind in
@@ -173,10 +177,10 @@ describe.concurrent('report-failed-run.sh', () => {
     )
   })
 
-  test.each(['search', 'create'])(
+  test.each(['search', 'create', 'comment'])(
     'exits 1 when Linear fails the %s with an HTTP error',
     async (kind) => {
-      const result = await run({ CURL_FAIL: kind })
+      const result = await run({ OPEN_BUG: kind === 'comment' ? OPEN_BUG : '', CURL_FAIL: kind })
       expect(result.code).toBe(1)
       expect(result.stdout).toBe('')
       expect(result.stderr).toContain("Linear's API failed")
@@ -198,6 +202,16 @@ describe.concurrent('report-failed-run.sh', () => {
     const result = await run({ OPEN_BUG, GRAPHQL_ERROR: 'comment' })
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
+  })
+
+  test.each([
+    ['comment', "Linear didn't add the comment"],
+    ['create', "Linear didn't create the Bug"],
+  ])('exits 1 when the %s answers without success', async (kind, message) => {
+    const result = await run({ OPEN_BUG: kind === 'comment' ? OPEN_BUG : '', NOT_DONE: kind })
+    expect(result.code).toBe(1)
+    expect(result.stdout).toBe('')
+    expect(result.stderr).toContain(message)
   })
 
   test('exits without calling Linear when the key is missing', async () => {

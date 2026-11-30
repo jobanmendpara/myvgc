@@ -1,10 +1,13 @@
 # When Release or Auto-release fails, open a Bug in Linear, or comment on the one already open
 # (DEV-379, as the research in DEV-368 suggests). Auto-release calls release.yml, and that run
-# belongs to Auto-release, so both are listed. The work is in .github/scripts/report-failed-run.sh.
+# belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:` and the
+# dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under .github/ so
+# that the code holding the key stays behind the risky-path gate.
 #
 # `workflow_run` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch) and pick a workflow: it reports this run as a test failure of that
-# workflow, under the same title a real failure gets.
+# workflow, under the same title a real failure gets. Cancel the test Bug afterwards, or the next
+# real failure comments on it.
 #
 # Needs the repository secret LINEAR_API_KEY: a personal Linear API key restricted to Read, Create
 # issues and Create comments, limited to team DEV.
@@ -25,14 +28,16 @@ on:
 permissions:
   contents: read
 
-# One report per title at a time, so two failures can't both create a Bug.
-concurrency:
-  group: report-failure-${{ github.event.workflow_run.name || inputs.workflow }}
-  cancel-in-progress: false
-
 jobs:
   report:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+    # One report per title at a time, so two failures can't both create a Bug. On the job, not the
+    # workflow, so runs that succeeded never queue in the group and push a pending report out.
+    concurrency:
+      group: report-failure-${{ github.event.workflow_run.name || inputs.workflow }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -50,16 +55,20 @@ jobs:
 
       # Release runs on a tag push, so its ref is the tag. Auto-release runs on `main` and pushes
       # the tag itself, so look for a tag on the failed commit (none if it failed before tagging).
+      # Only detail for the Bug, so a failed lookup leaves the tag empty rather than stopping the
+      # report.
       - name: Find the release tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          tag=
           if [[ $REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
             tag=$REF
+          elif tags=$(gh api --paginate "repos/$REPO/tags" --jq '.[] | .commit.sha + " " + .name'); then
+            tag=$(awk -v sha="$SHA" '$1 == sha { print $2; exit }' <<<"$tags")
           else
-            tag=$(gh api --paginate "repos/$REPO/tags" |
-              jq -rn --arg sha "$SHA" 'first(inputs[] | select(.commit.sha == $sha) | .name) // empty')
+            echo "::warning::Couldn't list the tags, so the Bug names none."
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
 
@@ -67,5 +76,6 @@ jobs:
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
         run: |
+          set -euo pipefail
           url=$(.github/scripts/report-failed-run.sh)
           echo "Linear Bug: $url" >> "$GITHUB_STEP_SUMMARY"
