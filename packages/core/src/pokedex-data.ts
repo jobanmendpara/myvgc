@@ -1,8 +1,16 @@
 // The Pokédex's details, built from Showdown's Champions data (DEV-262). Every entry in the
 // names list has one, and everything in the Champions data is in the latest mod, so this reads
-// that mod alone. Champions' own corrections are applied here, before anything is sent.
+// that mod alone. Champions' own corrections are applied here, before anything is sent: the
+// Balance corrections to a move's numbers first, then the text corrections.
+import {
+  BALANCE_CORRECTIONS,
+  type BalanceCorrection,
+  correctedMoveNumbers,
+  correctedMoveText,
+  replacing,
+} from './balance-corrections'
 import { championsNames, learnsetOf, modDexes } from './champions'
-import { secondaryChances, trueToNumbers } from './move-numbers'
+import { trueToNumbers } from './move-numbers'
 import {
   type Described,
   type Pokedex,
@@ -15,12 +23,6 @@ import {
 const dex = modDexes.champions
 
 type Correction = Partial<Described>
-
-/** Replaces one sentence of a long description, throwing if the data no longer has it. */
-function replacing(desc: string, stale: string, fresh: string): string {
-  if (!desc.includes(stale)) throw new Error(`The description no longer says "${stale}".`)
-  return desc.replace(stale, fresh)
-}
 
 const SHEER_FORCE = [
   'This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.',
@@ -78,39 +80,49 @@ const ABILITY_CORRECTIONS: Record<string, (ability: Described) => Correction> = 
   ),
 }
 
-function described(
-  entry: { shortDesc: string; desc: string },
-  correct?: (entry: Described) => Correction,
-): Described {
-  const text = { shortDesc: entry.shortDesc, desc: entry.desc || entry.shortDesc }
+/** Both texts, the long one falling back to the short one. */
+function descriptions(entry: { shortDesc: string; desc: string }): Described {
+  return { shortDesc: entry.shortDesc, desc: entry.desc || entry.shortDesc }
+}
+
+function described(text: Described, correct?: (entry: Described) => Correction): Described {
   return { ...text, ...correct?.(text) }
 }
 
 const speciesId = (name: string) => dex.species.get(name).id
 
+type DexMove = ReturnType<typeof dex.moves.get>
+
 /**
- * A move's text, with the numbers it states rewritten from the data first (so the text follows a
- * Balance patch whose numbers land before its text), then Champions' own corrections.
+ * A move's text: its Balance corrections' replacement sentences first, then the numbers it states
+ * rewritten from the corrected data (so the text follows a Balance patch whose numbers land
+ * before its text), then Champions' own corrections.
  */
-export function moveText(id: string, move: ReturnType<typeof dex.moves.get>): Described {
-  const chances = secondaryChances(move)
-  const fresh = (text: string) => trueToNumbers(text, chances, move.accuracy)
+export function moveText(
+  id: string,
+  move: DexMove,
+  corrections: readonly BalanceCorrection[] = BALANCE_CORRECTIONS,
+): Described {
+  const { chances, accuracy } = correctedMoveNumbers(move, corrections)
+  const fresh = (text: string) => trueToNumbers(text, chances, accuracy)
+  const text = correctedMoveText(id, descriptions(move), corrections)
   return described(
-    { shortDesc: fresh(move.shortDesc), desc: fresh(move.desc) },
+    { shortDesc: fresh(text.shortDesc), desc: fresh(text.desc) },
     MOVE_CORRECTIONS[id],
   )
 }
 
-function moveEntry(id: string): PokedexMove {
+function moveEntry(id: string, corrections: readonly BalanceCorrection[]): PokedexMove {
   const move = dex.moves.get(id)
+  const numbers = correctedMoveNumbers(move, corrections)
   return {
     category: move.category,
-    pp: championsPp(move),
-    accuracy: move.accuracy === true ? null : move.accuracy,
-    priority: move.priority,
+    pp: championsPp({ pp: numbers.pp, noPPBoosts: move.noPPBoosts }),
+    accuracy: numbers.accuracy === true ? null : numbers.accuracy,
+    priority: numbers.priority,
     target: move.target,
     contact: !!move.flags.contact,
-    ...moveText(id, move),
+    ...moveText(id, move, corrections),
   }
 }
 
@@ -119,7 +131,7 @@ function itemEntry(id: string, species: Record<string, string>): PokedexItem {
   const megas = Object.values(item.megaStone ?? {})
     .map(speciesId)
     .filter((mega) => mega in species)
-  return { ...described(item), ...(megas.length ? { megas } : {}) }
+  return { ...descriptions(item), ...(megas.length ? { megas } : {}) }
 }
 
 /** Packs each distinct learnset once, as indexes into a list of move IDs. */
@@ -178,22 +190,29 @@ let pokedex: Pokedex | undefined
 /**
  * The Pokédex's details for every species and form, move, item and ability in the names list:
  * descriptions, move fields with Champions' PP, weights, ability slots, forms, Mega Stones and
- * learnsets. About 78 KB gzipped. Built once, on first use.
+ * learnsets. About 78 KB gzipped. Move fields and text carry the Balance corrections. Built once,
+ * on first use; tests pass their own corrections and get a fresh Pokédex.
  */
-export function championsPokedex(): Pokedex {
-  if (pokedex) return pokedex
-  const names = championsNames()
+export function championsPokedex(
+  corrections: readonly BalanceCorrection[] = BALANCE_CORRECTIONS,
+): Pokedex {
+  if (corrections !== BALANCE_CORRECTIONS) return buildPokedex(corrections)
+  pokedex ??= buildPokedex(corrections)
+  return pokedex
+}
+
+function buildPokedex(corrections: readonly BalanceCorrection[]): Pokedex {
+  const names = championsNames(corrections)
   const pack = learnsetPacker(names.moves)
   const byId = <T>(table: Record<string, string>, entry: (id: string) => T) =>
     Object.fromEntries(Object.keys(table).map((id) => [id, entry(id)]))
-  pokedex = {
+  return {
     species: byId(names.species, (id) => speciesEntry(id, names.species, pack)),
-    moves: byId(names.moves, moveEntry),
+    moves: byId(names.moves, (id) => moveEntry(id, corrections)),
     items: byId(names.items, (id) => itemEntry(id, names.species)),
     abilities: byId(names.abilities, (id) =>
-      described(dex.abilities.get(id), ABILITY_CORRECTIONS[id]),
+      described(descriptions(dex.abilities.get(id)), ABILITY_CORRECTIONS[id]),
     ),
     learnsets: pack.learnsets,
   }
-  return pokedex
 }

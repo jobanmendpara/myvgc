@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import corePackage from '../package.json' with { type: 'json' }
-import { DATA_VERSION, makeDataVersion, shortHash } from '../src/schema'
+import { BALANCE_CORRECTIONS } from '../src'
+import { DATA_VERSION, dataVersionWith, makeDataVersion, shortHash } from '../src/schema'
 
 describe('The data version', () => {
   it('names the pinned @pkmn versions', () => {
@@ -19,6 +20,21 @@ describe('The data version', () => {
 
   it('is just the versions while there are no Balance corrections', () => {
     expect(makeDataVersion(['0.10.13', '0.10.13'], '')).toBe('0.10.13+0.10.13')
+  })
+
+  it('changes when a Balance correction is added to the table, and again when it changes', () => {
+    const correction = { move: 'rockslide', field: 'chance', from: 30, to: 20 } as const
+    const versions = [
+      dataVersionWith([]),
+      dataVersionWith([correction]),
+      dataVersionWith([{ ...correction, to: 25 }]),
+    ]
+    expect(new Set(versions).size).toBe(3)
+    expect(versions[1]).toMatch(/\+[0-9a-f]{8}$/)
+  })
+
+  it('is this build’s pinned versions and its Balance corrections', () => {
+    expect(DATA_VERSION).toBe(dataVersionWith(BALANCE_CORRECTIONS))
   })
 })
 
