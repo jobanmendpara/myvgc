@@ -75,6 +75,36 @@ Before pulling, compare your `compose.yaml` with the one in the release you're m
 
 New migrations run when the app restarts. To stay on one release, set `MYVGC_VERSION` (for example `0.1.0`) instead of `latest`. Take a backup first.
 
+MyVGC publishes a new patch version, and moves `:latest` to it, whenever Pokémon Champions data changes, so upgrading is how a balance patch reaches your install.
+
+### Updating automatically (optional)
+
+Upgrading by hand, as above, is the default. If you'd rather not, [Watchtower](https://github.com/nicholas-fedor/watchtower) can pull a new `:latest` and restart the app for you. Use the `nickfedor/watchtower` fork: the original `containrrr/watchtower` was archived on 2025-12-17. Know what you're taking on first:
+
+- Its own README says "We do **not** recommend using Watchtower in a commercial or production environment."
+- It has no rollback. If a new release fails to start, the app stays down until you look at `docker compose logs app`, set `MYVGC_VERSION` to the last release that worked and run `docker compose up -d`.
+- Migrations run as soon as it restarts the app, so [back up](#backing-up-and-restoring) with `pg_dump` before letting it run, and keep taking backups.
+- It reaches Docker through `/var/run/docker.sock`, which gives it full control of Docker on the host.
+- It only swaps the image. Changes to `compose.yaml` itself still need copying over by hand.
+
+Save this as `compose.override.yaml` next to `compose.yaml`; `docker compose` reads both. The label opts in the `app` service only, and `--label-enable` makes Watchtower leave every container without it alone, Postgres included:
+
+```yaml
+services:
+  app:
+    labels:
+      com.centurylinklabs.watchtower.enable: 'true'
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    restart: unless-stopped
+    command: --label-enable --cleanup
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+```
+
+Then run `docker compose up -d`. Watchtower checks for a new image once a day (`--interval 3600` checks hourly) and `--cleanup` removes the old image after an update. `docker compose logs watchtower` shows what it did. It follows whatever `MYVGC_VERSION` names, so setting a version stops automatic updates; to turn them off altogether, delete `compose.override.yaml` and run `docker compose up -d --remove-orphans`.
+
 ### Backing up and restoring
 
 Back up the database to a file in the current folder (these commands use the default `POSTGRES_USER` and `POSTGRES_DB`; change `-U` and `-d` if you changed them):
