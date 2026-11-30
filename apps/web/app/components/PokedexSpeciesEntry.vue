@@ -84,7 +84,7 @@ const sectionClass = 'text-muted-foreground text-xs font-semibold tracking-wide 
   <article
     v-else
     class="flex flex-col"
-    :class="compact ? 'w-80 gap-4 text-sm' : 'max-w-2xl gap-6'"
+    :class="compact ? 'w-full max-w-80 gap-4 text-sm' : 'max-w-2xl gap-6'"
     :aria-label="name"
     data-testid="pokedex-species-entry"
   >
