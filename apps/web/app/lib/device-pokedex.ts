@@ -6,7 +6,7 @@ import { deviceStore } from './device-database'
 // it, and it is refreshed at most once a day when the server can be reached.
 
 /** Bump when the shape of `GET /api/pokedex` changes, so an older copy on a device is ignored. */
-export const POKEDEX_VERSION = '1'
+export const POKEDEX_VERSION = '2'
 
 const DAY = 24 * 60 * 60 * 1000
 

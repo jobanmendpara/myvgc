@@ -3,10 +3,16 @@
 // its own page on a phone. It holds no User data and works from what is on the device (ADR 17).
 definePageMeta({ listDetail: true })
 useHead({ title: 'Pokédex · MyVGC' })
+
+// The empty pane names what the open tab lists (PokedexColumn keeps the tab).
+const tab = usePokedexTab()
+const placeholder = computed(
+  () => POKEDEX_TABS.find(({ kind }) => kind === tab.value)?.placeholder ?? 'Select a Pokémon',
+)
 </script>
 
 <template>
-  <ListDetail base="/pokedex" label="Pokédex" placeholder="Select a Pokémon">
+  <ListDetail base="/pokedex" label="Pokédex" :placeholder="placeholder">
     <template #list="{ wide }">
       <PokedexColumn :wide="wide" />
     </template>

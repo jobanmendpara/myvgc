@@ -1,84 +1,187 @@
 <script setup lang="ts">
-import { searchPokedexSpecies, togglePickedType, type TypeId, TYPES } from '@myvgc/core/schema'
-import { focus, LIST_STYLE_LOOKS } from '@/lib/list-style-look'
-import { pokedexSpeciesPath, pokedexTypesPath } from '@/lib/paths'
+import {
+  type ItemFilter,
+  MOVE_CATEGORIES,
+  type MoveCategory,
+  searchNames,
+  searchPokedexItems,
+  searchPokedexMoves,
+  searchPokedexSpecies,
+  togglePickedType,
+  type TypeId,
+  TYPES,
+} from '@myvgc/core/schema'
+import type { PokedexTabKind } from '@/composables/usePokedexTab'
+import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
+import { focus } from '@/lib/list-style-look'
+import {
+  pokedexAbilityPath,
+  pokedexItemPath,
+  pokedexMovePath,
+  pokedexSpeciesPath,
+  pokedexTypesPath,
+} from '@/lib/paths'
 
-// The Pokédex's list, as ListDetail's `#list`, laid out like ListColumn: a header with the title,
-// the tabs and the tab's search, then its rows, which look like the Compact List style's. It has
-// no List style of its own, so it isn't a ListColumn. On wide screens it is a 24 rem column whose header
-// stays put while the rows scroll. Moves, Items and Abilities join the Pokémon tab later (DEV-299).
-// Types is a tab that opens the Types page beside the column, or as its own page on a phone, while
-// the column keeps the Pokémon tab's rows; the Pokémon tab then leads back to the Pokédex. It reads
-// the names list on the device, so it works with no signal.
+// The Pokédex's list, as ListDetail's `#list`, laid out like ListColumn: a header with the title
+// and the tabs (Pokémon, Moves, Items, Abilities), then the open tab's search, filters and rows
+// (PokedexTab), which look like the Compact List style's. It has no List style of its own, so it
+// isn't a ListColumn. On wide screens it is a 24 rem column whose header stays put while the rows
+// scroll. Types is a tab that opens the Types page beside the column, or as its own page on a
+// phone, while the column keeps the open tab's rows; any other tab then leads back to the
+// Pokédex. It reads the names list on the device, so it works with no signal; the filters that
+// need the Pokédex's details wait for them.
 defineProps<{ wide: boolean }>()
 
 const names = useChampionsNames()
+const pokedex = useChampionsPokedex()
 const route = useRoute()
 
-// Both last for the session, like a list's search (useListSearch), so they survive opening an
-// entry and going Back on a phone.
-const query = useState('pokedex-species-query', () => '')
-const types = useState<TypeId[]>('pokedex-species-types', () => [])
+const TABS = POKEDEX_TABS
 
-const rows = computed(() =>
-  names.data.value ? searchPokedexSpecies(names.data.value, query.value, types.value) : [],
+// The open tab, and each tab's search and filters, last for the session, like a list's search
+// (useListSearch), so they survive opening an entry and going Back on a phone.
+const tab = usePokedexTab()
+// Opening an entry, from its row or from another entry, opens its tab.
+watch(
+  () => route.path,
+  (path) => {
+    const kind = TABS.find(({ kind }) => path.startsWith(`/pokedex/${kind}/`))?.kind
+    if (kind) tab.value = kind
+  },
+  { immediate: true },
 )
-const filtering = computed(() => query.value.trim() !== '' || types.value.length > 0)
-function clearFilters() {
-  query.value = ''
-  types.value = []
+
+const tabButtons = useTemplateRef<HTMLButtonElement[]>('tabButtons')
+// The tabs take the arrow keys, Home and End, as a tab list does.
+function moveTab(event: KeyboardEvent) {
+  const at = TABS.findIndex(({ kind }) => kind === tab.value)
+  const next = {
+    ArrowRight: (at + 1) % TABS.length,
+    ArrowLeft: (at - 1 + TABS.length) % TABS.length,
+    Home: 0,
+    End: TABS.length - 1,
+  }[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  tab.value = TABS[next]!.kind
+  tabButtons.value?.[next]?.focus()
 }
 
 const onTypes = computed(() => route.path.replace(/\/$/, '') === pokedexTypesPath)
 const tabClass = (current: boolean) =>
   current ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'
+function openTab(kind: PokedexTabKind) {
+  tab.value = kind
+  if (onTypes.value) navigateTo('/pokedex')
+}
 
-const look = LIST_STYLE_LOOKS.compact
+const speciesQuery = useState('pokedex-species-query', () => '')
+const speciesTypes = useState<TypeId[]>('pokedex-species-types', () => [])
+const speciesRows = computed(() =>
+  names.data.value
+    ? searchPokedexSpecies(names.data.value, speciesQuery.value, speciesTypes.value)
+    : [],
+)
+
+const moveQuery = useState('pokedex-moves-query', () => '')
+const moveType = useState<TypeId | undefined>('pokedex-moves-type', () => undefined)
+const moveCategory = useState<MoveCategory | undefined>('pokedex-moves-category', () => undefined)
+const moveRows = computed(() =>
+  names.data.value
+    ? searchPokedexMoves(names.data.value, pokedex.data.value, moveQuery.value, {
+        type: moveType.value,
+        category: moveCategory.value,
+      })
+    : [],
+)
+const moveFilterNote = computed(() =>
+  [
+    moveType.value ? ' of the picked type' : '',
+    moveCategory.value ? ` in the ${moveCategory.value} category` : '',
+  ].join(''),
+)
+
+const itemQuery = useState('pokedex-items-query', () => '')
+const itemFilter = useState<ItemFilter>('pokedex-items-filter', () => 'all')
+const ITEM_FILTER_LABELS: Record<ItemFilter, string> = {
+  all: 'All',
+  held: 'Held items',
+  megaStones: 'Mega Stones',
+}
+const itemRows = computed(() =>
+  names.data.value
+    ? searchPokedexItems(names.data.value, pokedex.data.value, itemQuery.value, itemFilter.value)
+    : [],
+)
+
+const abilityQuery = useState('pokedex-abilities-query', () => '')
+const abilityRows = computed(() =>
+  names.data.value ? searchNames(names.data.value.abilities, abilityQuery.value) : [],
+)
+
+/** A filter chip's look, picked or not. */
+const chip = (picked: boolean) => [
+  focus,
+  'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:opacity-50',
+  picked ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70',
+]
+/** A type filter button's look, picked or not, when `any` type is picked. */
+const typeButton = (picked: boolean, any: boolean) => [
+  focus,
+  'rounded-[26%] p-0.5 transition-opacity',
+  picked ? 'ring-primary ring-2' : any ? 'opacity-40 hover:opacity-100' : '',
+]
 </script>
 
 <template>
   <div :class="wide ? 'flex min-h-0 w-96 flex-1 flex-col' : 'flex flex-col gap-4'">
-    <div class="flex flex-col gap-3" :class="wide ? 'shrink-0 border-b p-3' : ''">
+    <div class="flex flex-col gap-3" :class="wide ? 'shrink-0 p-3' : ''">
       <h1 :class="wide ? 'text-lg font-semibold' : 'text-2xl font-semibold'">Pokédex</h1>
       <!-- Types opens a page rather than a panel, so it is a link beside the tablist, in the same bar. -->
       <div class="bg-muted flex gap-0.5 rounded-lg p-0.5 text-sm">
-        <div role="tablist" aria-label="Pokédex" class="flex flex-1 gap-0.5">
+        <div role="tablist" aria-label="Pokédex" class="flex flex-[4] gap-0.5" @keydown="moveTab">
           <button
-            id="pokedex-tab-species"
+            v-for="{ kind, label } in TABS"
+            :id="`pokedex-tab-${kind}`"
+            ref="tabButtons"
+            :key="kind"
             type="button"
             role="tab"
-            :aria-selected="!onTypes"
-            aria-controls="pokedex-panel-species"
-            class="flex-1 rounded-md px-2 py-1"
-            :class="[focus, tabClass(!onTypes)]"
-            @click="onTypes && navigateTo('/pokedex')"
+            :aria-selected="!onTypes && tab === kind"
+            :aria-controls="tab === kind ? `pokedex-panel-${kind}` : undefined"
+            :tabindex="tab === kind ? 0 : -1"
+            class="flex-1 rounded-md px-1 py-1 whitespace-nowrap"
+            :class="[focus, tabClass(!onTypes && tab === kind)]"
+            @click="openTab(kind)"
           >
-            Pokémon
+            {{ label }}
           </button>
         </div>
         <NuxtLink
           :to="pokedexTypesPath"
-          class="flex-1 rounded-md px-2 py-1 text-center"
+          class="flex-1 rounded-md px-1 py-1 text-center"
           :class="[focus, tabClass(onTypes)]"
           :aria-current="onTypes ? 'page' : undefined"
         >
           Types
         </NuxtLink>
       </div>
-      <div
-        id="pokedex-panel-species"
-        role="tabpanel"
-        aria-labelledby="pokedex-tab-species"
-        class="flex flex-col gap-3"
-      >
-        <Label for="pokedex-search-species" class="sr-only">Find a Pokémon</Label>
-        <Input
-          id="pokedex-search-species"
-          v-model="query"
-          type="search"
-          autocomplete="off"
-          placeholder="Find a Pokémon"
-        />
+    </div>
+
+    <PokedexTab
+      v-if="tab === 'species'"
+      v-model:query="speciesQuery"
+      :wide="wide"
+      kind="species"
+      search-label="Find a Pokémon"
+      :rows="speciesRows"
+      :to="pokedexSpeciesPath"
+      noun="Pokémon"
+      :filter-note="speciesTypes.length ? ' with the picked types' : ''"
+      clear-label="Clear search and types"
+      @clear="((speciesQuery = ''), (speciesTypes = []))"
+    >
+      <template #filters>
         <div
           role="group"
           aria-label="Filter by type, up to two"
@@ -89,73 +192,153 @@ const look = LIST_STYLE_LOOKS.compact
             v-for="type in TYPES"
             :key="type.id"
             type="button"
-            class="rounded-[26%] p-0.5 transition-opacity"
-            :class="[
-              focus,
-              types.includes(type.id)
-                ? 'ring-primary ring-2'
-                : types.length
-                  ? 'opacity-40 hover:opacity-100'
-                  : '',
-            ]"
-            :aria-pressed="types.includes(type.id)"
-            @click="types = togglePickedType(types, type.id)"
+            :class="typeButton(speciesTypes.includes(type.id), speciesTypes.length > 0)"
+            :aria-pressed="speciesTypes.includes(type.id)"
+            @click="speciesTypes = togglePickedType(speciesTypes, type.id)"
           >
             <TypeIcon :type="type.id" />
           </button>
         </div>
-      </div>
-    </div>
+      </template>
+      <template #row="{ row }">
+        <span class="flex min-w-0 items-center gap-2">
+          <Sprite :species="row.id" surface="pokedex-row" />
+          <span class="truncate font-medium">{{ row.name }}</span>
+        </span>
+        <span class="flex shrink-0 gap-0.5">
+          <TypeIcon
+            v-for="type in names.data.value?.typesBySpecies[row.id]"
+            :key="type"
+            :type="type"
+          />
+        </span>
+      </template>
+    </PokedexTab>
 
-    <div :class="{ 'min-h-0 flex-1 overflow-y-auto pb-16': wide }">
-      <p
-        v-if="!names.data.value && names.isPending.value"
-        class="text-muted-foreground p-3 text-sm"
-      >
-        Loading…
-      </p>
-      <div v-else-if="!names.data.value" :class="{ 'p-2': wide }">
-        <Alert variant="destructive" role="alert">
-          <AlertDescription
-            >Couldn't load the Pokédex. Check your connection and try again.</AlertDescription
+    <PokedexTab
+      v-else-if="tab === 'moves'"
+      v-model:query="moveQuery"
+      :wide="wide"
+      kind="moves"
+      search-label="Find a move"
+      :rows="moveRows"
+      :to="pokedexMovePath"
+      noun="moves"
+      :filter-note="moveFilterNote"
+      clear-label="Clear search and filters"
+      @clear="((moveQuery = ''), (moveType = undefined), (moveCategory = undefined))"
+    >
+      <template #filters>
+        <div
+          role="group"
+          aria-label="Filter by type"
+          class="flex flex-wrap gap-1"
+          data-testid="pokedex-move-type-filter"
+        >
+          <button
+            v-for="type in TYPES"
+            :key="type.id"
+            type="button"
+            :class="typeButton(moveType === type.id, moveType !== undefined)"
+            :aria-pressed="moveType === type.id"
+            @click="moveType = moveType === type.id ? undefined : type.id"
           >
-        </Alert>
-      </div>
-      <div
-        v-else-if="rows.length === 0"
-        class="flex flex-col items-start gap-3"
-        :class="wide ? 'p-3 text-sm' : ''"
-        data-testid="list-no-matches"
-      >
-        <p class="text-muted-foreground">
-          No Pokémon match<template v-if="query.trim()"> “{{ query.trim() }}”</template
-          ><template v-if="types.length"> with the picked types</template>.
-        </p>
-        <Button v-if="filtering" variant="outline" size="sm" @click="clearFilters">
-          {{ types.length ? 'Clear search and types' : 'Clear search' }}
-        </Button>
-      </div>
-      <ul v-else :class="look.list(wide)" data-testid="pokedex-species-list">
-        <li v-for="row in rows" :key="row.id">
-          <NuxtLink
-            :to="pokedexSpeciesPath(row.id)"
-            :aria-current="route.path === pokedexSpeciesPath(row.id) ? 'page' : undefined"
-            :class="look.link(wide)"
+            <TypeIcon :type="type.id" />
+          </button>
+        </div>
+        <div role="group" aria-label="Filter by category" class="flex flex-wrap gap-1">
+          <button
+            type="button"
+            :class="chip(!moveCategory)"
+            :aria-pressed="!moveCategory"
+            @click="moveCategory = undefined"
           >
-            <span class="flex min-w-0 items-center gap-2">
-              <Sprite :species="row.id" surface="pokedex-row" />
-              <span class="truncate font-medium">{{ row.name }}</span>
-            </span>
-            <span class="flex shrink-0 gap-0.5">
-              <TypeIcon
-                v-for="type in names.data.value.typesBySpecies[row.id]"
-                :key="type"
-                :type="type"
-              />
-            </span>
-          </NuxtLink>
-        </li>
-      </ul>
-    </div>
+            All
+          </button>
+          <button
+            v-for="category in MOVE_CATEGORIES"
+            :key="category"
+            type="button"
+            :class="chip(moveCategory === category)"
+            :aria-pressed="moveCategory === category"
+            :disabled="!pokedex.data.value"
+            @click="moveCategory = category"
+          >
+            {{ category }}
+          </button>
+        </div>
+      </template>
+      <template #row="{ row }">
+        <span class="flex min-w-0 items-center gap-2">
+          <TypeIcon :type="names.data.value?.moveTypes[row.id]" :size="MOVE_TYPE_ICON_SIZE" />
+          <span class="truncate font-medium">{{ row.name }}</span>
+        </span>
+        <MoveCategoryBadge
+          v-if="pokedex.data.value?.moves[row.id]"
+          :category="pokedex.data.value.moves[row.id]!.category"
+        />
+      </template>
+    </PokedexTab>
+
+    <PokedexTab
+      v-else-if="tab === 'items'"
+      v-model:query="itemQuery"
+      :wide="wide"
+      kind="items"
+      search-label="Find an item"
+      :rows="itemRows"
+      :to="pokedexItemPath"
+      noun="items"
+      :filter-note="itemFilter === 'all' ? '' : ` among ${ITEM_FILTER_LABELS[itemFilter]}`"
+      clear-label="Clear search and filter"
+      @clear="((itemQuery = ''), (itemFilter = 'all'))"
+    >
+      <template #filters>
+        <div role="group" aria-label="Filter items" class="flex flex-wrap gap-1">
+          <button
+            v-for="(label, filter) in ITEM_FILTER_LABELS"
+            :key="filter"
+            type="button"
+            :class="chip(itemFilter === filter)"
+            :aria-pressed="itemFilter === filter"
+            :disabled="filter !== 'all' && !pokedex.data.value"
+            @click="itemFilter = filter"
+          >
+            {{ label }}
+          </button>
+        </div>
+      </template>
+      <template #row="{ row }">
+        <span class="flex min-w-0 items-center gap-2">
+          <ItemIcon :item="row.id" />
+          <span class="truncate font-medium">{{ row.name }}</span>
+        </span>
+      </template>
+    </PokedexTab>
+
+    <PokedexTab
+      v-else
+      v-model:query="abilityQuery"
+      :wide="wide"
+      kind="abilities"
+      search-label="Find an ability"
+      :rows="abilityRows"
+      :to="pokedexAbilityPath"
+      noun="abilities"
+      filter-note=""
+      clear-label="Clear search"
+      @clear="abilityQuery = ''"
+    >
+      <template #row="{ row }">
+        <span class="flex min-w-0 flex-col gap-0.5">
+          <span class="truncate font-medium">{{ row.name }}</span>
+          <span
+            v-if="pokedex.data.value?.abilities[row.id]"
+            class="text-muted-foreground line-clamp-2 text-xs font-normal"
+            >{{ pokedex.data.value.abilities[row.id]!.shortDesc }}</span
+          >
+        </span>
+      </template>
+    </PokedexTab>
   </div>
 </template>

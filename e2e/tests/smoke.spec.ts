@@ -607,6 +607,64 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   await page.context().setOffline(false)
 })
 
+test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find moves, items and abilities', async ({
+  page,
+}) => {
+  await signUp(page, 'pokedex-entries')
+  await page.goto('/pokedex/species/incineroar')
+  const incineroar = page.getByRole('article', { name: 'Incineroar' })
+
+  // Through "Moves it can learn", closed at first, to Fake Out.
+  const learnset = incineroar.getByTestId('pokedex-learnset')
+  await expect(learnset.getByRole('link', { name: 'Fake Out' })).toHaveCount(0)
+  await learnset.getByRole('button', { name: /Moves it can learn/ }).click()
+  await learnset.getByRole('link', { name: 'Fake Out' }).click()
+  await expect(page).toHaveURL(/\/pokedex\/moves\/fakeout$/)
+  const fakeOut = page.getByRole('article', { name: 'Fake Out' })
+  await expect(fakeOut.getByTestId('pokedex-move-numbers')).toContainText(/PP\s*12/)
+  await expect(fakeOut).toContainText('Priority +3')
+  const learners = fakeOut.getByTestId('pokedex-learners')
+  await learners.getByRole('button', { name: 'Pokémon that learn it (44)' }).click()
+  await expect(learners.getByRole('link')).toHaveCount(44)
+
+  // Back at Incineroar, its ability opens its entry.
+  await learners.getByRole('link', { name: 'Incineroar' }).click()
+  await incineroar
+    .getByTestId('pokedex-abilities')
+    .getByRole('link', { name: 'Intimidate' })
+    .click()
+  await expect(page).toHaveURL(/\/pokedex\/abilities\/intimidate$/)
+  const intimidate = page.getByRole('article', { name: 'Intimidate' })
+  await expect(
+    intimidate.getByTestId('pokedex-holders').getByRole('link', { name: 'Incineroar' }),
+  ).toBeVisible()
+
+  // The Moves and Items tabs, with their filters.
+  await page.goto('/pokedex')
+  await page.getByRole('tab', { name: 'Moves' }).click()
+  await page.getByRole('searchbox', { name: 'Find a move' }).fill('heat')
+  await page
+    .getByRole('group', { name: 'Filter by category' })
+    .getByRole('button', { name: 'Status' })
+    .click()
+  await expect(page.getByTestId('list-no-matches')).toBeVisible()
+  await page
+    .getByRole('group', { name: 'Filter by category' })
+    .getByRole('button', { name: 'Special' })
+    .click()
+  await expect(
+    page.getByTestId('pokedex-moves-list').getByRole('link', { name: /Heat Wave/ }),
+  ).toBeVisible()
+
+  await page.getByRole('tab', { name: 'Items' }).click()
+  await page.getByRole('button', { name: 'Mega Stones' }).click()
+  await page.getByRole('searchbox', { name: 'Find an item' }).fill('Charizardite X')
+  await page.getByTestId('pokedex-items-list').getByRole('link', { name: 'Charizardite X' }).click()
+  await expect(page).toHaveURL(/\/pokedex\/items\/charizarditex$/)
+  await page.getByTestId('pokedex-mega').click()
+  await expect(page).toHaveURL(/\/pokedex\/species\/charizardmegax$/)
+})
+
 test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {
   await signUp(page, 'smoke-teamsheet')
   await createTournament(page, 'Teamsheet Regional')

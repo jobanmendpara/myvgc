@@ -1,6 +1,13 @@
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { championsNames, championsPokedex, speciesLearnset } from '../src'
+import {
+  championsNames,
+  championsPokedex,
+  movesItCanLearn,
+  pokemonThatLearn,
+  pokemonWithAbility,
+  speciesLearnset,
+} from '../src'
 
 // About 78 KB gzipped: descriptions and move fields about 50 KB, learnsets about 16 KB and the
 // species' fields about 10 KB (DEV-262 estimated about 64 KB, leaving out the species' fields).
@@ -41,6 +48,24 @@ describe('championsPokedex', () => {
 
     it('carries Champions’ own text where the mod rewrites it', () => {
       expect(pokedex.moves.ironhead!.shortDesc).toBe('20% chance to make the target flinch.')
+    })
+
+    it('has its accuracy, status moves’ too, and none for a move that never misses', () => {
+      expect(pokedex.moves.fakeout!.accuracy).toBe(100)
+      expect(pokedex.moves.thunderwave!.accuracy).toBe(90)
+      expect(pokedex.moves.swordsdance!.accuracy).toBeNull()
+      expect(pokedex.moves.aerialace!.accuracy).toBeNull()
+    })
+
+    it('lists the 44 species and forms that learn Fake Out, in name order', () => {
+      const learners = pokemonThatLearn(pokedex, names.species, 'fakeout')
+      expect(learners).toHaveLength(44)
+      expect(learners.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(['incineroar', 'kangaskhanmega', 'rillaboom']),
+      )
+      const ordered = learners.map(({ name }) => name)
+      expect(ordered).toEqual([...ordered].sort((a, b) => a.localeCompare(b)))
+      expect(pokemonThatLearn(pokedex, names.species, 'notamove')).toEqual([])
     })
   })
 
@@ -111,6 +136,26 @@ describe('championsPokedex', () => {
       )
       expect(speciesLearnset(pokedex, 'floettemega')).toContain('moonblast')
       expect(speciesLearnset(pokedex, 'missingno')).toEqual([])
+    })
+
+    it('names the moves it can learn, in name order', () => {
+      const moves = movesItCanLearn(pokedex, names.moves, 'incineroar')
+      expect(moves).toContainEqual({ id: 'fakeout', name: 'Fake Out' })
+      expect(moves).toHaveLength(speciesLearnset(pokedex, 'incineroar').length)
+      const ordered = moves.map(({ name }) => name)
+      expect(ordered).toEqual([...ordered].sort((a, b) => a.localeCompare(b)))
+    })
+
+    it('is listed under each of its abilities, the hidden one included', () => {
+      const intimidate = pokemonWithAbility(pokedex, names.species, 'intimidate')
+      expect(intimidate).toContainEqual({ id: 'incineroar', name: 'Incineroar' })
+      expect(pokemonWithAbility(pokedex, names.species, 'blaze')).toContainEqual({
+        id: 'incineroar',
+        name: 'Incineroar',
+      })
+      expect(pokemonWithAbility(pokedex, names.species, 'levitate').map(({ id }) => id)).toContain(
+        'garchompmegaz',
+      )
     })
 
     it('learns only moves that are in the Pokédex', () => {

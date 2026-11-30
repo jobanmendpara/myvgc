@@ -15,6 +15,7 @@ const pokedex = (shortDesc: string): Pokedex => ({
     protect: {
       category: 'Status',
       pp: 8,
+      accuracy: null,
       priority: 4,
       target: 'self',
       contact: false,
