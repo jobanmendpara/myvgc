@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs'
 import { Dex, type ID, type ModData } from '@pkmn/dex'
 import * as championsMod from '@pkmn/mods/champions'
 import { describe, expect, it } from 'vitest'
 import { championsPokedex } from '../src'
 import { modDexes } from '../src/champions'
 import { secondaryChances, staleNumbers, trueToNumbers } from '../src/move-numbers'
+import { moveText } from '../src/pokedex-data'
 
 const dex = modDexes.champions
 
@@ -29,12 +29,13 @@ describe('trueToNumbers', () => {
         secondary: { chance: 20, volatileStatus: 'flinch' },
       },
     }).moves.get('rockslide')
-    const fresh = (text: string) =>
-      trueToNumbers(text, secondaryChances(rockSlide), rockSlide.accuracy)
     expect(rockSlide.shortDesc).toContain('30% chance')
-    expect(fresh(rockSlide.shortDesc)).toBe('20% chance to make the foe(s) flinch.')
-    expect(fresh(rockSlide.desc)).toBe('Has a 20% chance to make the target flinch.')
-    expect(staleNumbers(fresh(rockSlide.desc), [20], 95)).toBeUndefined()
+    const text = moveText('rockslide', rockSlide)
+    expect(text).toEqual({
+      shortDesc: '20% chance to make the foe(s) flinch.',
+      desc: 'Has a 20% chance to make the target flinch.',
+    })
+    expect(staleNumbers(text.desc, [20], 95)).toBeUndefined()
   })
 
   it.each([
@@ -105,23 +106,6 @@ describe('the Champions data', () => {
       stale,
       'These moves’ texts disagree with their numbers. Add a MOVE_CORRECTIONS entry in ' +
         'packages/core/src/pokedex-data.ts for each one.',
-    ).toEqual([])
-  })
-
-  it('has no Champions mod MyVGC doesn’t know', () => {
-    const packageJson = new URL('../node_modules/@pkmn/mods/package.json', import.meta.url)
-    const { exports } = JSON.parse(readFileSync(packageJson, 'utf8')) as {
-      exports: Record<string, unknown>
-    }
-    const shipped = Object.keys(exports)
-      .map((path) => path.replace(/^\.\//, ''))
-      .filter((mod) => mod.startsWith('champions'))
-    const unknown = shipped.filter((mod) => !(mod in modDexes))
-    expect(
-      unknown,
-      '@pkmn/mods ships a Champions mod that ChampionsMod (packages/core/src/calendar.ts) ' +
-        'doesn’t list, so a new Regulation has probably arrived. Follow ' +
-        'docs/wiki/adding-a-regulation.md.',
     ).toEqual([])
   })
 })

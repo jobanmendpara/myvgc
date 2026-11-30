@@ -92,11 +92,11 @@ const speciesId = (name: string) => dex.species.get(name).id
  * A move's text, with the numbers it states rewritten from the data first (so the text follows a
  * Balance patch whose numbers land before its text), then Champions' own corrections.
  */
-function moveText(id: string, move: ReturnType<typeof dex.moves.get>): Described {
+export function moveText(id: string, move: ReturnType<typeof dex.moves.get>): Described {
   const chances = secondaryChances(move)
   const fresh = (text: string) => trueToNumbers(text, chances, move.accuracy)
   return described(
-    { shortDesc: fresh(move.shortDesc), desc: fresh(move.desc || move.shortDesc) },
+    { shortDesc: fresh(move.shortDesc), desc: fresh(move.desc) },
     MOVE_CORRECTIONS[id],
   )
 }

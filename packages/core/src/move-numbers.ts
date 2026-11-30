@@ -1,8 +1,8 @@
 // Keeps a move's text true to its numbers (DEV-374). When the Champions data changes a move's
 // secondary chance or accuracy before its text, the one number the text states is rewritten from
 // the data; anything this can't settle is left for a test to catch and a `MOVE_CORRECTIONS` entry
-// to fix. Pure functions of (text, chances, accuracy), so a Balance correction to the data runs
-// before them unchanged.
+// to fix. Pure functions of (text, chances, accuracy), so a correction MyVGC makes to the data
+// for a Balance patch can run before them unchanged.
 
 /**
  * A percentage the text gives as a secondary chance: "30% chance", or the shortDesc shorthand
