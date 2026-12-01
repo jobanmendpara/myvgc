@@ -5,6 +5,9 @@ import {
   searchAbilities,
   searchNames,
 } from '@myvgc/core/schema'
+import { InfoIcon } from '@lucide/vue'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { NO_HOVER_QUERY } from '@/lib/details'
 
 /**
  * Picks one species, move, item or ability from the names list, which works with no signal
@@ -46,12 +49,54 @@ const options = computed(() => {
 })
 watch(options, () => (active.value = 0))
 
-// A move, item or ability shows its Short card: the chosen one on hover or from an ⓘ, and the
-// highlighted option in a pane at the bottom of the open list, which follows the mouse and the
-// arrow keys (DEV-303). On a phone a tap picks at once, so the pane shows the first match. Neither
-// links to the Pokédex entry, which would leave the build being edited.
+// A move, item or ability shows its details in the page's Details style (DEV-303, DEV-306). The
+// chosen one shows them on hover or from an ⓘ. In the open list:
+// - Short card: the highlighted option's Short card in a pane at the bottom of the list, which
+//   follows the mouse and the arrow keys. On a phone a tap picks at once, so it shows the first
+//   match.
+// - Full card: with a mouse, the highlighted option's Full card beside the list, outside the build
+//   editor; on a phone, an ⓘ on each option shows its short description under it, without
+//   picking it.
+// - Inline: each option shows its short description under its name.
+// None links to the Pokédex entry, which would leave the build being edited.
 const detailKind = computed(() => (props.kind === 'species' ? undefined : props.kind))
 const activeId = computed(() => options.value[active.value]?.id)
+const { detailsStyle } = useBuildCardDisplay()
+const noHover = useMediaQuery(NO_HOVER_QUERY)
+const pokedex = useChampionsPokedex()
+const shortDesc = (id: string) =>
+  detailKind.value ? pokedex.data.value?.[detailKind.value][id]?.shortDesc : undefined
+const showsPane = computed(() => detailsStyle.value === 'short-card')
+const showsSideCard = computed(() => detailsStyle.value === 'full-card' && !noHover.value)
+const showsInfo = computed(() => detailsStyle.value === 'full-card' && noHover.value)
+const expandedOption = ref<string | null>(null)
+watch(open, () => (expandedOption.value = null))
+const showsDesc = (id: string) =>
+  detailsStyle.value === 'inline' || (showsInfo.value && expandedOption.value === id)
+
+// The Full card goes to <body> with fixed coordinates, because the build editor's sheet clips
+// what overflows it. It sits left of the list, or right of it when there's no room on the left.
+const SIDE_CARD_WIDTH = 320
+const SIDE_CARD_GAP = 8
+const listbox = useTemplateRef<HTMLElement>('listbox')
+const sideCard = ref<{ top: number; left: number } | null>(null)
+function placeSideCard() {
+  const rect = listbox.value?.getBoundingClientRect()
+  if (!rect || !showsSideCard.value) {
+    sideCard.value = null
+    return
+  }
+  const leftOfList = rect.left - SIDE_CARD_GAP - SIDE_CARD_WIDTH
+  const rightOfList = rect.right + SIDE_CARD_GAP
+  const left =
+    leftOfList >= SIDE_CARD_GAP
+      ? leftOfList
+      : Math.min(rightOfList, window.innerWidth - SIDE_CARD_WIDTH - SIDE_CARD_GAP)
+  sideCard.value = { top: rect.top, left }
+}
+watch([open, activeId, listbox, showsSideCard], placeSideCard, { flush: 'post' })
+useEventListener('resize', placeSideCard, { passive: true })
+useEventListener('scroll', placeSideCard, { capture: true, passive: true })
 
 const chosenName = computed(() =>
   choice.value ? (table.value?.[choice.value] ?? choice.value) : undefined,
@@ -138,9 +183,24 @@ function onKeydown(event: KeyboardEvent) {
         @keydown="onKeydown"
         @blur="open = false"
       />
+      <Teleport to="body">
+        <div
+          v-if="open && options.length && detailKind && activeId && showsSideCard && sideCard"
+          class="bg-popover text-popover-foreground fixed z-[70] rounded-lg border p-3 shadow-lg"
+          :style="{
+            top: `${sideCard.top}px`,
+            left: `${sideCard.left}px`,
+            width: `${SIDE_CARD_WIDTH}px`,
+          }"
+          data-testid="picker-full-card"
+        >
+          <ShortCard :id="activeId" :kind="detailKind" no-link full />
+        </div>
+      </Teleport>
       <ul
         v-if="open && options.length"
         :id="listId"
+        ref="listbox"
         role="listbox"
         class="bg-popover absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border p-1 shadow-md"
       >
@@ -165,10 +225,33 @@ function onKeydown(event: KeyboardEvent) {
             :type="moveType(option.id)"
             :size="PICKER_ICON_SIZE"
           />
-          <span class="min-w-0 flex-1">{{ option.name }}</span>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span>{{ option.name }}</span>
+            <span
+              v-if="detailKind && showsDesc(option.id) && shortDesc(option.id)"
+              class="text-muted-foreground text-xs"
+              :class="{ 'line-clamp-2': detailsStyle === 'inline' }"
+              data-testid="picker-option-description"
+              >{{ shortDesc(option.id) }}</span
+            >
+          </span>
+          <!-- Full card, on a phone: shows the description without picking the option. -->
+          <button
+            v-if="detailKind && showsInfo"
+            type="button"
+            tabindex="-1"
+            class="text-muted-foreground -my-1 -mr-3 shrink-0 self-stretch px-3"
+            :aria-label="`${option.name} details`"
+            :aria-expanded="expandedOption === option.id"
+            data-testid="picker-option-info"
+            @mousedown.prevent.stop
+            @click.stop="expandedOption = expandedOption === option.id ? null : option.id"
+          >
+            <InfoIcon class="size-4" aria-hidden="true" />
+          </button>
         </li>
         <li
-          v-if="detailKind && activeId"
+          v-if="detailKind && activeId && showsPane"
           role="presentation"
           class="bg-popover sticky -bottom-1 -mx-1 -mb-1 border-t p-3"
           data-testid="picker-details"

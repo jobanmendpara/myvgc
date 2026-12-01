@@ -45,6 +45,22 @@ export const MOVE_LAYOUT_LABELS: Record<MoveLayout, string> = {
 /** What every page shows until the User picks a Move layout for it. */
 export const DEFAULT_MOVE_LAYOUT: MoveLayout = 'one-column'
 
+/**
+ * The ways a page shows the details of moves, items and abilities, and a Pokémon's Type matchups
+ * (DEV-306, decided in DEV-265), as Display options lists them.
+ */
+export const DETAILS_STYLES = ['short-card', 'full-card', 'inline'] as const
+export type DetailsStyle = (typeof DETAILS_STYLES)[number]
+
+export const DETAILS_STYLE_LABELS: Record<DetailsStyle, string> = {
+  'short-card': 'Short card',
+  'full-card': 'Full card',
+  inline: 'Inline',
+}
+
+/** What every page shows until the User picks a Details style for it, and the Pokédex always. */
+export const DEFAULT_DETAILS_STYLE: DetailsStyle = 'short-card'
+
 // The build card's icon sizes in the Badges and Labelled styles, in CSS px (DEV-218). Compact
 // uses TYPE_ICON_SIZE, MOVE_TYPE_ICON_SIZE and ITEM_ICON_SIZE.
 export const BADGE_TYPE_ICON_SIZE = 24
@@ -117,3 +133,17 @@ export const typeIconStyleOf = (
 /** The Move layout of a page; a page without build cards shows One column. */
 export const moveLayoutOf = (layouts: MoveLayouts, page: BuildCardPage | undefined): MoveLayout =>
   (page && layouts[page]) || DEFAULT_MOVE_LAYOUT
+
+/** Each page's Details style, a Device setting kept in localStorage under this key. */
+export const DETAILS_STYLES_KEY = 'myvgc-details-styles'
+export type DetailsStyles = Partial<Record<BuildCardPage, DetailsStyle>>
+
+/** Reads the stored Details styles. Anything else, or nothing at all, leaves a page Short card. */
+export const parseDetailsStyles = (stored: string | null): DetailsStyles =>
+  parsePageChoices(stored, DETAILS_STYLES)
+
+/** The Details style of a page; a page without Display options, such as the Pokédex, shows Short card. */
+export const detailsStyleOf = (
+  styles: DetailsStyles,
+  page: BuildCardPage | undefined,
+): DetailsStyle => (page && styles[page]) || DEFAULT_DETAILS_STYLE

@@ -13,12 +13,19 @@ import {
   PopoverTrigger,
 } from 'reka-ui'
 import { type DetailKind, NO_HOVER_QUERY } from '@/lib/details'
+import { pokedexAbilityPath, pokedexItemPath, pokedexMovePath } from '@/lib/paths'
 
 /**
- * Wraps a move's, item's or ability's name, or a Pokémon's Type icons, with its Short card
- * (DEV-303, decided in DEV-265). With a mouse, hovering for about ½ s or focusing it with the
- * keyboard opens the card. On a screen with no hover, such as a phone's, a small ⓘ after it opens
- * the same card in a popover.
+ * Wraps a move's, item's or ability's name, or a Pokémon's Type icons, with its details, in the
+ * page's Details style (DEV-303, DEV-306, decided in DEV-265).
+ *
+ * - Short card: with a mouse, hovering for about ½ s or focusing it with the keyboard opens the
+ *   Short card. On a screen with no hover, such as a phone's, a small ⓘ after it opens the same
+ *   card in a popover.
+ * - Full card: hovering opens a Full card, and a name links to its Pokédex entry, with a dotted
+ *   underline. On a phone the ⓘ opens the Full card in a bottom sheet, with "Pokédex entry →".
+ * - Inline: hovering opens the Short card. On a phone, inside a Pokémon build card, there's no ⓘ:
+ *   the card's own Details button shows the details. Elsewhere, the ⓘ opens the Short card.
  */
 const props = defineProps<{
   kind: DetailKind
@@ -30,7 +37,7 @@ const props = defineProps<{
   label: string
   /** Classes for the element holding what's wrapped, such as a row of Type icons. */
   triggerClass?: string
-  /** Leaves out the card's link to the Pokédex entry. */
+  /** Leaves out the link to the Pokédex entry, in the card and on the name. */
   noLink?: boolean
   /** Where what's wrapped links to, when it's a link itself, as in the Pokédex. */
   to?: string
@@ -39,35 +46,63 @@ const props = defineProps<{
    * Sprite's corner, where an ⓘ would crowd the Sprite.
    */
   tapToOpen?: boolean
+  /** Inside a Pokémon build card, whose Details button shows the details in the Inline style. */
+  inBuildCard?: boolean
 }>()
 
 // Attributes such as a test ID go on what's wrapped, whichever way it shows.
 defineOptions({ inheritAttrs: false })
 
 const NuxtLink = resolveComponent('NuxtLink')
-const tag = computed(() => (props.to ? NuxtLink : 'span'))
 const noHover = useMediaQuery(NO_HOVER_QUERY)
+const { detailsStyle } = useBuildCardDisplay()
+const full = computed(() => detailsStyle.value === 'full-card')
 const hasCard = computed(() => (props.kind === 'types' ? !!props.types?.length : !!props.id))
+// A Full card's names link to their Pokédex entries.
+const fullLink = computed(() => {
+  if (!full.value || props.to || props.noLink || !props.id) return undefined
+  if (props.kind === 'moves') return pokedexMovePath(props.id)
+  if (props.kind === 'items') return pokedexItemPath(props.id)
+  if (props.kind === 'abilities') return pokedexAbilityPath(props.id)
+  return undefined
+})
+const linkTo = computed(() => props.to ?? fullLink.value)
+const tag = computed(() => (linkTo.value ? NuxtLink : 'span'))
+const linkClass = computed(
+  () =>
+    fullLink.value &&
+    'focus-visible:ring-ring/50 rounded-sm underline decoration-dotted decoration-1 underline-offset-2 outline-none hover:decoration-solid focus-visible:ring-3',
+)
+// Inline, on a phone, in a build card: the card's Details button stands in for every ⓘ.
+const plain = computed(
+  () => !hasCard.value || (noHover.value && detailsStyle.value === 'inline' && props.inBuildCard),
+)
+// The hover card leaves out its link when the name already is one.
+const hoverNoLink = computed(() => props.noLink || !!fullLink.value)
+const sheetOpen = ref(false)
 const cardClass =
-  'bg-popover text-popover-foreground z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
+  'bg-popover text-popover-foreground z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
+const infoClass =
+  'text-muted-foreground focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-full p-1.5 outline-none focus-visible:ring-3'
 </script>
 
 <template>
-  <component :is="tag" v-if="!hasCard" v-bind="$attrs" :to="to" :class="triggerClass"
+  <component :is="tag" v-if="plain" v-bind="$attrs" :to="linkTo" :class="[triggerClass, linkClass]"
     ><slot
   /></component>
 
-  <HoverCardRoot v-else-if="!noHover" :open-delay="450" :close-delay="120">
+  <HoverCardRoot v-else-if="!noHover" :open-delay="full ? 300 : 450" :close-delay="120">
     <HoverCardTrigger as-child>
       <!-- A link can take focus already; a plain name is made focusable for the keyboard. -->
       <component
         :is="tag"
         v-bind="$attrs"
-        :to="to"
-        :tabindex="to ? undefined : 0"
+        :to="linkTo"
+        :tabindex="linkTo ? undefined : 0"
         :class="[
           triggerClass,
-          !to &&
+          linkClass,
+          !linkTo &&
             'focus-visible:ring-ring/50 cursor-help rounded-sm outline-none hover:underline hover:decoration-dotted focus-visible:ring-3',
         ]"
         ><slot
@@ -79,30 +114,80 @@ const cardClass =
         align="start"
         :side-offset="6"
         :collision-padding="12"
-        :class="cardClass"
+        :class="[cardClass, full ? 'w-80' : 'w-64']"
       >
-        <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" />
+        <ShortCard
+          :id="id ?? undefined"
+          :kind="kind"
+          :types="types"
+          :no-link="hoverNoLink"
+          :full="full"
+        />
       </HoverCardContent>
     </HoverCardPortal>
   </HoverCardRoot>
+
+  <!-- Full card, on a phone: a bottom sheet, from a tap on the Type icons or from an ⓘ. -->
+  <template v-else-if="full">
+    <button
+      v-if="tapToOpen"
+      type="button"
+      v-bind="$attrs"
+      :class="triggerClass"
+      :aria-label="label"
+      @click.stop="sheetOpen = true"
+    >
+      <slot />
+    </button>
+    <span v-else class="inline-flex max-w-full min-w-0 items-center gap-1">
+      <component :is="tag" v-bind="$attrs" :to="linkTo" :class="[triggerClass, linkClass]"
+        ><slot
+      /></component>
+      <button
+        type="button"
+        :class="infoClass"
+        :aria-label="label"
+        data-testid="short-card-info"
+        @click.stop="sheetOpen = true"
+      >
+        <InfoIcon class="size-3.5" aria-hidden="true" />
+      </button>
+    </span>
+    <Sheet v-model:open="sheetOpen">
+      <SheetContent
+        side="bottom"
+        :aria-describedby="undefined"
+        class="max-h-[80dvh] overflow-y-auto rounded-t-2xl p-5"
+        data-testid="full-card-sheet"
+      >
+        <SheetTitle class="sr-only">{{ label }}</SheetTitle>
+        <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" full />
+      </SheetContent>
+    </Sheet>
+  </template>
 
   <PopoverRoot v-else-if="tapToOpen">
     <PopoverTrigger v-bind="$attrs" :class="triggerClass" :aria-label="label" @click.stop>
       <slot />
     </PopoverTrigger>
     <PopoverPortal>
-      <PopoverContent side="top" :side-offset="6" :collision-padding="12" :class="cardClass">
+      <PopoverContent
+        side="top"
+        :side-offset="6"
+        :collision-padding="12"
+        :class="[cardClass, 'w-64']"
+      >
         <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" />
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>
 
   <span v-else class="inline-flex max-w-full min-w-0 items-center gap-1">
-    <component :is="tag" v-bind="$attrs" :to="to" :class="triggerClass"><slot /></component>
+    <component :is="tag" v-bind="$attrs" :to="linkTo" :class="triggerClass"><slot /></component>
     <PopoverRoot>
       <!-- The padding makes the tap target bigger; the negative margin keeps the row's spacing. -->
       <PopoverTrigger
-        class="text-muted-foreground focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-full p-1.5 outline-none focus-visible:ring-3"
+        :class="infoClass"
         :aria-label="label"
         data-testid="short-card-info"
         @click.stop
@@ -110,7 +195,12 @@ const cardClass =
         <InfoIcon class="size-3.5" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverPortal>
-        <PopoverContent side="top" :side-offset="6" :collision-padding="12" :class="cardClass">
+        <PopoverContent
+          side="top"
+          :side-offset="6"
+          :collision-padding="12"
+          :class="[cardClass, 'w-64']"
+        >
           <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" />
         </PopoverContent>
       </PopoverPortal>

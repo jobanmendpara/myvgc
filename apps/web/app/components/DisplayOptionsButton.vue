@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { SlidersHorizontalIcon } from '@lucide/vue'
+import { InfoIcon, SlidersHorizontalIcon } from '@lucide/vue'
 import type { TypeId } from '@myvgc/core/schema'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import {
   BADGE_MOVE_TYPE_ICON_SIZE,
   BADGE_TYPE_ICON_SIZE,
+  DETAILS_STYLE_LABELS,
+  DETAILS_STYLES,
+  type DetailsStyle,
   LABELLED_MOVE_TYPE_ICON_SIZE,
   LABELLED_TYPE_ICON_SIZE,
   MOVE_LAYOUT_LABELS,
@@ -19,8 +22,8 @@ import { SPRITE_PAGES, SPRITE_STYLE_LABELS, SPRITE_STYLES } from '@/lib/sprites'
 // The header's Display options button, on the four pages that show Sprites (DEV-180, DEV-226)
 // and the Pokédex's Types page, which offers only its Types layout (DEV-305).
 // It opens a dialog, a bottom sheet on a phone, where the User picks the page's Sprite style
-// and, on the pages with Pokémon build cards, its Type icon style and Move layout: Device
-// settings kept per page. On Teams, on a wide screen, it also offers the Team builder's Editor
+// and, on the pages with Pokémon build cards, its Type icon style, Move layout and Details style
+// (DEV-306): Device settings kept per page. On Teams, on a wide screen, it also offers the Team builder's Editor
 // layout (DEV-304), one for the device. Each choice is previewed, applies at once and leaves the
 // dialog open, so the User can make them all; Enter on a choice closes it.
 const { page, style, setStyle } = useSpriteStyle()
@@ -28,8 +31,10 @@ const {
   page: buildCardPage,
   typeIconStyle,
   moveLayout,
+  detailsStyle,
   setTypeIconStyle,
   setMoveLayout,
+  setDetailsStyle,
 } = useBuildCardDisplay()
 const { layout: editorLayout, setLayout: setEditorLayout } = useEditorLayout()
 const wide = useWideLayout()
@@ -56,6 +61,15 @@ const SAMPLE_MOVES: { name: string; type: TypeId; powerAccuracy: string }[] = [
   { name: 'Wave Crash', type: 'water', powerAccuracy: '120/100' },
   { name: 'Last Respects', type: 'ghost', powerAccuracy: '50/100' },
 ]
+const DETAILS_STYLE_HINTS: Record<DetailsStyle, string> = {
+  'short-card': 'on hover, or from an ⓘ',
+  'full-card': 'every detail, names link to the Pokédex',
+  inline: 'one Details button per card',
+}
+const SAMPLE_DETAILS = {
+  short: 'Hits first. First turn out only. 100% flinch chance.',
+  full: 'One adjacent Pokémon · Makes contact',
+}
 const CHOICE =
   'has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-ring/50 flex cursor-pointer gap-2 rounded-lg border p-3 has-[:focus-visible]:ring-3'
 </script>
@@ -248,6 +262,61 @@ const CHOICE =
                       class="text-muted-foreground text-xs tabular-nums"
                       >{{ move.powerAccuracy }}</span
                     >
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            <fieldset class="flex flex-col gap-2">
+              <legend class="mb-2 text-sm font-medium">Details</legend>
+              <label v-for="value in DETAILS_STYLES" :key="value" :class="[CHOICE, 'flex-col']">
+                <input
+                  type="radio"
+                  class="sr-only"
+                  name="details-style"
+                  :value="value"
+                  :checked="detailsStyle === value"
+                  @change="setDetailsStyle(value)"
+                  @keydown.enter.prevent="open = false"
+                />
+                <span class="flex flex-wrap gap-x-1 text-sm">
+                  <span class="font-medium">{{ DETAILS_STYLE_LABELS[value] }}</span>
+                  <span class="text-muted-foreground">{{ DETAILS_STYLE_HINTS[value] }}</span>
+                </span>
+                <!-- Fake Out's details, as each style shows them. -->
+                <span
+                  v-if="value === 'inline'"
+                  aria-hidden="true"
+                  class="flex flex-col gap-1 text-sm"
+                >
+                  <span class="bg-muted flex flex-col rounded px-2 py-1">
+                    <span class="flex items-center gap-1.5">
+                      <TypeIcon type="normal" :size="MOVE_TYPE_ICON_SIZE" />
+                      Fake Out
+                    </span>
+                    <span class="text-muted-foreground text-xs">{{ SAMPLE_DETAILS.short }}</span>
+                  </span>
+                  <span class="text-muted-foreground flex items-center gap-1 text-xs">
+                    <InfoIcon class="size-3.5" /> Details
+                  </span>
+                </span>
+                <span v-else aria-hidden="true" class="flex items-start gap-2 text-sm">
+                  <span class="bg-muted flex shrink-0 items-center gap-1.5 rounded px-2 py-1">
+                    <TypeIcon type="normal" :size="MOVE_TYPE_ICON_SIZE" />
+                    <span
+                      :class="{
+                        'underline decoration-dotted underline-offset-2': value === 'full-card',
+                      }"
+                      >Fake Out</span
+                    >
+                  </span>
+                  <span
+                    class="bg-popover flex min-w-0 flex-col gap-0.5 rounded-md border px-2 py-1 text-xs shadow-sm"
+                  >
+                    <span>{{ SAMPLE_DETAILS.short }}</span>
+                    <span v-if="value === 'full-card'" class="text-muted-foreground">{{
+                      SAMPLE_DETAILS.full
+                    }}</span>
                   </span>
                 </span>
               </label>
