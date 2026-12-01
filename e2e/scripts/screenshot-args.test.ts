@@ -249,6 +249,15 @@ describe('shotStorage', () => {
     })
   })
 
+  test('stores the Types layout on the Types page only', () => {
+    expect(
+      shotStorage({ clicks: [], settings: { 'types-layout': 'calculator' } }, '/pokedex/types'),
+    ).toEqual({ 'myvgc-types-layout': 'calculator' })
+    expect(
+      shotStorage({ clicks: [], settings: { 'types-layout': 'list' } }, '/pokedex/types/fire'),
+    ).toEqual({})
+  })
+
   test('stores the dark theme as the theme Device setting does', () => {
     expect(shotStorage({ clicks: [], settings: {}, dark: true }, '/settings')).toEqual({
       'myvgc-mode': 'dark',

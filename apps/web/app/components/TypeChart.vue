@@ -11,7 +11,8 @@ import {
 } from '@/lib/type-chart'
 
 /**
- * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
+ * The whole 18 × 18 type chart, as the Types page's Chart layout shows it (and Calculator, on
+ * request): attacking types down
  * the side, defending types across the top. Both headers stay put while it scrolls inside its box,
  * sideways on a phone. Cells show 2, ½ or 0, with 1× blank. The first picked type's column and the
  * second's row are highlighted, and the cell where they cross is outlined. Hovering a cell
