@@ -1,7 +1,7 @@
 // Item icons and Type icons (ADR 32): small pictures served from MyVGC's own origin, named by
 // Showdown ID like Sprites (ADR 29), so the web app needs no table of files. An Item icon is
 // decoration; a Type icon carries information, so it always has the type's name.
-import type { MovePowerAccuracy, TypeId } from '@myvgc/core/schema'
+import type { TypeId } from '@myvgc/core/schema'
 
 /** The size of an Item icon beside an item's name, in CSS px (DEV-218). */
 export const ITEM_ICON_SIZE = 16
@@ -17,17 +17,6 @@ export const itemIconUrl = (item: string) => `/item-icons/${encodeURIComponent(i
 
 /** Where a type's Type icon is served, from its Showdown ID. */
 export const typeIconUrl = (type: TypeId) => `/type-icons/${type}.webp`
-
-/**
- * A damaging move's power and accuracy as the build card shows it, such as `120/100`. A dash
- * stands in for power that varies (`—/100`) and for a move that never misses (`85/—`).
- */
-export const powerAccuracyText = ({ power, accuracy }: MovePowerAccuracy) =>
-  `${power ?? '—'}/${accuracy ?? '—'}`
-
-/** The same for screen readers, such as "Power 120, accuracy 100". */
-export const powerAccuracyLabel = ({ power, accuracy }: MovePowerAccuracy) =>
-  `Power ${power ?? 'varies'}, accuracy ${accuracy ?? 'never misses'}`
 
 // This file has no runtime imports, so `pnpm screenshots` can load it under plain Node.
 
