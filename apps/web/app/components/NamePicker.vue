@@ -46,6 +46,13 @@ const options = computed(() => {
 })
 watch(options, () => (active.value = 0))
 
+// A move, item or ability shows its Short card: the chosen one on hover or from an ⓘ, and the
+// highlighted option in a pane at the bottom of the open list, which follows the mouse and the
+// arrow keys (DEV-303). On a phone a tap picks at once, so the pane shows the first match. Neither
+// links to the Pokédex entry, which would leave the build being edited.
+const detailKind = computed(() => (props.kind === 'species' ? undefined : props.kind))
+const activeId = computed(() => options.value[active.value]?.id)
+
 const chosenName = computed(() =>
   choice.value ? (table.value?.[choice.value] ?? choice.value) : undefined,
 )
@@ -95,7 +102,16 @@ function onKeydown(event: KeyboardEvent) {
           :type="moveType(choice)"
           :size="PICKER_ICON_SIZE"
         />
-        <span class="min-w-0 break-words">{{ chosenName }}</span>
+        <ShortCardTrigger
+          v-if="detailKind"
+          :id="choice"
+          :kind="detailKind"
+          :label="`${chosenName} details`"
+          trigger-class="min-w-0 break-words"
+          no-link
+          >{{ chosenName }}</ShortCardTrigger
+        >
+        <span v-else class="min-w-0 break-words">{{ chosenName }}</span>
       </span>
       <Button type="button" variant="ghost" size="sm" @click="choice = null">Change</Button>
     </div>
@@ -150,6 +166,15 @@ function onKeydown(event: KeyboardEvent) {
             :size="PICKER_ICON_SIZE"
           />
           <span class="min-w-0 flex-1">{{ option.name }}</span>
+        </li>
+        <li
+          v-if="detailKind && activeId"
+          role="presentation"
+          class="bg-popover sticky -bottom-1 -mx-1 -mb-1 border-t p-3"
+          data-testid="picker-details"
+          @mousedown.prevent
+        >
+          <ShortCard :id="activeId" :kind="detailKind" no-link />
         </li>
       </ul>
     </div>

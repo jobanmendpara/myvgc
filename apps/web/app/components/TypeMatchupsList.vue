@@ -11,6 +11,8 @@ const props = defineProps<{
   types: readonly TypeId[]
   /** Type icons with their names, as pills. */
   labelled?: boolean
+  /** Each Type icon's size in CSS px, smaller in a Short card. */
+  size?: number
 }>()
 
 const groups = computed(() => {
@@ -42,7 +44,13 @@ const groups = computed(() => {
         {{ multiplierLabel(group.multiplier) }}
       </dt>
       <dd class="flex flex-wrap gap-1">
-        <TypeIcon v-for="type in group.types" :key="type" :type="type" :labelled="labelled" />
+        <TypeIcon
+          v-for="type in group.types"
+          :key="type"
+          :type="type"
+          :labelled="labelled"
+          :size="size"
+        />
       </dd>
     </div>
   </dl>

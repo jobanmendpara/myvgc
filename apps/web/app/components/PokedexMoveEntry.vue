@@ -19,20 +19,7 @@ const pokedex = useChampionsPokedex()
 
 const name = computed(() => names.data.value?.moves[props.move])
 const type = computed(() => names.data.value?.moveTypes[props.move])
-const details = computed(() => pokedex.data.value?.moves[props.move])
-
-// A status move does no damage, and a damaging move with no set power (Low Kick) varies. The
-// names list has only damaging moves' power; the details have every move's accuracy.
-const power = computed(() => {
-  if (details.value?.category === 'Status') return '—'
-  const known = names.data.value?.powerAndAccuracy[props.move]
-  if (!known) return details.value ? '—' : '…'
-  return known.power ?? 'Varies'
-})
-const accuracy = computed(() => {
-  if (!details.value) return '…'
-  return details.value.accuracy === null ? '—' : `${details.value.accuracy}%`
-})
+const { details, power, accuracy, pp } = useMoveNumbers(() => props.move)
 
 const learners = computed(() =>
   pokedex.data.value && names.data.value
@@ -73,7 +60,7 @@ const learners = computed(() =>
       </div>
       <div class="bg-muted rounded-lg p-2">
         <dt class="text-muted-foreground text-xs">PP</dt>
-        <dd class="text-lg font-semibold tabular-nums">{{ details?.pp ?? '…' }}</dd>
+        <dd class="text-lg font-semibold tabular-nums">{{ pp }}</dd>
       </div>
     </dl>
 

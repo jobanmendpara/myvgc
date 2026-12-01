@@ -19,11 +19,17 @@ const props = withDefaults(
      * types (DEV-226). The name is the text, so the icon in it is decoration.
      */
     labelled?: boolean
+    /**
+     * Leaves out the browser's tooltip, where a Short card shows the Type matchups instead
+     * (DEV-303). The name stays for screen readers.
+     */
+    noTitle?: boolean
   }>(),
-  { type: undefined, size: TYPE_ICON_SIZE, labelled: false },
+  { type: undefined, size: TYPE_ICON_SIZE, labelled: false, noTitle: false },
 )
 
 const name = computed(() => (props.type ? typeName(props.type) : undefined))
+const title = computed(() => (props.noTitle ? undefined : name.value))
 const box = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
 
 const failed = ref(false)
@@ -58,7 +64,7 @@ watch(
     v-else-if="props.type && !failed"
     :src="typeIconUrl(props.type)"
     :alt="name"
-    :title="name"
+    :title="title"
     :width="props.size"
     :height="props.size"
     loading="lazy"
@@ -72,7 +78,7 @@ watch(
     v-else-if="props.type"
     role="img"
     :aria-label="name"
-    :title="name"
+    :title="title"
     class="border-muted-foreground/30 inline-block shrink-0 rounded-[22%] border border-dashed"
     :style="box"
     data-testid="type-icon-gap"
