@@ -1,8 +1,7 @@
 import type { Pokedex } from '@myvgc/core/schema'
 import { useQuery } from '@tanstack/vue-query'
+import { DAY } from '@/lib/device-copy'
 import { loadPokedex } from '@/lib/device-pokedex'
-
-const DAY = 24 * 60 * 60 * 1000
 
 /**
  * The Pokédex's details: descriptions, move fields, weights, forms and learnsets, keyed by

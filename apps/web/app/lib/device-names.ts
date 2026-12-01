@@ -1,4 +1,5 @@
-import { type ChampionsNames, DATA_VERSION, NAME_KINDS } from '@myvgc/core/schema'
+import { type ChampionsNames, NAME_KINDS } from '@myvgc/core/schema'
+import { countsAsSavedAt, DAY, type DeviceCopy, savedNow } from './device-copy'
 import { readStored, removeStored, writeStored } from './storage'
 
 // The names list kept on this device (ADR 17), so pickers work with no signal. It is the same for
@@ -9,12 +10,8 @@ import { readStored, removeStored, writeStored } from './storage'
 // Bump when the shape of the names list changes, so old copies on devices are ignored.
 export const NAMES_STORAGE_KEY = 'myvgc-names-v4'
 const OLD_STORAGE_KEYS = ['myvgc-names-v1', 'myvgc-names-v2', 'myvgc-names-v3']
-const DAY = 24 * 60 * 60 * 1000
 
-interface StoredNames {
-  savedAt: number
-  /** The data version the copy was saved under; copies saved before it existed have none. */
-  dataVersion?: string
+interface StoredNames extends DeviceCopy {
   names: ChampionsNames
 }
 
@@ -61,16 +58,13 @@ export function namesQuery(fetchNames: () => Promise<ChampionsNames>) {
     queryKey: ['names'],
     queryFn: async () => {
       const names = await fetchNames()
-      const saved: StoredNames = { savedAt: Date.now(), dataVersion: DATA_VERSION, names }
+      const saved: StoredNames = { ...savedNow(), names }
       writeStored(NAMES_STORAGE_KEY, JSON.stringify(saved))
       return names
     },
     initialData: () => cached()?.names,
     // A copy from another data version counts as saved at the start of time, so it is stale.
-    initialDataUpdatedAt: () => {
-      const copy = cached()
-      return copy?.dataVersion === DATA_VERSION ? copy.savedAt : 0
-    },
+    initialDataUpdatedAt: () => countsAsSavedAt(cached()),
     staleTime: DAY,
     gcTime: Infinity,
   }
