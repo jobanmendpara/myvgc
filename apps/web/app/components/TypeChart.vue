@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
+import { scrollToReveal } from '@/lib/scroll-to-reveal'
 import {
   type TypeChartCell,
   typeChartCellLit,
@@ -61,6 +62,49 @@ const isCell = (cell: TypeChartCell | undefined, attacker: TypeId, defender: Typ
 const isCrossing = (attacker: TypeId, defender: TypeId) =>
   isCell(highlights.value.crossing, attacker, defender)
 const isHovered = (attacker: TypeId, defender: TypeId) => isCell(hovered.value, attacker, defender)
+
+// On a phone the chart is wider than its box, so a picked column far right (Ghost, Fairy) starts
+// out of view. When the picks change, and on load with kept picks, scroll the box (never the page)
+// to the crossing cell, or to the picked column's header with one type picked. Nothing moves when
+// it's already in view, on desktop where the whole chart fits, or when the picks are cleared.
+const box = useTemplateRef('box')
+const corner = useTemplateRef('corner')
+
+function revealPicked() {
+  const pickedColumn = highlights.value.pickedColumn
+  if (!box.value || !corner.value || pickedColumn === undefined) return
+  const target =
+    box.value.querySelector('[data-picked="crossing"]') ??
+    box.value.querySelector('[data-picked="column"]')
+  if (!target) return
+  const boxRect = box.value.getBoundingClientRect()
+  const targetRect = target.getBoundingClientRect()
+  const cornerRect = corner.value.getBoundingClientRect()
+  const scroll = scrollToReveal(
+    {
+      scrollLeft: box.value.scrollLeft,
+      scrollTop: box.value.scrollTop,
+      width: box.value.clientWidth,
+      height: box.value.clientHeight,
+      coveredLeft: cornerRect.width,
+      coveredTop: cornerRect.height,
+    },
+    {
+      left: targetRect.left - boxRect.left - box.value.clientLeft + box.value.scrollLeft,
+      top: targetRect.top - boxRect.top - box.value.clientTop + box.value.scrollTop,
+      width: targetRect.width,
+      height: targetRect.height,
+    },
+  )
+  if (!scroll) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  box.value.scrollTo({ ...scroll, behavior: reduceMotion ? 'auto' : 'smooth' })
+}
+
+onMounted(revealPicked)
+watch(() => [highlights.value.pickedColumn, highlights.value.pickedRow], revealPicked, {
+  flush: 'post',
+})
 // A lit blank cell takes the tint, a lit coloured one the frame. The crossing cell's own band
 // replaces the frame, since both are inset shadows.
 const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
@@ -80,6 +124,7 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
       Attacking type down the side, defending type across the top.
     </p>
     <div
+      ref="box"
       class="max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border"
       data-testid="type-chart"
     >
@@ -92,6 +137,7 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
         <thead>
           <tr>
             <td
+              ref="corner"
               class="bg-background text-muted-foreground sticky top-0 left-0 z-20 border-r border-b p-1 text-center text-[0.625rem] leading-tight whitespace-nowrap"
             >
               <span aria-hidden="true">Atk ↓<br />Def →</span>
