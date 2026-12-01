@@ -40,13 +40,29 @@ export function typeChartHighlights(
   }
 }
 
+/** Whether a defending type's column is lit, which lights its header and every cell in it. */
+export function typeChartColumnLit(
+  highlights: Pick<TypeChartHighlights, 'columns'>,
+  defender: TypeId,
+): boolean {
+  return highlights.columns.includes(defender)
+}
+
+/** Whether an attacking type's row is lit, which lights its header and every cell in it. */
+export function typeChartRowLit(
+  highlights: Pick<TypeChartHighlights, 'rows'>,
+  attacker: TypeId,
+): boolean {
+  return highlights.rows.includes(attacker)
+}
+
 /**
- * Whether a cell is lit: it is in a highlighted row or column, whatever its multiplier, so the
- * coloured 2, ½ and 0 cells light up with the blank ones.
+ * Whether a cell is lit: its column or its row is lit, whatever its multiplier, so the coloured
+ * 2, ½ and 0 cells light up with the blank ones and agree with their headers.
  */
 export function typeChartCellLit(
   highlights: Pick<TypeChartHighlights, 'columns' | 'rows'>,
   cell: TypeChartCell,
 ): boolean {
-  return highlights.columns.includes(cell.defender) || highlights.rows.includes(cell.attacker)
+  return typeChartColumnLit(highlights, cell.defender) || typeChartRowLit(highlights, cell.attacker)
 }

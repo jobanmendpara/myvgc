@@ -77,7 +77,7 @@ function openTab(kind: PokedexTabKind) {
 
 const speciesQuery = useState('pokedex-species-query', () => '')
 // Like the Types page's picks, the type filter lasts for the browser tab's session.
-const speciesTypes = usePickedTypes('pokedex-species-types')
+const speciesTypes = usePickedTypes(PICKED_TYPES_KEYS.speciesFilter)
 const speciesRows = computed(() =>
   names.data.value
     ? searchPokedexSpecies(names.data.value, speciesQuery.value, speciesTypes.value)

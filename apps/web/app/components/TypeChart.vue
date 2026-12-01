@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
-import { type TypeChartCell, typeChartCellLit, typeChartHighlights } from '@/lib/type-chart'
+import {
+  type TypeChartCell,
+  typeChartCellLit,
+  typeChartColumnLit,
+  typeChartHighlights,
+  typeChartRowLit,
+} from '@/lib/type-chart'
 
 /**
  * The whole 18 × 18 type chart, as the Types page's Chart layout shows it: attacking types down
@@ -50,8 +56,6 @@ const rows = computed(() =>
 )
 
 const highlights = computed(() => typeChartHighlights(props.picked, hovered.value))
-const columnLit = (defender: TypeId) => highlights.value.columns.includes(defender)
-const rowLit = (attacker: TypeId) => highlights.value.rows.includes(attacker)
 const isCell = (cell: TypeChartCell | undefined, attacker: TypeId, defender: TypeId) =>
   cell?.attacker === attacker && cell?.defender === defender
 const isCrossing = (attacker: TypeId, defender: TypeId) =>
@@ -97,7 +101,7 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
               :key="defender.id"
               scope="col"
               class="sticky top-0 z-10 border-b p-1 transition-colors"
-              :class="columnLit(defender.id) ? LIT : 'bg-background'"
+              :class="typeChartColumnLit(highlights, defender.id) ? LIT : 'bg-background'"
               :data-picked="highlights.pickedColumn === defender.id ? 'column' : undefined"
             >
               <TypeIcon :type="defender.id" :size="22" class="mx-auto" />
@@ -109,7 +113,7 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
             <th
               scope="row"
               class="sticky left-0 z-10 border-r p-1 transition-colors"
-              :class="rowLit(row.id) ? LIT : 'bg-background'"
+              :class="typeChartRowLit(highlights, row.id) ? LIT : 'bg-background'"
               :data-picked="highlights.pickedRow === row.id ? 'row' : undefined"
             >
               <TypeIcon :type="row.id" :size="22" />
