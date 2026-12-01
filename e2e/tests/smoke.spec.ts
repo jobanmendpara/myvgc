@@ -819,6 +819,93 @@ test.describe('Short cards', () => {
     await shows()
     await page.context().setOffline(false)
   })
+
+  test("Teams' Details style changes its build cards and pickers, leaves Opponents' alone and stays after a reload", async ({
+    page,
+  }) => {
+    const touch = test.info().project.name === 'phone'
+    await signUp(page, 'details-style')
+    await page.goto('/teams/new/paste')
+    await expect(page.getByRole('heading', { name: 'Import a Team' })).toBeVisible()
+    await page.getByLabel('Name', { exact: true }).fill('Details style Team')
+    await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+    await page.getByRole('button', { name: 'Save Team' }).click()
+    await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
+    const builds = page.getByTestId('pokemon-build')
+    await expect(builds).toHaveCount(6)
+    const sneasler = builds.filter({ hasText: 'Sneasler' })
+    const fakeOutDesc = 'Hits first. First turn out only. 100% flinch chance.'
+
+    const pickDetailsStyle = async (where: 'Teams' | 'Opponents', style: string) => {
+      await page.getByRole('button', { name: `Display options for ${where}` }).click()
+      const dialog = page.getByRole('dialog', { name: `Display options for ${where}` })
+      await dialog.getByRole('group', { name: 'Details' }).getByText(style, { exact: true }).click()
+      await dialog.getByRole('button', { name: 'Close' }).click()
+      await expect(dialog).toBeHidden()
+    }
+
+    // Inline: one Details button per card shows the details inside it, with no ⓘ per name.
+    await pickDetailsStyle('Teams', 'Inline')
+    await expect(sneasler.getByText(fakeOutDesc)).toBeHidden()
+    await sneasler.getByRole('button', { name: 'Details' }).click()
+    await expect(sneasler.getByText(fakeOutDesc)).toBeVisible()
+    await expect(sneasler.getByTestId('build-inline-details')).toContainText('Damage taken')
+    await expect(builds.getByTestId('short-card-info')).toHaveCount(0)
+
+    // Full card: names link to their Pokédex entries; the card adds target and contact.
+    await pickDetailsStyle('Teams', 'Full card')
+    const showsFullCard = async () => {
+      await expect(sneasler.getByRole('link', { name: 'Fake Out' })).toHaveAttribute(
+        'href',
+        '/pokedex/moves/fakeout',
+      )
+      if (touch) await sneasler.getByRole('button', { name: 'Fake Out details' }).tap()
+      else await sneasler.getByRole('link', { name: 'Fake Out' }).hover()
+      const card = touch
+        ? page.getByTestId('full-card-sheet')
+        : page.getByTestId('short-card-moves')
+      await expect(card).toContainText('One adjacent Pokémon · Makes contact')
+      // On a phone the sheet links to the entry; with a mouse, the name already does.
+      if (touch) {
+        await expect(card.getByRole('link', { name: 'Pokédex entry →' })).toBeVisible()
+        await page.keyboard.press('Escape')
+      } else await page.mouse.move(0, 0)
+      await expect(card).toBeHidden()
+    }
+    await showsFullCard()
+    await page.reload()
+    await expect(builds).toHaveCount(6)
+    await showsFullCard()
+
+    // Opponents keeps its own Details style: Short card until picked.
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Opponents' })
+      .click()
+    await page.getByRole('button', { name: 'Display options for Opponents' }).click()
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Display options for Opponents' })
+        .getByRole('group', { name: 'Details' })
+        .getByRole('radio', { name: /Short card/ }),
+    ).toBeChecked()
+    await page.keyboard.press('Escape')
+
+    // The build editor's pickers follow Teams' Details style too. Inline: each option shows its
+    // short description under its name.
+    await page.goto('/teams/new/build')
+    await pickDetailsStyle('Teams', 'Inline')
+    await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+    await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
+    await page
+      .getByRole('option')
+      .filter({ has: page.getByText('Incineroar', { exact: true }) })
+      .click()
+    await page.getByRole('combobox', { name: 'Move 1' }).fill('Fake Out')
+    await expect(
+      page.getByRole('option').filter({ has: page.getByText('Fake Out', { exact: true }) }),
+    ).toContainText(fakeOutDesc)
+  })
 })
 
 test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TypeId } from '@myvgc/core/schema'
+import { moveTargetLabel, type TypeId } from '@myvgc/core/schema'
 import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
 import { pokedexAbilityPath, pokedexItemPath, pokedexMovePath } from '@/lib/paths'
 import type { DetailKind } from '@/lib/details'
@@ -11,6 +11,9 @@ import type { DetailKind } from '@/lib/details'
  * with a link to its Pokédex entry, unless `noLink` (the build editor's pickers, where following
  * it would leave the build being edited).
  *
+ * A Full card (the Full card Details style, DEV-306) also has a move's target and contact and the
+ * long description when it says more, and shows Type matchups as labelled pills.
+ *
  * Everything comes from the device (ADR 17), so it works with no signal once the names list and
  * the Pokédex's details are there; until the details arrive, the parts they hold show "…".
  */
@@ -21,6 +24,8 @@ const props = defineProps<{
   /** For Type matchups: the Pokémon's one or two types. */
   types?: readonly TypeId[]
   noLink?: boolean
+  /** A Full card, with every detail. */
+  full?: boolean
 }>()
 
 const names = useChampionsNames()
@@ -34,6 +39,7 @@ const described = computed(() => {
   if (props.kind === 'types' || !props.id) return undefined
   return pokedex.data.value?.[props.kind][props.id]
 })
+const moveDetails = computed(() => (props.kind === 'moves' ? move.details.value : undefined))
 const entryPath = computed(() => {
   if (props.noLink || !props.id) return undefined
   if (props.kind === 'moves') return pokedexMovePath(props.id)
@@ -44,10 +50,14 @@ const entryPath = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-2 text-sm" :data-testid="`short-card-${kind}`">
+  <div
+    class="flex flex-col gap-2 text-sm"
+    :data-testid="`short-card-${kind}`"
+    :data-full="full ? '' : undefined"
+  >
     <template v-if="kind === 'types'">
       <p class="text-muted-foreground text-xs font-medium">Damage taken</p>
-      <TypeMatchupsList :types="types ?? []" :size="18" />
+      <TypeMatchupsList :types="types ?? []" :size="18" :labelled="full" />
     </template>
 
     <template v-else>
@@ -75,6 +85,23 @@ const entryPath = computed(() => {
         >
       </p>
       <p v-if="described">{{ described.shortDesc }}</p>
+      <template v-if="full && described">
+        <p
+          v-if="moveDetails"
+          class="text-muted-foreground text-xs"
+          data-testid="short-card-move-target"
+        >
+          {{ moveTargetLabel(moveDetails.target) }} ·
+          {{ moveDetails.contact ? 'Makes contact' : 'No contact' }}
+        </p>
+        <p
+          v-if="described.desc !== described.shortDesc"
+          class="text-muted-foreground text-xs leading-relaxed"
+          data-testid="short-card-long-description"
+        >
+          {{ described.desc }}
+        </p>
+      </template>
       <p v-else-if="pokedex.isPending.value" class="text-muted-foreground text-xs">Loading…</p>
       <p v-else class="text-muted-foreground text-xs">
         The details load once this device has had a signal.

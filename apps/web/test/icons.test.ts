@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildCardPageOf,
+  detailsStyleOf,
   itemIconUrl,
+  parseDetailsStyles,
   moveLayoutOf,
   parseMoveLayouts,
   parseTypeIconStyles,
@@ -71,6 +73,31 @@ describe('Move layouts kept on the device', () => {
     ).toEqual({
       tournaments: 'one-column',
     })
+  })
+})
+
+describe('Details styles kept on the device', () => {
+  it('reads each stored page style', () => {
+    const styles = parseDetailsStyles('{"teams":"full-card","opponents":"inline"}')
+    expect(detailsStyleOf(styles, 'teams')).toBe('full-card')
+    expect(detailsStyleOf(styles, 'opponents')).toBe('inline')
+  })
+
+  it('shows Short card on a page with no stored style, or without Display options', () => {
+    const styles = parseDetailsStyles('{"teams":"inline"}')
+    expect(detailsStyleOf(styles, 'tournaments')).toBe('short-card')
+    expect(detailsStyleOf(styles, buildCardPageOf('/pokedex/moves/fakeout'))).toBe('short-card')
+  })
+
+  it('falls back to Short card when storage is empty or unreadable', () => {
+    for (const stored of [null, '', 'not json', '[]', 'null', '"teams"', '42'])
+      expect(detailsStyleOf(parseDetailsStyles(stored), 'teams')).toBe('short-card')
+  })
+
+  it('drops unknown pages and unknown styles', () => {
+    expect(
+      parseDetailsStyles('{"teams":"popover","pokedex":"inline","tournaments":"full-card"}'),
+    ).toEqual({ tournaments: 'full-card' })
   })
 })
 

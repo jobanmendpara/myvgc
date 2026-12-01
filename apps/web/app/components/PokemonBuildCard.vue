@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { InfoIcon } from '@lucide/vue'
 import {
   type LegalityProblem,
   moveProblems,
@@ -37,7 +38,16 @@ const spreadKnown = computed(
 )
 const values = useStatValues(() => props.build)
 const { style: spriteStyle } = useSpriteStyle()
-const { typeIconStyle, moveLayout } = useBuildCardDisplay()
+const { typeIconStyle, moveLayout, detailsStyle } = useBuildCardDisplay()
+// The Inline Details style: one Details button at the bottom shows, inside the card, the item's
+// and ability's short descriptions, the Type matchups and each move's short description
+// (DEV-306).
+const inline = computed(() => detailsStyle.value === 'inline')
+const detailsOpen = ref(false)
+const pokedex = useChampionsPokedex()
+const shortDesc = (kind: 'moves' | 'items' | 'abilities', id: string | null | undefined) =>
+  id ? pokedex.data.value?.[kind][id]?.shortDesc : undefined
+const detailsId = useId()
 const stacked = computed(() => spriteStyle.value === 'stacked-tiles')
 const badges = computed(() => typeIconStyle.value === 'badges')
 // Labelled pills go in a row under the item with Stacked tiles, and stacked at the top right
@@ -133,6 +143,7 @@ const moveRows = computed(() =>
               data-testid="build-item"
               ><ShortCardTrigger
                 :id="build.item"
+                in-build-card
                 kind="items"
                 :label="`${build.names.item} details`"
                 :trigger-class="labelled ? 'min-w-0 truncate' : undefined"
@@ -146,6 +157,7 @@ const moveRows = computed(() =>
             data-testid="build-types"
           >
             <ShortCardTrigger
+              in-build-card
               kind="types"
               :types="types"
               :label="typesLabel"
@@ -170,6 +182,7 @@ const moveRows = computed(() =>
           data-testid="build-types"
         >
           <ShortCardTrigger
+            in-build-card
             kind="types"
             :types="types"
             :label="typesLabel"
@@ -192,6 +205,7 @@ const moveRows = computed(() =>
         data-testid="build-types"
       >
         <ShortCardTrigger
+          in-build-card
           kind="types"
           :types="types"
           :label="typesLabel"
@@ -213,6 +227,7 @@ const moveRows = computed(() =>
         data-testid="build-types"
       >
         <ShortCardTrigger
+          in-build-card
           kind="types"
           :types="types"
           :label="typesLabel"
@@ -238,6 +253,7 @@ const moveRows = computed(() =>
           data-testid="build-types"
         >
           <ShortCardTrigger
+            in-build-card
             kind="types"
             :types="types"
             :label="typesLabel"
@@ -257,6 +273,7 @@ const moveRows = computed(() =>
         <dd class="ml-auto whitespace-nowrap">
           <ShortCardTrigger
             :id="build.ability"
+            in-build-card
             kind="abilities"
             :label="`${build.names.ability} details`"
             >{{ build.names.ability }}</ShortCardTrigger
@@ -269,11 +286,37 @@ const moveRows = computed(() =>
       </div>
     </dl>
 
+    <!-- Inline: the item's and ability's short descriptions and the Type matchups, from the
+         Details button below. -->
+    <div
+      v-if="
+        inline &&
+        detailsOpen &&
+        (shortDesc('items', build.item) || shortDesc('abilities', build.ability) || types.length)
+      "
+      :id="detailsId"
+      class="bg-muted/50 flex flex-col gap-2 rounded-md p-2 text-xs"
+      data-testid="build-inline-details"
+    >
+      <p v-if="shortDesc('items', build.item)">
+        <span class="font-medium">{{ build.names.item }}:</span>
+        <span class="text-muted-foreground ml-1">{{ shortDesc('items', build.item) }}</span>
+      </p>
+      <p v-if="shortDesc('abilities', build.ability)">
+        <span class="font-medium">{{ build.names.ability }}:</span>
+        <span class="text-muted-foreground ml-1">{{ shortDesc('abilities', build.ability) }}</span>
+      </p>
+      <div v-if="types.length" class="flex flex-col gap-1">
+        <p class="text-muted-foreground font-medium">Damage taken</p>
+        <TypeMatchupsList :types="types" :size="18" />
+      </div>
+    </div>
+
     <!-- A Type icon before each move's name, which stays on one line; in Badges it sits in a
          shaded block on the row's left edge. One column shows power/accuracy at the right; Two
          columns hides it and cuts a name that doesn't fit with "…", the whole name in its
-         Short card (DEV-226, DEV-303). Each name, the item, the ability and the Type icons open
-         their Short card on hover, or from an ⓘ on a phone. -->
+         Short card (DEV-226, DEV-303). Each name, the item, the ability and the Type icons show
+         their details in the page's Details style (DEV-306). -->
     <ul
       v-if="moveRows.length"
       class="grid gap-1.5 text-sm"
@@ -299,6 +342,7 @@ const moveRows = computed(() =>
             <span class="flex min-w-0 flex-1 whitespace-nowrap"
               ><ShortCardTrigger
                 :id="move.id"
+                in-build-card
                 kind="moves"
                 :label="`${move.name} details`"
                 trigger-class="min-w-0 truncate"
@@ -313,6 +357,14 @@ const moveRows = computed(() =>
             >
           </span>
         </span>
+        <p
+          v-if="inline && detailsOpen && shortDesc('moves', move.id)"
+          class="text-muted-foreground text-xs"
+          :class="{ 'px-2 pb-1': badges }"
+          data-testid="move-inline-details"
+        >
+          {{ shortDesc('moves', move.id) }}
+        </p>
         <LegalityWarnings
           v-if="moveWarnings[index]?.length"
           :class="{ 'px-2 pb-1': badges }"
@@ -355,5 +407,18 @@ const moveRows = computed(() =>
     </div>
 
     <LegalityWarnings v-if="buildWarnings.length" :problems="buildWarnings" />
+
+    <button
+      v-if="inline"
+      type="button"
+      class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mb-1 flex items-center gap-1 self-start rounded-sm text-xs outline-none focus-visible:ring-3"
+      :aria-expanded="detailsOpen"
+      :aria-controls="detailsOpen ? detailsId : undefined"
+      data-testid="build-details-button"
+      @click="detailsOpen = !detailsOpen"
+    >
+      <InfoIcon class="size-3.5" aria-hidden="true" />
+      {{ detailsOpen ? 'Hide details' : 'Details' }}
+    </button>
   </article>
 </template>
