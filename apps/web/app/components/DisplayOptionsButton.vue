@@ -63,7 +63,7 @@ const SAMPLE_MOVES: { name: string; type: TypeId; powerAccuracy: string }[] = [
 ]
 const DETAILS_STYLE_HINTS: Record<DetailsStyle, string> = {
   'short-card': 'on hover, or tap the name',
-  'full-card': 'every detail, names link to the Pokédex',
+  'full-card': 'every detail, with a link to the Pokédex',
   inline: 'one Details button per card',
 }
 const SAMPLE_DETAILS = {

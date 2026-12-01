@@ -87,17 +87,17 @@ const plain = computed(
 )
 // The hover card leaves out its link when the name already is one.
 const hoverNoLink = computed(() => props.noLink || !!fullLink.value)
-// Read only on a phone: the name itself opens the card, unless it's Type icons or a link already.
+// Used only on a phone: the name itself opens the card, unless it's Type icons or a link already.
 const nameOpensOnTap = computed(() => props.kind !== 'types' && !props.to)
 // On a phone, a tap on what's wrapped opens the card, with no ⓘ.
 const opensOnTap = computed(() => props.tapToOpen || nameOpensOnTap.value)
 const sheetOpen = ref(false)
-const tapTriggerClass = computed(() => [props.triggerClass, nameOpensOnTap.value && nameOnTapClass])
 const cardClass =
   'bg-popover text-popover-foreground z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
 // Solid and offset, unlike the Full card's dotted link with a mouse, so it reads as tappable.
 const nameOnTapClass =
   'focus-visible:ring-ring/50 rounded-sm text-left underline decoration-1 underline-offset-[3px] outline-none focus-visible:ring-3 active:opacity-70'
+const tapTriggerClass = computed(() => [props.triggerClass, nameOpensOnTap.value && nameOnTapClass])
 const infoClass =
   'text-muted-foreground focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-full p-1.5 outline-none focus-visible:ring-3'
 </script>
