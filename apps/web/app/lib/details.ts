@@ -5,7 +5,7 @@
 export type DetailKind = 'moves' | 'items' | 'abilities' | 'types'
 
 /**
- * A screen with no hover, such as a phone's: there a small ⓘ opens the Short card instead. Told
- * by the input, not the width, so a narrow window on a desktop still hovers.
+ * A screen with no hover, such as a phone's: there a tap on the name opens the Short card
+ * instead. Told by the input, not the width, so a narrow window on a desktop still hovers.
  */
 export const NO_HOVER_QUERY = '(hover: none)'

@@ -751,7 +751,8 @@ test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find mo
 })
 
 test.describe('Short cards', () => {
-  // A phone has a touch screen and no hover, so it shows an ⓘ after each name instead.
+  // A phone has a touch screen and no hover, so a tap on a name, styled as a link, opens its card
+  // instead; Type icons, which have no name to underline, keep an ⓘ (DEV-427).
   // Playwright reads a fixture's dependencies from its first argument, so it must be a pattern.
   // eslint-disable-next-line no-empty-pattern
   test.use({ hasTouch: async ({}, use, testInfo) => use(testInfo.project.name === 'phone') })
@@ -770,11 +771,14 @@ test.describe('Short cards', () => {
     const builds = page.getByTestId('pokemon-build')
     await expect(builds).toHaveCount(6)
 
-    // Hovering a name opens its card; on a phone, tapping its ⓘ does.
+    // Hovering a name opens its card; on a phone, tapping the name does, with no ⓘ after it.
     const open = async (build: string, name: string, label: string) => {
       const card = builds.filter({ hasText: build })
-      if (touch) await card.getByRole('button', { name: label, exact: true }).tap()
-      else await card.getByText(name, { exact: true }).hover()
+      if (touch) {
+        const trigger = card.getByRole('button', { name: label, exact: true })
+        await expect(trigger).toHaveText(name)
+        await trigger.tap()
+      } else await card.getByText(name, { exact: true }).hover()
     }
     const close = async () => {
       if (touch) await page.keyboard.press('Escape')
@@ -851,16 +855,23 @@ test.describe('Short cards', () => {
     await expect(sneasler.getByText(fakeOutDesc)).toBeVisible()
     await expect(sneasler.getByTestId('build-inline-details')).toContainText('Damage taken')
     await expect(builds.getByTestId('short-card-info')).toHaveCount(0)
+    await expect(sneasler.getByRole('button', { name: 'Fake Out details' })).toHaveCount(0)
 
-    // Full card: names link to their Pokédex entries; the card adds target and contact.
+    // Full card: names link to their Pokédex entries; the card adds target and contact. On a
+    // phone a tap on the name opens the card in a sheet, which links to the entry instead.
     await pickDetailsStyle('Teams', 'Full card')
     const showsFullCard = async () => {
-      await expect(sneasler.getByRole('link', { name: 'Fake Out' })).toHaveAttribute(
-        'href',
-        '/pokedex/moves/fakeout',
-      )
-      if (touch) await sneasler.getByRole('button', { name: 'Fake Out details' }).tap()
-      else await sneasler.getByRole('link', { name: 'Fake Out' }).hover()
+      if (touch) {
+        const name = sneasler.getByRole('button', { name: 'Fake Out details' })
+        await expect(name).toHaveText('Fake Out')
+        await name.tap()
+      } else {
+        await expect(sneasler.getByRole('link', { name: 'Fake Out' })).toHaveAttribute(
+          'href',
+          '/pokedex/moves/fakeout',
+        )
+        await sneasler.getByRole('link', { name: 'Fake Out' }).hover()
+      }
       const card = touch
         ? page.getByTestId('full-card-sheet')
         : page.getByTestId('short-card-moves')
