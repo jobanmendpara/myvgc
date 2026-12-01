@@ -2,6 +2,7 @@
 import {
   type LegalityProblem,
   moveProblems,
+  movePowerAccuracy,
   type NamedPokemonBuild,
   STAT_IDS,
   STAT_LABELS,
@@ -14,8 +15,6 @@ import {
   LABELLED_TYPE_ICON_SIZE,
   LARGE_ITEM_ICON_SIZE,
   MOVE_TYPE_ICON_SIZE,
-  powerAccuracyLabel,
-  powerAccuracyText,
   STACKED_BADGE_TYPE_ICON_SIZE,
 } from '@/lib/icons'
 
@@ -57,7 +56,8 @@ const moveTypeIconSize = computed(() =>
 )
 
 // Types and power/accuracy come from the names list (DEV-222); until it has loaded, the build
-// shows no Type icons and each move a gap where its Type icon goes.
+// shows no Type icons and each move a gap where its Type icon goes. Power and accuracy read by
+// the same rule as the move's Pokédex entry (DEV-354), and show only for damaging moves.
 const names = useChampionsNames()
 const types = computed(() => names.data.value?.typesBySpecies[props.build.species] ?? [])
 const typesLabel = computed(() => `${props.build.names.species}'s Type matchups`)
@@ -69,10 +69,7 @@ const moveRows = computed(() =>
       name,
       id,
       type: names.data.value?.moveTypes[id],
-      powerAccuracy: powerAccuracy && {
-        text: powerAccuracyText(powerAccuracy),
-        label: powerAccuracyLabel(powerAccuracy),
-      },
+      powerAccuracy: powerAccuracy && movePowerAccuracy(powerAccuracy),
     }
   }),
 )
@@ -312,7 +309,7 @@ const moveRows = computed(() =>
               v-if="moveLayout === 'one-column' && move.powerAccuracy"
               class="text-muted-foreground shrink-0 text-xs tabular-nums"
               :aria-label="move.powerAccuracy.label"
-              >{{ move.powerAccuracy.text }}</span
+              >{{ move.powerAccuracy.short }}</span
             >
           </span>
         </span>
