@@ -10,7 +10,7 @@ useHead({ title: 'Types · Pokédex · MyVGC' })
 
 // The picks last for the browser tab's session, a reload included, like the Pokémon tab's type
 // filter.
-const picked = usePickedTypes('pokedex-types-picked')
+const picked = usePickedTypes(PICKED_TYPES_KEYS.typesPage)
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 

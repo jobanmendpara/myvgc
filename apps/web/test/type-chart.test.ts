@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { typeChartHighlights as fullHighlights, typeChartCellLit } from '../app/lib/type-chart'
+import {
+  typeChartHighlights as fullHighlights,
+  typeChartCellLit,
+  typeChartColumnLit,
+  typeChartRowLit,
+} from '../app/lib/type-chart'
 
 // The lit columns and rows, for the tests that don't look at which picks they came from.
 const typeChartHighlights = (...args: Parameters<typeof fullHighlights>) => {
@@ -77,5 +82,34 @@ describe("the type chart's lit cells", () => {
 
   it('leaves the cells outside the lit rows and columns unlit', () => {
     expect(typeChartCellLit(highlights, { attacker: 'water', defender: 'fire' })).toBe(false)
+  })
+})
+
+describe("the type chart's lit headers", () => {
+  // Water then Ground picked, Fire hovered on Grass.
+  const highlights = fullHighlights(['water', 'ground'], { attacker: 'fire', defender: 'grass' })
+
+  it("lights the picked and hovered columns' headers, and no others", () => {
+    expect(typeChartColumnLit(highlights, 'water')).toBe(true)
+    expect(typeChartColumnLit(highlights, 'grass')).toBe(true)
+    expect(typeChartColumnLit(highlights, 'ground')).toBe(false)
+    expect(typeChartColumnLit(highlights, 'fire')).toBe(false)
+  })
+
+  it("lights the picked and hovered rows' headers, and no others", () => {
+    expect(typeChartRowLit(highlights, 'ground')).toBe(true)
+    expect(typeChartRowLit(highlights, 'fire')).toBe(true)
+    expect(typeChartRowLit(highlights, 'water')).toBe(false)
+    expect(typeChartRowLit(highlights, 'grass')).toBe(false)
+  })
+
+  it('lights a cell exactly when its column header or row header is lit', () => {
+    for (const attacker of ['water', 'ground', 'fire', 'grass', 'normal'] as const) {
+      for (const defender of ['water', 'ground', 'fire', 'grass', 'normal'] as const) {
+        expect(typeChartCellLit(highlights, { attacker, defender })).toBe(
+          typeChartColumnLit(highlights, defender) || typeChartRowLit(highlights, attacker),
+        )
+      }
+    }
   })
 })
