@@ -20,12 +20,17 @@ import { pokedexAbilityPath, pokedexItemPath, pokedexMovePath } from '@/lib/path
  * page's Details style (DEV-303, DEV-306, decided in DEV-265).
  *
  * - Short card: with a mouse, hovering for about ½ s or focusing it with the keyboard opens the
- *   Short card. On a screen with no hover, such as a phone's, a small ⓘ after it opens the same
- *   card in a popover.
+ *   Short card. On a screen with no hover, such as a phone's, a tap on the name, underlined like a
+ *   link, opens the same card in a popover (DEV-427).
  * - Full card: hovering opens a Full card, and a name links to its Pokédex entry, with a dotted
- *   underline. On a phone the ⓘ opens the Full card in a bottom sheet, with "Pokédex entry →".
- * - Inline: hovering opens the Short card. On a phone, inside a Pokémon build card, there's no ⓘ:
- *   the card's own Details button shows the details. Elsewhere, the ⓘ opens the Short card.
+ *   underline. On a phone a tap on the name opens the Full card in a bottom sheet, with
+ *   "Pokédex entry →".
+ * - Inline: hovering opens the Short card. On a phone, inside a Pokémon build card, the name is
+ *   plain: the card's own Details button shows the details. Elsewhere, a tap on the name opens the
+ *   Short card.
+ *
+ * On a phone a small ⓘ after it opens the card instead when a tap can't: Type icons have no name
+ * to underline, and a name that links somewhere, as in the Pokédex, follows its link.
  */
 const props = defineProps<{
   kind: DetailKind
@@ -33,7 +38,10 @@ const props = defineProps<{
   id?: string | null
   /** For Type matchups: the Pokémon's one or two types. */
   types?: readonly TypeId[]
-  /** What the ⓘ opens, for screen readers, such as "Fake Out details". */
+  /**
+   * What a tap on a phone opens, for screen readers, such as "Fake Out details": the name's or the
+   * ⓘ's accessible name there.
+   */
   label: string
   /** Classes for the element holding what's wrapped, such as a row of Type icons. */
   triggerClass?: string
@@ -42,8 +50,8 @@ const props = defineProps<{
   /** Where what's wrapped links to, when it's a link itself, as in the Pokédex. */
   to?: string
   /**
-   * On a phone, a tap on what's wrapped opens the card, with no ⓘ: for Type icons over a
-   * Sprite's corner, where an ⓘ would crowd the Sprite.
+   * On a phone, a tap on Type icons opens the card, with no ⓘ: for Type icons over a Sprite's
+   * corner, where an ⓘ would crowd the Sprite. A name always opens it on a tap.
    */
   tapToOpen?: boolean
   /** Inside a Pokémon build card, whose Details button shows the details in the Inline style. */
@@ -73,15 +81,23 @@ const linkClass = computed(
     fullLink.value &&
     'focus-visible:ring-ring/50 rounded-sm underline decoration-dotted decoration-1 underline-offset-2 outline-none hover:decoration-solid focus-visible:ring-3',
 )
-// Inline, on a phone, in a build card: the card's Details button stands in for every ⓘ.
+// Inline, on a phone, in a build card: the card's Details button shows every detail instead.
 const plain = computed(
   () => !hasCard.value || (noHover.value && detailsStyle.value === 'inline' && props.inBuildCard),
 )
 // The hover card leaves out its link when the name already is one.
 const hoverNoLink = computed(() => props.noLink || !!fullLink.value)
+// Used only on a phone: the name itself opens the card, unless it's Type icons or a link already.
+const nameOpensOnTap = computed(() => props.kind !== 'types' && !props.to)
+// On a phone, a tap on what's wrapped opens the card, with no ⓘ.
+const opensOnTap = computed(() => props.tapToOpen || nameOpensOnTap.value)
 const sheetOpen = ref(false)
 const cardClass =
   'bg-popover text-popover-foreground z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
+// Solid and offset, unlike the Full card's dotted link with a mouse, so it reads as tappable.
+const nameOnTapClass =
+  'focus-visible:ring-ring/50 rounded-sm text-left underline decoration-1 underline-offset-[3px] outline-none focus-visible:ring-3 active:opacity-70'
+const tapTriggerClass = computed(() => [props.triggerClass, nameOpensOnTap.value && nameOnTapClass])
 const infoClass =
   'text-muted-foreground focus-visible:ring-ring/50 -m-1.5 shrink-0 rounded-full p-1.5 outline-none focus-visible:ring-3'
 </script>
@@ -127,13 +143,13 @@ const infoClass =
     </HoverCardPortal>
   </HoverCardRoot>
 
-  <!-- Full card, on a phone: a bottom sheet, from a tap on the Type icons or from an ⓘ. -->
+  <!-- Full card, on a phone: a bottom sheet, from a tap on the name or Type icons, or an ⓘ. -->
   <template v-else-if="full">
     <button
-      v-if="tapToOpen"
+      v-if="opensOnTap"
       type="button"
       v-bind="$attrs"
-      :class="triggerClass"
+      :class="tapTriggerClass"
       :aria-label="label"
       @click.stop="sheetOpen = true"
     >
@@ -166,8 +182,8 @@ const infoClass =
     </Sheet>
   </template>
 
-  <PopoverRoot v-else-if="tapToOpen">
-    <PopoverTrigger v-bind="$attrs" :class="triggerClass" :aria-label="label" @click.stop>
+  <PopoverRoot v-else-if="opensOnTap">
+    <PopoverTrigger v-bind="$attrs" :class="tapTriggerClass" :aria-label="label" @click.stop>
       <slot />
     </PopoverTrigger>
     <PopoverPortal>

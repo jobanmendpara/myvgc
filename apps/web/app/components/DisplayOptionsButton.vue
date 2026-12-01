@@ -62,8 +62,8 @@ const SAMPLE_MOVES: { name: string; type: TypeId; powerAccuracy: string }[] = [
   { name: 'Last Respects', type: 'ghost', powerAccuracy: '50/100' },
 ]
 const DETAILS_STYLE_HINTS: Record<DetailsStyle, string> = {
-  'short-card': 'on hover, or from an ⓘ',
-  'full-card': 'every detail, names link to the Pokédex',
+  'short-card': 'on hover, or tap the name',
+  'full-card': 'every detail, with a link to the Pokédex',
   inline: 'one Details button per card',
 }
 const SAMPLE_DETAILS = {
