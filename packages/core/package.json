@@ -17,8 +17,8 @@
   "dependencies": {
     "@leeoniya/ufuzzy": "1.0.19",
     "@pdf-lib/fontkit": "1.1.1",
-    "@pkmn/dex": "0.10.13",
-    "@pkmn/mods": "0.10.13",
+    "@pkmn/dex": "0.11.0",
+    "@pkmn/mods": "0.11.0",
     "pdf-lib": "1.17.1",
     "zod": "^4.6.7"
   },
