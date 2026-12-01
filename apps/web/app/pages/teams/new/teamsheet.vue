@@ -27,12 +27,10 @@ watch(online, (now) => {
 
 // The Team read is then saved like one built by hand.
 const save = useSaveNewTeam()
-// With a Pokémon build open in columns, the page takes the whole width.
-const wholeWidth = useWholeWidth()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full flex-col gap-6" :class="wholeWidth ? 'max-w-none' : 'max-w-3xl'">
+  <TeamBuilderPage>
     <div>
       <h1 class="text-2xl font-semibold">Read a Teamsheet</h1>
       <p v-if="tournamentId" class="text-muted-foreground text-sm">
@@ -86,5 +84,5 @@ const wholeWidth = useWholeWidth()
         <AlertDescription>{{ failure }}</AlertDescription>
       </Alert>
     </template>
-  </div>
+  </TeamBuilderPage>
 </template>

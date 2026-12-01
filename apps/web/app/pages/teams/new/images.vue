@@ -8,12 +8,10 @@ const imageReading = useImageReading()
 // Reading needs a connection (ADR 24); the Team read is then saved like one built by hand.
 const { online, fileInput, read, failure, chooseImages } = useTeamReader()
 const save = useSaveNewTeam()
-// With a Pokémon build open in columns, the page takes the whole width.
-const wholeWidth = useWholeWidth()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full flex-col gap-6" :class="wholeWidth ? 'max-w-none' : 'max-w-3xl'">
+  <TeamBuilderPage>
     <div>
       <h1 class="text-2xl font-semibold">Read screenshots</h1>
       <p class="text-muted-foreground text-sm">
@@ -69,5 +67,5 @@ const wholeWidth = useWholeWidth()
         <AlertDescription>{{ failure }}</AlertDescription>
       </Alert>
     </template>
-  </div>
+  </TeamBuilderPage>
 </template>
