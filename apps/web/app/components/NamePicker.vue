@@ -50,7 +50,7 @@ const options = computed(() => {
 watch(options, () => (active.value = 0))
 
 // A move, item or ability shows its details in the page's Details style (DEV-303, DEV-306). The
-// chosen one shows them on hover or from an ⓘ. In the open list:
+// chosen one shows them on hover, or on a phone from a tap on its name. In the open list:
 // - Short card: the highlighted option's Short card in a pane at the bottom of the list, which
 //   follows the mouse and the arrow keys. On a phone a tap picks at once, so it shows the first
 //   match.

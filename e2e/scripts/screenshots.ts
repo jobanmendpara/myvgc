@@ -79,8 +79,8 @@ async function save(
   touch: boolean,
 ) {
   // Chromium drops touch emulation while it takes a full-page shot, so a phone page would turn
-  // back to hover (and hide its ⓘ for Short cards, DEV-303). There the window grows to the whole
-  // page first instead, and the shot is of the window.
+  // back to hover (and lose its underlined names for Short cards, DEV-303, DEV-427). There the
+  // window grows to the whole page first instead, and the shot is of the window.
   let fullPage = wholePage
   if (wholePage && touch) {
     const size = page.viewportSize()!
@@ -337,7 +337,7 @@ try {
       const context = await browser.newContext({
         baseURL: state.url,
         viewport,
-        // A phone has a touch screen and no hover, so it shows the ⓘ for Short cards (DEV-303).
+        // A phone has a touch screen and no hover, so names open their Short cards on a tap.
         hasTouch: width === 'phone',
         deviceScaleFactor: shot.double ? 2 : 1,
       })
