@@ -8,7 +8,7 @@ import {
   teamProblems,
   teamSchema,
 } from '@myvgc/core/schema'
-import { useMediaQuery } from '@vueuse/core'
+import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { useMutation } from '@tanstack/vue-query'
 import { fieldErrorsOf, saveFailureMessage } from '@/lib/api'
 import { teamPath } from '@/lib/paths'
@@ -67,6 +67,32 @@ const editingSpecies = computed(() =>
 )
 /** Classes for the editor and entry columns: bordered, in view, each scrolling on its own. */
 const COLUMN = 'sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-lg border p-4'
+
+// The Editor layout (DEV-304), a Device setting picked in Display options: the Team form beside
+// the columns (Whole form), or in its place the slots, down the side (Slot rail) or across the top
+// (Slot strip). Each class string is whole, so Tailwind finds it.
+const { layout: editorLayout } = useEditorLayout()
+const rail = computed(() => docked.value && editorLayout.value === 'slot-rail')
+const strip = computed(() => docked.value && editorLayout.value === 'slot-strip')
+const GRIDS = {
+  'whole-form': ['grid-cols-[minmax(0,1fr)_26rem]', 'grid-cols-[minmax(0,1fr)_26rem_20rem]'],
+  'slot-rail': ['grid-cols-[12rem_minmax(0,1fr)]', 'grid-cols-[12rem_28rem_minmax(0,1fr)]'],
+  'slot-strip': ['grid-cols-[minmax(0,1fr)]', 'grid-cols-[28rem_minmax(0,1fr)]'],
+} as const
+const grid = computed(() =>
+  docked.value
+    ? ['grid items-start gap-5', GRIDS[editorLayout.value][roomForEntryColumn.value ? 1 : 0]]
+    : '',
+)
+// Under the Slot strip, the columns stick below it rather than slide under it.
+const stripBox = useTemplateRef('strip-box')
+const { height: stripHeight } = useElementSize(stripBox, undefined, { box: 'border-box' })
+const GAP = 20
+const columnStyle = computed(() => {
+  if (!strip.value) return undefined
+  const below = stripHeight.value + GAP
+  return { top: `${below}px`, maxHeight: `calc(100dvh - 9rem - ${below}px)` }
+})
 
 function reorder(from: number, to: number) {
   if (to < 0 || to >= draft.pokemon.length || from === to) return
@@ -152,21 +178,35 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
 </script>
 
 <template>
-  <form
-    :class="
-      docked
-        ? [
-            'grid items-start gap-5',
-            roomForEntryColumn
-              ? 'grid-cols-[minmax(0,1fr)_26rem_20rem]'
-              : 'grid-cols-[minmax(0,1fr)_26rem]',
-          ]
-        : ''
-    "
-    novalidate
-    @submit.prevent="submit"
-  >
-    <div class="flex min-w-0 flex-col gap-5">
+  <form :class="grid" novalidate @submit.prevent="submit">
+    <div
+      v-if="strip"
+      ref="strip-box"
+      class="bg-background sticky top-0 z-10 col-span-full border-b pb-3"
+    >
+      <EditorSlotNav
+        layout="strip"
+        :builds="draft.pokemon"
+        :editing="editing!"
+        :team-name="draft.name"
+        @edit="edit"
+        @add="add"
+        @back="editingKey = null"
+      />
+    </div>
+    <div v-if="rail" class="sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto">
+      <EditorSlotNav
+        layout="rail"
+        :builds="draft.pokemon"
+        :editing="editing!"
+        :team-name="draft.name"
+        @edit="edit"
+        @add="add"
+        @back="editingKey = null"
+      />
+    </div>
+    <!-- Hidden, not removed, under the slots, so the form keeps its state. -->
+    <div v-show="!rail && !strip" class="flex min-w-0 flex-col gap-5">
       <TeamFieldsSection v-model:fields="draft" :errors="errors">
         <section class="flex flex-col gap-2" aria-labelledby="slots-title">
           <h2 id="slots-title" class="text-sm leading-none font-medium">Pokémon</h2>
@@ -263,6 +303,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         v-model:build="draft.pokemon[editing]!"
         :layout="docked ? 'column' : 'sheet'"
         :class="docked ? COLUMN : undefined"
+        :style="columnStyle"
         :index="editing"
         :errors="errors"
         :problems="problemsOf(editing)"
@@ -276,7 +317,12 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
           <BuildSpeciesEntry :species="editingSpecies" class="pt-3" />
         </details>
       </BuildEditor>
-      <aside v-if="docked && roomForEntryColumn" :class="COLUMN" aria-label="Pokédex entry">
+      <aside
+        v-if="docked && roomForEntryColumn"
+        :class="COLUMN"
+        :style="columnStyle"
+        aria-label="Pokédex entry"
+      >
         <BuildSpeciesEntry :species="editingSpecies" />
       </aside>
     </template>

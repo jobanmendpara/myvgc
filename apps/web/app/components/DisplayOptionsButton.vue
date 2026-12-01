@@ -13,13 +13,15 @@ import {
   TYPE_ICON_STYLE_LABELS,
   TYPE_ICON_STYLES,
 } from '@/lib/icons'
+import { EDITOR_LAYOUT_LABELS, EDITOR_LAYOUTS, type EditorLayout } from '@/lib/editor-layout'
 import { SPRITE_PAGES, SPRITE_STYLE_LABELS, SPRITE_STYLES } from '@/lib/sprites'
 
 // The header's Display options button, on the four pages that show Sprites (DEV-180, DEV-226).
 // It opens a dialog, a bottom sheet on a phone, where the User picks the page's Sprite style
 // and, on the pages with Pokémon build cards, its Type icon style and Move layout: Device
-// settings kept per page. Each choice is previewed with the same samples, applies at once and
-// leaves the dialog open, so the User can make all three; Enter on a choice closes it.
+// settings kept per page. On Teams, on a wide screen, it also offers the Team builder's Editor
+// layout (DEV-304), one for the device. Each choice is previewed, applies at once and leaves the
+// dialog open, so the User can make them all; Enter on a choice closes it.
 const { page, style, setStyle } = useSpriteStyle()
 const {
   page: buildCardPage,
@@ -28,6 +30,13 @@ const {
   setTypeIconStyle,
   setMoveLayout,
 } = useBuildCardDisplay()
+const { layout: editorLayout, setLayout: setEditorLayout } = useEditorLayout()
+const wide = useWideLayout()
+const EDITOR_LAYOUT_HINTS: Record<EditorLayout, string> = {
+  'whole-form': 'The Team form beside the editor',
+  'slot-rail': 'The slots down the side',
+  'slot-strip': 'The slots across the top',
+}
 const open = ref(false)
 const title = computed(() => page.value && `Display options for ${SPRITE_PAGES[page.value]}`)
 
@@ -233,6 +242,48 @@ const CHOICE =
               </label>
             </fieldset>
           </template>
+
+          <!-- Teams only, and only where the editor opens in columns: phones always edit in a
+               full-screen sheet (DEV-304). -->
+          <fieldset v-if="page === 'teams' && wide" class="flex flex-col gap-2">
+            <legend class="mb-2 text-sm font-medium">Editor layout</legend>
+            <label
+              v-for="value in EDITOR_LAYOUTS"
+              :key="value"
+              :class="[CHOICE, 'items-center justify-between']"
+            >
+              <input
+                type="radio"
+                class="sr-only"
+                name="editor-layout"
+                :value="value"
+                :checked="editorLayout === value"
+                @change="setEditorLayout(value)"
+                @keydown.enter.prevent="open = false"
+              />
+              <span class="flex flex-col">
+                <span class="text-sm font-medium">{{ EDITOR_LAYOUT_LABELS[value] }}</span>
+                <span class="text-muted-foreground text-xs">{{ EDITOR_LAYOUT_HINTS[value] }}</span>
+              </span>
+              <!-- The page in miniature: the slots or the form, the editor, then the entry. -->
+              <span aria-hidden="true" class="flex h-12 w-32 shrink-0 flex-col gap-1">
+                <span v-if="value === 'slot-strip'" class="flex h-2.5 gap-0.5">
+                  <span v-for="tile in 6" :key="tile" class="bg-primary/40 flex-1 rounded-sm" />
+                </span>
+                <span class="flex flex-1 gap-1">
+                  <span
+                    v-if="value === 'whole-form'"
+                    class="bg-muted-foreground/30 w-10 rounded-sm"
+                  />
+                  <span v-else-if="value === 'slot-rail'" class="flex w-4 flex-col gap-0.5">
+                    <span v-for="tile in 6" :key="tile" class="bg-primary/40 flex-1 rounded-sm" />
+                  </span>
+                  <span class="border-primary w-10 rounded-sm border-2" />
+                  <span class="bg-muted flex-1 rounded-sm" />
+                </span>
+              </span>
+            </label>
+          </fieldset>
         </DialogContent>
       </DialogPortal>
     </DialogRoot>

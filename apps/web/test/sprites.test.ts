@@ -76,6 +76,13 @@ describe('Sprite sizes', () => {
     expect(spriteSize('pokedex-form', 'stacked-tiles')).toBe(24)
   })
 
+  it("sizes the Team builder's Slot rail and Slot strip the same in every style", () => {
+    for (const style of ['inline', 'leading-slot', 'stacked-tiles'] as const) {
+      expect(spriteSize('slot-rail', style)).toBe(32)
+      expect(spriteSize('slot-strip', style)).toBe(48)
+    }
+  })
+
   it('shows Inline when no style is given', () => {
     expect(spriteSize('build-card')).toBe(spriteSize('build-card', 'inline'))
   })

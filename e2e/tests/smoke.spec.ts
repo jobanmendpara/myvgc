@@ -287,14 +287,42 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     .click()
   await page.getByTestId('build-move-1-choice').getByRole('button', { name: 'Change' }).click()
   await pick('Move 1', 'Flare Blitz')
-  await page.getByRole('button', { name: 'Done' }).click()
+  if (wide) {
+    // The Editor layout, a Device setting from Teams' Display options, relays out the open
+    // editor at once: the Slot rail takes the Team form's place, then the Slot strip (DEV-304).
+    await page.getByRole('button', { name: 'Display options for Teams' }).click()
+    const options = page.getByRole('dialog', { name: 'Display options for Teams' })
+    await options.getByText('Slot rail', { exact: true }).click()
+    await expect(page.getByTestId('slot-rail')).toBeVisible()
+    await options.getByText('Slot strip', { exact: true }).click()
+    await expect(page.getByTestId('slot-strip')).toBeVisible()
+    await options.getByRole('button', { name: 'Close' }).click()
+    const slots = page.getByRole('navigation', { name: 'Pokémon' })
+    await expect(slots.getByRole('button', { name: 'Incineroar' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(page.getByLabel('Name', { exact: true })).toBeHidden()
+    await slots.getByRole('button', { name: '← Back to the Team' }).click()
+    await expect(page.getByLabel('Name', { exact: true })).toBeVisible()
+  } else await page.getByRole('button', { name: 'Done' }).click()
   await page.getByRole('button', { name: 'Save Team' }).click()
 
   await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('pokemon-build')).toContainText('Flare Blitz')
   await expect(page.getByTestId('pokemon-build')).not.toContainText('Fake Out')
 
+  // The Editor layout stays on the device.
+  if (wide) await page.reload()
   await page.getByRole('link', { name: 'Edit' }).click()
+  if (wide) {
+    await page
+      .getByTestId('build-slot')
+      .getByRole('button', { name: /Incineroar/ })
+      .click()
+    await expect(page.getByTestId('slot-strip')).toBeVisible()
+    await page.getByRole('button', { name: '← Back to the Team' }).click()
+  }
   await page.getByLabel('Regulation').selectOption('M-A')
   await expect(page.getByTestId('legality-note')).toContainText("this Team isn't checked")
   await page.getByRole('button', { name: 'Save Team' }).click()
