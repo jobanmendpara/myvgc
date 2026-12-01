@@ -12,7 +12,7 @@ export const team = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
-    regulation: regulation('regulation').notNull().default('M-C'),
+    regulation: regulation('regulation').notNull(),
     notes: text('notes').notNull().default(''),
     // Empty when the Team has none.
     replicaTeamId: text('replica_team_id').notNull().default(''),
