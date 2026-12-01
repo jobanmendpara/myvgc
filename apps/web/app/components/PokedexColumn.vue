@@ -67,7 +67,11 @@ function moveTab(event: KeyboardEvent) {
   tabButtons.value?.[next]?.focus()
 }
 
-const onTypes = computed(() => route.path.replace(/\/$/, '') === pokedexTypesPath)
+// The Types page, or a type's entry opened from it.
+const onTypes = computed(() => {
+  const path = route.path.replace(/\/$/, '')
+  return path === pokedexTypesPath || path.startsWith(`${pokedexTypesPath}/`)
+})
 const tabClass = (current: boolean) =>
   current ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'
 function openTab(kind: PokedexTabKind) {

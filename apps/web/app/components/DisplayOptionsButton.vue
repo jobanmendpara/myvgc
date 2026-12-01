@@ -16,7 +16,8 @@ import {
 import { EDITOR_LAYOUT_LABELS, EDITOR_LAYOUTS, type EditorLayout } from '@/lib/editor-layout'
 import { SPRITE_PAGES, SPRITE_STYLE_LABELS, SPRITE_STYLES } from '@/lib/sprites'
 
-// The header's Display options button, on the four pages that show Sprites (DEV-180, DEV-226).
+// The header's Display options button, on the four pages that show Sprites (DEV-180, DEV-226)
+// and the Pokédex's Types page, which offers only its Types layout (DEV-305).
 // It opens a dialog, a bottom sheet on a phone, where the User picks the page's Sprite style
 // and, on the pages with Pokémon build cards, its Type icon style and Move layout: Device
 // settings kept per page. On Teams, on a wide screen, it also offers the Team builder's Editor
@@ -37,8 +38,16 @@ const EDITOR_LAYOUT_HINTS: Record<EditorLayout, string> = {
   'slot-rail': 'The slots down the side',
   'slot-strip': 'The slots across the top',
 }
+// The Pokédex's Types page has no Sprite style, only its Types layout (DEV-305).
+const { shown: typesPage } = useTypesLayout()
 const open = ref(false)
-const title = computed(() => page.value && `Display options for ${SPRITE_PAGES[page.value]}`)
+const title = computed(() =>
+  page.value
+    ? `Display options for ${SPRITE_PAGES[page.value]}`
+    : typesPage.value
+      ? 'Display options for Types'
+      : undefined,
+)
 
 const SAMPLE = { species: 'incineroar', name: 'Incineroar', item: 'Sitrus Berry' }
 // Basculegion, Water/Ghost, and its moves.
@@ -52,7 +61,7 @@ const CHOICE =
 </script>
 
 <template>
-  <template v-if="page">
+  <template v-if="title">
     <Button
       variant="ghost"
       size="icon"
@@ -80,7 +89,9 @@ const CHOICE =
             <Button type="button" variant="ghost" size="sm" @click="open = false">Close</Button>
           </div>
 
-          <fieldset class="flex flex-col gap-2">
+          <TypesLayoutChoices v-if="typesPage" :choice-class="CHOICE" @done="open = false" />
+
+          <fieldset v-if="page" class="flex flex-col gap-2">
             <legend class="mb-2 text-sm font-medium">Sprites</legend>
             <label v-for="value in SPRITE_STYLES" :key="value" :class="[CHOICE, 'flex-col']">
               <input

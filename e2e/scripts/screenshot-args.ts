@@ -19,6 +19,12 @@ import {
   TYPE_ICON_STYLES_KEY,
 } from '../../apps/web/app/lib/icons.ts'
 import { MODE_KEY } from '../../apps/web/app/lib/theme.ts'
+import {
+  DEFAULT_TYPES_LAYOUT,
+  onTypesPage,
+  TYPES_LAYOUT_KEY,
+  TYPES_LAYOUTS,
+} from '../../apps/web/app/lib/types-layout.ts'
 
 /**
  * A Device setting a page keeps for itself, stored before the page loads as a deep link would
@@ -69,6 +75,17 @@ export const PAGE_SETTINGS = {
     pageOf: buildCardPageOf,
     store(storage, page, value) {
       storage[MOVE_LAYOUTS_KEY] = JSON.stringify({ [page]: value })
+    },
+  },
+  'types-layout': {
+    label: 'Types layout',
+    values: TYPES_LAYOUTS,
+    fallback: DEFAULT_TYPES_LAYOUT,
+    namePart: 'layout',
+    // Only the Types page has one, and it is kept as one value, not per page.
+    pageOf: (path) => (onTypesPage(path) ? 'types' : undefined),
+    store(storage, _page, value) {
+      storage[TYPES_LAYOUT_KEY] = value
     },
   },
 } satisfies Record<string, PageSetting>

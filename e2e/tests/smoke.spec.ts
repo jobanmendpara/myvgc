@@ -652,6 +652,46 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   await page.context().setOffline(false)
 })
 
+test("switch the Types page's Types layout, and go from List to the Fire entry and a Fire move", async ({
+  page,
+}) => {
+  await signUp(page, 'pokedex-types-layout')
+  await page.goto('/pokedex/types')
+  const chart = page.getByRole('table', { name: 'Type chart' })
+  await expect(chart).toBeVisible()
+
+  // List, from Display options: a row per type in place of the chart, kept after a reload.
+  await page.getByRole('button', { name: 'Display options for Types' }).click()
+  const dialog = page.getByTestId('display-options-dialog')
+  await dialog.getByText('List', { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(chart).toHaveCount(0)
+  await expect(page.getByTestId('types-list').getByRole('listitem')).toHaveCount(18)
+  await page.reload()
+  const fireRow = page.getByTestId('types-row-fire')
+  await expect(fireRow).toBeVisible()
+
+  // The Fire entry, then its moves, closed at first, to Flamethrower.
+  await fireRow.getByRole('link', { name: 'Fire' }).click()
+  await expect(page).toHaveURL(/\/pokedex\/types\/fire$/)
+  const fire = page.getByRole('article', { name: 'Fire' })
+  await expect(fire.getByRole('heading', { name: 'Fire attacks' })).toBeVisible()
+  const moves = fire.getByTestId('pokedex-type-moves')
+  await moves.getByRole('button', { name: /Fire moves/ }).click()
+  await moves.getByRole('link', { name: /Flamethrower/ }).click()
+  await expect(page).toHaveURL(/\/pokedex\/moves\/flamethrower$/)
+
+  // Calculator: the picker in a panel, and the chart only on request.
+  await page.goto('/pokedex/types')
+  await page.getByRole('button', { name: 'Display options for Types' }).click()
+  await dialog.getByText('Calculator', { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByTestId('types-list')).toHaveCount(0)
+  await expect(chart).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show the whole type chart' }).click()
+  await expect(chart).toBeVisible()
+})
+
 test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find moves, items and abilities', async ({
   page,
 }) => {

@@ -29,6 +29,9 @@ export const pokedexSpeciesPath = (species: string) => `/pokedex/species/${speci
 /** The path to the Pokédex's Types page, with the type chart and the two-type picker. */
 export const pokedexTypesPath = '/pokedex/types'
 
+/** The path to a type's Pokédex entry, such as "/pokedex/types/fire". */
+export const pokedexTypePath = (type: string) => `${pokedexTypesPath}/${type}`
+
 /** The path to a move's Pokédex entry, such as "/pokedex/moves/fakeout". */
 export const pokedexMovePath = (move: string) => `/pokedex/moves/${move}`
 

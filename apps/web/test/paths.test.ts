@@ -8,6 +8,7 @@ import {
   pokedexItemPath,
   pokedexMovePath,
   pokedexSpeciesPath,
+  pokedexTypePath,
   roundPath,
   teamPath,
   tournamentPath,
@@ -48,5 +49,9 @@ describe('Pokédex links', () => {
     expect(pokedexMovePath('fakeout')).toBe('/pokedex/moves/fakeout')
     expect(pokedexItemPath('charizarditex')).toBe('/pokedex/items/charizarditex')
     expect(pokedexAbilityPath('intimidate')).toBe('/pokedex/abilities/intimidate')
+  })
+
+  it("links to a type's entry", () => {
+    expect(pokedexTypePath('fire')).toBe('/pokedex/types/fire')
   })
 })

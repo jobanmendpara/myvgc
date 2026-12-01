@@ -1,131 +1,80 @@
 <script setup lang="ts">
-import { togglePickedType, typeAttacks, typeName, TYPES } from '@myvgc/core/schema'
-import { multiplierLabel } from '@/lib/format'
-import { focus } from '@/lib/list-style-look'
+import { typeName } from '@myvgc/core/schema'
 
-// The Pokédex's Types page, in the Chart layout (DEV-301): a picker for up to two types, their Type
-// matchups and what each one hits, above the whole type chart. The rules come from core, so it
-// works with no signal.
+// The Pokédex's Types page, in the User's Types layout (DEV-301, DEV-305), chosen from Display
+// options: Chart (a picker for up to two types, their Type matchups and what each one hits, above
+// the whole type chart), List (the same with type names, then a row per type opening its entry)
+// or Calculator (the picker in a panel, the chart only on request). The rules come from core, so
+// it works with no signal.
 useHead({ title: 'Types · Pokédex · MyVGC' })
 
+const { layout } = useTypesLayout()
+
 // The picks last for the browser tab's session, a reload included, like the Pokémon tab's type
-// filter.
+// filter, and carry over between layouts.
 const picked = usePickedTypes(PICKED_TYPES_KEYS.typesPage)
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 
-const ATTACK_GROUPS = [
-  { value: 2, label: 'Super effective' },
-  { value: 0.5, label: 'Not very effective' },
-  { value: 0, label: 'No effect' },
-] as const
-const attacks = computed(() =>
-  picked.value.map((type) => ({
-    type,
-    groups: ATTACK_GROUPS.map((group) => ({
-      ...group,
-      types: typeAttacks(type)[group.value],
-    })).filter((group) => group.types.length > 0),
-  })),
-)
+// Calculator shows the chart only when asked, for as long as the page is open.
+const chartShown = ref(false)
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-6">
+  <div class="flex min-w-0 flex-col gap-6" :data-types-layout="layout">
     <ListBackLink to="/pokedex">Pokédex</ListBackLink>
     <h1 class="text-2xl font-semibold">Types</h1>
 
-    <div class="flex flex-col gap-2">
-      <div class="flex items-center gap-3 text-sm">
-        <span id="types-picker-label" class="text-muted-foreground">Pick one or two types</span>
-        <button
+    <template v-if="layout === 'calculator'">
+      <div class="bg-muted/40 flex flex-col gap-4 rounded-xl border p-4">
+        <TypesPicker v-model="picked" labelled />
+        <section
           v-if="picked.length"
-          type="button"
-          class="text-primary rounded-sm text-sm hover:underline"
-          :class="focus"
-          @click="picked = []"
+          aria-labelledby="types-picked-heading"
+          class="flex flex-col gap-4"
+          data-testid="types-results"
         >
-          Clear
-        </button>
+          <h2 id="types-picked-heading" class="flex items-center gap-2 text-lg font-semibold">
+            <span class="flex gap-1" aria-hidden="true">
+              <TypeIcon v-for="type in picked" :key="type" :type="type" :size="32" />
+            </span>
+            {{ pickedName }}
+          </h2>
+          <TypesResults :types="picked" labelled />
+        </section>
+        <p v-else class="text-muted-foreground text-sm">
+          Pick a type to see what it's weak to, what it resists, and what it hits.
+        </p>
       </div>
-      <div
-        role="group"
-        aria-labelledby="types-picker-label"
-        class="flex flex-wrap gap-1"
-        data-testid="types-picker"
+      <Button
+        variant="outline"
+        class="self-start"
+        :aria-expanded="chartShown"
+        @click="chartShown = !chartShown"
       >
-        <button
-          v-for="type in TYPES"
-          :key="type.id"
-          type="button"
-          class="rounded-[26%] p-0.5 transition-opacity"
-          :class="[
-            focus,
-            picked.includes(type.id)
-              ? 'ring-primary ring-2'
-              : picked.length === 2
-                ? 'opacity-40 hover:opacity-100'
-                : '',
-          ]"
-          :aria-pressed="picked.includes(type.id)"
-          @click="picked = togglePickedType(picked, type.id)"
-        >
-          <TypeIcon :type="type.id" :size="28" />
-        </button>
-      </div>
-    </div>
+        {{ chartShown ? 'Hide the type chart' : 'Show the whole type chart' }}
+      </Button>
+      <TypeChart v-if="chartShown" :picked="picked" />
+    </template>
 
-    <section
-      v-if="picked.length"
-      aria-labelledby="types-picked-heading"
-      class="flex flex-col gap-5 rounded-lg border p-4"
-      data-testid="types-results"
-    >
-      <h2 id="types-picked-heading" class="flex items-center gap-2 font-semibold">
-        <span class="flex gap-0.5" aria-hidden="true">
-          <TypeIcon v-for="type in picked" :key="type" :type="type" />
-        </span>
-        {{ pickedName }}
-      </h2>
-      <section aria-labelledby="types-matchups-heading" class="flex flex-col gap-2">
-        <h3
-          id="types-matchups-heading"
-          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
-        >
-          Type matchups <span class="font-normal normal-case">(damage taken)</span>
-        </h3>
-        <TypeMatchupsList :types="picked" data-testid="types-matchups" />
-      </section>
+    <template v-else>
+      <TypesPicker v-model="picked" :labelled="layout === 'list'" />
       <section
-        v-for="{ type, groups } in attacks"
-        :key="type"
-        :aria-labelledby="`types-attacks-${type}`"
-        class="flex flex-col gap-2"
-        :data-testid="`types-attacks-${type}`"
+        v-if="picked.length"
+        aria-labelledby="types-picked-heading"
+        class="flex flex-col gap-5 rounded-lg border p-4"
+        data-testid="types-results"
       >
-        <h3
-          :id="`types-attacks-${type}`"
-          class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
-        >
-          {{ typeName(type) }} attacks
-        </h3>
-        <dl class="flex flex-col gap-1.5">
-          <div
-            v-for="group in groups"
-            :key="group.value"
-            class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3"
-          >
-            <dt class="text-muted-foreground w-44 shrink-0 text-xs sm:pt-1">
-              {{ group.label }} ({{ multiplierLabel(group.value) }})
-            </dt>
-            <dd class="flex flex-wrap gap-1">
-              <TypeIcon v-for="hit in group.types" :key="hit" :type="hit" />
-            </dd>
-          </div>
-        </dl>
+        <h2 id="types-picked-heading" class="flex items-center gap-2 font-semibold">
+          <span class="flex gap-0.5" aria-hidden="true">
+            <TypeIcon v-for="type in picked" :key="type" :type="type" />
+          </span>
+          {{ pickedName }}
+        </h2>
+        <TypesResults :types="picked" :labelled="layout === 'list'" />
       </section>
-    </section>
-
-    <TypeChart :picked="picked" />
+      <TypesList v-if="layout === 'list'" />
+      <TypeChart v-else :picked="picked" />
+    </template>
   </div>
 </template>
