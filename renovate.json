@@ -2,7 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Keeps @pkmn/dex and @pkmn/mods current and merges each bump once the required checks pass (ADR 34). Every other package is left alone.",
   "schedule": ["* 0-3 * * *"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "packageRules": [
     {
       "description": "Only the Showdown data packages are updated.",
