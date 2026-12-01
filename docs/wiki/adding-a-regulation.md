@@ -78,6 +78,6 @@ These tests name Regulations or depend on today's date, as of `jobanmendpara/myv
 
 ### 8. Ship it
 
-- [ ] Ship per [shipping flow](shipping-flow.md). Merging releases nothing by itself; a new Regulation needs a release (ADR 16), so tag one after it merges. As of 2026-11-30 the [DEV-363](https://linear.app/mendpara/issue/DEV-363) map plans an auto-release for every data bump, but it isn't built; once it is, check whether it covers this PR.
+- [ ] Ship per [shipping flow](shipping-flow.md). A new Regulation needs a release (ADR 16). From DEV-378 (2026-11-30), a PR that is also a data bump (it moves the @pkmn pins, as when it brings the new mod) releases the next patch version by itself when it merges (ADR 34). Any other Regulation PR releases nothing by itself, so tag one after it merges.
 
 Related: [shipping flow](shipping-flow.md), [preview](preview.md).

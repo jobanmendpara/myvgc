@@ -25,4 +25,4 @@ From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before
    ```
 
 4. **Run `pnpm test`.** The expiry test in `packages/core/test/balance-corrections.test.ts` passes while @pkmn still has `from`.
-5. **When @pkmn's bump arrives**, that test fails it on purpose (ADR 36, "Expiry"). Remove the entry in the bump's PR, or decide which number is right.
+5. **When the data bump that brings the patch arrives**, that test fails it on purpose (ADR 36, "Expiry"). Remove the entry in the bump's PR, or decide which number is right.
