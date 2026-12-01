@@ -32,6 +32,7 @@ The checklist for the human PR that adds a new Regulation. Written on 2026-11-30
 
 - [ ] Run `pnpm --filter @myvgc/api db:generate`. `apps/api/src/db/team-schema.ts` builds the `regulation` Postgres enum from `REGULATIONS`, so drizzle-kit writes an `ALTER TYPE "public"."regulation" ADD VALUE '<new>'` migration in `apps/api/drizzle`.
 - [ ] **Don't move the column default in the same release.** `team.regulation` has `.default('M-C')` in `team-schema.ts`. Drizzle's migrator runs every pending migration in one transaction (`drizzle-orm/pg-core/dialect.js`, `migrate()`), and Postgres refuses a new enum value used in the transaction that added it. Checked on 2026-11-30 with PGlite: `ALTER TYPE r ADD VALUE 'b'` then `ALTER TABLE t ALTER COLUMN x SET DEFAULT 'b'` in one transaction fails with `unsafe use of new value "b" of enum type r`. The tests may still pass, since they build a fresh database, while an existing install fails at start-up. The API never relies on that default (`newTeamSchema` always fills the Regulation from `DEFAULT_REGULATION`), so leave it, or drop it in a later release.
+  - (Superseded 2026-11-30: [DEV-391](https://linear.app/mendpara/issue/DEV-391) dropped the default in migration `0018_team_regulation_no_default.sql`. `team.regulation` has no default now, so there is nothing to move: every insert names its Regulation.)
 
 ### 3. The mods: moving `champions` and adding the old Regulation's own
 
