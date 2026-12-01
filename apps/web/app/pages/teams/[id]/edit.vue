@@ -72,12 +72,10 @@ async function save(body: TeamBody) {
     saving.value = false
   }
 }
-// With a Pokémon build open in columns, the page takes the whole width.
-const wholeWidth = useWholeWidth()
 </script>
 
 <template>
-  <div class="mx-auto flex w-full flex-col gap-6" :class="wholeWidth ? 'max-w-none' : 'max-w-3xl'">
+  <TeamBuilderPage>
     <h1 class="text-2xl font-semibold">{{ rejected ? 'Fix Team' : 'Edit Team' }}</h1>
     <p v-if="teamQuery.isPending.value && !team" class="text-muted-foreground">Loading…</p>
     <template v-else-if="team">
@@ -109,5 +107,5 @@ const wholeWidth = useWholeWidth()
     <Alert v-else variant="destructive" role="alert">
       <AlertDescription>Couldn't load this Team.</AlertDescription>
     </Alert>
-  </div>
+  </TeamBuilderPage>
 </template>
