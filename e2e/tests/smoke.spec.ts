@@ -682,6 +682,77 @@ test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find mo
   await expect(page).toHaveURL(/\/pokedex\/species\/charizardmegax$/)
 })
 
+test.describe('Short cards', () => {
+  // A phone has a touch screen and no hover, so it shows an ⓘ after each name instead.
+  // Playwright reads a fixture's dependencies from its first argument, so it must be a pattern.
+  // eslint-disable-next-line no-empty-pattern
+  test.use({ hasTouch: async ({}, use, testInfo) => use(testInfo.project.name === 'phone') })
+
+  test("a build card's moves, items, abilities and Type icons show their Short cards, also with no signal", async ({
+    page,
+  }) => {
+    const touch = test.info().project.name === 'phone'
+    await signUp(page, 'short-cards')
+    await page.goto('/teams/new/paste')
+    await expect(page.getByRole('heading', { name: 'Import a Team' })).toBeVisible()
+    await page.getByLabel('Name', { exact: true }).fill('Short cards Team')
+    await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+    await page.getByRole('button', { name: 'Save Team' }).click()
+    await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
+    const builds = page.getByTestId('pokemon-build')
+    await expect(builds).toHaveCount(6)
+
+    // Hovering a name opens its card; on a phone, tapping its ⓘ does.
+    const open = async (build: string, name: string, label: string) => {
+      const card = builds.filter({ hasText: build })
+      if (touch) await card.getByRole('button', { name: label, exact: true }).tap()
+      else await card.getByText(name, { exact: true }).hover()
+    }
+    const close = async () => {
+      if (touch) await page.keyboard.press('Escape')
+      else await page.mouse.move(0, 0)
+    }
+    const shows = async () => {
+      await open('Sneasler', 'Fake Out', 'Fake Out details')
+      const fakeOut = page.getByTestId('short-card-moves')
+      await expect(fakeOut.getByTestId('short-card-move-numbers')).toHaveText(
+        /Physical\s*Power 40\s*Accuracy 100%\s*12 PP\s*Priority \+3/,
+      )
+      await expect(fakeOut.getByRole('link', { name: 'Pokédex entry →' })).toHaveAttribute(
+        'href',
+        '/pokedex/moves/fakeout',
+      )
+      await close()
+      await expect(fakeOut).toBeHidden()
+
+      await open('Garchomp', 'Choice Scarf', 'Choice Scarf details')
+      await expect(page.getByTestId('short-card-items')).toContainText('Choice Scarf')
+      await close()
+      await expect(page.getByTestId('short-card-items')).toBeHidden()
+
+      // Garchomp's Type icons show its Type matchups: 4× from Ice.
+      const garchomp = builds.filter({ hasText: 'Garchomp' })
+      if (touch) await garchomp.getByRole('button', { name: "Garchomp's Type matchups" }).tap()
+      else await garchomp.getByTestId('build-types').getByRole('img').first().hover()
+      const matchups = page.getByTestId('short-card-types')
+      await expect(matchups).toContainText('Damage taken')
+      await expect(
+        matchups.locator('[data-multiplier="4"]').getByRole('img', { name: 'Ice' }),
+      ).toBeVisible()
+      await close()
+      await expect(matchups).toBeHidden()
+    }
+    await shows()
+
+    // With no signal, after a reload, the cards come from the device.
+    await goOffline(page)
+    await page.reload()
+    await expect(builds).toHaveCount(6)
+    await shows()
+    await page.context().setOffline(false)
+  })
+})
+
 test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {
   await signUp(page, 'smoke-teamsheet')
   await createTournament(page, 'Teamsheet Regional')

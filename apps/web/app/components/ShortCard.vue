@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import type { TypeId } from '@myvgc/core/schema'
+import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
+import { pokedexAbilityPath, pokedexItemPath, pokedexMovePath } from '@/lib/paths'
+import type { DetailKind } from '@/lib/details'
+
+/**
+ * What a Short card holds (DEV-303): a move's Type icon, name, category, power, accuracy, PP,
+ * priority when it isn't 0, and short description; an item's or ability's name and short
+ * description; or a Pokémon's Type matchups ("Damage taken"). A move, item or ability card ends
+ * with a link to its Pokédex entry, unless `noLink` (the build editor's pickers, where following
+ * it would leave the build being edited).
+ *
+ * Everything comes from the device (ADR 17), so it works with no signal once the names list and
+ * the Pokédex's details are there; until the details arrive, the parts they hold show "…".
+ */
+const props = defineProps<{
+  kind: DetailKind
+  /** The move's, item's or ability's Showdown ID. */
+  id?: string
+  /** For Type matchups: the Pokémon's one or two types. */
+  types?: readonly TypeId[]
+  noLink?: boolean
+}>()
+
+const names = useChampionsNames()
+const pokedex = useChampionsPokedex()
+const move = useMoveNumbers(() => (props.kind === 'moves' ? (props.id ?? '') : ''))
+
+const name = computed(() =>
+  props.kind !== 'types' && props.id ? names.data.value?.[props.kind][props.id] : undefined,
+)
+const described = computed(() => {
+  if (props.kind === 'types' || !props.id) return undefined
+  return pokedex.data.value?.[props.kind][props.id]
+})
+const entryPath = computed(() => {
+  if (props.noLink || !props.id) return undefined
+  if (props.kind === 'moves') return pokedexMovePath(props.id)
+  if (props.kind === 'items') return pokedexItemPath(props.id)
+  if (props.kind === 'abilities') return pokedexAbilityPath(props.id)
+  return undefined
+})
+</script>
+
+<template>
+  <div class="flex flex-col gap-2 text-sm" :data-testid="`short-card-${kind}`">
+    <template v-if="kind === 'types'">
+      <p class="text-muted-foreground text-xs font-medium">Damage taken</p>
+      <TypeMatchupsList :types="types ?? []" :size="18" />
+    </template>
+
+    <template v-else>
+      <div class="flex items-center gap-1.5">
+        <TypeIcon
+          v-if="kind === 'moves'"
+          :type="id ? names.data.value?.moveTypes[id] : undefined"
+          :size="MOVE_TYPE_ICON_SIZE"
+        />
+        <ItemIcon v-else-if="kind === 'items' && id" :item="id" />
+        <span class="font-semibold">{{ name ?? id }}</span>
+      </div>
+      <p
+        v-if="kind === 'moves'"
+        class="text-muted-foreground flex flex-wrap gap-x-2 text-xs tabular-nums"
+        data-testid="short-card-move-numbers"
+      >
+        <span>{{ move.details.value?.category ?? '…' }}</span>
+        <span>Power {{ move.power.value }}</span>
+        <span>Accuracy {{ move.accuracy.value }}</span>
+        <span>{{ move.pp.value }} PP</span>
+        <span v-if="move.details.value?.priority"
+          >Priority {{ move.details.value.priority > 0 ? '+' : ''
+          }}{{ move.details.value.priority }}</span
+        >
+      </p>
+      <p v-if="described">{{ described.shortDesc }}</p>
+      <p v-else-if="pokedex.isPending.value" class="text-muted-foreground text-xs">Loading…</p>
+      <p v-else class="text-muted-foreground text-xs">
+        The details load once this device has had a signal.
+      </p>
+      <NuxtLink
+        v-if="entryPath"
+        :to="entryPath"
+        class="text-primary focus-visible:ring-ring/50 self-start rounded-sm text-xs font-medium outline-none hover:underline focus-visible:ring-3"
+      >
+        Pokédex entry →
+      </NuxtLink>
+    </template>
+  </div>
+</template>

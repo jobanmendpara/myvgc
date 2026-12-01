@@ -70,7 +70,27 @@ if (!state.teamPath) {
 const SLICE = 1600
 
 // Saves the shot in `dir`, and slices of it if it's tall. `scale` is the shot's pixel ratio.
-async function save(page: Page, dir: string, name: string, fullPage: boolean, scale: number) {
+async function save(
+  page: Page,
+  dir: string,
+  name: string,
+  wholePage: boolean,
+  scale: number,
+  touch: boolean,
+) {
+  // Chromium drops touch emulation while it takes a full-page shot, so a phone page would turn
+  // back to hover (and hide its ⓘ for Short cards, DEV-303). There the window grows to the whole
+  // page first instead, and the shot is of the window.
+  let fullPage = wholePage
+  if (wholePage && touch) {
+    const size = page.viewportSize()!
+    const height = await page.evaluate(() => document.documentElement.scrollHeight)
+    if (height > size.height) {
+      await page.setViewportSize({ width: size.width, height: Math.min(height, 20_000) })
+      await settleImages(page)
+    }
+    fullPage = false
+  }
   const shot = await page.screenshot({
     path: join(dir, `${name}.png`),
     fullPage,
@@ -85,7 +105,7 @@ async function save(page: Page, dir: string, name: string, fullPage: boolean, sc
   for (let y = 0, part = 1; y < height; y += step, part++) {
     const slice = join(dir, `${name}.part${part}.png`)
     const clip = { x: 0, y, width, height: Math.min(step, height - y) }
-    await page.screenshot({ path: slice, fullPage: true, clip, animations: 'disabled' })
+    await page.screenshot({ path: slice, fullPage, clip, animations: 'disabled' })
   }
 }
 
@@ -317,6 +337,8 @@ try {
       const context = await browser.newContext({
         baseURL: state.url,
         viewport,
+        // A phone has a touch screen and no hover, so it shows the ⓘ for Short cards (DEV-303).
+        hasTouch: width === 'phone',
         deviceScaleFactor: shot.double ? 2 : 1,
       })
       try {
@@ -346,7 +368,7 @@ try {
         await fitScrollingPanes(page, viewport, dialogOpen ? dialogs.last() : page.locator('html'))
         await settleImages(page)
         const name = shotName(shot, path, width)
-        await save(page, taking, name, !dialogOpen, shot.double ? 2 : 1)
+        await save(page, taking, name, !dialogOpen, shot.double ? 2 : 1, width === 'phone')
         names.push(name)
       } catch (error) {
         const message = `${(error as Error).message}\nAt ${width} width, so no shot of ${path} was saved.`

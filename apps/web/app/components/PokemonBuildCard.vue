@@ -60,12 +60,14 @@ const moveTypeIconSize = computed(() =>
 // shows no Type icons and each move a gap where its Type icon goes.
 const names = useChampionsNames()
 const types = computed(() => names.data.value?.typesBySpecies[props.build.species] ?? [])
+const typesLabel = computed(() => `${props.build.names.species}'s Type matchups`)
 const moveRows = computed(() =>
   props.build.names.moves.map((name, index) => {
     const id = props.build.moves[index] ?? ''
     const powerAccuracy = names.data.value?.powerAndAccuracy[id]
     return {
       name,
+      id,
       type: names.data.value?.moveTypes[id],
       powerAccuracy: powerAccuracy && {
         text: powerAccuracyText(powerAccuracy),
@@ -130,25 +132,36 @@ const moveRows = computed(() =>
               :size="typeIconStyle === 'compact' ? undefined : LARGE_ITEM_ICON_SIZE"
             />
             <span
-              v-if="labelled"
-              class="min-w-0 truncate whitespace-nowrap"
-              :title="build.names.item"
-              >{{ build.names.item }}</span
+              :class="labelled ? 'min-w-0 truncate whitespace-nowrap' : 'min-w-0'"
+              data-testid="build-item"
+              ><ShortCardTrigger
+                :id="build.item"
+                kind="items"
+                :label="`${build.names.item} details`"
+                :trigger-class="labelled ? 'min-w-0 truncate' : undefined"
+                >{{ build.names.item }}</ShortCardTrigger
+              ></span
             >
-            <span v-else class="min-w-0">{{ build.names.item }}</span>
           </p>
           <div
             v-if="labelledUnderItem && types.length"
             class="mt-1 flex flex-wrap gap-1"
             data-testid="build-types"
           >
-            <TypeIcon
-              v-for="type in types"
-              :key="type"
-              :type="type"
-              :size="LABELLED_TYPE_ICON_SIZE"
-              labelled
-            />
+            <ShortCardTrigger
+              kind="types"
+              :types="types"
+              :label="typesLabel"
+              trigger-class="flex flex-wrap gap-1"
+            >
+              <TypeIcon
+                v-for="type in types"
+                :key="type"
+                :type="type"
+                :size="LABELLED_TYPE_ICON_SIZE"
+                labelled
+              />
+            </ShortCardTrigger>
           </div>
         </div>
       </div>
@@ -159,12 +172,21 @@ const moveRows = computed(() =>
           class="absolute -right-1 -bottom-1 flex gap-0.5"
           data-testid="build-types"
         >
-          <TypeIcon
-            v-for="type in types"
-            :key="type"
-            :type="type"
-            :size="STACKED_BADGE_TYPE_ICON_SIZE"
-          />
+          <ShortCardTrigger
+            kind="types"
+            :types="types"
+            :label="typesLabel"
+            trigger-class="flex gap-0.5"
+            tap-to-open
+          >
+            <TypeIcon
+              v-for="type in types"
+              :key="type"
+              :type="type"
+              :size="STACKED_BADGE_TYPE_ICON_SIZE"
+              no-title
+            />
+          </ShortCardTrigger>
         </div>
       </div>
       <div
@@ -172,7 +194,20 @@ const moveRows = computed(() =>
         class="flex shrink-0 flex-col gap-1"
         data-testid="build-types"
       >
-        <TypeIcon v-for="type in types" :key="type" :type="type" :size="BADGE_TYPE_ICON_SIZE" />
+        <ShortCardTrigger
+          kind="types"
+          :types="types"
+          :label="typesLabel"
+          trigger-class="flex flex-col gap-1"
+        >
+          <TypeIcon
+            v-for="type in types"
+            :key="type"
+            :type="type"
+            :size="BADGE_TYPE_ICON_SIZE"
+            no-title
+          />
+        </ShortCardTrigger>
       </div>
       <div
         v-else-if="labelled && !stacked && types.length"
@@ -180,13 +215,20 @@ const moveRows = computed(() =>
         :class="{ 'col-start-3 row-start-1 self-start': itemUnderPills }"
         data-testid="build-types"
       >
-        <TypeIcon
-          v-for="type in types"
-          :key="type"
-          :type="type"
-          :size="LABELLED_TYPE_ICON_SIZE"
-          labelled
-        />
+        <ShortCardTrigger
+          kind="types"
+          :types="types"
+          :label="typesLabel"
+          trigger-class="flex flex-col items-end gap-1"
+        >
+          <TypeIcon
+            v-for="type in types"
+            :key="type"
+            :type="type"
+            :size="LABELLED_TYPE_ICON_SIZE"
+            labelled
+          />
+        </ShortCardTrigger>
       </div>
       <div
         v-else-if="stacked || (typeIconStyle === 'compact' && types.length)"
@@ -198,7 +240,14 @@ const moveRows = computed(() =>
           class="flex gap-1"
           data-testid="build-types"
         >
-          <TypeIcon v-for="type in types" :key="type" :type="type" />
+          <ShortCardTrigger
+            kind="types"
+            :types="types"
+            :label="typesLabel"
+            trigger-class="flex gap-1"
+          >
+            <TypeIcon v-for="type in types" :key="type" :type="type" no-title />
+          </ShortCardTrigger>
         </div>
       </div>
     </header>
@@ -208,7 +257,14 @@ const moveRows = computed(() =>
     <dl class="flex flex-col gap-y-1 text-sm">
       <div v-if="build.names.ability" class="flex flex-wrap justify-between gap-x-3">
         <dt class="text-muted-foreground whitespace-nowrap">Ability</dt>
-        <dd class="ml-auto whitespace-nowrap">{{ build.names.ability }}</dd>
+        <dd class="ml-auto whitespace-nowrap">
+          <ShortCardTrigger
+            :id="build.ability"
+            kind="abilities"
+            :label="`${build.names.ability} details`"
+            >{{ build.names.ability }}</ShortCardTrigger
+          >
+        </dd>
       </div>
       <div v-if="build.names.nature" class="flex flex-wrap justify-between gap-x-3">
         <dt class="text-muted-foreground whitespace-nowrap">Stat Alignment</dt>
@@ -218,8 +274,9 @@ const moveRows = computed(() =>
 
     <!-- A Type icon before each move's name, which stays on one line; in Badges it sits in a
          shaded block on the row's left edge. One column shows power/accuracy at the right; Two
-         columns hides it and cuts a name that doesn't fit with "…", the whole name in the
-         tooltip (DEV-226). -->
+         columns hides it and cuts a name that doesn't fit with "…", the whole name in its
+         Short card (DEV-226, DEV-303). Each name, the item, the ability and the Type icons open
+         their Short card on hover, or from an ⓘ on a phone. -->
     <ul
       v-if="moveRows.length"
       class="grid gap-1.5 text-sm"
@@ -242,9 +299,15 @@ const moveRows = computed(() =>
           </span>
           <TypeIcon v-else class="self-center" :type="move.type" :size="moveTypeIconSize" />
           <span class="flex min-w-0 flex-1 items-center gap-1.5" :class="{ 'py-1 pr-2': badges }">
-            <span class="min-w-0 flex-1 truncate whitespace-nowrap" :title="move.name">{{
-              move.name
-            }}</span>
+            <span class="flex min-w-0 flex-1 whitespace-nowrap"
+              ><ShortCardTrigger
+                :id="move.id"
+                kind="moves"
+                :label="`${move.name} details`"
+                trigger-class="min-w-0 truncate"
+                >{{ move.name }}</ShortCardTrigger
+              ></span
+            >
             <span
               v-if="moveLayout === 'one-column' && move.powerAccuracy"
               class="text-muted-foreground shrink-0 text-xs tabular-nums"

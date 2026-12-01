@@ -142,16 +142,18 @@ const textLinkClass =
         <ItemIcon :item="details.megaStone" />
         {{ names.data.value.items[details.megaStone] ?? details.megaStone }}
       </span>
-      <NuxtLink
+      <ShortCardTrigger
         v-else
+        :id="details.megaStone"
+        kind="items"
+        :label="`${names.data.value.items[details.megaStone] ?? details.megaStone} details`"
         :to="pokedexItemPath(details.megaStone)"
-        class="flex items-center gap-1 font-medium"
-        :class="textLinkClass"
+        :trigger-class="`flex items-center gap-1 font-medium ${textLinkClass}`"
         data-testid="mega-stone"
       >
         <ItemIcon :item="details.megaStone" />
         {{ names.data.value.items[details.megaStone] ?? details.megaStone }}
-      </NuxtLink>
+      </ShortCardTrigger>
     </p>
 
     <section class="flex flex-col gap-2">
@@ -224,14 +226,16 @@ const textLinkClass =
     >
       <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-3 gap-y-0.5 text-sm">
         <li v-for="move in learnset" :key="move.id">
-          <NuxtLink
+          <ShortCardTrigger
+            :id="move.id"
+            kind="moves"
+            :label="`${move.name} details`"
             :to="pokedexMovePath(move.id)"
-            class="flex items-center gap-1.5 py-0.5"
-            :class="linkClass"
+            :trigger-class="`flex min-w-0 items-center gap-1.5 py-0.5 ${linkClass}`"
           >
             <TypeIcon :type="names.data.value.moveTypes[move.id]" :size="MOVE_TYPE_ICON_SIZE" />
             <span class="truncate">{{ move.name }}</span>
-          </NuxtLink>
+          </ShortCardTrigger>
         </li>
       </ul>
     </PokedexDisclosure>
