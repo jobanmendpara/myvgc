@@ -194,11 +194,11 @@ importers:
         specifier: 1.1.1
         version: 1.1.1
       '@pkmn/dex':
-        specifier: 0.10.13
-        version: 0.10.13
+        specifier: 0.11.0
+        version: 0.11.0
       '@pkmn/mods':
-        specifier: 0.10.13
-        version: 0.10.13
+        specifier: 0.11.0
+        version: 0.11.0
       pdf-lib:
         specifier: 1.17.1
         version: 1.17.1
@@ -1624,14 +1624,14 @@ packages:
   '@pdf-lib/upng@1.0.1':
     resolution: {integrity: sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==}
 
-  '@pkmn/dex-types@0.10.13':
-    resolution: {integrity: sha512-zqPFUvD5AqskzTY3wIT1xAU9bRc/y6/ukngS6Sfl562/Laps8EAJWn/iu6ZgCdepUHwcnxslpCV4I+UXPvP5cg==}
+  '@pkmn/dex-types@0.11.0':
+    resolution: {integrity: sha512-y6n6tCcADrz87r5VoK+ywdwAEHbyWkFbOvrCLpAcTRDs/h/Z+yMmDJtScXlY7biYYJ4sR8U+FOWjJ9HbVzjLmw==}
 
-  '@pkmn/dex@0.10.13':
-    resolution: {integrity: sha512-M04rp7Hwfglw8rCCkM2lf1NyqrAsDFbRdtdPRo9zixbNjyO9Cx0T3RNm4MlWndGZ8iPKrJEC8cLpSRdPwYdbXg==}
+  '@pkmn/dex@0.11.0':
+    resolution: {integrity: sha512-WRauv0I3TZ4Xp8iN5HsaclfFOwEIEtu+L15nk01fga9BOIsQHIxw/zIObWrLcE4x2F9wta5I+7ty1m5TPvl1kQ==}
 
-  '@pkmn/mods@0.10.13':
-    resolution: {integrity: sha512-GEVy/UeLoxLPYV2MURXBR7/YhYxU69tFZ4REuBHdtfsbjfRi8YpodBNpjqdhUMt8YNneNcBib59+iy4NqZdmfg==}
+  '@pkmn/mods@0.11.0':
+    resolution: {integrity: sha512-Ct9HedkwytzF7WXJ0RRyPmE8i0riavJMkdM9/I8dKpbW4xQXZz+sBKJEOf5+7+HvHGvCuJnbXoJ0/BJCp6sl8w==}
 
   '@pkmn/types@5.0.0':
     resolution: {integrity: sha512-kO/o0SfNBwFrsS3IkWJUlTpCBD+2ydVlvGeARbJ5pzZ3YABVXhDbqJCQUX5gRUp9uaWWQoa4gUqQT4LAqCE8Ng==}
@@ -6587,17 +6587,17 @@ snapshots:
     dependencies:
       pako: 1.0.11
 
-  '@pkmn/dex-types@0.10.13':
+  '@pkmn/dex-types@0.11.0':
     dependencies:
       '@pkmn/types': 5.0.0
 
-  '@pkmn/dex@0.10.13':
+  '@pkmn/dex@0.11.0':
     dependencies:
-      '@pkmn/dex-types': 0.10.13
+      '@pkmn/dex-types': 0.11.0
 
-  '@pkmn/mods@0.10.13':
+  '@pkmn/mods@0.11.0':
     dependencies:
-      '@pkmn/dex-types': 0.10.13
+      '@pkmn/dex-types': 0.11.0
 
   '@pkmn/types@5.0.0': {}
 
