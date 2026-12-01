@@ -36,6 +36,9 @@ export const SPRITE_SURFACES = [
   'pokedex-row',
   'pokedex-entry',
   'pokedex-form',
+  // The Team builder's Slot rail and Slot strip (DEV-304), the same in every Sprite style.
+  'slot-rail',
+  'slot-strip',
 ] as const
 export type SpriteSurface = (typeof SPRITE_SURFACES)[number]
 
@@ -58,6 +61,8 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'pokedex-row': 32,
     'pokedex-entry': 48,
     'pokedex-form': 24,
+    'slot-rail': 32,
+    'slot-strip': 48,
   },
   'leading-slot': {
     'build-card': 48,
@@ -76,6 +81,8 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'pokedex-row': 32,
     'pokedex-entry': 48,
     'pokedex-form': 24,
+    'slot-rail': 32,
+    'slot-strip': 48,
   },
   'stacked-tiles': {
     'build-card': 48,
@@ -94,6 +101,8 @@ export const SPRITE_SIZES: Record<SpriteStyle, Record<SpriteSurface, number>> = 
     'pokedex-row': 40,
     'pokedex-entry': 48,
     'pokedex-form': 24,
+    'slot-rail': 32,
+    'slot-strip': 48,
   },
 }
 
