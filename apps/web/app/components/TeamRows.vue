@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type ListStyle, type TeamView, groupTeams } from '@myvgc/core/schema'
+import { BUNDLED_CALENDAR, type ListStyle, type TeamView, groupTeams } from '@myvgc/core/schema'
 import { syncEdge, teamMarks } from '@/lib/outbox-view'
 import { teamPath } from '@/lib/paths'
 
@@ -15,7 +15,7 @@ import { teamPath } from '@/lib/paths'
 defineProps<{ teams: TeamView[]; listStyle: ListStyle; wide: boolean; searching: boolean }>()
 
 // Typed here: passing the generic core function straight to ListRows broke CI's typecheck.
-const groupBy = (items: TeamView[]) => groupTeams(items)
+const groupBy = (items: TeamView[]) => groupTeams(items, BUNDLED_CALENDAR)
 const { style: spriteStyle } = useSpriteStyle()
 
 // A Team built, changed or deleted on this phone and not yet synced is marked, and one waiting to

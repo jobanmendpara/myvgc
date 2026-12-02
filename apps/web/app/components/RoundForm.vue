@@ -20,6 +20,7 @@ import {
   type RoundView,
   type TopCutStage,
   type TournamentView,
+  BUNDLED_CALENDAR,
   isEmptyGame,
   latestOpponentAgeDivision,
   latestOpponentTeam,
@@ -215,11 +216,15 @@ watch(opponentId, (id) => {
   const saved = savedAgeDivisionOf(id)
   const latest =
     id && !saved
-      ? latestOpponentAgeDivision(tournaments.data.value ?? [], {
-          opponentId: id,
-          tournamentId: props.tournament.id,
-          startDate: props.tournament.startDate,
-        })
+      ? latestOpponentAgeDivision(
+          tournaments.data.value ?? [],
+          {
+            opponentId: id,
+            tournamentId: props.tournament.id,
+            startDate: props.tournament.startDate,
+          },
+          BUNDLED_CALENDAR,
+        )
       : undefined
   ageDivision.value = saved ?? latest?.ageDivision ?? 'unknown'
   filledIn.value = latest && { from: latest.tournament.name, ageDivision: latest.ageDivision }

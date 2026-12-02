@@ -37,7 +37,7 @@ export function dashboardRoutes(db: Database) {
   return new Hono<AppEnv>().get('/', async (c) => {
     const parsed = dashboardFiltersSchema.safeParse(filterQuery(c))
     if (!parsed.success) return invalid(c, parsed.error.issues)
-    const filters = applyFilters(parsed.data)
+    const filters = await applyFilters(c, parsed.data)
     if (!filters) return invalid(c, NO_SEASON)
 
     const rows = await db
@@ -49,7 +49,7 @@ export function dashboardRoutes(db: Database) {
       rows.map((row) => row.id),
     )
     const tournaments = rows.map((row) => toSummaryTournament(row, rounds.get(row.id)!))
-    const view: DashboardView = { filters, summary: summarize(tournaments) }
+    const view: DashboardView = { filters, summary: summarize(tournaments, await c.var.calendar()) }
     return c.json(view)
   })
 }

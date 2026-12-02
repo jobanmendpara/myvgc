@@ -2,10 +2,25 @@ import { z } from 'zod'
 import { MAX_MOVES, MAX_TEAM_SIZE, type PokemonBuild, showdownId, teamPokemonSchema } from './build'
 import { clientIdSchema } from './client-id'
 
-/** Champions Regulations a Team can be tagged with, oldest first. */
-export const REGULATIONS = ['M-A', 'M-B', 'M-C', 'M-D'] as const
-export type Regulation = (typeof REGULATIONS)[number]
+/**
+ * A Champions Regulation, by its name, such as `M-C`. The install's calendar lists the ones a
+ * Team or Tournament can be tagged with (ADR 39), so schemas only check the name's shape and the
+ * API checks it is on the calendar.
+ */
+export type Regulation = string
 export const DEFAULT_REGULATION: Regulation = 'M-D'
+
+export const MAX_REGULATION_NAME_LENGTH = 40
+
+/** A Regulation's name as a write sends it. Whether the install has it is checked by the API. */
+export const regulationSchema = z
+  .string('Choose a Regulation.')
+  .trim()
+  .min(1, 'Choose a Regulation.')
+  .max(
+    MAX_REGULATION_NAME_LENGTH,
+    `A Regulation's name can be at most ${MAX_REGULATION_NAME_LENGTH} characters.`,
+  )
 
 export const MAX_TEAM_NAME_LENGTH = 100
 export const MAX_NOTES_LENGTH = 20_000
@@ -52,7 +67,7 @@ export const replicaTeamIdSchema = z
  */
 const teamFieldsSchema = z.object({
   name: teamName,
-  regulation: z.enum(REGULATIONS),
+  regulation: regulationSchema,
   notes: teamNotes,
   replicaTeamId: replicaTeamIdSchema,
 })
@@ -107,7 +122,7 @@ export type NewTeam = z.input<typeof newTeamSchema>
 
 /** What the Team builder sends to have unsaved Pokémon builds judged. A slot may have no species yet. */
 export const legalityCheckSchema = z.object({
-  regulation: z.enum(REGULATIONS),
+  regulation: regulationSchema,
   pokemon: z
     .array(
       z.object({

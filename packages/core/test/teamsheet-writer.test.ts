@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { calendar } from './calendar-fixture'
 import fontkit from '@pdf-lib/fontkit'
 import { PDFCheckBox, PDFDocument, PDFTextField } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
@@ -248,11 +249,17 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
 describe('teamsheetAgeDivision', () => {
   it('works it out from Date of Birth for the Season, falling back to the stored one', () => {
     expect(
-      teamsheetAgeDivision({ dateOfBirth: '2012-05-01', ageDivision: 'Masters' }, '2026-11-09'),
+      teamsheetAgeDivision(
+        { dateOfBirth: '2012-05-01', ageDivision: 'Masters' },
+        '2026-11-09',
+        calendar,
+      ),
     ).toBe('Senior')
-    expect(teamsheetAgeDivision({ dateOfBirth: null, ageDivision: 'Masters' }, '2026-11-09')).toBe(
-      'Masters',
-    )
-    expect(teamsheetAgeDivision({ dateOfBirth: null, ageDivision: null }, '2026-11-09')).toBeNull()
+    expect(
+      teamsheetAgeDivision({ dateOfBirth: null, ageDivision: 'Masters' }, '2026-11-09', calendar),
+    ).toBe('Masters')
+    expect(
+      teamsheetAgeDivision({ dateOfBirth: null, ageDivision: null }, '2026-11-09', calendar),
+    ).toBeNull()
   })
 })

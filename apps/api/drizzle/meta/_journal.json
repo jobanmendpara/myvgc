@@ -141,6 +141,13 @@
       "when": 1796214288696,
       "tag": "0019_regulation_m_d",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796220343158,
+      "tag": "0020_calendar",
+      "breakpoints": true
     }
   ]
 }

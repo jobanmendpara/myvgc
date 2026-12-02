@@ -1,7 +1,7 @@
 # 16. Seasons and Regulation dates ship with the app
 
 Date: 2026-11-04
-Status: Accepted
+Status: Superseded by ADR 39 (`docs/adr/0039-the-calendar-lives-in-the-database.md`), 2026-12-02: the calendar is stored in each install's database.
 
 ## Context
 The dashboard filters by current Regulation and by Season (the period between one Worlds and the next), and a new Tournament's Regulation defaults to the one in force on its date. Both need dates. We could work Seasons out from the Worlds Tournaments a User has logged, let each User define their own, or ship a fixed calendar.

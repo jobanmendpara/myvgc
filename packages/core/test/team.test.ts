@@ -29,10 +29,17 @@ describe('newTeamSchema', () => {
     expect(result.error?.issues[0]?.message).toBe(message)
   })
 
-  it('rejects a Regulation that does not exist', () => {
-    expect(newTeamSchema.safeParse({ name: 'Sun', regulation: 'H', paste: 'x' }).success).toBe(
-      false,
-    )
+  it('checks only a Regulation name’s shape, leaving the calendar to the API', () => {
+    expect(
+      newTeamSchema.safeParse({ name: 'Sun', regulation: ' H ', paste: 'x' }).data,
+    ).toMatchObject({ regulation: 'H' })
+    expect(
+      newTeamSchema.safeParse({ name: 'Sun', regulation: ' ', paste: 'x' }).error?.issues[0]
+        ?.message,
+    ).toBe('Choose a Regulation.')
+    expect(
+      newTeamSchema.safeParse({ name: 'Sun', regulation: 'x'.repeat(41), paste: 'x' }).success,
+    ).toBe(false)
   })
 })
 

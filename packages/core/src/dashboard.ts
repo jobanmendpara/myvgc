@@ -1,7 +1,13 @@
 import { z } from 'zod'
-import { type CalendarDate, SEASONS, type Season, currentRegulation, seasonOf } from './calendar'
+import {
+  type Calendar,
+  type CalendarDate,
+  type Season,
+  currentRegulation,
+  seasonOf,
+} from './calendar'
 import { type RoundView, type Tally, tallyResult } from './round'
-import { REGULATIONS } from './team'
+import { regulationSchema } from './team'
 import { EVENT_TIERS, type EntryFee } from './tournament'
 
 /** A Round as the dashboard needs it. */
@@ -68,7 +74,7 @@ export const rate = (t: Tally): Rate => {
 }
 
 /** Every figure on the dashboard, from Tournaments that have already been filtered. */
-export function summarize(tournaments: SummaryTournament[]): DashboardSummary {
+export function summarize(tournaments: SummaryTournament[], calendar: Calendar): DashboardSummary {
   const all = tally()
   const phases = { swiss: tally(), topCut: tally() }
   const bestOfs = { 1: tally(), 3: tally() }
@@ -85,7 +91,7 @@ export function summarize(tournaments: SummaryTournament[]): DashboardSummary {
   let partial = false
 
   for (const t of tournaments) {
-    const season = seasonOf(t.startDate)
+    const season = seasonOf(calendar, t.startDate)
     if (season?.partial) partial = true
     if (t.rounds.length || t.placement !== null) played++
 
@@ -203,10 +209,11 @@ const calendarDate = z.iso.date('Use a date such as 2026-09-19.')
 
 /**
  * Dashboard filters as they arrive in a query string. The Regulation defaults to the current
- * one (`all` for every Regulation). A Season or a date range, not both.
+ * one (`all` for every Regulation). A Regulation the calendar lacks matches no Tournament. A
+ * Season or a date range, not both.
  */
 const dashboardFilterFields = z.object({
-  regulation: z.enum([...REGULATIONS, 'all']).optional(),
+  regulation: regulationSchema.optional(),
   season: z.string().optional(),
   from: calendarDate.optional(),
   to: calendarDate.optional(),
@@ -224,7 +231,7 @@ export type DashboardFilters = z.output<typeof dashboardFiltersSchema>
 
 /** The filters the dashboard applied, with the Season's dates and the Regulation filled in. */
 export const appliedFiltersSchema = z.object({
-  regulation: z.enum([...REGULATIONS, 'all']),
+  regulation: regulationSchema,
   season: z.string().nullable(),
   from: calendarDate.nullable(),
   to: calendarDate.nullable(),
@@ -235,17 +242,18 @@ export const appliedFiltersSchema = z.object({
 export type AppliedFilters = z.output<typeof appliedFiltersSchema>
 
 /**
- * Dashboard filters with a Season's dates and the Regulation current on `today` filled in, or
- * nothing if there is no such Season.
+ * Dashboard filters with a Season's dates and the Regulation current on `today` filled in, from
+ * the install's calendar, or nothing if there is no such Season.
  */
 export function applyDashboardFilters(
   input: DashboardFilters,
+  calendar: Calendar,
   today: CalendarDate,
 ): AppliedFilters | undefined {
-  const season = input.season ? SEASONS.find((s) => s.id === input.season) : undefined
+  const season = input.season ? calendar.seasons.find((s) => s.id === input.season) : undefined
   if (input.season && !season) return undefined
   return {
-    regulation: input.regulation ?? currentRegulation(today),
+    regulation: input.regulation ?? currentRegulation(calendar, today),
     season: season?.id ?? null,
     from: season?.start ?? input.from ?? null,
     to: season ? (season.end ?? null) : (input.to ?? null),

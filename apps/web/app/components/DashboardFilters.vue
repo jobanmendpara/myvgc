@@ -2,9 +2,10 @@
 import {
   EVENT_TIERS,
   EVENT_TIER_LABELS,
-  REGULATIONS,
+  BUNDLED_CALENDAR,
   type AppliedFilters,
   type EventTier,
+  regulationNames,
 } from '@myvgc/core/schema'
 import type { FilterChanges, FilterQuery } from '@/composables/useFilterQuery'
 
@@ -16,6 +17,8 @@ const setFilters = (changes: FilterChanges) => emit('change', changes)
 
 const calendar = useCalendar()
 const isCurrent = (reg: string) => reg === calendar.data.value?.currentRegulation
+// The bundled calendar until the web app reads it only from /api/calendar.
+const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
 
 // Choosing a Season sets the dates; editing a date leaves the Season behind.
 const chooseSeason = (season: string) =>

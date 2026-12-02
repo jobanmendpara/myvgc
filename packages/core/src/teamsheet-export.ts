@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { type CalendarDate, ageDivisionIn, seasonOf } from './calendar'
+import { type Calendar, type CalendarDate, ageDivisionIn, seasonOf } from './calendar'
 import { type AgeDivision, MAX_PLAYER_DETAIL_LENGTH, playerDetailsSchema } from './player-details'
 
 // The light half of Teamsheet export: what the export dialog sends, and the Age Division it
@@ -26,8 +26,9 @@ export type TeamsheetExport = z.output<typeof teamsheetExportSchema>
 export function teamsheetAgeDivision(
   details: { dateOfBirth: CalendarDate | null; ageDivision: AgeDivision | null },
   on: CalendarDate,
+  calendar: Calendar,
 ): AgeDivision | null {
-  const season = seasonOf(on)
+  const season = seasonOf(calendar, on)
   if (details.dateOfBirth && season) return ageDivisionIn(details.dateOfBirth, season)
   return details.ageDivision
 }

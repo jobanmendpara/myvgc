@@ -1,4 +1,4 @@
-import { REGULATION_MODS } from './calendar'
+import { modOf } from './calendar'
 import { champions, learnsetOf, modDexes } from './champions'
 import type { Legality, LegalityBuild, LegalityProblem, Regulation } from './team'
 
@@ -23,7 +23,7 @@ function repeatedBy<T>(entries: readonly T[], key: (entry: T) => unknown): T[] {
  * more problem rather than a failure.
  */
 export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulation): Legality {
-  const mod = REGULATION_MODS[regulation]
+  const mod = modOf(regulation)
   if (!mod) return { regulation, status: 'unchecked', problems: [] }
 
   const dex = modDexes[mod]

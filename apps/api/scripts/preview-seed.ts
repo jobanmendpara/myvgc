@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs'
 import {
   type CalendarDate,
+  type CalendarView,
   type GameInput,
   type NewRound,
   type NewTeam,
@@ -198,7 +199,10 @@ export async function seedPreview(
     return (await res.json()) as T
   }
 
-  const regulation = currentRegulation(today)
+  const calendar = (await (
+    await app.request('/api/calendar', { headers: { origin: appUrl, cookie } })
+  ).json()) as CalendarView
+  const regulation = currentRegulation(calendar, today)
   const addTeam = async (name: string, paste: string) =>
     (
       await send<{ team: TeamView }>('POST', '/api/teams', {

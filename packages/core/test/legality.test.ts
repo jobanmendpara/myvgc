@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   type LegalityBuild,
-  REGULATIONS,
   REGULATION_MODS,
+  modOf,
   buildProblems,
   judgeTeam,
   moveProblems,
@@ -16,10 +16,14 @@ const build = (species: string, rest: Partial<LegalityBuild> = {}): LegalityBuil
 })
 
 describe('REGULATION_MODS', () => {
-  it('says for every Regulation which rules hold, or that it has none', () => {
-    for (const regulation of REGULATIONS) {
-      expect(Object.keys(REGULATION_MODS)).toContain(regulation)
-    }
+  it('has no rules for a Regulation it doesn’t map, such as one an Admin added', () => {
+    expect(modOf('M-Z')).toBeNull()
+    expect(modOf('toString')).toBeNull()
+    expect(judgeTeam([build('incineroar')], 'M-Z')).toEqual({
+      regulation: 'M-Z',
+      status: 'unchecked',
+      problems: [],
+    })
   })
 
   it('reads M-C from the latest mod, M-B from its own, and has no rules for M-A or, until @pkmn ships them, M-D', () => {

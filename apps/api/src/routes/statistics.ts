@@ -14,7 +14,7 @@ export function statisticsRoutes(db: Database) {
   return new Hono<AppEnv>().get('/', async (c) => {
     const parsed = statisticsFiltersSchema.safeParse(filterQuery(c))
     if (!parsed.success) return invalid(c, parsed.error.issues)
-    const applied = applyFilters(parsed.data)
+    const applied = await applyFilters(c, parsed.data)
     if (!applied) return invalid(c, NO_SEASON)
     const filters = { ...applied, team: parsed.data.team ?? null }
 

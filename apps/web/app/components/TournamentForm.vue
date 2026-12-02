@@ -6,11 +6,12 @@ import {
   MAX_NOTES_LENGTH,
   MAX_SHORT_TEXT_LENGTH,
   MAX_TOURNAMENT_NAME_LENGTH,
-  REGULATIONS,
+  BUNDLED_CALENDAR,
   type BestOf,
   type EventTier,
   type Regulation,
   type TournamentView,
+  regulationNames,
   regulationOn,
 } from '@myvgc/core/schema'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -85,13 +86,16 @@ const organizerSuggestions = computed(() => {
   return [...new Set(names)].sort((a, b) => a.localeCompare(b)).slice(0, 10)
 })
 
+// The bundled calendar until the web app reads it only from /api/calendar.
+const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
+
 // The Regulation follows the start date until the User picks one themselves.
 const regulationTouched = ref(props.regulationChosen ?? false)
 watch(
   () => form.startDate,
   (date) => {
     if (!regulationTouched.value && /^\d{4}-\d{2}-\d{2}$/.test(date))
-      form.regulation = regulationOn(date)
+      form.regulation = regulationOn(BUNDLED_CALENDAR, date)
   },
 )
 

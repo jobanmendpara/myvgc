@@ -20,6 +20,7 @@ import { and, desc, eq, ne } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { AppEnv } from '../app'
+import { unknownRegulation } from '../calendar'
 import { team, tournament } from '../db/schema'
 import type { Database } from '../db/types'
 import { deleted, idTaken, invalid, isId, notFound, readBody } from './helpers'
@@ -59,6 +60,8 @@ export function teamRoutes(db: Database) {
         if (!input.ok) return input.response
 
         const { id, paste, pokemon } = input.data
+        const unknown = await unknownRegulation(c, input.data.regulation)
+        if (unknown) return unknown
         const ownerId = c.get('user').id
         const owned = { ownerId, ...pickTeamFields(input.data), ...(id ? { id } : {}) }
 
@@ -149,6 +152,8 @@ export function teamRoutes(db: Database) {
         const input = await readBody(c, teamSchema)
         if (!input.ok) return input.response
 
+        const unknown = await unknownRegulation(c, input.data.regulation)
+        if (unknown) return unknown
         const issues = checkPokemon(input.data.pokemon)
         if (issues.length > 0) return invalid(c, issues)
 

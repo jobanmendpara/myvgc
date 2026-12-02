@@ -1,4 +1,5 @@
 import {
+  BUNDLED_CALENDAR,
   type NewTournament,
   type TournamentView,
   fromMinorUnits,
@@ -17,7 +18,7 @@ export function blankTournament(lastCurrency = ''): TournamentFormValues {
     endDate: '',
     eventTier: 'local',
     online: false,
-    regulation: regulationOn(startDate),
+    regulation: regulationOn(BUNDLED_CALENDAR, startDate),
     defaultBestOf: 1,
     location: '',
     organizer: '',

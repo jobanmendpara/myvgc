@@ -7,6 +7,7 @@ import {
   writeTeamsheet,
 } from '@myvgc/core'
 import type { Context } from 'hono'
+import type { AppEnv } from '../app'
 import { teamsheetAssets } from '../teamsheet-assets'
 import { contentDisposition, readBody } from './helpers'
 
@@ -16,7 +17,7 @@ import { contentDisposition, readBody } from './helpers'
  * the Season of `seasonDate`.
  */
 export async function exportTeamsheet(
-  c: Context,
+  c: Context<AppEnv>,
   team: { name: string; pokemon: PokemonBuild[] },
   seasonDate: CalendarDate,
 ) {
@@ -29,7 +30,7 @@ export async function exportTeamsheet(
     header: {
       ...input.data,
       battleTeamName: input.data.battleTeamName || team.name,
-      ageDivision: teamsheetAgeDivision(input.data, seasonDate),
+      ageDivision: teamsheetAgeDivision(input.data, seasonDate, await c.var.calendar()),
     },
   })
   if (!written.ok) {

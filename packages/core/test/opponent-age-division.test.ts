@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { calendar } from './calendar-fixture'
 import {
   type RoundFacts,
   latestOpponentAgeDivision,
@@ -78,6 +79,7 @@ describe('latestOpponentAgeDivision', () => {
         tournament('this-one', '2026-11-01', 'Masters'),
       ],
       { opponentId: wolfe, tournamentId: 'this-one', startDate: '2026-11-01' },
+      calendar,
     )
     expect(found?.tournament.id).toBe('latest')
     expect(found?.ageDivision).toBe('Senior')
@@ -85,31 +87,43 @@ describe('latestOpponentAgeDivision', () => {
 
   it('offers nothing across Seasons, as they may have aged up', () => {
     expect(
-      latestOpponentAgeDivision([tournament('a', '2026-08-20')], {
-        opponentId: wolfe,
-        tournamentId: 'b',
-        startDate: '2026-09-01',
-      }),
+      latestOpponentAgeDivision(
+        [tournament('a', '2026-08-20')],
+        {
+          opponentId: wolfe,
+          tournamentId: 'b',
+          startDate: '2026-09-01',
+        },
+        calendar,
+      ),
     ).toBeUndefined()
   })
 
   it('offers nothing when the Opponent has none recorded', () => {
     expect(
-      latestOpponentAgeDivision([tournament('a', '2026-09-01')], {
-        opponentId: 'someone-else',
-        tournamentId: 'b',
-        startDate: '2026-10-01',
-      }),
+      latestOpponentAgeDivision(
+        [tournament('a', '2026-09-01')],
+        {
+          opponentId: 'someone-else',
+          tournamentId: 'b',
+          startDate: '2026-10-01',
+        },
+        calendar,
+      ),
     ).toBeUndefined()
   })
 
   it('offers nothing for a date before any Season', () => {
     expect(
-      latestOpponentAgeDivision([tournament('a', '2026-01-01')], {
-        opponentId: wolfe,
-        tournamentId: 'b',
-        startDate: '2026-01-02',
-      }),
+      latestOpponentAgeDivision(
+        [tournament('a', '2026-01-01')],
+        {
+          opponentId: wolfe,
+          tournamentId: 'b',
+          startDate: '2026-01-02',
+        },
+        calendar,
+      ),
     ).toBeUndefined()
   })
 })

@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { teamPokemonSchema } from './build'
+import { type Calendar, isOnCalendar } from './calendar'
 import { recordIdSchema as recordId } from './client-id'
 import { newNoteEntrySchema } from './note-entry'
 import { newOpponentSchema } from './opponent'
 import { opponentTeamSchema } from './opponent-team'
 import { ageDivisionSchema, playerDetailsSchema } from './player-details'
 import { ROUND_RESULTS, TOP_CUT_STAGES, TOP_CUT_STAGE_LABELS, roundInputSchema } from './round'
-import { REGULATIONS, teamSchema } from './team'
+import { regulationSchema, teamSchema } from './team'
 import { newTournamentSchema } from './tournament'
 
 /**
@@ -52,7 +53,7 @@ const exportedSnapshotSchema = z.object({
   /** The Team it was copied from, or null once that Team is deleted. */
   teamId: recordId.nullable(),
   name: teamSchema.shape.name,
-  regulation: z.enum(REGULATIONS),
+  regulation: regulationSchema,
   pokemon: teamPokemonSchema,
   snapshotAt: timestamp,
 })
@@ -73,7 +74,7 @@ const exportedOpponentAgeDivisionSchema = z.object({
 
 const exportedTournamentSchema = newTournamentSchema.safeExtend({
   id: recordId,
-  regulation: z.enum(REGULATIONS),
+  regulation: regulationSchema,
   team: exportedSnapshotSchema.nullable(),
   rounds: z.array(exportedRoundSchema),
   opponentTeams: z.array(exportedOpponentTeamSchema),
@@ -183,11 +184,66 @@ const fileIssue = (message: string): ReadDataExportResult => ({
   issues: [{ path: [], record: WHOLE_FILE, message }],
 })
 
+const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`
+const listed = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : (items[0] ?? '')
+
+/**
+ * A problem for each record naming a Regulation the install's calendar lacks, led by one summary
+ * naming each missing Regulation and how many records use it (ADR 39). The file carries no
+ * dates, so only the install's Admin can add the Regulation. Reads the file before its schema is
+ * checked, so these come before any other problem.
+ */
+function missingRegulations(file: Record<string, unknown>, calendar: Calendar): ImportIssue[] {
+  const issues: ImportIssue[] = []
+  const uses = new Map<string, { teams: Set<number>; tournaments: Set<number> }>()
+  const check = (
+    record: unknown,
+    kind: 'teams' | 'tournaments',
+    index: number,
+    path: (string | number)[],
+  ) => {
+    const regulation = (record as Record<string, unknown> | null | undefined)?.regulation
+    if (typeof regulation !== 'string' || isOnCalendar(calendar, regulation.trim())) return
+    const name = regulation.trim()
+    const use = uses.get(name) ?? { teams: new Set(), tournaments: new Set() }
+    use[kind].add(index)
+    uses.set(name, use)
+    issues.push({
+      path: [...path, 'regulation'],
+      record: recordLabel(file, path),
+      message: `Regulation ${name} isn’t on this install’s calendar.`,
+    })
+  }
+  const list = (value: unknown) => (Array.isArray(value) ? (value as unknown[]) : [])
+  list(file.teams).forEach((team, t) => check(team, 'teams', t, ['teams', t]))
+  list(file.tournaments).forEach((tournament, t) => {
+    check(tournament, 'tournaments', t, ['tournaments', t])
+    const team = (tournament as Record<string, unknown> | null | undefined)?.team
+    check(team, 'tournaments', t, ['tournaments', t, 'team'])
+  })
+  if (!uses.size) return []
+
+  const counted = [...uses].map(([name, { teams, tournaments }]) => {
+    const counts = [
+      teams.size ? plural(teams.size, 'Team') : '',
+      tournaments.size ? plural(tournaments.size, 'Tournament') : '',
+    ].filter(Boolean)
+    return { name, counts: counts.join(', ') }
+  })
+  const summary =
+    counted.length === 1
+      ? `This file uses Regulation ${counted[0]!.name}, which this install’s calendar doesn’t have (${counted[0]!.counts}). Ask this install’s Admin to add it, then import again.`
+      : `This file uses Regulations ${listed(counted.map((c) => `${c.name} (${c.counts})`))}, which this install’s calendar doesn’t have. Ask this install’s Admin to add them, then import again.`
+  return [{ path: [], record: WHOLE_FILE, message: summary }, ...issues]
+}
+
 /**
  * Reads a Data export from any version up to this install's, upgrading older ones. A file from a
- * newer version is refused, as this install can't know what it holds.
+ * newer version is refused, as this install can't know what it holds. So is one naming a
+ * Regulation the install's calendar lacks, whole (ADR 39).
  */
-export function readDataExport(input: unknown): ReadDataExportResult {
+export function readDataExport(input: unknown, calendar: Calendar): ReadDataExportResult {
   const header = headerSchema.safeParse(input)
   if (!header.success) return fileIssue('This isn’t a MyVGC Data export.')
   const { version } = header.data
@@ -203,12 +259,16 @@ export function readDataExport(input: unknown): ReadDataExportResult {
     file = { ...upgrade(file), version: from + 1 }
   }
 
+  const missing = missingRegulations(file, calendar)
   const read = dataExportSchema.safeParse(file)
-  if (read.success) return { ok: true, file: read.data }
-  const issues = read.error.issues.map((issue) => {
-    const path = issue.path.map((key) => (typeof key === 'number' ? key : String(key)))
-    return { path, record: recordLabel(file, path), message: issue.message }
-  })
+  if (read.success && !missing.length) return { ok: true, file: read.data }
+  const issues = [
+    ...missing,
+    ...(read.error?.issues ?? []).map((issue) => {
+      const path = issue.path.map((key) => (typeof key === 'number' ? key : String(key)))
+      return { path, record: recordLabel(file, path), message: issue.message }
+    }),
+  ]
   return { ok: false, issues: issues as [ImportIssue, ...ImportIssue[]] }
 }
 

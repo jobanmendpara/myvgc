@@ -7,7 +7,7 @@ import {
   type Legality,
   MAX_NOTES_LENGTH,
   type NamedPokemonBuild,
-  REGULATIONS,
+  regulationSchema,
   type Regulation,
 } from './team'
 
@@ -73,7 +73,7 @@ const tournamentFields = {
   endDate: calendarDate.nullable().optional(),
   eventTier: z.enum(EVENT_TIERS, 'Choose an Event tier.'),
   online: z.boolean(),
-  regulation: z.enum(REGULATIONS),
+  regulation: regulationSchema,
   defaultBestOf: bestOf,
   location: optionalText(MAX_SHORT_TEXT_LENGTH, 'Locations'),
   organizer: optionalText(MAX_SHORT_TEXT_LENGTH, 'Organizers'),

@@ -1,8 +1,14 @@
-import { REGULATIONS, type PokemonBuild } from '@myvgc/core'
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import type { PokemonBuild } from '@myvgc/core'
+import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { user } from './auth-schema'
+import { regulation } from './calendar-schema'
 
-export const regulation = pgEnum('regulation', REGULATIONS)
+/**
+ * A column naming a Regulation on the install's calendar (ADR 39). A rename carries over to every
+ * Team and Tournament; a Regulation still in use can't be deleted.
+ */
+export const regulationName = (column: string) =>
+  text(column).references(() => regulation.name, { onDelete: 'restrict', onUpdate: 'cascade' })
 
 export const team = pgTable(
   'team',
@@ -12,7 +18,7 @@ export const team = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
-    regulation: regulation('regulation').notNull(),
+    regulation: regulationName('regulation').notNull(),
     notes: text('notes').notNull().default(''),
     // Empty when the Team has none.
     replicaTeamId: text('replica_team_id').notNull().default(''),

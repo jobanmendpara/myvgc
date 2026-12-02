@@ -2,9 +2,13 @@
 import {
   MAX_NOTES_LENGTH,
   MAX_REPLICA_TEAM_ID_LENGTH,
-  REGULATIONS,
+  BUNDLED_CALENDAR,
   type TeamFields,
+  regulationNames,
 } from '@myvgc/core/schema'
+
+// The bundled calendar until the web app reads it only from /api/calendar.
+const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
 
 /**
  * The inputs for a Team's own fields, on every form that makes or edits one. A new Team field's

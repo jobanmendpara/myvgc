@@ -22,6 +22,7 @@ import type { z } from 'zod'
 import { and, asc, desc, eq, ilike, isNotNull } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../app'
+import { unknownRegulation } from '../calendar'
 import { team, tournament } from '../db/schema'
 import type { Database } from '../db/types'
 import type { FileStorage } from '../storage'
@@ -164,6 +165,9 @@ export function tournamentRoutes(db: Database, storage: FileStorage) {
         if (!input.ok) return input.response
         const ownerId = c.get('user').id
         const { id, regulation, ...fields } = input.data
+        const unknown = await unknownRegulation(c, regulation)
+        if (unknown) return unknown
+        const calendar = await c.var.calendar()
         const [row] = await db
           .insert(tournament)
           .values({
@@ -173,7 +177,7 @@ export function tournamentRoutes(db: Database, storage: FileStorage) {
             startDate: fields.startDate,
             eventTier: fields.eventTier,
             ownerId,
-            regulation: regulation ?? regulationOn(fields.startDate),
+            regulation: regulation ?? regulationOn(calendar, fields.startDate),
           })
           .onConflictDoNothing({ target: tournament.id })
           .returning()
@@ -199,6 +203,8 @@ export function tournamentRoutes(db: Database, storage: FileStorage) {
         if (!isId(id)) return notFound(c)
         const input = await readBody(c, tournamentChangesSchema)
         if (!input.ok) return input.response
+        const unknown = await unknownRegulation(c, input.data.regulation)
+        if (unknown) return unknown
         const where = ownTournament(id, c.get('user').id)
         const [saved] = await db.select().from(tournament).where(where)
         if (!saved) return notFound(c)

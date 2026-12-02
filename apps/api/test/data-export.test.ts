@@ -400,6 +400,37 @@ describe('Data export and import', () => {
     })
   })
 
+  it('refuses a file naming a Regulation this install’s calendar lacks, whole', async () => {
+    const { t, cookie } = await install()
+    const a = await install('brock@example.com')
+    await fill(a)
+    // As if Brock's install had a Regulation its Admin added, which Ash's doesn't.
+    const file = await exportOf(a.t, a.cookie)
+    file.teams[0].regulation = 'M-Z'
+    file.tournaments[0].regulation = 'M-Z'
+    file.tournaments[0].rounds[2].opponentId = crypto.randomUUID()
+
+    const res = await importInto(t, cookie, file)
+    expect(res.status).toBe(400)
+    const body = await json(res)
+    expect(body.error).toBe(
+      'This file uses Regulation M-Z, which this install’s calendar doesn’t have (1 Team, 1 Tournament). Ask this install’s Admin to add it, then import again.',
+    )
+    expect(body.problems.slice(1, 3)).toEqual([
+      {
+        record: 'Team “Rain”',
+        field: 'teams.0.regulation',
+        message: 'Regulation M-Z isn’t on this install’s calendar.',
+      },
+      {
+        record: 'Tournament “Worlds”',
+        field: 'tournaments.0.regulation',
+        message: 'Regulation M-Z isn’t on this install’s calendar.',
+      },
+    ])
+    expect(await exportOf(t, cookie)).toMatchObject({ teams: [], opponents: [], tournaments: [] })
+  })
+
   it('refuses a file from a newer version, asking to update the install', async () => {
     const a = await install()
     const file = await exportOf(a.t, a.cookie)
