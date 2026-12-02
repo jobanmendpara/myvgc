@@ -1,0 +1,1 @@
+ALTER TYPE "public"."regulation" ADD VALUE 'M-D';

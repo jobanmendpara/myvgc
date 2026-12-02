@@ -203,6 +203,10 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await page.getByRole('link', { name: /Build/ }).click()
   await expect(page.getByRole('heading', { name: 'Build a Team' })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Built Team')
+  // A new Team starts in M-D, which has no rules until @pkmn ships them (DEV-430), so check this
+  // one against M-C's.
+  await expect(page.getByLabel('Regulation')).toHaveValue('M-D')
+  await page.getByLabel('Regulation').selectOption('M-C')
 
   // A move's option is also named by its Type icon, such as "Fire Flare Blitz" (DEV-225), so
   // match the option by its text.
@@ -1526,7 +1530,7 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
     .getByRole('link', { name: /Team Open/ })
     .click()
   await page.getByRole('button', { name: 'Link a Team' }).click()
-  await page.getByLabel('Which Team did you bring?').selectOption({ label: 'Venue Team (Reg M-C)' })
+  await page.getByLabel('Which Team did you bring?').selectOption({ label: 'Venue Team (Reg M-D)' })
   await page.getByRole('button', { name: 'Link Team' }).click()
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Venue Team')
   await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')

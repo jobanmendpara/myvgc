@@ -12,12 +12,14 @@ describe('regulationOn', () => {
     ['2026-09-08', 'M-B'],
     ['2026-09-09', 'M-C'],
     ['2026-12-01', 'M-C'],
+    ['2026-12-02', 'M-D'],
+    ['2027-03-02', 'M-D'],
   ])('%s is in Reg %s', (date, regulation) => {
     expect(regulationOn(date)).toBe(regulation)
   })
 
   it('gives the latest Regulation for dates after every known end date', () => {
-    expect(regulationOn('2027-03-01')).toBe('M-C')
+    expect(regulationOn('2027-04-01')).toBe('M-D')
   })
 
   it('gives the first Regulation for dates before Champions came out', () => {
@@ -28,6 +30,7 @@ describe('regulationOn', () => {
 describe('currentRegulation', () => {
   it('is the Regulation in force on the given day', () => {
     expect(currentRegulation('2026-11-04')).toBe('M-C')
+    expect(currentRegulation('2026-12-15')).toBe('M-D')
     expect(currentRegulation('2026-07-01')).toBe('M-B')
   })
 })
