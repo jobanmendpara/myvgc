@@ -9,7 +9,22 @@ describe('Reading the session check', () => {
     expect(readSessionCheck({ data: { user: ash }, error: null })).toEqual({
       kind: 'signed-in',
       user: ash,
+      admin: false,
     })
+  })
+
+  it('reads an Admin or the Superadmin from the session, keeping only id, email and name as the User', () => {
+    const asAdmin = readSessionCheck({ data: { user: { ...ash, role: 'admin' } }, error: null })
+    expect(asAdmin).toEqual({ kind: 'signed-in', user: ash, admin: true })
+    const superadmin = { ...misty, role: 'user', username: 'superadmin' }
+    expect(readSessionCheck({ data: { user: superadmin }, error: null })).toEqual({
+      kind: 'signed-in',
+      user: misty,
+      admin: true,
+    })
+    expect(
+      readSessionCheck({ data: { user: { ...ash, role: 'user', username: null } }, error: null }),
+    ).toMatchObject({ admin: false })
   })
 
   it('reads no session and no error as logged out', () => {
@@ -26,7 +41,7 @@ describe('Reading the session check', () => {
 
 describe('Whom the app opens as', () => {
   it('opens as the signed-in User when the server answers', () => {
-    expect(startAs({ kind: 'signed-in', user: ash }, misty)).toEqual({
+    expect(startAs({ kind: 'signed-in', user: ash, admin: false }, misty)).toEqual({
       kind: 'user',
       user: ash,
       offline: false,

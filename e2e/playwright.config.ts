@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // Compose (see .github/workflows/smoke.yml). Set BASE_URL to point somewhere else.
 export default defineConfig({
   testDir: './tests',
+  // Signs up the Admin first, so on a fresh install it is the first account.
+  globalSetup: './tests/global-setup.ts',
   timeout: 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

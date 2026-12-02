@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ChevronDownIcon, LogOutIcon, SettingsIcon, UserIcon } from '@lucide/vue'
+import { useOnline } from '@vueuse/core'
+import { ChevronDownIcon, LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from '@lucide/vue'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -8,10 +9,13 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui'
 
-// The header's menu for the logged-in User: Settings and Log out. With no connection, the User
-// is the last known one saved on the device (ADR 17).
+// The header's menu for the logged-in User: Settings, Admin and Log out. With no connection, the
+// User is the last known one saved on the device (ADR 17). Admin shows to an Admin or the
+// Superadmin, and only online, since the role comes from the live session (DEV-452).
 const user = useCurrentUser()
 const logOut = useLogOut()
+const sessionAdmin = useSessionAdmin()
+const online = useOnline()
 
 const MENU_ITEM =
   'data-[highlighted]:bg-muted flex min-h-9 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none [&_svg]:size-4'
@@ -36,6 +40,13 @@ const MENU_ITEM =
       >
         <DropdownMenuItem :class="MENU_ITEM" @select="navigateTo('/settings')">
           <SettingsIcon aria-hidden="true" /> Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          v-if="sessionAdmin && online"
+          :class="MENU_ITEM"
+          @select="navigateTo('/admin')"
+        >
+          <ShieldIcon aria-hidden="true" /> Admin
         </DropdownMenuItem>
         <DropdownMenuItem :class="MENU_ITEM" @select="logOut()">
           <LogOutIcon aria-hidden="true" /> Log out

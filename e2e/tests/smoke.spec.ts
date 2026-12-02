@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
+import { ADMIN } from './admin'
 import { expect, test } from './client'
 
 // The 2026 World Championships winner's open team list, a real paste also used by the
@@ -1610,4 +1611,74 @@ test('a Team built with no signal that the server refuses comes back, to fix in 
   await expect(page.getByTestId('team-name')).toHaveText('Glitch Team')
   await expect(page.getByTestId('team-pokemon')).toContainText('Incineroar')
   await expect(page.getByTestId('sync-mark')).toHaveCount(0)
+})
+
+test('an Admin adds a Regulation on the Admin page, and a Team can be in it with no release; a plain User has no Admin page', async ({
+  page,
+}) => {
+  // A plain User: no Admin item in the Account menu, and /admin goes to the Dashboard.
+  await signUp(page, 'plain')
+  await page.goto('/admin')
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await page.getByRole('button', { name: 'Account' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Admin' })).toHaveCount(0)
+  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
+
+  // The Admin: the first account on a fresh install (see global-setup.ts).
+  await page.getByLabel('Email or username').fill(ADMIN.login)
+  await page.getByLabel('Password').fill(ADMIN.password)
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page).not.toHaveURL(/\/login/)
+  // The Superadmin, who signs in by username, lands on the Admin page.
+  if (!ADMIN.login.includes('@')) await expect(page).toHaveURL(/\/admin$/)
+  const session = await (await page.request.get('/api/auth/get-session')).json()
+  const { role, username } = (session?.user ?? {}) as { role?: string; username?: string }
+  test.skip(
+    role !== 'admin' && username !== 'superadmin',
+    `${ADMIN.login} isn't an Admin: it is one only as the first account on a fresh install, as in CI. Set SMOKE_ADMIN_LOGIN and SMOKE_ADMIN_PASSWORD to an Admin's.`,
+  )
+  await page.getByRole('button', { name: 'Account' }).click()
+  await page.getByRole('menuitem', { name: 'Admin' }).click()
+  await expect(page).toHaveURL(/\/admin$/)
+  await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible()
+
+  // A name and a far-off start of its own, so the phone and desktop runs don't clash.
+  const project = test.info().project.name
+  const name = `Smoke ${project} ${Date.now() % 100_000}`
+  const year = 2100 + (project === 'phone' ? 0 : 400) + (Math.floor(Date.now() / 1000) % 400)
+  const start = `${year}-01-01`
+  const regulations = page.getByRole('list', { name: 'Regulations' })
+  const row = regulations.getByRole('button', { name: new RegExp(name) })
+
+  await page.getByRole('button', { name: 'Add Regulation' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add Regulation' })
+  await dialog.getByLabel('Name').fill(name)
+  await dialog.getByLabel('Start').fill(start)
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row).toContainText('Not checked')
+
+  // A second one starting the same day is refused, with the reason next to its start.
+  await page.getByRole('button', { name: 'Add Regulation' }).click()
+  await dialog.getByLabel('Name').fill(`${name}b`)
+  await dialog.getByLabel('Start').fill(start)
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toContainText(`${name} starts on that day too.`)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+
+  // A Team's Regulation picker offers it at once, with no release (ADR 39).
+  await page.goto('/teams/new/paste')
+  await expect(page.getByRole('heading', { name: 'Import a Team' })).toBeVisible()
+  await expect(page.getByLabel('Regulation').locator('option', { hasText: name })).toHaveCount(1)
+
+  // Unused, it can be deleted again.
+  await page.goto('/admin')
+  await row.click()
+  const edit = page.getByRole('dialog', { name: `Edit ${name}` })
+  await edit.getByRole('button', { name: 'Delete' }).click()
+  await expect(edit).toHaveCount(0)
+  await expect(row).toHaveCount(0)
 })

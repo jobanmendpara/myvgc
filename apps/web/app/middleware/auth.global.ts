@@ -42,6 +42,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const nuxtApp = useNuxtApp()
   const queryClient = nuxtApp.$queryClient
   const currentUser = useCurrentUser()
+  const sessionAdmin = useSessionAdmin()
   const isPublic = PUBLIC_PAGES.has(to.path)
   // Navigation helpers need the Nuxt app, which isn't found on its own after an `await` here.
   const inApp = <T>(fn: () => T) => nuxtApp.runWithContext(fn)
@@ -49,6 +50,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   /** Acts on the server's answer; returns where to go instead, if anywhere. */
   async function settle(check: SessionCheck) {
     const start = startAs(check, check.kind === 'unreachable' ? await lastKnownUser() : undefined)
+    sessionAdmin.value = check.kind === 'signed-in' && check.admin
     if (start.kind === 'unreachable') {
       return inApp(() =>
         abortNavigation(
@@ -90,7 +92,11 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (currentUser.value && !isPublic) {
     void checkSession().then(async (check) => {
       if (check.kind === 'unreachable') return
-      if (check.kind === 'signed-in' && sameUser(currentUser.value, check.user)) return
+      if (check.kind === 'signed-in' && sameUser(currentUser.value, check.user)) {
+        // A role granted or revoked since the last check shows here.
+        sessionAdmin.value = check.admin
+        return
+      }
       await settle(check)
     })
     return
