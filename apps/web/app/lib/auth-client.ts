@@ -1,4 +1,4 @@
-import { adminClient } from 'better-auth/client/plugins'
+import { inferAdditionalFields } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/vue'
 
 // The API serves the web app, and Nuxt proxies /api in development, so auth is always
@@ -6,5 +6,7 @@ import { createAuthClient } from 'better-auth/vue'
 export const authClient = createAuthClient({
   baseURL: typeof window === 'undefined' ? undefined : window.location.origin,
   basePath: '/api/auth',
-  plugins: [adminClient()],
+  // The session carries the User's role, `admin` or `user` (ADR 38). Better Auth's admin
+  // endpoints are closed, so there is no admin client: the role is read, never set, from here.
+  plugins: [inferAdditionalFields({ user: { role: { type: 'string', input: false } } })],
 })
