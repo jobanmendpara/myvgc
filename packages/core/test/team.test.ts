@@ -9,10 +9,10 @@ import {
 } from '../src'
 
 describe('newTeamSchema', () => {
-  it('defaults the Regulation to M-C, and the notes and Replica Team ID to empty', () => {
+  it('defaults the Regulation to M-D, and the notes and Replica Team ID to empty', () => {
     expect(newTeamSchema.parse({ name: ' Sun ', paste: 'Incineroar' })).toEqual({
       name: 'Sun',
-      regulation: 'M-C',
+      regulation: 'M-D',
       paste: 'Incineroar',
       notes: '',
       replicaTeamId: '',

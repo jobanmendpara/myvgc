@@ -37,8 +37,9 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
     'Long names Team',
     'Preview Team',
   ])
-  // Legal, so a page shows the awkward case and not a legality warning.
-  for (const team of teams) expect(team.legality.status, team.name).toBe('legal')
+  // Legal, so a page shows the awkward case and not a legality warning. Unchecked while M-D, the
+  // Regulation they default to, has no rules; DEV-430 makes this 'legal' again.
+  for (const team of teams) expect(team.legality.status, team.name).not.toBe('illegal')
 
   // Six different items, the longest names in Champions: the longest of all, and none shorter
   // than the sixth longest (DEV-242).
@@ -69,7 +70,7 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
     expect(build.item, build.species).toBeTruthy()
     expect(build.ability, build.species).toBeTruthy()
   }
-  expect(judgeTeam(full.pokemon, tournament.regulation).status).toBe('legal')
+  expect(judgeTeam(full.pokemon, tournament.regulation).status).not.toBe('illegal')
 
   const { statistics } = await json(await get(t.app, '/api/statistics', cookie))
   expect(statistics.speciesFaced.rows.length).toBeGreaterThan(0)

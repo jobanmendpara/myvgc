@@ -57,7 +57,7 @@ describe('GET /api/dashboard', () => {
     const body = await dashboard()
     const current = currentRegulation(today())
     expect(body.filters).toMatchObject({ regulation: current, season: null, from: null, to: null })
-    expect(body.summary.rounds.wins).toBe({ 'M-A': 1, 'M-B': 1, 'M-C': 2 }[current])
+    expect(body.summary.rounds.wins).toBe({ 'M-A': 1, 'M-B': 1, 'M-C': 2, 'M-D': 0 }[current])
   })
 
   it('filters by Regulation, or includes every Regulation', async () => {

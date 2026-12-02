@@ -3,9 +3,9 @@ import { MAX_MOVES, MAX_TEAM_SIZE, type PokemonBuild, showdownId, teamPokemonSch
 import { clientIdSchema } from './client-id'
 
 /** Champions Regulations a Team can be tagged with, oldest first. */
-export const REGULATIONS = ['M-A', 'M-B', 'M-C'] as const
+export const REGULATIONS = ['M-A', 'M-B', 'M-C', 'M-D'] as const
 export type Regulation = (typeof REGULATIONS)[number]
-export const DEFAULT_REGULATION: Regulation = 'M-C'
+export const DEFAULT_REGULATION: Regulation = 'M-D'
 
 export const MAX_TEAM_NAME_LENGTH = 100
 export const MAX_NOTES_LENGTH = 20_000

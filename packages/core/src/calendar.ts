@@ -31,6 +31,7 @@ export const REGULATION_PERIODS: readonly RegulationPeriod[] = [
   { regulation: 'M-A', start: '2026-04-08', end: '2026-06-16' },
   { regulation: 'M-B', start: '2026-06-17', end: '2026-09-08' },
   { regulation: 'M-C', start: '2026-09-09', end: '2026-12-01' },
+  { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02' },
 ]
 
 /** A Showdown mod holding one Regulation's rules. */
@@ -44,6 +45,8 @@ export const REGULATION_MODS: Readonly<Record<Regulation, ChampionsMod | null>> 
   'M-A': null,
   'M-B': 'championsregmb',
   'M-C': 'champions',
+  // No rules until @pkmn ships M-D's data, when it takes `champions` and M-C gets its own (DEV-430).
+  'M-D': null,
 }
 
 /** Every Season with its dates, oldest first. */

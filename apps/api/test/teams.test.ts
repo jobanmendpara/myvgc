@@ -84,11 +84,11 @@ describe('POST /api/teams', () => {
     expect(row!.pokemon[0]).not.toHaveProperty('names')
   })
 
-  it('defaults the Regulation to M-C, and the notes and Replica Team ID to empty', async () => {
+  it('defaults the Regulation to M-D, and the notes and Replica Team ID to empty', async () => {
     const { cookie } = await asUser()
     const res = await post(t!.app, '/api/teams', { name: 'Fairy rain', paste: PASTE }, cookie)
     expect((await json(res)).team).toMatchObject({
-      regulation: 'M-C',
+      regulation: 'M-D',
       notes: '',
       replicaTeamId: '',
     })
@@ -254,7 +254,7 @@ describe('Teams from the Team builder', () => {
       expect(body.warnings).toEqual([])
       expect(body.team).toMatchObject({
         name: 'Sun',
-        regulation: 'M-C',
+        regulation: 'M-D',
         notes: '',
         replicaTeamId: '',
       })
@@ -373,7 +373,9 @@ describe('Teams from the Team builder', () => {
     it('saves a Team that is not legal in its Regulation, with the warnings (ADR 18)', async () => {
       const cookie = await asUser()
       const pokemon = [INCINEROAR, INCINEROAR]
-      const res = await post(t!.app, '/api/teams', { id: ID, name: 'Sun', pokemon }, cookie)
+      // M-C, since MyVGC has no rules for M-D until @pkmn ships them (DEV-430).
+      const body = { id: ID, name: 'Sun', regulation: 'M-C', pokemon }
+      const res = await post(t!.app, '/api/teams', body, cookie)
 
       expect(res.status).toBe(201)
       expect((await json(res)).team.legality.status).toBe('illegal')
