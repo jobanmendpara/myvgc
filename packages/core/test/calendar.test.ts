@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { calendar } from './calendar-fixture'
 import { describe, expect, it } from 'vitest'
 import { modDexes } from '../src/champions'
-import { ageDivisionIn, currentRegulation, regulationOn, seasonOf } from '../src/schema'
+import {
+  ageDivisionIn,
+  currentRegulation,
+  regulationChoices,
+  regulationOn,
+  seasonOf,
+} from '../src/schema'
 
 describe('regulationOn', () => {
   it.each([
@@ -38,6 +44,23 @@ describe('regulationOn', () => {
 
   it('gives the first Regulation for dates before Champions came out', () => {
     expect(regulationOn(calendar, '2026-01-15')).toBe('M-A')
+  })
+})
+
+describe('regulationChoices', () => {
+  it('offers the calendar’s Regulations, oldest first', () => {
+    expect(regulationChoices(calendar)).toEqual(['M-A', 'M-B', 'M-C', 'M-D'])
+    expect(regulationChoices(calendar, 'M-C')).toEqual(['M-A', 'M-B', 'M-C', 'M-D'])
+  })
+
+  it('keeps a record’s own Regulation the calendar lacks, last', () => {
+    expect(regulationChoices(calendar, 'M-Z')).toEqual(['M-A', 'M-B', 'M-C', 'M-D', 'M-Z'])
+  })
+
+  it('offers nothing before the device has a calendar, but the record’s own', () => {
+    const none = { regulations: [], seasons: [] }
+    expect(regulationChoices(none)).toEqual([])
+    expect(regulationChoices(none, 'M-C')).toEqual(['M-C'])
   })
 })
 

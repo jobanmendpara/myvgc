@@ -1,4 +1,6 @@
+import type { CalendarView } from '@myvgc/core/schema'
 import type { Query, QueryClient } from '@tanstack/vue-query'
+import { calendarQuery } from '@/composables/useCalendar'
 import { acrossTabs, deviceOutboxStore, Outbox, sendRequest } from '@/lib/outbox'
 import {
   addedTeam,
@@ -89,9 +91,12 @@ const addedTeamIds = (writes: readonly OutboxWrite[]) =>
 function connect(outbox: Outbox, queryClient: QueryClient) {
   const cache = queryClient.getQueryCache()
   const targets = () => cache.getAll().filter((query) => isOutboxTarget(query.queryKey))
-  // The dashboard and Statistics are worked out again from the Tournaments list while writes on
-  // them wait.
-  const context = () => ({ tournaments: queryClient.getQueryData(['tournaments']) })
+  // The dashboard and Statistics are worked out again from the Tournaments list (and the
+  // dashboard's Seasons from the calendar) while writes on them wait.
+  const context = () => ({
+    tournaments: queryClient.getQueryData(['tournaments']),
+    calendar: queryClient.getQueryData<CalendarView>(calendarQuery.queryKey),
+  })
 
   /** Sets a query's data, keeping it marked for asking the server again if it was. */
   function replace(query: Query, data: unknown) {

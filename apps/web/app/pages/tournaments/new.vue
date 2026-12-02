@@ -17,7 +17,10 @@ const tournaments = useQuery({
 const loading = computed(
   () => tournaments.isPending.value && tournaments.fetchStatus.value === 'fetching',
 )
-const initial = computed(() => blankTournament(lastCurrency(tournaments.data.value)))
+const calendar = useInstallCalendar()
+const initial = computed(() =>
+  blankTournament(calendar.value, lastCurrency(tournaments.data.value)),
+)
 
 // Kept on the phone first, so a Tournament can be created with no signal too, and sent when it
 // can be (ADR 17). Its ID is chosen here, so its page opens and Rounds can be logged in it at once.

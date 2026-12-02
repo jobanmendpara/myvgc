@@ -53,25 +53,6 @@ export const calendarRegulation = (period: RegulationPeriod): CalendarRegulation
   checked: modOf(period.regulation) !== null,
 })
 
-/**
- * The calendar as it was when this release was built, which the web app uses until it reads the
- * calendar only from `/api/calendar`. The API never reads it, and neither does the migration that
- * seeds the database, which holds its own copy of these values.
- */
-export const BUNDLED_CALENDAR: Calendar = {
-  regulations: [
-    { regulation: 'M-A', start: '2026-04-08', end: '2026-06-16' },
-    { regulation: 'M-B', start: '2026-06-17', end: '2026-09-08' },
-    { regulation: 'M-C', start: '2026-09-09', end: '2026-12-01' },
-    { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02' },
-  ],
-  seasons: [
-    // Champions came out on 2026-04-08, partway through the 2026 Season.
-    { id: '2026', name: '2026 Season', start: '2026-04-08', end: '2026-08-30', partial: true },
-    { id: '2027', name: '2027 Season', start: '2026-08-31', partial: false },
-  ],
-}
-
 /** A Showdown mod holding one Regulation's rules. */
 export type ChampionsMod = 'champions' | 'championsregmb'
 
@@ -96,6 +77,16 @@ export const modOf = (regulation: Regulation): ChampionsMod | null =>
 /** The names of the calendar's Regulations, oldest first. */
 export const regulationNames = (calendar: Calendar): Regulation[] =>
   calendar.regulations.map((period) => period.regulation)
+
+/**
+ * The Regulations a picker offers, oldest first: the calendar's, then the record's own if the
+ * calendar lacks it, such as one an Admin renamed since this device last fetched the calendar, so
+ * the picker never shows blank.
+ */
+export function regulationChoices(calendar: Calendar, own?: Regulation): Regulation[] {
+  const names = regulationNames(calendar)
+  return own && !names.includes(own) ? [...names, own] : names
+}
 
 /** Whether a Regulation is on the calendar, so a Team or Tournament may be tagged with it. */
 export const isOnCalendar = (calendar: Calendar, regulation: Regulation): boolean =>

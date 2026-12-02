@@ -38,7 +38,9 @@ export const calendarMiddleware = (db: Database) =>
 
 /**
  * A 400 when a write names a Regulation the install's calendar lacks, or nothing when it is on
- * the calendar. The foreign key is the final check.
+ * the calendar. The foreign key is the final check. The message says why, as a change kept on a
+ * device shows it when it is refused: usually an Admin renamed or deleted the Regulation since
+ * the device last had the calendar.
  */
 export async function unknownRegulation<E extends { Variables: CalendarVariables }>(
   c: Context<E>,
@@ -46,6 +48,9 @@ export async function unknownRegulation<E extends { Variables: CalendarVariables
 ): Promise<Response | undefined> {
   if (name === undefined || isOnCalendar(await c.get('calendar')(), name)) return undefined
   return invalid(c, [
-    { path: ['regulation'], message: `Regulation ${name} isn’t on this install’s calendar.` },
+    {
+      path: ['regulation'],
+      message: `Regulation ${name} isn’t on this install’s calendar: an Admin may have renamed or deleted it. Choose another Regulation.`,
+    },
   ])
 }

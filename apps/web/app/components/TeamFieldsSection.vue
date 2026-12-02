@@ -2,13 +2,9 @@
 import {
   MAX_NOTES_LENGTH,
   MAX_REPLICA_TEAM_ID_LENGTH,
-  BUNDLED_CALENDAR,
   type TeamFields,
-  regulationNames,
+  regulationChoices,
 } from '@myvgc/core/schema'
-
-// The bundled calendar until the web app reads it only from /api/calendar.
-const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
 
 /**
  * The inputs for a Team's own fields, on every form that makes or edits one. A new Team field's
@@ -17,6 +13,10 @@ const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
  */
 defineProps<{ errors: Partial<Record<keyof TeamFields, string>> }>()
 const fields = defineModel<TeamFields>('fields', { required: true })
+
+// The install's Regulations, and the Team's own if the calendar lacks it.
+const calendar = useInstallCalendar()
+const regulations = computed(() => regulationChoices(calendar.value, fields.value.regulation))
 </script>
 
 <template>
@@ -24,11 +24,20 @@ const fields = defineModel<TeamFields>('fields', { required: true })
 
   <div class="flex flex-col gap-2">
     <Label for="regulation">Regulation</Label>
-    <NativeSelect id="regulation" v-model="fields.regulation" class="w-40">
-      <NativeSelectOption v-for="reg in REGULATIONS" :key="reg" :value="reg">
+    <NativeSelect
+      id="regulation"
+      v-model="fields.regulation"
+      class="w-40"
+      :aria-invalid="errors.regulation ? true : undefined"
+      aria-describedby="regulation-error"
+    >
+      <NativeSelectOption v-for="reg in regulations" :key="reg" :value="reg">
         Reg {{ reg }}
       </NativeSelectOption>
     </NativeSelect>
+    <p v-if="errors.regulation" id="regulation-error" class="text-destructive text-sm">
+      {{ errors.regulation }}
+    </p>
   </div>
 
   <div class="flex flex-col gap-2">

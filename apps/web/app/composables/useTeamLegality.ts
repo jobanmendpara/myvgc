@@ -17,7 +17,10 @@ export function useTeamLegality(draft: TeamDraft) {
     SETTLE_MS,
   )
   const online = useOnline()
-  const hasSpecies = computed(() => check.value.pokemon.some((build) => build.species))
+  // A Regulation is blank only before the device has ever had the calendar: nothing to judge by.
+  const hasSpecies = computed(
+    () => !!check.value.regulation && check.value.pokemon.some((build) => build.species),
+  )
   const query = useQuery({
     queryKey: computed(() => ['team-legality', check.value]),
     queryFn: () => $fetch<Legality>('/api/teams/check', { method: 'POST', body: check.value }),

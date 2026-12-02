@@ -77,6 +77,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
     await persistCacheFor(queryClient, start.user.id)
     // Their changes not yet sent show over the restored cache, and are sent when they can be.
     await nuxtApp.$outbox.open(start.user.id)
+    // The calendar is fetched as the app opens, not first when a form needs it, so a device that
+    // has signed in has it before it loses its signal.
+    if (!start.offline) queryClient.query(calendarQuery).catch(() => {})
     keepStorage()
     if (isPublic) return inApp(() => navigateTo('/'))
   }

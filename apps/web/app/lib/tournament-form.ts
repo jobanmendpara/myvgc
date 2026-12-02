@@ -1,6 +1,8 @@
 import {
-  BUNDLED_CALENDAR,
+  type Calendar,
+  type CalendarDate,
   type NewTournament,
+  type Regulation,
   type TournamentView,
   fromMinorUnits,
   regulationOn,
@@ -9,8 +11,15 @@ import {
 } from '@myvgc/core/schema'
 import type { TournamentFormValues } from '@/components/TournamentForm.vue'
 
+/**
+ * A new Tournament's Regulation: the one in force on its date, on the calendar this device last
+ * had. Blank before the device has ever had one; the API then fills it in.
+ */
+export const defaultRegulation = (calendar: Calendar, date: CalendarDate): Regulation =>
+  calendar.regulations.length ? regulationOn(calendar, date) : ''
+
 /** A blank form for a Tournament starting today, with the currency the User used last. */
-export function blankTournament(lastCurrency = ''): TournamentFormValues {
+export function blankTournament(calendar: Calendar, lastCurrency = ''): TournamentFormValues {
   const startDate = today()
   return {
     name: '',
@@ -18,7 +27,7 @@ export function blankTournament(lastCurrency = ''): TournamentFormValues {
     endDate: '',
     eventTier: 'local',
     online: false,
-    regulation: regulationOn(BUNDLED_CALENDAR, startDate),
+    regulation: defaultRegulation(calendar, startDate),
     defaultBestOf: 1,
     location: '',
     organizer: '',
@@ -101,7 +110,8 @@ export function formToBody(
     endDate: values.endDate || null,
     eventTier: values.eventTier,
     online: values.online,
-    regulation: values.regulation,
+    // Left out while blank, for the API to fill in from the Tournament's date.
+    regulation: values.regulation || undefined,
     defaultBestOf: values.defaultBestOf,
     location: values.location || null,
     organizer: values.organizer || null,

@@ -2,10 +2,9 @@
 import {
   EVENT_TIERS,
   EVENT_TIER_LABELS,
-  BUNDLED_CALENDAR,
   type AppliedFilters,
   type EventTier,
-  regulationNames,
+  regulationChoices,
 } from '@myvgc/core/schema'
 import type { FilterChanges, FilterQuery } from '@/composables/useFilterQuery'
 
@@ -15,10 +14,14 @@ const props = defineProps<{ query: FilterQuery; applied: AppliedFilters | undefi
 const emit = defineEmits<{ change: [changes: FilterChanges] }>()
 const setFilters = (changes: FilterChanges) => emit('change', changes)
 
-const calendar = useCalendar()
-const isCurrent = (reg: string) => reg === calendar.data.value?.currentRegulation
-// The bundled calendar until the web app reads it only from /api/calendar.
-const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
+const calendar = useInstallCalendar()
+const current = useCurrentRegulation()
+const isCurrent = (reg: string) => reg === current.value
+// The install's Regulations, and the one applied if the calendar lacks it.
+const regulations = computed(() => {
+  const applied = props.applied?.regulation ?? props.query.regulation
+  return regulationChoices(calendar.value, applied === 'all' ? undefined : applied)
+})
 
 // Choosing a Season sets the dates; editing a date leaves the Season behind.
 const chooseSeason = (season: string) =>
@@ -61,7 +64,7 @@ const settings = [
           class="w-full sm:w-48"
           @change="(e: Event) => setFilters({ regulation: (e.target as HTMLSelectElement).value })"
         >
-          <NativeSelectOption v-for="reg in REGULATIONS" :key="reg" :value="reg">
+          <NativeSelectOption v-for="reg in regulations" :key="reg" :value="reg">
             {{ reg }}{{ isCurrent(reg) ? ' (current)' : '' }}
           </NativeSelectOption>
           <NativeSelectOption value="all">All</NativeSelectOption>
@@ -77,7 +80,7 @@ const settings = [
         >
           <NativeSelectOption value="">Any time</NativeSelectOption>
           <NativeSelectOption
-            v-for="season in calendar.data.value?.seasons ?? []"
+            v-for="season in calendar.seasons"
             :key="season.id"
             :value="season.id"
             >{{ season.name }}</NativeSelectOption
