@@ -1,0 +1,49 @@
+import { FetchError } from 'ofetch'
+import { describe, expect, it } from 'vitest'
+import {
+  type AdminUser,
+  USERS_PAGE_SIZE,
+  nextUsersOffset,
+  roleChangeFailureMessage,
+} from '../app/lib/admin-users'
+
+const users = (count: number): { users: AdminUser[] } => ({
+  users: Array.from({ length: count }, (_, i) => ({
+    id: `u${i}`,
+    email: `trainer${i}@example.com`,
+    role: 'user',
+  })),
+})
+
+function fetchError(statusCode: number) {
+  const error = new FetchError('failed')
+  error.statusCode = statusCode
+  return error
+}
+
+describe("the Superadmin's list of Users", () => {
+  it('asks for the next page only after a full one', () => {
+    expect(nextUsersOffset([users(USERS_PAGE_SIZE)])).toBe(USERS_PAGE_SIZE)
+    expect(nextUsersOffset([users(USERS_PAGE_SIZE), users(USERS_PAGE_SIZE)])).toBe(
+      2 * USERS_PAGE_SIZE,
+    )
+    expect(nextUsersOffset([users(USERS_PAGE_SIZE), users(3)])).toBeUndefined()
+    expect(nextUsersOffset([users(0)])).toBeUndefined()
+  })
+
+  it('says why a grant or a revoke failed', () => {
+    const email = 'misty@example.com'
+    expect(roleChangeFailureMessage(fetchError(403), email, true)).toBe(
+      'Only the Superadmin can make misty@example.com an Admin.',
+    )
+    expect(roleChangeFailureMessage(fetchError(404), email, false)).toBe(
+      'misty@example.com no longer has an account.',
+    )
+    expect(roleChangeFailureMessage(fetchError(401), email, false)).toBe(
+      'Your session has ended. Log in again to take Admin from misty@example.com.',
+    )
+    expect(roleChangeFailureMessage(new TypeError('Failed to fetch'), email, true)).toBe(
+      "Couldn't make misty@example.com an Admin. Check your connection and try again.",
+    )
+  })
+})

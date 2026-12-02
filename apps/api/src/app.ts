@@ -85,8 +85,8 @@ export function createApp({
   })
 
   app.get('/api/me', (c) => {
-    const { id, name, email, role } = c.get('user')
-    return c.json({ id, name, email, role })
+    const { id, name, email, role, username } = c.get('user')
+    return c.json({ id, name, email, role, username: username ?? null })
   })
 
   app.route('/api/account', accountRoutes(db))

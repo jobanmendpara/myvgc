@@ -5,11 +5,18 @@ import { ChevronRightIcon, PlusIcon } from '@lucide/vue'
 import { formatDates } from '@/lib/format'
 
 // The Admin page (ADR 38): an Admin or the Superadmin edits the install's Regulations and Seasons
-// (ADR 39, DEV-433). Online only; edits go straight to the API, never through the outbox.
+// (ADR 39, DEV-433), and the Superadmin also grants and revokes Admin. Online only; edits go
+// straight to the API, never through the outbox.
 definePageMeta({ middleware: 'admin' })
 useHead({ title: 'Admin · MyVGC' })
 
 const online = useOnline()
+const sessionAdmin = useSessionAdmin()
+const superadmin = useSessionSuperadmin()
+// A revoked Admin leaves as soon as the session says so, such as when the window regains focus.
+watch(sessionAdmin, (admin) => {
+  if (!admin) void navigateTo('/dashboard')
+})
 const calendar = useCalendar()
 
 const regulations = computed(() => [...(calendar.data.value?.regulations ?? [])].reverse())
@@ -43,7 +50,7 @@ const ROW =
     <h1 class="text-2xl font-semibold">Admin</h1>
 
     <p v-if="!online" class="text-muted-foreground text-sm" role="status">
-      Online only. Connect to change the calendar.
+      Online only. Connect to change the calendar{{ superadmin ? ' or Users' : '' }}.
     </p>
     <Alert v-if="calendar.isError.value && !calendar.data.value" variant="destructive" role="alert">
       <AlertDescription
@@ -111,6 +118,8 @@ const ROW =
         </Button>
       </div>
     </section>
+
+    <AdminUsers v-if="superadmin" />
 
     <RegulationDialog v-model:open="regulationOpen" :regulation="editedRegulation" />
     <SeasonDialog v-model:open="seasonOpen" :season="editedSeason" />

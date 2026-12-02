@@ -147,6 +147,22 @@ describe('granting and revoking Admin', () => {
     const one = await json(await get(app, '/api/admin/users?limit=1', superadmin))
     expect(one.users).toHaveLength(1)
     expect((await get(app, '/api/admin/users?limit=51', superadmin)).status).toBe(400)
+
+    // The next page starts where the last one ended.
+    const next = await json(await get(app, '/api/admin/users?limit=1&offset=1', superadmin))
+    expect(next.users.map((u: { email: string }) => u.email)).toEqual(['misty@example.com'])
+    expect((await json(await get(app, '/api/admin/users?offset=2', superadmin))).users).toEqual([])
+    expect((await get(app, '/api/admin/users?offset=-1', superadmin)).status).toBe(400)
+  })
+
+  it('tells the Superadmin apart on /api/me by its username', async () => {
+    const { app, superadmin, user } = await install()
+
+    expect(await json(await me(app, superadmin))).toMatchObject({
+      username: 'superadmin',
+      role: 'user',
+    })
+    expect(await json(await me(app, user))).toMatchObject({ username: null })
   })
 
   it('lets the Superadmin grant and revoke Admin, but not change its own row', async () => {

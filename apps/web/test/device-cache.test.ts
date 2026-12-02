@@ -170,6 +170,20 @@ describe('The saved query cache', () => {
     expect(after.getQueryData(['names'])).toBeUndefined()
   })
 
+  it("leaves out the Superadmin's list of Users, so other Users' emails stay off the device", async () => {
+    const before = freshClient()
+    await persistCacheFor(before, ash.id)
+    before.setQueryData(['admin-users', ''], { pages: [{ users: [misty] }], pageParams: [0] })
+    before.setQueryData(['opponents', 'list'], opponents)
+    await saved()
+    stopPersisting()
+
+    const after = freshClient()
+    await persistCacheFor(after, ash.id)
+    expect(after.getQueryData(['opponents', 'list'])).toEqual(opponents)
+    expect(after.getQueryData(['admin-users', ''])).toBeUndefined()
+  })
+
   it('keeps a list whose refetch failed, and shows its data after a restart (DEV-209)', async () => {
     const before = freshClient()
     await persistCacheFor(before, ash.id)
