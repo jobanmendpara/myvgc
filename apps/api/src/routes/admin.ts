@@ -30,12 +30,14 @@ const notTheSuperadmin = or(isNull(user.username), ne(user.username, SUPERADMIN_
 
 /**
  * Granting and revoking the Admin role (ADR 38), mounted at /api/admin behind the session
- * middleware. Only the Superadmin gets past `requireSuperadmin`.
+ * middleware. Only the Superadmin gets past `requireSuperadmin`. The calendar routes beside these
+ * (`calendar-admin.ts`) are open to any Admin, so the check goes on these paths only.
  */
 export function adminRoutes(db: Database) {
   return (
     new Hono<AppEnv>()
-      .use(requireSuperadmin)
+      .use('/users', requireSuperadmin)
+      .use('/users/*', requireSuperadmin)
       // The Users other than the Superadmin, by email, whose email contains `q`.
       .get('/users', async (c) => {
         const query = listQuery.safeParse(c.req.query())

@@ -127,6 +127,7 @@ describe('GET /api/calendar', () => {
       regulation: 'M-B',
       start: '2026-06-17',
       end: '2026-09-08',
+      checked: true,
     })
     expect(body.seasons).toContainEqual(expect.objectContaining({ id: '2026', partial: true }))
     expect(body.currentRegulation).toMatch(/^M-/)

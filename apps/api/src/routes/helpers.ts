@@ -79,6 +79,14 @@ export function uniqueViolation(error: unknown): string | undefined {
   return undefined
 }
 
+/** Whether an error is a Postgres foreign key violation, such as deleting a row still in use. */
+export function foreignKeyViolation(error: unknown): boolean {
+  for (let e = error; e && typeof e === 'object'; e = (e as { cause?: unknown }).cause) {
+    if ((e as { code?: string }).code === '23503') return true
+  }
+  return false
+}
+
 /** A Content-Disposition with an ASCII fallback name and the real one in RFC 5987 encoding. */
 export function contentDisposition(type: 'inline' | 'attachment', fileName: string) {
   const ascii = fileName.replace(/[^\x20-\x7e]|["\\]/g, '_')

@@ -5,6 +5,7 @@ import { type AuthOptions, type SessionUser, createAuth, withClientAddress } fro
 import type { Database } from './db/types'
 import {
   type CalendarView,
+  calendarRegulation,
   championsNames,
   championsPokedex,
   currentRegulation,
@@ -13,6 +14,7 @@ import {
 import { type CalendarVariables, calendarMiddleware } from './calendar'
 import { accountRoutes } from './routes/account'
 import { adminRoutes } from './routes/admin'
+import { calendarAdminRoutes } from './routes/calendar-admin'
 import { type ImageReading, teamReadingRoutes } from './routes/team-reading'
 import { teamRoutes } from './routes/teams'
 import { dashboardRoutes } from './routes/dashboard'
@@ -89,6 +91,7 @@ export function createApp({
 
   app.route('/api/account', accountRoutes(db))
   app.route('/api/admin', adminRoutes(db))
+  app.route('/api/admin', calendarAdminRoutes(db))
   app.route('/api/teams/read', teamReadingRoutes(db, imageReading))
   app.route('/api/teams', teamRoutes(db))
   app.route('/api/tournaments/:tournamentId/rounds', roundRoutes(db))
@@ -108,7 +111,7 @@ export function createApp({
     const view: CalendarView = {
       today: on,
       currentRegulation: currentRegulation(calendar, on),
-      regulations: [...calendar.regulations],
+      regulations: calendar.regulations.map(calendarRegulation),
       seasons: [...calendar.seasons],
     }
     return c.json(view)

@@ -33,10 +33,10 @@ describe('The calendar in the database', () => {
     await setUp()
     const body = await json(await get(t.app, '/api/calendar', ash))
     expect(body.regulations).toEqual([
-      { regulation: 'M-A', start: '2026-04-08', end: '2026-06-16' },
-      { regulation: 'M-B', start: '2026-06-17', end: '2026-09-08' },
-      { regulation: 'M-C', start: '2026-09-09', end: '2026-12-01' },
-      { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02' },
+      { regulation: 'M-A', start: '2026-04-08', end: '2026-06-16', checked: false },
+      { regulation: 'M-B', start: '2026-06-17', end: '2026-09-08', checked: true },
+      { regulation: 'M-C', start: '2026-09-09', end: '2026-12-01', checked: true },
+      { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02', checked: false },
     ])
     expect(body.seasons).toEqual([
       { id: '2026', name: '2026 Season', start: '2026-04-08', end: '2026-08-30', partial: true },
@@ -53,6 +53,7 @@ describe('The calendar in the database', () => {
       regulation: 'M-0',
       start: '2026-01-01',
       end: '2026-04-07',
+      checked: false,
     })
     expect(body.seasons.at(-1)).toEqual({
       id: '2028',
