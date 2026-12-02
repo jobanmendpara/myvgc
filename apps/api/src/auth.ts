@@ -3,10 +3,10 @@ import { getConnInfo } from '@hono/node-server/conninfo'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { admin } from 'better-auth/plugins'
-import { count } from 'drizzle-orm'
 import type { Context } from 'hono'
 import * as schema from './db/schema'
 import type { Database } from './db/types'
+import { type Role, isSuperadmin } from './roles'
 
 export interface AuthOptions {
   db: Database
@@ -43,10 +43,18 @@ export function withClientAddress(c: Context): Request {
   return new Request(c.req.raw, { headers })
 }
 
+// The admin plugin stays only for its `role` column and its banned-User check (ADR 38). Every
+// endpoint it adds is closed, even to an Admin: our own routes check the role instead.
+const adminPlugin = admin()
+const ADMIN_PLUGIN_PATHS = Object.values(adminPlugin.endpoints).map((endpoint) => endpoint.path)
+
 export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: AuthOptions) {
+  // Whether anyone other than the Superadmin has an account, so creating the Superadmin on an
+  // empty install leaves the first-account Admin to the first real sign-up (ADR 38). There is
+  // at most one Superadmin, so two rows are enough to tell.
   const hasUsers = async () => {
-    const [row] = await db.select({ users: count() }).from(schema.user)
-    return (row?.users ?? 0) > 0
+    const rows = await db.select().from(schema.user).limit(2)
+    return rows.some((row) => !isSuperadmin(row))
   }
 
   return betterAuth({
@@ -57,7 +65,8 @@ export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: Auth
     // Email verification and password reset need SMTP, which is optional (ADR 7) and out of
     // this slice, so accounts are usable as soon as they're created.
     emailAndPassword: { enabled: true, autoSignIn: true },
-    plugins: [admin()],
+    plugins: [adminPlugin],
+    disabledPaths: ADMIN_PLUGIN_PATHS,
     rateLimit: { enabled: rateLimit },
     // A reverse proxy's `X-Forwarded-For` names the client; without one, the connection does.
     advanced: { ipAddress: { ipAddressHeaders: ['x-forwarded-for', CLIENT_ADDRESS_HEADER] } },
@@ -71,12 +80,14 @@ export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: Auth
     databaseHooks: {
       user: {
         create: {
-          // The first account on an install becomes its admin (ADR 5). Two sign-ups at the
-          // same instant on a brand-new install could both see an empty table; that window
-          // is accepted for now.
-          before: async (user) => ({
-            data: { ...user, role: (await hasUsers()) ? 'user' : 'admin' },
-          }),
+          // The first account on an install becomes an Admin (ADRs 5 and 38); the Superadmin
+          // never counts as it. Two sign-ups at the same instant on a brand-new install could
+          // both see an empty table; that window is accepted for now.
+          before: async (user) => {
+            const firstAccount = !isSuperadmin(user) && !(await hasUsers())
+            const role: Role = firstAccount ? 'admin' : 'user'
+            return { data: { ...user, role } }
+          },
         },
       },
     },

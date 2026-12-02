@@ -8,7 +8,7 @@ describe('accounts', () => {
     t = undefined
   })
 
-  it('makes the first account the admin, and later accounts ordinary users', async () => {
+  it('makes the first account an Admin, and later accounts plain Users', async () => {
     t = await createTestApp()
     const first = await signUp(t.app, 'ash@example.com')
     const second = await signUp(t.app, 'misty@example.com')

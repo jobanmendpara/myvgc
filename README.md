@@ -37,7 +37,7 @@ You need Docker with Compose v2 (`docker compose version`). MyVGC runs as two co
    docker compose up -d
    ```
 
-4. Open your `APP_URL` and create an account. The first account becomes the admin. To stop anyone else signing up, set `ALLOW_SIGNUPS=false` in `.env` and run `docker compose up -d` again.
+4. Open your `APP_URL` and create an account. The first account becomes an Admin. To stop anyone else signing up, set `ALLOW_SIGNUPS=false` in `.env` and run `docker compose up -d` again.
 
 Database migrations run every time the app starts. `docker compose logs app` shows what it's doing, and `docker compose ps` shows whether it's healthy.
 
