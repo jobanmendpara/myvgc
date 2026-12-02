@@ -8,6 +8,7 @@ import { writeFileSync } from 'node:fs'
 import { serve } from '@hono/node-server'
 import { today } from '@myvgc/core'
 import { createApp } from '../src/app'
+import { createAuth } from '../src/auth'
 import { memoryStorage } from '../src/storage'
 import { createTestDb } from '../test/db'
 import { seedPreview } from './preview-seed'
@@ -21,20 +22,19 @@ if (!Number.isInteger(port) || !appUrl || !seedFile) {
 }
 
 const { db, client } = await createTestDb()
-const app = createApp({
-  db,
-  storage: memoryStorage(),
-  auth: {
-    secret: randomBytes(32).toString('base64'),
-    appUrl,
-    allowSignups: true,
-    // Screenshots log in again on every run.
-    rateLimit: false,
-  },
-})
+const authOptions = {
+  secret: randomBytes(32).toString('base64'),
+  appUrl,
+  allowSignups: true,
+  // Screenshots log in again on every run.
+  rateLimit: false,
+}
+const app = createApp({ db, storage: memoryStorage(), auth: authOptions })
+// For the Superadmin, which only server-side code sets up.
+const auth = createAuth({ db, ...authOptions })
 
 // Seeded before it listens, so the health check answering means the seed is written.
-writeFileSync(seedFile, JSON.stringify(await seedPreview(app, appUrl, today()), null, 2))
+writeFileSync(seedFile, JSON.stringify(await seedPreview(app, auth, appUrl, today()), null, 2))
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Preview API listening on http://localhost:${info.port}`)

@@ -2,7 +2,7 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
-import { admin } from 'better-auth/plugins'
+import { admin, username } from 'better-auth/plugins'
 import type { Context } from 'hono'
 import * as schema from './db/schema'
 import type { Database } from './db/types'
@@ -48,6 +48,15 @@ export function withClientAddress(c: Context): Request {
 const adminPlugin = admin()
 const ADMIN_PLUGIN_PATHS = Object.values(adminPlugin.endpoints).map((endpoint) => endpoint.path)
 
+// The username plugin is on only so the Superadmin can sign in as `superadmin` (ADR 38). Only
+// server-side code sets a username (`superadmin-account.ts`), so nobody else has one, and nobody
+// can ask which usernames exist.
+const usernamePlugin = username({ immutableUsername: true, displayUsername: false })
+const CLOSED_USERNAME_PATHS = ['/is-username-available']
+
+// The HTTP paths where Better Auth would take a username from the request body.
+const PATHS_THAT_SET_A_USERNAME = ['/sign-up/email', '/update-user']
+
 export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: AuthOptions) {
   // Whether anyone other than the Superadmin has an account, so creating the Superadmin on an
   // empty install leaves the first-account Admin to the first real sign-up (ADR 38). There is
@@ -65,13 +74,22 @@ export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: Auth
     // Email verification and password reset need SMTP, which is optional (ADR 7) and out of
     // this slice, so accounts are usable as soon as they're created.
     emailAndPassword: { enabled: true, autoSignIn: true },
-    plugins: [adminPlugin],
-    disabledPaths: ADMIN_PLUGIN_PATHS,
+    plugins: [adminPlugin, usernamePlugin],
+    disabledPaths: [...ADMIN_PLUGIN_PATHS, ...CLOSED_USERNAME_PATHS],
     rateLimit: { enabled: rateLimit },
     // A reverse proxy's `X-Forwarded-For` names the client; without one, the connection does.
     advanced: { ipAddress: { ipAddressHeaders: ['x-forwarded-for', CLIENT_ADDRESS_HEADER] } },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // No request sets a username, `superadmin` or any other, so the Superadmin can't be
+        // signed up or taken over over HTTP. (A `usernameValidator` can't do this: Better Auth
+        // runs it on sign-in too, where `superadmin` must pass.)
+        if (
+          PATHS_THAT_SET_A_USERNAME.includes(ctx.path) &&
+          (ctx.body?.username !== undefined || ctx.body?.displayUsername !== undefined)
+        ) {
+          throw new APIError('BAD_REQUEST', { message: "A username can't be set." })
+        }
         if (ctx.path === '/sign-up/email' && !allowSignups && (await hasUsers())) {
           throw new APIError('FORBIDDEN', { message: 'Sign-ups are turned off on this install.' })
         }
@@ -84,7 +102,8 @@ export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: Auth
           // never counts as it. Two sign-ups at the same instant on a brand-new install could
           // both see an empty table; that window is accepted for now.
           before: async (user) => {
-            const firstAccount = !isSuperadmin(user) && !(await hasUsers())
+            const { username } = user as { username?: string | null }
+            const firstAccount = !isSuperadmin({ username }) && !(await hasUsers())
             const role: Role = firstAccount ? 'admin' : 'user'
             return { data: { ...user, role } }
           },

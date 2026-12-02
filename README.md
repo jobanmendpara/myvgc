@@ -41,6 +41,16 @@ You need Docker with Compose v2 (`docker compose version`). MyVGC runs as two co
 
 Database migrations run every time the app starts. `docker compose logs app` shows what it's doing, and `docker compose ps` shows whether it's healthy.
 
+### The Superadmin
+
+The Superadmin is the one account that grants and revokes the Admin role. Set it up, or reset its password, with:
+
+```bash
+docker compose exec -it app node apps/api/dist/superadmin.js
+```
+
+It asks for the password twice and doesn't show it. Then log in with the username `superadmin`. Running it again only resets the Superadmin's password and logs it out everywhere; it never changes another account. It works with `ALLOW_SIGNUPS=false`, and the Superadmin never takes the first-account Admin from the first real sign-up. In development, run `pnpm --filter @myvgc/api superadmin`.
+
 ### Settings
 
 All settings come from `.env`.

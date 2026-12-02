@@ -3,8 +3,11 @@
 import { build } from 'esbuild'
 
 await build({
-  entryPoints: ['src/server.ts'],
-  outfile: 'dist/server.js',
+  // The server, and the command that sets up the Superadmin (ADR 38).
+  entryPoints: ['src/server.ts', 'src/superadmin.ts'],
+  outdir: 'dist',
+  // The two share most of their code, which goes in shared chunks instead of in both.
+  splitting: true,
   bundle: true,
   platform: 'node',
   target: 'node24',

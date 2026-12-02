@@ -15,15 +15,18 @@ export type Role = 'admin' | 'user'
 export const SUPERADMIN_USERNAME = 'superadmin'
 
 /**
- * Whether a User, or a row of the `user` table, is the Superadmin. Until the username plugin is
- * on, no User has a username, so nobody is.
+ * The Superadmin's email. `.invalid` can never be anyone's address, so no sign-up can take it,
+ * and the Superadmin signs in by username.
  */
-export function isSuperadmin(user: object): boolean {
-  return 'username' in user && user.username === SUPERADMIN_USERNAME
+export const SUPERADMIN_EMAIL = 'superadmin@myvgc.invalid'
+
+/** Whether a User, or a row of the `user` table, is the Superadmin. */
+export function isSuperadmin(user: { username?: string | null }): boolean {
+  return user.username === SUPERADMIN_USERNAME
 }
 
 /** Whether a User may change the install's calendar: an Admin or the Superadmin. */
-export function isAdmin(user: { role?: string | null }): boolean {
+export function isAdmin(user: { role?: string | null; username?: string | null }): boolean {
   return user.role === 'admin' || isSuperadmin(user)
 }
 
