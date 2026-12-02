@@ -4,13 +4,13 @@ import { compress } from 'hono/compress'
 import { type AuthOptions, type SessionUser, createAuth, withClientAddress } from './auth'
 import type { Database } from './db/types'
 import {
-  REGULATION_PERIODS,
-  SEASONS,
+  type CalendarView,
   championsNames,
   championsPokedex,
   currentRegulation,
   today,
 } from '@myvgc/core'
+import { type CalendarVariables, calendarMiddleware } from './calendar'
 import { accountRoutes } from './routes/account'
 import { type ImageReading, teamReadingRoutes } from './routes/team-reading'
 import { teamRoutes } from './routes/teams'
@@ -36,7 +36,7 @@ export interface AppOptions {
   imageReading?: ImageReading
 }
 
-export type AppEnv = { Variables: { user: SessionUser } }
+export type AppEnv = { Variables: { user: SessionUser } & CalendarVariables }
 
 // Routes under /api that work without a session.
 const PUBLIC_API = ['/api/health', '/api/auth']
@@ -55,6 +55,7 @@ export function createApp({
   // JSON reach the web app small (ADR 17). Types that don't shrink, such as a Teamsheet
   // attachment's PDF, are sent as they are.
   app.use('/api/*', compress({ encoding: 'gzip' }))
+  app.use('/api/*', calendarMiddleware(db))
 
   app.get('/api/health', async (c) => {
     try {
@@ -97,16 +98,18 @@ export function createApp({
   app.route('/api/statistics', statisticsRoutes(db))
   app.route('/api', dataRoutes(db))
 
-  // Seasons and Regulation dates ship with the app (ADR 16). The web app reads them from here
-  // so it never has to load `@myvgc/core`, and "today" is the server's day.
-  app.get('/api/calendar', (c) => {
+  // The install's Seasons and Regulation dates, from the database (ADR 39), with "today" as the
+  // server's day.
+  app.get('/api/calendar', async (c) => {
     const on = today()
-    return c.json({
+    const calendar = await c.var.calendar()
+    const view: CalendarView = {
       today: on,
-      currentRegulation: currentRegulation(on),
-      regulations: REGULATION_PERIODS,
-      seasons: SEASONS,
-    })
+      currentRegulation: currentRegulation(calendar, on),
+      regulations: [...calendar.regulations],
+      seasons: [...calendar.seasons],
+    }
+    return c.json(view)
   })
 
   // The names list for pickers (ADR 17). The web app caches it on the device, so pickers work

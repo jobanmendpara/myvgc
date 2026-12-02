@@ -1,4 +1,4 @@
-import { type CalendarDate, seasonOf } from './calendar'
+import { type Calendar, type CalendarDate, seasonOf } from './calendar'
 import type { AgeDivision } from './player-details'
 
 /** The Age Division an Opponent played in at a Tournament (ADR 30), as the API returns it. */
@@ -50,12 +50,17 @@ export function latestOpponentAgeDivision<T extends TournamentAgeDivisions>(
     tournamentId,
     startDate,
   }: { opponentId: string; tournamentId: string; startDate: CalendarDate },
+  calendar: Calendar,
 ): { tournament: T; ageDivision: AgeDivision } | undefined {
-  const season = seasonOf(startDate)
+  const season = seasonOf(calendar, startDate)
   if (!season) return undefined
   let latest: { tournament: T; ageDivision: AgeDivision } | undefined
   for (const tournament of tournaments) {
-    if (tournament.id === tournamentId || seasonOf(tournament.startDate)?.id !== season.id) continue
+    if (
+      tournament.id === tournamentId ||
+      seasonOf(calendar, tournament.startDate)?.id !== season.id
+    )
+      continue
     const ageDivision = opponentAgeDivisionOf(tournament.opponentAgeDivisions, opponentId)
     if (ageDivision && (!latest || tournament.startDate > latest.tournament.startDate))
       latest = { tournament, ageDivision }

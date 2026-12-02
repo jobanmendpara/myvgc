@@ -1,5 +1,6 @@
 import {
   type AppliedFilters,
+  BUNDLED_CALENDAR,
   compareRounds,
   type DashboardView,
   isUpcoming,
@@ -222,7 +223,7 @@ export function addedTournament(write: OutboxWrite): TournamentView | undefined 
     endDate: null,
     eventTier: 'other',
     online: false,
-    regulation: regulationOn(startDate),
+    regulation: regulationOn(BUNDLED_CALENDAR, startDate),
     defaultBestOf: 1,
     location: null,
     organizer: null,
@@ -410,7 +411,7 @@ export function applyToDashboard(
   const counted = applyToTournamentList(tournaments, pending).filter((t) =>
     filteredIn(t, view.filters),
   )
-  return { ...view, summary: summarize(counted.map(toSummary)) }
+  return { ...view, summary: summarize(counted.map(toSummary), BUNDLED_CALENDAR) }
 }
 
 /**

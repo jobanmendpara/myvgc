@@ -12,9 +12,14 @@ export const filterQuery = (c: Context<AppEnv>) => ({
   eventTier: c.req.queries('eventTier') ?? [],
 })
 
-/** Parsed filters applied as of the server's today, or nothing if there is no such Season. */
-export const applyFilters = (input: Parameters<typeof applyDashboardFilters>[0]) =>
-  applyDashboardFilters(input, today())
+/**
+ * Parsed filters applied with the install's calendar as of the server's today, or nothing if
+ * there is no such Season.
+ */
+export const applyFilters = async (
+  c: Context<AppEnv>,
+  input: Parameters<typeof applyDashboardFilters>[0],
+) => applyDashboardFilters(input, await c.var.calendar(), today())
 
 export const NO_SEASON = [{ path: ['season'], message: 'There is no such Season.' }]
 

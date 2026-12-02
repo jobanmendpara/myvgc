@@ -1,4 +1,4 @@
-import { championsNames, currentRegulation, displayName, judgeTeam, today } from '@myvgc/core'
+import { championsNames, displayName, judgeTeam, today } from '@myvgc/core'
 import { afterEach, expect, it } from 'vitest'
 import { PREVIEW_EMAIL, PREVIEW_PASSWORD, seedPreview } from '../scripts/preview-seed'
 import { APP_URL, type TestApp, cookieFrom, createTestApp, get, json, post } from './app'
@@ -54,7 +54,9 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
 
   const tournamentPath = seed.pages.find((page) => page.label === 'Tournament')!.path
   const tournament = await json(await get(t.app, `/api${tournamentPath}`, cookie))
-  expect(tournament.regulation).toBe(currentRegulation(today()))
+  expect(tournament.regulation).toBe(
+    (await json(await get(t.app, '/api/calendar', cookie))).currentRegulation,
+  )
   expect(tournament.rounds).toHaveLength(5)
   expect(tournament.rounds[0].games[0]).toMatchObject({
     brought: expect.arrayContaining(['floetteeternal']),

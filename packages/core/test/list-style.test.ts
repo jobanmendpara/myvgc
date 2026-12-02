@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { calendar } from './calendar-fixture'
 import { groupOpponents, groupTeams, groupTournaments } from '../src/schema'
 
 const labelsAndIds = (groups: { label: string; items: { id: string }[] }[]) =>
@@ -27,10 +28,30 @@ describe('The Grouped List style', () => {
       { id: 'b', regulation: 'M-B' as const },
       { id: 'c2', regulation: 'M-C' as const },
     ]
-    expect(labelsAndIds(groupTeams(teams))).toEqual([
+    expect(labelsAndIds(groupTeams(teams, calendar))).toEqual([
       ['Regulation M-C', ['c1', 'c2']],
       ['Regulation M-B', ['b']],
       ['Regulation M-A', ['a']],
+    ])
+  })
+
+  it('orders Regulations by start, not name, and puts ones the calendar lacks last', () => {
+    const renamed = {
+      ...calendar,
+      regulations: [
+        { regulation: 'Z', start: '2026-01-01' },
+        { regulation: 'A', start: '2026-06-01' },
+      ],
+    }
+    const teams = [
+      { id: 'z', regulation: 'Z' },
+      { id: 'new', regulation: 'Added since' },
+      { id: 'a', regulation: 'A' },
+    ]
+    expect(labelsAndIds(groupTeams(teams, renamed))).toEqual([
+      ['Regulation A', ['a']],
+      ['Regulation Z', ['z']],
+      ['Regulation Added since', ['new']],
     ])
   })
 
@@ -52,7 +73,7 @@ describe('The Grouped List style', () => {
 
   it('makes no groups for an empty list', () => {
     expect(groupTournaments([])).toEqual([])
-    expect(groupTeams([])).toEqual([])
+    expect(groupTeams([], calendar)).toEqual([])
     expect(groupOpponents([])).toEqual([])
   })
 })

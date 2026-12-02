@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { calendar } from './calendar-fixture'
 import { checkDataExport, importedPlayerDetails, playerDetailsSchema, readDataExport } from '../src'
 import { current, ids, pokemon, versionOne } from './data-export-file'
 
@@ -6,7 +7,7 @@ const noAccount = { opponentIds: new Set<string>(), today: '2026-11-11' }
 
 /** Reads a file that must parse, then checks it. */
 function check(file: unknown, account = noAccount) {
-  const read = readDataExport(file)
+  const read = readDataExport(file, calendar)
   if (!read.ok) throw new Error(`should read: ${JSON.stringify(read.issues)}`)
   return checkDataExport(read.file, account)
 }

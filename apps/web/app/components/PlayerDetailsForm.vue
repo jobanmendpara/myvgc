@@ -2,6 +2,7 @@
 import { CircleAlertIcon } from '@lucide/vue'
 import {
   AGE_DIVISIONS,
+  BUNDLED_CALENDAR,
   MAX_PLAYER_DETAIL_LENGTH,
   type PlayerDetails,
   ageDivisionIn,
@@ -58,7 +59,7 @@ const dateOfBirth = computed({
 // With a Date of Birth, the Age Division for the current Season is worked out (ADR 26) and the
 // picker, kept only as the fallback, is hidden.
 const maxDateOfBirth = today()
-const currentSeason = seasonOf(maxDateOfBirth)
+const currentSeason = seasonOf(BUNDLED_CALENDAR, maxDateOfBirth)
 const workedOutDivision = computed(() =>
   draft.dateOfBirth && currentSeason ? ageDivisionIn(draft.dateOfBirth, currentSeason) : null,
 )

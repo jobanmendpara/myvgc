@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { calendar } from './calendar-fixture'
 import { DATA_EXPORT_VERSION, readDataExport } from '../src/schema'
 import {
   current,
@@ -12,7 +13,7 @@ import {
 
 describe('Reading a Data export', () => {
   it('reads a file in the current version', () => {
-    const read = readDataExport(current())
+    const read = readDataExport(current(), calendar)
     expect(read).toMatchObject({ ok: true })
     if (!read.ok) return
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
@@ -25,14 +26,14 @@ describe('Reading a Data export', () => {
   })
 
   it('upgrades a version 1 file, whose Tournaments have no Opponent’s Teams', () => {
-    const read = readDataExport(versionOne())
+    const read = readDataExport(versionOne(), calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
     expect(read.file.tournaments[0]!.opponentTeams).toEqual([])
   })
 
   it('upgrades a version 2 file, which has no Player details, to blank ones', () => {
-    const read = readDataExport(versionTwo())
+    const read = readDataExport(versionTwo(), calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
     expect(read.file.playerDetails).toEqual({
@@ -47,7 +48,7 @@ describe('Reading a Data export', () => {
   })
 
   it('upgrades a version 3 file, whose Teams have no Replica Team ID, to none', () => {
-    const read = readDataExport(versionThree())
+    const read = readDataExport(versionThree(), calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
     expect(read.file.teams[0]!.replicaTeamId).toBe('')
@@ -56,14 +57,14 @@ describe('Reading a Data export', () => {
   it('upgrades a version 4 file, reading its Grassroots Tournaments as Local', () => {
     const file = versionFour()
     file.tournaments[0]!.eventTier = 'grassroots'
-    const read = readDataExport(file)
+    const read = readDataExport(file, calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
     expect(read.file.tournaments[0]!.eventTier).toBe('local')
   })
 
   it('upgrades a version 5 file, whose Tournaments have no Opponent’s Age Divisions', () => {
-    const read = readDataExport(versionFive())
+    const read = readDataExport(versionFive(), calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file.version).toBe(DATA_EXPORT_VERSION)
     expect(read.file.tournaments[0]!.opponentAgeDivisions).toEqual([])
@@ -72,7 +73,7 @@ describe('Reading a Data export', () => {
   it('names Player details as the record a broken Player detail is in', () => {
     const file = current()
     file.playerDetails.ageDivision = 'Elder'
-    const read = readDataExport(file)
+    const read = readDataExport(file, calendar)
     if (read.ok) throw new Error('should not read')
     expect(read.issues[0]).toMatchObject({
       path: ['playerDetails', 'ageDivision'],
@@ -81,7 +82,7 @@ describe('Reading a Data export', () => {
   })
 
   it('refuses a file from a newer version, asking to update the install', () => {
-    const read = readDataExport({ ...versionOne(), version: DATA_EXPORT_VERSION + 1 })
+    const read = readDataExport({ ...versionOne(), version: DATA_EXPORT_VERSION + 1 }, calendar)
     expect(read).toMatchObject({ ok: false })
     if (read.ok) return
     expect(read.issues[0]!.message).toMatch(/newer version of MyVGC.*Update/)
@@ -93,18 +94,18 @@ describe('Reading a Data export', () => {
     ['version 0', { version: 0 }],
     ['a version that is not a whole number', { version: 1.5 }],
   ])('refuses a file with %s', (_, header) => {
-    const read = readDataExport({ ...versionOne(), ...header })
+    const read = readDataExport({ ...versionOne(), ...header }, calendar)
     expect(read.ok).toBe(false)
   })
 
   it.each([null, 'not json', [], 42])('refuses %j as not a Data export', (input) => {
-    expect(readDataExport(input).ok).toBe(false)
+    expect(readDataExport(input, calendar).ok).toBe(false)
   })
 
   it('names the record a broken field belongs to', () => {
     const file = versionOne()
     file.tournaments[0]!.rounds[0]!.result = 'draw'
-    const read = readDataExport(file)
+    const read = readDataExport(file, calendar)
     expect(read).toMatchObject({ ok: false })
     if (read.ok) return
     expect(read.issues[0]).toMatchObject({
@@ -117,7 +118,7 @@ describe('Reading a Data export', () => {
     const file = versionOne()
     file.teams[0]!.name = ''
     file.opponents[0]!.noteEntries[0]!.text = ''
-    const read = readDataExport(file)
+    const read = readDataExport(file, calendar)
     if (read.ok) throw new Error('should not read')
     expect(read.issues.map((issue) => issue.record)).toEqual([
       'Team 1',
@@ -125,8 +126,55 @@ describe('Reading a Data export', () => {
     ])
   })
 
+  describe('naming a Regulation this install’s calendar lacks', () => {
+    const withoutMC = {
+      ...calendar,
+      regulations: calendar.regulations.filter((p) => p.regulation !== 'M-C'),
+    }
+
+    it('is refused whole, leading with a summary that counts the records using it', () => {
+      const read = readDataExport(current(), withoutMC)
+      if (read.ok) throw new Error('should not read')
+      expect(read.issues).toEqual([
+        {
+          path: [],
+          record: 'The file',
+          message:
+            'This file uses Regulation M-C, which this install’s calendar doesn’t have (1 Team, 1 Tournament). Ask this install’s Admin to add it, then import again.',
+        },
+        {
+          path: ['teams', 0, 'regulation'],
+          record: 'Team “Rain”',
+          message: 'Regulation M-C isn’t on this install’s calendar.',
+        },
+        {
+          path: ['tournaments', 0, 'regulation'],
+          record: 'Tournament “Worlds”',
+          message: 'Regulation M-C isn’t on this install’s calendar.',
+        },
+        {
+          path: ['tournaments', 0, 'team', 'regulation'],
+          record: 'Tournament “Worlds”',
+          message: 'Regulation M-C isn’t on this install’s calendar.',
+        },
+      ])
+    })
+
+    it('names each missing Regulation, before any other problem', () => {
+      const file = current()
+      file.teams[0]!.regulation = 'M-Z'
+      file.tournaments[0]!.rounds[0]!.result = 'draw' as never
+      const read = readDataExport(file, withoutMC)
+      if (read.ok) throw new Error('should not read')
+      expect(read.issues[0]!.message).toBe(
+        'This file uses Regulations M-Z (1 Team) and M-C (1 Tournament), which this install’s calendar doesn’t have. Ask this install’s Admin to add them, then import again.',
+      )
+      expect(read.issues.at(-1)!.path).toEqual(['tournaments', 0, 'rounds', 0, 'result'])
+    })
+  })
+
   it('keeps every id and timestamp', () => {
-    const read = readDataExport(current())
+    const read = readDataExport(current(), calendar)
     if (!read.ok) throw new Error('should read')
     expect(read.file).toEqual(current())
   })

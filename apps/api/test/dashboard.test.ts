@@ -1,4 +1,3 @@
-import { currentRegulation, today } from '@myvgc/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type TestApp, createTestApp, get, json, post, signUp } from './app'
 
@@ -55,7 +54,9 @@ describe('GET /api/dashboard', () => {
   it('defaults to the current Regulation and says so', async () => {
     await setUp()
     const body = await dashboard()
-    const current = currentRegulation(today())
+    const current: 'M-A' | 'M-B' | 'M-C' | 'M-D' = (
+      await json(await get(t.app, '/api/calendar', ash))
+    ).currentRegulation
     expect(body.filters).toMatchObject({ regulation: current, season: null, from: null, to: null })
     expect(body.summary.rounds.wins).toBe({ 'M-A': 1, 'M-B': 1, 'M-C': 2, 'M-D': 0 }[current])
   })
@@ -89,13 +90,15 @@ describe('GET /api/dashboard', () => {
     expect((await dashboard('?regulation=all&setting=in-person')).summary.rounds.wins).toBe(3)
   })
 
-  it('refuses a Season together with a date range, and unknown filters', async () => {
+  it('refuses a Season together with a date range, and unknown Seasons', async () => {
     await setUp()
     const both = await get(t.app, '/api/dashboard?season=2026&from=2026-05-01', ash)
     expect(both.status).toBe(400)
     expect((await json(both)).fields).toHaveProperty('season')
     expect((await get(t.app, '/api/dashboard?season=1999', ash)).status).toBe(400)
-    expect((await get(t.app, '/api/dashboard?regulation=H', ash)).status).toBe(400)
+    expect((await get(t.app, '/api/dashboard?regulation=', ash)).status).toBe(400)
+    // A Regulation the calendar lacks, such as one a device still lists after it was renamed.
+    expect((await dashboard('?regulation=H')).summary.rounds.wins).toBe(0)
   })
 
   it('only counts the User’s own Tournaments', async () => {

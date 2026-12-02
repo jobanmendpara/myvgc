@@ -621,7 +621,7 @@ export function dataRoutes(db: Database) {
       }),
       async (c) => {
         const body = await c.req.json().catch(() => undefined)
-        const read = readDataExport(body)
+        const read = readDataExport(body, await c.var.calendar())
         if (!read.ok) return refused(c, 400, read.issues)
         try {
           const counts = await db.transaction((tx) => importData(tx, c.get('user').id, read.file))

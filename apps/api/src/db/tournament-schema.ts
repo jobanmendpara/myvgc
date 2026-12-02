@@ -16,7 +16,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core'
 import { user } from './auth-schema'
-import { regulation, team } from './team-schema'
+import { regulationName, team } from './team-schema'
 
 export const eventTier = pgEnum('event_tier', EVENT_TIERS)
 
@@ -32,7 +32,7 @@ export const tournament = pgTable(
     endDate: date('end_date'),
     eventTier: eventTier('event_tier').notNull(),
     online: boolean('online').notNull().default(false),
-    regulation: regulation('regulation').notNull(),
+    regulation: regulationName('regulation').notNull(),
     defaultBestOf: smallint('default_best_of').$type<1 | 3>().notNull().default(1),
     location: text('location'),
     organizer: text('organizer'),
@@ -48,7 +48,7 @@ export const tournament = pgTable(
     // At most one per Tournament, so it lives here rather than in a table of its own.
     teamId: uuid('team_id').references(() => team.id, { onDelete: 'set null' }),
     teamName: text('team_name'),
-    teamRegulation: regulation('team_regulation'),
+    teamRegulation: regulationName('team_regulation'),
     teamPokemon: jsonb('team_pokemon').$type<PokemonBuild[]>(),
     teamSnapshotAt: timestamp('team_snapshot_at', { withTimezone: true }),
     // The uploaded Teamsheet PDF (ADR 27): where the file is stored, and what to show for it.

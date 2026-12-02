@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { REGULATIONS, type Regulation } from './team'
+import { type Calendar, regulationNames } from './calendar'
+import type { Regulation } from './team'
 
 export const LIST_STYLES = ['compact', 'detailed', 'grouped'] as const
 export type ListStyle = (typeof LIST_STYLES)[number]
@@ -48,12 +49,18 @@ export function groupTournaments<T extends { upcoming: boolean; startDate: strin
   return groupBy(tournaments, labelOf, ['Upcoming', ...years])
 }
 
-/** Teams in the Grouped List style: by Regulation, newest first. */
+/**
+ * Teams in the Grouped List style: by Regulation, newest first by start. Regulations the calendar
+ * doesn't list, such as one added since the calendar was loaded, come last.
+ */
 export function groupTeams<T extends { regulation: Regulation }>(
   teams: readonly T[],
+  calendar: Calendar,
 ): ListGroup<T>[] {
   const labelOf = (regulation: Regulation) => `Regulation ${regulation}`
-  const labels = [...REGULATIONS].reverse().map(labelOf)
+  const known = regulationNames(calendar).reverse()
+  const unknown = teams.map((team) => team.regulation).filter((r) => !known.includes(r))
+  const labels = [...new Set([...known, ...unknown])].map(labelOf)
   return groupBy(teams, (team) => labelOf(team.regulation), labels)
 }
 

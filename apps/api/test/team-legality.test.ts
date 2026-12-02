@@ -177,7 +177,10 @@ describe('Team legality', () => {
       expect(
         (await post(t.app, '/api/teams/check', { regulation: 'M-C', pokemon: [] })).status,
       ).toBe(401)
-      expect((await check({ regulation: 'M-Z', pokemon: [] })).status).toBe(400)
+      expect((await check({ regulation: '', pokemon: [] })).status).toBe(400)
+      expect(await json(await check({ regulation: 'M-Z', pokemon: [] }))).toMatchObject({
+        status: 'unchecked',
+      })
     })
   })
 

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
+import { calendar } from './calendar-fixture'
 import { describe, expect, it } from 'vitest'
 import { modDexes } from '../src/champions'
-import { SEASONS, ageDivisionIn, currentRegulation, regulationOn, seasonOf } from '../src/schema'
+import { ageDivisionIn, currentRegulation, regulationOn, seasonOf } from '../src/schema'
 
 describe('regulationOn', () => {
   it.each([
@@ -15,44 +16,61 @@ describe('regulationOn', () => {
     ['2026-12-02', 'M-D'],
     ['2027-03-02', 'M-D'],
   ])('%s is in Reg %s', (date, regulation) => {
-    expect(regulationOn(date)).toBe(regulation)
+    expect(regulationOn(calendar, date)).toBe(regulation)
   })
 
   it('gives the latest Regulation for dates after every known end date', () => {
-    expect(regulationOn('2027-04-01')).toBe('M-D')
+    expect(regulationOn(calendar, '2027-04-01')).toBe('M-D')
+  })
+
+  it('gives the latest Regulation that has started on a day between two periods', () => {
+    const withGap = {
+      ...calendar,
+      regulations: [
+        { regulation: 'X', start: '2027-01-01', end: '2027-01-31' },
+        { regulation: 'Y', start: '2027-03-01' },
+      ],
+    }
+    expect(regulationOn(withGap, '2027-02-15')).toBe('X')
+    expect(regulationOn(withGap, '2027-03-01')).toBe('Y')
+    expect(regulationOn(withGap, '2026-12-31')).toBe('X')
   })
 
   it('gives the first Regulation for dates before Champions came out', () => {
-    expect(regulationOn('2026-01-15')).toBe('M-A')
+    expect(regulationOn(calendar, '2026-01-15')).toBe('M-A')
   })
 })
 
 describe('currentRegulation', () => {
   it('is the Regulation in force on the given day', () => {
-    expect(currentRegulation('2026-11-04')).toBe('M-C')
-    expect(currentRegulation('2026-12-15')).toBe('M-D')
-    expect(currentRegulation('2026-07-01')).toBe('M-B')
+    expect(currentRegulation(calendar, '2026-11-04')).toBe('M-C')
+    expect(currentRegulation(calendar, '2026-12-15')).toBe('M-D')
+    expect(currentRegulation(calendar, '2026-07-01')).toBe('M-B')
   })
 })
 
 describe('seasonOf', () => {
   it('puts Worlds 2026 in the 2026 Season, which only covers Champions', () => {
-    expect(seasonOf('2026-08-30')).toMatchObject({ id: '2026', name: '2026 Season', partial: true })
-    expect(seasonOf('2026-04-08')?.id).toBe('2026')
+    expect(seasonOf(calendar, '2026-08-30')).toMatchObject({
+      id: '2026',
+      name: '2026 Season',
+      partial: true,
+    })
+    expect(seasonOf(calendar, '2026-04-08')?.id).toBe('2026')
   })
 
   it('starts the 2027 Season the day after Worlds 2026 and leaves it open-ended', () => {
-    expect(seasonOf('2026-08-31')).toMatchObject({ id: '2027', partial: false })
-    expect(seasonOf('2027-06-01')?.id).toBe('2027')
+    expect(seasonOf(calendar, '2026-08-31')).toMatchObject({ id: '2027', partial: false })
+    expect(seasonOf(calendar, '2027-06-01')?.id).toBe('2027')
   })
 
   it('has no Season before Champions came out', () => {
-    expect(seasonOf('2026-04-07')).toBeUndefined()
+    expect(seasonOf(calendar, '2026-04-07')).toBeUndefined()
   })
 })
 
 describe('ageDivisionIn', () => {
-  const season2027 = SEASONS.find((season) => season.id === '2027')!
+  const season2027 = calendar.seasons.find((season) => season.id === '2027')!
 
   // Play! Pokémon's 2027 Season: Juniors born 2015 or later, Seniors 2011 to 2014, Masters 2010
   // or earlier. Only the birth year counts.
@@ -68,7 +86,7 @@ describe('ageDivisionIn', () => {
   })
 
   it('moves the cut-offs on a year each Season', () => {
-    const season2026 = SEASONS.find((season) => season.id === '2026')!
+    const season2026 = calendar.seasons.find((season) => season.id === '2026')!
     expect(ageDivisionIn('2014-12-31', season2026)).toBe('Junior')
     expect(ageDivisionIn('2010-12-31', season2026)).toBe('Senior')
     expect(ageDivisionIn('2009-12-31', season2026)).toBe('Masters')

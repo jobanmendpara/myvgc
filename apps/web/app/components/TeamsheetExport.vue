@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   AGE_DIVISIONS,
+  BUNDLED_CALENDAR,
   type CalendarDate,
   type Legality,
   MAX_PLAYER_DETAIL_LENGTH,
@@ -74,9 +75,9 @@ const ageDivision = computed({
     draft.ageDivision = AGE_DIVISIONS.find((division) => division === value) ?? null
   },
 })
-const season = computed(() => seasonOf(props.seasonDate))
+const season = computed(() => seasonOf(BUNDLED_CALENDAR, props.seasonDate))
 const workedOutDivision = computed(() =>
-  draft.dateOfBirth ? teamsheetAgeDivision(draft, props.seasonDate) : null,
+  draft.dateOfBirth ? teamsheetAgeDivision(draft, props.seasonDate, BUNDLED_CALENDAR) : null,
 )
 
 class ExportError extends Error {
