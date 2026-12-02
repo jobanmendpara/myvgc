@@ -33,13 +33,25 @@ export interface Calendar {
   seasons: readonly Season[]
 }
 
+/** A Regulation as `/api/calendar` lists it. */
+export interface CalendarRegulation extends RegulationPeriod {
+  /** Whether MyVGC has rules for it (`REGULATION_MODS` maps it to a mod). */
+  checked: boolean
+}
+
 /** What `/api/calendar` answers: the install's calendar, with the server's today. */
 export interface CalendarView {
   today: CalendarDate
   currentRegulation: Regulation
-  regulations: RegulationPeriod[]
+  regulations: CalendarRegulation[]
   seasons: Season[]
 }
+
+/** A Regulation with whether MyVGC has rules for it, as `/api/calendar` lists it. */
+export const calendarRegulation = (period: RegulationPeriod): CalendarRegulation => ({
+  ...period,
+  checked: modOf(period.regulation) !== null,
+})
 
 /**
  * The calendar as it was when this release was built, which the web app uses until it reads the
