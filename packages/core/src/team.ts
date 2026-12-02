@@ -8,7 +8,6 @@ import { clientIdSchema } from './client-id'
  * API checks it is on the calendar.
  */
 export type Regulation = string
-export const DEFAULT_REGULATION: Regulation = 'M-D'
 
 export const MAX_REGULATION_NAME_LENGTH = 40
 
@@ -81,10 +80,12 @@ export function pickTeamFields(source: TeamFields): TeamFields {
   return Object.fromEntries(TEAM_FIELDS.map((field) => [field, source[field]])) as TeamFields
 }
 
-/** A new Team's fields before the User fills them in. */
-export const BLANK_TEAM_FIELDS: Readonly<TeamFields> = {
+/**
+ * A new Team's fields before the User fills them in. Its Regulation isn't here: it starts as the
+ * current Regulation, which depends on the install's calendar and the day (ADR 39).
+ */
+export const BLANK_TEAM_FIELDS: Readonly<Omit<TeamFields, 'regulation'>> = {
   name: '',
-  regulation: DEFAULT_REGULATION,
   notes: '',
   replicaTeamId: '',
 }
@@ -99,8 +100,9 @@ const { shape } = teamFieldsSchema
 export const newTeamSchema = teamFieldsSchema
   .extend({
     id: clientIdSchema,
-    // Every field but the name can be left out, and starts blank.
-    regulation: shape.regulation.default(BLANK_TEAM_FIELDS.regulation),
+    // Every field but the name can be left out, and starts blank. A Regulation left out is the
+    // current one, which the API fills in from the install's calendar.
+    regulation: shape.regulation.optional(),
     notes: shape.notes.default(BLANK_TEAM_FIELDS.notes),
     replicaTeamId: shape.replicaTeamId.default(BLANK_TEAM_FIELDS.replicaTeamId),
     paste: z

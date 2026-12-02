@@ -29,6 +29,7 @@ The checklist for the human PR that adds a new Regulation. Written on 2026-11-30
 - [ ] `packages/core/src/calendar.ts`: give the outgoing Regulation its `end` in `REGULATION_PERIODS`, if it hasn't one, and add the new period with its `start` (and `end` only if announced). Tournaments default to the Regulation in force on their start date through `regulationOn()` (API `routes/tournaments.ts`, web `TournamentForm.vue`, `lib/tournament-form.ts`, `lib/outbox-apply.ts`), and the dashboard and `/api/calendar` use `currentRegulation()`, so they follow the dates with no other change.
 - [ ] `packages/core/src/calendar.ts`: if the new Regulation starts a new Season (after Worlds), add it to `SEASONS` and give the old Season its `end`.
   - (Superseded 2026-12-02, DEV-442: `REGULATIONS`, `REGULATION_PERIODS` and `SEASONS` are gone. `Regulation` is a string and the schemas check only its shape; the API checks it against the install's calendar. The dates live in the `regulation` and `season` tables. Until the web app reads the calendar only from `/api/calendar`, its pickers and offline defaults use `BUNDLED_CALENDAR` in `calendar.ts`, so add the new period there too. `DEFAULT_REGULATION` still moves by hand until it goes.)
+  - (Superseded 2026-12-02, DEV-443: `DEFAULT_REGULATION` is gone and `BLANK_TEAM_FIELDS` has no Regulation. A new Team follows the calendar: the API fills in `currentRegulation(calendar, today())` when none is sent, and the web app's Team forms start in the `currentRegulation` that `/api/calendar` last answered (`useCurrentRegulation`). Nothing moves by hand.)
 
 ### 2. The database
 
@@ -66,6 +67,7 @@ These tests name Regulations or depend on today's date, as of `jobanmendpara/myv
 - [ ] `apps/api/test/preview-seed.test.ts`: the seeded Teams must be legal and the seeded Tournament is in `currentRegulation(today())`. From the start date the seed's Teams (`apps/api/scripts/preview-seed.ts`) are judged against the new Regulation, so check they stay legal in it.
 - [ ] The unknown-Champions-mod test from DEV-374 passes once `ChampionsMod` lists the new mod.
 - [ ] `e2e/tests/smoke.spec.ts`, which CI runs on every PR (there's no need to run it locally): it expects new Teams in `DEFAULT_REGULATION`, as in `"This Team isn't legal in M-C."`, `'Illegal in M-C'` and `'Venue Team (Reg M-C)'`. Update those strings, and check that its Incineroar builds (Levitate, Psychic) still break the new rules for the same reasons.
+  - (Superseded 2026-12-02, DEV-443: the smoke test reads the new Team's Regulation from `/api/calendar`, so only the strings naming M-C on purpose need checking.)
 - [ ] Run `pnpm typecheck`, `pnpm lint` and `pnpm test`.
 
 ### 7. By hand in `pnpm preview`

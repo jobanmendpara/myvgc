@@ -9,10 +9,9 @@ import {
 } from '../src'
 
 describe('newTeamSchema', () => {
-  it('defaults the Regulation to M-D, and the notes and Replica Team ID to empty', () => {
+  it('leaves the Regulation to the API, and defaults the notes and Replica Team ID to empty', () => {
     expect(newTeamSchema.parse({ name: ' Sun ', paste: 'Incineroar' })).toEqual({
       name: 'Sun',
-      regulation: 'M-D',
       paste: 'Incineroar',
       notes: '',
       replicaTeamId: '',
@@ -116,7 +115,10 @@ describe('pickTeamFields', () => {
   it('covers every field of the whole Team but its Pokémon builds', () => {
     const fields = Object.keys(teamSchema.shape).filter((field) => field !== 'pokemon')
     expect(Object.keys(pickTeamFields(team)).sort()).toEqual(fields.sort())
-    expect(Object.keys(BLANK_TEAM_FIELDS).sort()).toEqual(fields.sort())
+    // A new Team's Regulation is the current one, which isn't blank.
+    expect(Object.keys(BLANK_TEAM_FIELDS).sort()).toEqual(
+      fields.filter((field) => field !== 'regulation').sort(),
+    )
   })
 })
 

@@ -400,22 +400,31 @@ describe('Data export and import', () => {
     })
   })
 
-  it('refuses a file naming a Regulation this install’s calendar lacks, whole', async () => {
-    const { t, cookie } = await install()
+  /** A file from Brock's install, which has a Regulation its Admin added that Ash's lacks. */
+  async function fileWithMissingRegulation() {
     const a = await install('brock@example.com')
     await fill(a)
-    // As if Brock's install had a Regulation its Admin added, which Ash's doesn't.
     const file = await exportOf(a.t, a.cookie)
     file.teams[0].regulation = 'M-Z'
     file.tournaments[0].regulation = 'M-Z'
     file.tournaments[0].rounds[2].opponentId = crypto.randomUUID()
+    return file
+  }
 
-    const res = await importInto(t, cookie, file)
+  it('refuses a file naming a Regulation this install’s calendar lacks, whole', async () => {
+    // Ash, the first User, is the install's Admin; Misty isn't.
+    const { t } = await install()
+    const misty = (await signUp(t.app, 'misty@example.com')).cookie
+    const file = await fileWithMissingRegulation()
+
+    const res = await importInto(t, misty, file)
     expect(res.status).toBe(400)
     const body = await json(res)
     expect(body.error).toBe(
       'This file uses Regulation M-Z, which this install’s calendar doesn’t have (1 Team, 1 Tournament). Ask this install’s Admin to add it, then import again.',
     )
+    // Refused before the Rounds are checked, so the unknown Opponent isn't reported yet.
+    expect(body.problems).toHaveLength(3)
     expect(body.problems.slice(1, 3)).toEqual([
       {
         record: 'Team “Rain”',
@@ -428,6 +437,16 @@ describe('Data export and import', () => {
         message: 'Regulation M-Z isn’t on this install’s calendar.',
       },
     ])
+    expect(await exportOf(t, misty)).toMatchObject({ teams: [], opponents: [], tournaments: [] })
+  })
+
+  it('tells an Admin importing a file with a missing Regulation where to add it', async () => {
+    const { t, cookie } = await install()
+    const res = await importInto(t, cookie, await fileWithMissingRegulation())
+    expect(res.status).toBe(400)
+    expect((await json(res)).error).toBe(
+      'This file uses Regulation M-Z, which this install’s calendar doesn’t have (1 Team, 1 Tournament). Ask this install’s Admin to add it, then import again. You can add it on the Admin page.',
+    )
     expect(await exportOf(t, cookie)).toMatchObject({ teams: [], opponents: [], tournaments: [] })
   })
 

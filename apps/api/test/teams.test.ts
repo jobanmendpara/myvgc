@@ -1,7 +1,7 @@
 import { type NamedPokemonBuild, pokemonBuildSchema, teamPokemonSchema } from '@myvgc/core'
 import { eq } from 'drizzle-orm'
 import { afterEach, describe, expect, it } from 'vitest'
-import { team, user } from '../src/db/schema'
+import { regulation, team, user } from '../src/db/schema'
 import { type TestApp, createTestApp, get, json, post, put, signUp } from './app'
 
 const PASTE = `Floette-Eternal @ Floettite
@@ -84,14 +84,33 @@ describe('POST /api/teams', () => {
     expect(row!.pokemon[0]).not.toHaveProperty('names')
   })
 
-  it('defaults the Regulation to M-D, and the notes and Replica Team ID to empty', async () => {
+  it('starts a Team sent with no Regulation in today’s, and its notes and Replica Team ID empty', async () => {
     const { cookie } = await asUser()
+    // A calendar where today falls in M-Now, whatever day the test runs.
+    await t!.db.delete(regulation)
+    await t!.db.insert(regulation).values([
+      { name: 'M-Then', start: '2000-01-01', end: '2000-12-31' },
+      { name: 'M-Now', start: '2001-01-01' },
+      { name: 'M-Next', start: '9999-01-01' },
+    ])
     const res = await post(t!.app, '/api/teams', { name: 'Fairy rain', paste: PASTE }, cookie)
+    expect(res.status).toBe(201)
     expect((await json(res)).team).toMatchObject({
-      regulation: 'M-D',
+      regulation: 'M-Now',
       notes: '',
       replicaTeamId: '',
     })
+  })
+
+  it('keeps a Regulation the User picked over today’s', async () => {
+    const { cookie } = await asUser()
+    const res = await post(
+      t!.app,
+      '/api/teams',
+      { name: 'Fairy rain', regulation: 'M-A', paste: PASTE },
+      cookie,
+    )
+    expect((await json(res)).team.regulation).toBe('M-A')
   })
 
   it('keeps a Replica Team ID sent with a paste', async () => {
@@ -254,7 +273,6 @@ describe('Teams from the Team builder', () => {
       expect(body.warnings).toEqual([])
       expect(body.team).toMatchObject({
         name: 'Sun',
-        regulation: 'M-D',
         notes: '',
         replicaTeamId: '',
       })

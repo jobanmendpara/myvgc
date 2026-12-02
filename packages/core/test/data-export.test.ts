@@ -171,6 +171,19 @@ describe('Reading a Data export', () => {
       )
       expect(read.issues.at(-1)!.path).toEqual(['tournaments', 0, 'rounds', 0, 'result'])
     })
+
+    it('tells an Admin they can add it on the Admin page', () => {
+      const one = readDataExport(current(), withoutMC, { admin: true })
+      if (one.ok) throw new Error('should not read')
+      expect(one.issues[0]!.message).toMatch(
+        /Ask this install’s Admin to add it, then import again\. You can add it on the Admin page\.$/,
+      )
+      const file = current()
+      file.teams[0]!.regulation = 'M-Z'
+      const two = readDataExport(file, withoutMC, { admin: true })
+      if (two.ok) throw new Error('should not read')
+      expect(two.issues[0]!.message).toMatch(/You can add them on the Admin page\.$/)
+    })
   })
 
   it('keeps every id and timestamp', () => {

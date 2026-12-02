@@ -31,6 +31,7 @@ import {
   tournament,
 } from '../db/schema'
 import type { Database } from '../db/types'
+import { isAdmin } from '../roles'
 import { uniqueViolation } from './helpers'
 import { toNoteEntryView } from './note-entry-data'
 import { loadPlayerDetails, savePlayerDetails, toPlayerDetailsView } from './player-details-data'
@@ -621,7 +622,9 @@ export function dataRoutes(db: Database) {
       }),
       async (c) => {
         const body = await c.req.json().catch(() => undefined)
-        const read = readDataExport(body, await c.var.calendar())
+        const read = readDataExport(body, await c.var.calendar(), {
+          admin: isAdmin(c.get('user')),
+        })
         if (!read.ok) return refused(c, 400, read.issues)
         try {
           const counts = await db.transaction((tx) => importData(tx, c.get('user').id, read.file))
