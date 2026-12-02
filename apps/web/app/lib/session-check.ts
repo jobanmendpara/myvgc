@@ -3,10 +3,10 @@ import type { LastKnownUser } from './device-cache'
 /** What the server said when asked who is signed in. */
 export type SessionCheck =
   /**
-   * `admin` when the User is an Admin or the Superadmin (ADR 38), read from the live session
-   * only: it is never kept on the device (DEV-452).
+   * `admin` when the User is an Admin or the Superadmin (ADR 38), and `superadmin` when the
+   * Superadmin, read from the live session only: neither is kept on the device (DEV-452).
    */
-  | { kind: 'signed-in'; user: LastKnownUser; admin: boolean }
+  | { kind: 'signed-in'; user: LastKnownUser; admin: boolean; superadmin: boolean }
   | { kind: 'logged-out' }
   /** No answer: a network error, a timeout, or a server that isn't working. */
   | { kind: 'unreachable' }
@@ -20,9 +20,11 @@ export interface SessionUser extends LastKnownUser {
 /** The Superadmin's username, the one username there is (ADR 38). */
 export const SUPERADMIN_USERNAME = 'superadmin'
 
+/** Whether a session's User is the Superadmin, who alone grants and revokes Admin. */
+export const isSuperadmin = (user: SessionUser) => user.username === SUPERADMIN_USERNAME
+
 /** Whether a session's User may edit the calendar: an Admin or the Superadmin, as the API decides. */
-export const isAdmin = (user: SessionUser) =>
-  user.role === 'admin' || user.username === SUPERADMIN_USERNAME
+export const isAdmin = (user: SessionUser) => user.role === 'admin' || isSuperadmin(user)
 
 /** Reads Better Auth's `getSession` result, or `undefined` when the call threw. */
 export function readSessionCheck(
@@ -32,7 +34,12 @@ export function readSessionCheck(
   // A logged-out visitor gets `data: null` with no error.
   if (!result.data) return { kind: 'logged-out' }
   const { id, email, name } = result.data.user
-  return { kind: 'signed-in', user: { id, email, name }, admin: isAdmin(result.data.user) }
+  return {
+    kind: 'signed-in',
+    user: { id, email, name },
+    admin: isAdmin(result.data.user),
+    superadmin: isSuperadmin(result.data.user),
+  }
 }
 
 /** Whom the app opens as. */

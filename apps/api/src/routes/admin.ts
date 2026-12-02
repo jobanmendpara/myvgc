@@ -12,6 +12,8 @@ const MAX_USERS = 50
 const listQuery = z.object({
   q: z.string().trim().max(320).default(''),
   limit: z.coerce.number().int().min(1).max(MAX_USERS).default(MAX_USERS),
+  /** How many to skip, for the next page of the list. */
+  offset: z.coerce.number().int().min(0).default(0),
 })
 
 const roleBody = z.object({ role: z.enum(['admin', 'user']) })
@@ -38,11 +40,11 @@ export function adminRoutes(db: Database) {
     new Hono<AppEnv>()
       .use('/users', requireSuperadmin)
       .use('/users/*', requireSuperadmin)
-      // The Users other than the Superadmin, by email, whose email contains `q`.
+      // The Users other than the Superadmin, by email, whose email contains `q`, a page at a time.
       .get('/users', async (c) => {
         const query = listQuery.safeParse(c.req.query())
         if (!query.success) return invalid(c, query.error.issues)
-        const { q, limit } = query.data
+        const { q, limit, offset } = query.data
         const rows = await db
           .select({ id: user.id, email: user.email, role: user.role })
           .from(user)
@@ -51,6 +53,7 @@ export function adminRoutes(db: Database) {
           )
           .orderBy(asc(user.email))
           .limit(limit)
+          .offset(offset)
         return c.json({ users: rows.map(toView) })
       })
       // Grants (`admin`) or revokes (`user`) the Admin role. The Superadmin's own row can't change.

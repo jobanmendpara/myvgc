@@ -4,6 +4,7 @@ import {
   persistQueryClient,
 } from '@tanstack/query-persist-client-core'
 import type { Query, QueryClient } from '@tanstack/vue-query'
+import { ADMIN_USERS_KEY } from './admin-users'
 import { deviceStore } from './device-database'
 import { forgetPokedex } from './device-pokedex'
 
@@ -93,14 +94,18 @@ function cachePersister(userId: string) {
  * Whether a query is saved on the device: any query that has data, even when its last fetch
  * failed (DEV-209). A failed refetch with no signal, or on venue Wi-Fi with no internet, must not
  * make the next save forget a list the app already has. The names list and the Pokédex are left
- * out: each has its own copy on the device and is the same for every User.
+ * out: each has its own copy on the device and is the same for every User. So is the Superadmin's
+ * list of Users: the Admin page works only online, and other Users' emails stay off the device.
  */
 function shouldSaveQuery(query: Query): boolean {
-  return query.state.data !== undefined && !OWN_COPIES.includes(query.queryKey[0])
+  return query.state.data !== undefined && !NOT_SAVED.includes(query.queryKey[0])
 }
 
-/** Queries kept on the device by their own code, not in the saved query cache. */
-const OWN_COPIES: unknown[] = ['names', 'pokedex']
+/**
+ * Queries left out of the saved query cache: the names list and Pokédex, kept on the device by
+ * their own code, and the Admin page's list of Users, never kept.
+ */
+const NOT_SAVED: unknown[] = ['names', 'pokedex', ADMIN_USERS_KEY]
 
 let persisting: { userId: string; stop: () => void; restored: Promise<void> } | undefined
 
