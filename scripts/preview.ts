@@ -29,8 +29,11 @@ export interface PreviewState {
   webPort: number
   /** Process group leaders, one per server. */
   pids: number[]
+  /** The seeded User, an Admin, whom `pnpm screenshots` logs in as. */
   email: string
   password: string
+  /** Every seeded account: the seeded User, the Superadmin and a plain User. */
+  logins?: { label: string; login: string; password: string }[]
   /** The seeded Team's page, which shows Sprites: what `pnpm screenshots` shoots by default. */
   teamPath: string
   /** Every seeded page, as apps/api/scripts/preview-seed.ts lists them. */
@@ -152,10 +155,10 @@ async function waitFor(url: string, deadline: number, log: string) {
 }
 
 /** What preview-server.ts seeded, which it writes to SEED_FILE before it listens. */
-function readSeed(seedFile: string): Pick<PreviewState, 'email' | 'password' | 'pages'> {
+function readSeed(seedFile: string): Pick<PreviewState, 'email' | 'password' | 'logins' | 'pages'> {
   return JSON.parse(readFileSync(seedFile, 'utf8')) as Pick<
     PreviewState,
-    'email' | 'password' | 'pages'
+    'email' | 'password' | 'logins' | 'pages'
   >
 }
 
@@ -207,7 +210,13 @@ export async function start(root = ROOT): Promise<PreviewState> {
 function summary(state: PreviewState) {
   return [
     `Preview running at ${state.url} (API on ${state.apiPort}), with a throwaway database.`,
-    `Log in as ${state.email} / ${state.password}. Seeded pages:`,
+    ...(state.logins?.length
+      ? [
+          'Logins:',
+          ...state.logins.map(({ label, login, password }) => `  ${login} / ${password}  ${label}`),
+          'Seeded pages:',
+        ]
+      : [`Log in as ${state.email} / ${state.password}. Seeded pages:`]),
     ...(state.pages ?? []).map(({ label, path }) => `  ${path}  ${label}`),
     'Screenshots: pnpm screenshots [options for every path] [path [its options]]...',
     '             --sprite-style <inline|leading-slot|stacked-tiles> --dark --2x',

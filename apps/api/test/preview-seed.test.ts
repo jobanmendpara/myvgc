@@ -10,7 +10,24 @@ afterEach(async () => {
 
 it('seeds the preview through the app, with Statistics showing rows without a query', async () => {
   t = await createTestApp()
-  const seed = await seedPreview(t.app, APP_URL, today())
+  const seed = await seedPreview(t.app, t.auth, APP_URL, today())
+
+  // Each printed login works: the seeded User is the first-account Admin, then the Superadmin
+  // and a plain User to grant Admin to.
+  const roles: Record<string, unknown> = {}
+  for (const { login, password } of seed.logins) {
+    const res = login.includes('@')
+      ? await post(t.app, '/api/auth/sign-in/email', { email: login, password })
+      : await post(t.app, '/api/auth/sign-in/username', { username: login, password })
+    expect(res.status, login).toBe(200)
+    const { user } = await json(await get(t.app, '/api/auth/get-session', cookieFrom(res)))
+    roles[login] = { role: user.role, username: user.username }
+  }
+  expect(roles).toEqual({
+    [PREVIEW_EMAIL]: { role: 'admin', username: null },
+    superadmin: { role: 'user', username: 'superadmin' },
+    'plain@example.com': { role: 'user', username: null },
+  })
 
   const login = await post(t.app, '/api/auth/sign-in/email', {
     email: PREVIEW_EMAIL,

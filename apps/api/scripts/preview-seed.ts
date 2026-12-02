@@ -1,9 +1,9 @@
 // What `pnpm preview` puts in its throwaway database (DEV-184, DEV-197): a User with Teams, a
-// Tournament with Rounds, Games and Opponents, and the awkward cases a UI change should be looked at
-// with (long species names, the longest item names (DEV-242), and
-// an Opponent's Team with items, abilities and moves). It goes through the app's own routes,
-// as the web app would, so whatever the routes check is checked here too. Tested by
-// test/preview-seed.test.ts.
+// Tournament with Rounds, Games and Opponents, the Superadmin and a plain User (DEV-446), and the
+// awkward cases a UI change should be looked at with (long species names, the longest item names
+// (DEV-242), and an Opponent's Team with items, abilities and moves). It goes through the app's
+// own routes, as the web app would, so whatever the routes check is checked here too; only the
+// Superadmin, which no route can create, is set up server-side. Tested by test/preview-seed.test.ts.
 import { readFileSync } from 'node:fs'
 import {
   type CalendarDate,
@@ -20,9 +20,14 @@ import {
 } from '@myvgc/core'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../src/app'
+import type { Auth } from '../src/auth'
+import { SUPERADMIN_USERNAME } from '../src/roles'
+import { setUpSuperadmin } from '../src/superadmin-account'
 
 export const PREVIEW_EMAIL = 'preview@example.com'
 export const PREVIEW_PASSWORD = 'preview-password'
+/** A plain User, for the Superadmin to grant Admin to. */
+export const PREVIEW_PLAIN_EMAIL = 'plain@example.com'
 
 /** A seeded page, by what it shows and its path in the web app. */
 export interface SeededPage {
@@ -30,9 +35,19 @@ export interface SeededPage {
   path: string
 }
 
+/** A seeded account, by who it is and what goes in the login form's first field. */
+export interface SeededLogin {
+  label: string
+  login: string
+  password: string
+}
+
 export interface PreviewSeed {
+  /** The seeded User with the data, an Admin, whom screenshots log in as. */
   email: string
   password: string
+  /** Every seeded account: the seeded User, the Superadmin and a plain User. */
+  logins: SeededLogin[]
   pages: SeededPage[]
 }
 
@@ -171,19 +186,27 @@ const species = (ids: string[]) => ids.map((id) => ({ species: id }))
 
 /**
  * Signs up the preview User and fills their account through `app`, as of `today`. Everything is in
- * the Regulation in force on `today`, which is what Statistics shows without a query.
+ * the Regulation in force on `today`, which is what Statistics shows without a query. The preview
+ * User is the first account, so an Admin; then `auth`, on the same database, sets up the
+ * Superadmin, which no route can, and a plain User signs up (ADR 38).
  */
 export async function seedPreview(
   app: Hono<AppEnv>,
+  auth: Auth,
   appUrl: string,
   today: CalendarDate,
 ): Promise<PreviewSeed> {
-  const signUp = await app.request('/api/auth/sign-up/email', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', origin: appUrl },
-    body: JSON.stringify({ email: PREVIEW_EMAIL, password: PREVIEW_PASSWORD, name: 'Preview' }),
-  })
+  const signUpAs = (email: string, name: string) =>
+    app.request('/api/auth/sign-up/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: appUrl },
+      body: JSON.stringify({ email, password: PREVIEW_PASSWORD, name }),
+    })
+  const signUp = await signUpAs(PREVIEW_EMAIL, 'Preview')
   if (!signUp.ok) throw new Error(`Signing up the preview User failed: ${signUp.status}`)
+  await setUpSuperadmin(auth, PREVIEW_PASSWORD)
+  const plain = await signUpAs(PREVIEW_PLAIN_EMAIL, 'Plain')
+  if (!plain.ok) throw new Error(`Signing up the plain User failed: ${plain.status}`)
   const cookie = signUp.headers
     .getSetCookie()
     .map((c) => c.split(';')[0])
@@ -378,6 +401,15 @@ export async function seedPreview(
   return {
     email: PREVIEW_EMAIL,
     password: PREVIEW_PASSWORD,
+    logins: [
+      { label: 'the seeded User, an Admin', login: PREVIEW_EMAIL, password: PREVIEW_PASSWORD },
+      {
+        label: 'the Superadmin',
+        login: SUPERADMIN_USERNAME,
+        password: PREVIEW_PASSWORD,
+      },
+      { label: 'a plain User', login: PREVIEW_PLAIN_EMAIL, password: PREVIEW_PASSWORD },
+    ],
     pages: [
       { label: 'Team', path: `/teams/${worlds.id}` },
       { label: 'Team with long species names', path: `/teams/${longNames.id}` },

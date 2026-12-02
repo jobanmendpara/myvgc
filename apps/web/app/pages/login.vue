@@ -3,11 +3,15 @@ import { authClient } from '@/lib/auth-client'
 
 definePageMeta({ layout: 'auth' })
 
-const email = ref('')
+const emailOrUsername = ref('')
 const password = ref('')
-const login = useAuthForm(() =>
-  authClient.signIn.email({ email: email.value, password: password.value }),
-)
+// Every User signs in by email; only the Superadmin has a username (ADR 38).
+const login = useAuthForm(() => {
+  const value = emailOrUsername.value.trim()
+  return value.includes('@')
+    ? authClient.signIn.email({ email: value, password: password.value })
+    : authClient.signIn.username({ username: value, password: password.value })
+})
 </script>
 
 <template>
@@ -19,8 +23,16 @@ const login = useAuthForm(() =>
     <CardContent>
       <form class="flex flex-col gap-4" @submit.prevent="login.mutate()">
         <div class="flex flex-col gap-2">
-          <Label for="email">Email</Label>
-          <Input id="email" v-model="email" type="email" autocomplete="email" required />
+          <Label for="login">Email or username</Label>
+          <Input
+            id="login"
+            v-model="emailOrUsername"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
         </div>
         <div class="flex flex-col gap-2">
           <Label for="password">Password</Label>

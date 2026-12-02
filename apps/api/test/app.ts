@@ -1,6 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite'
 import type { Hono } from 'hono'
 import { type AppEnv, createApp } from '../src/app'
+import { type Auth, createAuth } from '../src/auth'
 import type { ImageReading } from '../src/routes/team-reading'
 import type { Database } from '../src/db/types'
 import { type FileStorage, memoryStorage } from '../src/storage'
@@ -13,6 +14,9 @@ export interface TestApp {
   db: Database
   client: PGlite
   storage: FileStorage
+  /** Better Auth on the same database, for what only server-side code does, such as setting up
+   * the Superadmin. */
+  auth: Auth
 }
 
 /** The app on a fresh in-process Postgres with migrations applied. */
@@ -26,19 +30,20 @@ export async function createTestApp(
 ): Promise<TestApp> {
   const { db, client } = await createTestDb()
   const storage = memoryStorage()
+  const authOptions = {
+    secret: 'test-secret-that-is-at-least-32-characters-long',
+    appUrl: APP_URL,
+    allowSignups: options.allowSignups ?? true,
+    rateLimit: options.rateLimit,
+  }
   const app = createApp({
     db,
     storage,
     webDir: options.webDir,
     imageReading: options.imageReading,
-    auth: {
-      secret: 'test-secret-that-is-at-least-32-characters-long',
-      appUrl: APP_URL,
-      allowSignups: options.allowSignups ?? true,
-      rateLimit: options.rateLimit,
-    },
+    auth: authOptions,
   })
-  return { app, db, client, storage }
+  return { app, db, client, storage, auth: createAuth({ db, ...authOptions }) }
 }
 
 /** Sends a request the way the web app does, from the app's own origin, with an optional JSON body. */

@@ -12,6 +12,7 @@ import {
 } from '@myvgc/core'
 import { type CalendarVariables, calendarMiddleware } from './calendar'
 import { accountRoutes } from './routes/account'
+import { adminRoutes } from './routes/admin'
 import { type ImageReading, teamReadingRoutes } from './routes/team-reading'
 import { teamRoutes } from './routes/teams'
 import { dashboardRoutes } from './routes/dashboard'
@@ -87,6 +88,7 @@ export function createApp({
   })
 
   app.route('/api/account', accountRoutes(db))
+  app.route('/api/admin', adminRoutes(db))
   app.route('/api/teams/read', teamReadingRoutes(db, imageReading))
   app.route('/api/teams', teamRoutes(db))
   app.route('/api/tournaments/:tournamentId/rounds', roundRoutes(db))

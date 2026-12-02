@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { requireAdmin, requireSuperadmin } from '../src/roles'
-import { type TestApp, createTestApp, get, json, me, post, signUp } from './app'
+import { setUpSuperadmin } from '../src/superadmin-account'
+import { type TestApp, cookieFrom, createTestApp, get, json, me, post, signUp } from './app'
 
 // Every endpoint Better Auth's admin plugin adds, at better-auth 1.7.15.
 const ADMIN_PLUGIN_PATHS = [
@@ -83,11 +84,20 @@ describe('roles', () => {
     expect(await refused.json()).toEqual({ error: 'Not allowed' })
   })
 
-  it('lets nobody past requireSuperadmin while no User has a username', async () => {
+  it('lets only the Superadmin past requireSuperadmin, and it past requireAdmin too', async () => {
     const { app, admin, user } = await appWithRoleRoutes()
+    await setUpSuperadmin(t!.auth, 'superadmin password')
+    const superadmin = cookieFrom(
+      await post(app, '/api/auth/sign-in/username', {
+        username: 'superadmin',
+        password: 'superadmin password',
+      }),
+    )
 
     expect((await get(app, '/api/test/superadmin', admin)).status).toBe(403)
     expect((await get(app, '/api/test/superadmin', user)).status).toBe(403)
+    expect((await get(app, '/api/test/superadmin', superadmin)).status).toBe(200)
+    expect((await get(app, '/api/test/admin', superadmin)).status).toBe(200)
   })
 
   it('answers 401, not 403, without a session', async () => {
