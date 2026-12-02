@@ -33,6 +33,13 @@ async function signUp(page: Page, prefix: string) {
   await submitSignUp(page, prefix)
 }
 
+// The Regulation a new Team starts in: the current one, as the server's calendar says.
+async function currentRegulation(page: Page): Promise<string> {
+  const res = await page.request.get('/api/calendar')
+  expect(res.ok()).toBe(true)
+  return ((await res.json()) as { currentRegulation: string }).currentRegulation
+}
+
 // Fills in the New Tournament form already on screen, and waits for the Tournament to open.
 async function submitNewTournament(page: Page, name: string) {
   await expect(page.getByRole('heading', { name: 'New Tournament' })).toBeVisible()
@@ -203,9 +210,9 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await page.getByRole('link', { name: /Build/ }).click()
   await expect(page.getByRole('heading', { name: 'Build a Team' })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Built Team')
-  // A new Team starts in M-D, which has no rules until @pkmn ships them (DEV-430), so check this
-  // one against M-C's.
-  await expect(page.getByLabel('Regulation')).toHaveValue('M-D')
+  // A new Team starts in the current Regulation. Check this one against M-C's, which MyVGC has
+  // rules for.
+  await expect(page.getByLabel('Regulation')).toHaveValue(await currentRegulation(page))
   await page.getByLabel('Regulation').selectOption('M-C')
 
   // A move's option is also named by its Type icon, such as "Fire Flare Blitz" (DEV-225), so
@@ -1503,6 +1510,7 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
   await saveTeam(page, 'Online Team')
   await nav.getByRole('link', { name: 'Teams' }).click()
   await expect(page.getByRole('heading', { name: 'Your Teams' })).toBeVisible()
+  const current = await currentRegulation(page)
 
   await goOffline(page)
   await page.getByRole('link', { name: /^New( Team)?$/ }).click()
@@ -1530,7 +1538,10 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
     .getByRole('link', { name: /Team Open/ })
     .click()
   await page.getByRole('button', { name: 'Link a Team' }).click()
-  await page.getByLabel('Which Team did you bring?').selectOption({ label: 'Venue Team (Reg M-D)' })
+  // Built with no signal, it starts in the current Regulation the phone last heard of.
+  await page
+    .getByLabel('Which Team did you bring?')
+    .selectOption({ label: `Venue Team (Reg ${current})` })
   await page.getByRole('button', { name: 'Link Team' }).click()
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Venue Team')
   await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')

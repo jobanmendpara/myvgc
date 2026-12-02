@@ -9,7 +9,10 @@ import { newTeamFields } from '@/lib/team-form'
 useHead({ title: 'Import a Team · MyVGC' })
 const cancelTo = useNewTeamCancelTo()
 
-const fields = reactive<TeamFields>(newTeamFields())
+// A new Team starts in the current Regulation.
+const current = useCurrentRegulation()
+const fields = reactive<TeamFields>(newTeamFields(current.value))
+followCurrentRegulation(fields, current)
 // The paste isn't one of the Team's fields: it becomes its Pokémon builds.
 const paste = ref('')
 

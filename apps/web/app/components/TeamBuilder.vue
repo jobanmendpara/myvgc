@@ -12,7 +12,14 @@ import { useElementSize, useMediaQuery } from '@vueuse/core'
 import { useMutation } from '@tanstack/vue-query'
 import { fieldErrorsOf, saveFailureMessage } from '@/lib/api'
 import { teamPath } from '@/lib/paths'
-import { blankBuild, draftErrors, draftToBody, readTeamToDraft, teamToDraft } from '@/lib/team-form'
+import {
+  blankBuild,
+  draftErrors,
+  draftToBody,
+  newTeamDraft,
+  readTeamToDraft,
+  teamToDraft,
+} from '@/lib/team-form'
 
 /**
  * The one form that creates and edits a Team. `save` keeps it (through the outbox, so it works
@@ -29,9 +36,23 @@ const props = defineProps<{
   serverErrors?: Record<string, string>
 }>()
 
-const draft = reactive(props.read ? readTeamToDraft(props.read) : teamToDraft(props.initial))
+// A new Team starts in the current Regulation.
+const current = useCurrentRegulation()
+const draft = reactive(
+  props.initial
+    ? teamToDraft(props.initial)
+    : props.read
+      ? readTeamToDraft(props.read, current.value)
+      : newTeamDraft(current.value),
+)
 // A draft read from a file isn't saved anywhere yet, so leaving it always asks.
-const savedBody = props.read ? '' : JSON.stringify(draftToBody(draft))
+const savedBody = ref(props.read ? '' : JSON.stringify(draftToBody(draft)))
+if (!props.initial)
+  followCurrentRegulation(draft, current, (regulation) => {
+    // Moving along with the calendar isn't an edit of the User's.
+    if (savedBody.value)
+      savedBody.value = JSON.stringify({ ...JSON.parse(savedBody.value), regulation })
+  })
 const flagged = computed(() => draft.pokemon.some((build) => build.readFlags.length > 0))
 
 // The build open in the editor, followed by its key so it stays open when slots move.
@@ -167,7 +188,7 @@ function submit() {
 // Leaving with unsaved edits asks first. In the sheet the editor is a step inside this page, so
 // the back button closes it rather than leaving; the columns are part of the page, so leaving
 // goes straight to that question.
-const dirty = computed(() => !saved.value && JSON.stringify(draftToBody(draft)) !== savedBody)
+const dirty = computed(() => !saved.value && JSON.stringify(draftToBody(draft)) !== savedBody.value)
 
 onBeforeRouteLeave(() => {
   if (editing.value === null || docked.value) return true

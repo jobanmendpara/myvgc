@@ -4,6 +4,7 @@ import {
   TEAMSHEET_TOO_LARGE,
   type TeamView,
   checkPokemon,
+  currentRegulation,
   judgeTeam,
   legalityCheckSchema,
   nameBuild,
@@ -62,8 +63,15 @@ export function teamRoutes(db: Database) {
         const { id, paste, pokemon } = input.data
         const unknown = await unknownRegulation(c, input.data.regulation)
         if (unknown) return unknown
+        // A Team sent with no Regulation starts in the current one.
+        const regulation =
+          input.data.regulation ?? currentRegulation(await c.var.calendar(), today())
         const ownerId = c.get('user').id
-        const owned = { ownerId, ...pickTeamFields(input.data), ...(id ? { id } : {}) }
+        const owned = {
+          ownerId,
+          ...pickTeamFields({ ...input.data, regulation }),
+          ...(id ? { id } : {}),
+        }
 
         /**
          * Saves the new Team. A replay of a create (ADR 17), with an ID the User's Team already

@@ -4,6 +4,7 @@ import {
   MAX_MOVES,
   type NamedPokemonBuild,
   type ReadTeamView,
+  type Regulation,
   type StatPoints,
   type TeamBody,
   type TeamFields,
@@ -69,26 +70,30 @@ function buildToDraft(build: NamedPokemonBuild): BuildDraft {
   }
 }
 
-/** A new Team's fields on any form that makes one: blank, but for a random name. */
-export function newTeamFields(): TeamFields {
-  return { ...BLANK_TEAM_FIELDS, name: randomTeamName() }
+/**
+ * A new Team's fields on any form that makes one: blank, but for a random name and the current
+ * Regulation, as the install's calendar last said (`useCurrentRegulation`).
+ */
+export function newTeamFields(regulation: Regulation): TeamFields {
+  return { ...BLANK_TEAM_FIELDS, name: randomTeamName(), regulation }
 }
 
-/** The form for an existing Team, or a blank one with a random name. */
-export function teamToDraft(team?: TeamView): TeamDraft {
-  return {
-    ...(team ? pickTeamFields(team) : newTeamFields()),
-    pokemon: team?.pokemon.map(buildToDraft) ?? [],
-    readFlags: [],
-  }
+/** The form for an existing Team. */
+export function teamToDraft(team: TeamView): TeamDraft {
+  return { ...pickTeamFields(team), pokemon: team.pokemon.map(buildToDraft), readFlags: [] }
+}
+
+/** The form for a new Team: blank but for a random name, in the current Regulation. */
+export function newTeamDraft(regulation: Regulation): TeamDraft {
+  return { ...newTeamFields(regulation), pokemon: [], readFlags: [] }
 }
 
 /**
  * The form for a Team read from a file, each slot carrying what the reader wasn't sure of about
  * its Pokémon, and the Team carrying every other flag.
  */
-export function readTeamToDraft(read: ReadTeamView): TeamDraft {
-  const blank = teamToDraft()
+export function readTeamToDraft(read: ReadTeamView, regulation: Regulation): TeamDraft {
+  const blank = newTeamDraft(regulation)
   return {
     ...blank,
     // A Team read with no name keeps the blank one's random name.

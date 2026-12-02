@@ -194,7 +194,11 @@ const listed = (items: string[]) =>
  * dates, so only the install's Admin can add the Regulation. Reads the file before its schema is
  * checked, so these come before any other problem.
  */
-function missingRegulations(file: Record<string, unknown>, calendar: Calendar): ImportIssue[] {
+function missingRegulations(
+  file: Record<string, unknown>,
+  calendar: Calendar,
+  { admin = false }: ReadDataExportOptions,
+): ImportIssue[] {
   const issues: ImportIssue[] = []
   const uses = new Map<string, { teams: Set<number>; tournaments: Set<number> }>()
   const check = (
@@ -235,7 +239,16 @@ function missingRegulations(file: Record<string, unknown>, calendar: Calendar): 
     counted.length === 1
       ? `This file uses Regulation ${counted[0]!.name}, which this install’s calendar doesn’t have (${counted[0]!.counts}). Ask this install’s Admin to add it, then import again.`
       : `This file uses Regulations ${listed(counted.map((c) => `${c.name} (${c.counts})`))}, which this install’s calendar doesn’t have. Ask this install’s Admin to add them, then import again.`
-  return [{ path: [], record: WHOLE_FILE, message: summary }, ...issues]
+  // An Admin can add a Regulation themselves, so is told where.
+  const message = admin
+    ? `${summary} You can add ${counted.length === 1 ? 'it' : 'them'} on the Admin page.`
+    : summary
+  return [{ path: [], record: WHOLE_FILE, message }, ...issues]
+}
+
+export interface ReadDataExportOptions {
+  /** The importing User is an Admin, who can add a missing Regulation on the Admin page. */
+  admin?: boolean
 }
 
 /**
@@ -243,7 +256,11 @@ function missingRegulations(file: Record<string, unknown>, calendar: Calendar): 
  * newer version is refused, as this install can't know what it holds. So is one naming a
  * Regulation the install's calendar lacks, whole (ADR 39).
  */
-export function readDataExport(input: unknown, calendar: Calendar): ReadDataExportResult {
+export function readDataExport(
+  input: unknown,
+  calendar: Calendar,
+  options: ReadDataExportOptions = {},
+): ReadDataExportResult {
   const header = headerSchema.safeParse(input)
   if (!header.success) return fileIssue('This isn’t a MyVGC Data export.')
   const { version } = header.data
@@ -259,7 +276,7 @@ export function readDataExport(input: unknown, calendar: Calendar): ReadDataExpo
     file = { ...upgrade(file), version: from + 1 }
   }
 
-  const missing = missingRegulations(file, calendar)
+  const missing = missingRegulations(file, calendar, options)
   const read = dataExportSchema.safeParse(file)
   if (read.success && !missing.length) return { ok: true, file: read.data }
   const issues = [
