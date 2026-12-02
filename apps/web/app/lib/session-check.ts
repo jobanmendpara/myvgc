@@ -2,18 +2,37 @@ import type { LastKnownUser } from './device-cache'
 
 /** What the server said when asked who is signed in. */
 export type SessionCheck =
-  | { kind: 'signed-in'; user: LastKnownUser }
+  /**
+   * `admin` when the User is an Admin or the Superadmin (ADR 38), read from the live session
+   * only: it is never kept on the device (DEV-452).
+   */
+  | { kind: 'signed-in'; user: LastKnownUser; admin: boolean }
   | { kind: 'logged-out' }
   /** No answer: a network error, a timeout, or a server that isn't working. */
   | { kind: 'unreachable' }
 
+/** The session's User, with the role and username Better Auth adds to it. */
+export interface SessionUser extends LastKnownUser {
+  role?: string | null
+  username?: string | null
+}
+
+/** The Superadmin's username, the one username there is (ADR 38). */
+export const SUPERADMIN_USERNAME = 'superadmin'
+
+/** Whether a session's User may edit the calendar: an Admin or the Superadmin, as the API decides. */
+export const isAdmin = (user: SessionUser) =>
+  user.role === 'admin' || user.username === SUPERADMIN_USERNAME
+
 /** Reads Better Auth's `getSession` result, or `undefined` when the call threw. */
 export function readSessionCheck(
-  result: { data: { user: LastKnownUser } | null; error: unknown } | undefined,
+  result: { data: { user: SessionUser } | null; error: unknown } | undefined,
 ): SessionCheck {
   if (!result || result.error) return { kind: 'unreachable' }
   // A logged-out visitor gets `data: null` with no error.
-  return result.data ? { kind: 'signed-in', user: result.data.user } : { kind: 'logged-out' }
+  if (!result.data) return { kind: 'logged-out' }
+  const { id, email, name } = result.data.user
+  return { kind: 'signed-in', user: { id, email, name }, admin: isAdmin(result.data.user) }
 }
 
 /** Whom the app opens as. */

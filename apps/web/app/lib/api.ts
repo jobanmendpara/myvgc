@@ -60,6 +60,18 @@ export function saveFailureMessage(error: unknown, what: string): string {
   return `Couldn't save the ${what}. Check your connection and try again.`
 }
 
+/**
+ * A message for an Admin's failed calendar edit that isn't about a particular field: a Regulation
+ * in use ("Used by 3 Teams and 2 Tournaments."), a role taken away, or a lost connection.
+ */
+export function calendarEditFailureMessage(error: unknown, what: string): string {
+  if (error instanceof FetchError && error.statusCode === 403)
+    return 'Only an Admin can change the calendar.'
+  if (error instanceof FetchError && error.statusCode === 404)
+    return `This ${what} no longer exists. Another Admin may have changed it.`
+  return saveFailureMessage(error, what)
+}
+
 type Checked =
   | { success: true }
   | {

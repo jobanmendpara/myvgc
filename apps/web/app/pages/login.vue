@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { authClient } from '@/lib/auth-client'
+import { SUPERADMIN_USERNAME } from '@/lib/session-check'
 
 definePageMeta({ layout: 'auth' })
 
 const emailOrUsername = ref('')
 const password = ref('')
-// Every User signs in by email; only the Superadmin has a username (ADR 38).
-const login = useAuthForm(() => {
-  const value = emailOrUsername.value.trim()
-  return value.includes('@')
-    ? authClient.signIn.email({ email: value, password: password.value })
-    : authClient.signIn.username({ username: value, password: password.value })
-})
+// Every User signs in by email; only the Superadmin has a username (ADR 38). The Superadmin
+// lands on the Admin page; everyone else on the Dashboard.
+const login = useAuthForm(
+  (): Promise<{
+    data?: { user?: { username?: string | null } } | null
+    error: { message?: string } | null
+  }> => {
+    const value = emailOrUsername.value.trim()
+    return value.includes('@')
+      ? authClient.signIn.email({ email: value, password: password.value })
+      : authClient.signIn.username({ username: value, password: password.value })
+  },
+  (data) => (data?.user?.username === SUPERADMIN_USERNAME ? '/admin' : '/'),
+)
 </script>
 
 <template>
