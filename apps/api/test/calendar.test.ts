@@ -26,7 +26,10 @@ describe('The calendar in the database', () => {
 
   const unknown = {
     error: 'Invalid request',
-    fields: { regulation: 'Regulation M-Z isn’t on this install’s calendar.' },
+    fields: {
+      regulation:
+        'Regulation M-Z isn’t on this install’s calendar: an Admin may have renamed or deleted it. Choose another Regulation.',
+    },
   }
 
   it('is seeded with every Regulation and Season, which /api/calendar reads', async () => {

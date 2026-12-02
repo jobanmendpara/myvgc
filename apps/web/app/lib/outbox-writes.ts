@@ -561,7 +561,13 @@ export function addTeam(body: TeamBody, names: BuildNames): WriteDraft {
   return {
     id: newId(),
     kind: 'add-team',
-    request: { method: 'POST', url: '/api/teams', body: { ...body, id } },
+    // A blank Regulation, before the device has ever had the calendar, is left for the API to
+    // fill in with the current one.
+    request: {
+      method: 'POST',
+      url: '/api/teams',
+      body: { ...body, regulation: body.regulation || undefined, id },
+    },
     series: [teamSeries(id)],
     creates: teamSeries(id),
     subject: {

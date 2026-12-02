@@ -6,17 +6,15 @@ import {
   MAX_NOTES_LENGTH,
   MAX_SHORT_TEXT_LENGTH,
   MAX_TOURNAMENT_NAME_LENGTH,
-  BUNDLED_CALENDAR,
   type BestOf,
   type EventTier,
   type Regulation,
   type TournamentView,
-  regulationNames,
-  regulationOn,
+  regulationChoices,
 } from '@myvgc/core/schema'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
-import { type TournamentBody, formToBody } from '@/lib/tournament-form'
+import { type TournamentBody, defaultRegulation, formToBody } from '@/lib/tournament-form'
 
 export interface TournamentFormValues {
   name: string
@@ -86,8 +84,9 @@ const organizerSuggestions = computed(() => {
   return [...new Set(names)].sort((a, b) => a.localeCompare(b)).slice(0, 10)
 })
 
-// The bundled calendar until the web app reads it only from /api/calendar.
-const REGULATIONS = regulationNames(BUNDLED_CALENDAR)
+// The install's Regulations, and the Tournament's own if the calendar lacks it.
+const calendar = useInstallCalendar()
+const regulations = computed(() => regulationChoices(calendar.value, form.regulation))
 
 // The Regulation follows the start date until the User picks one themselves.
 const regulationTouched = ref(props.regulationChosen ?? false)
@@ -95,7 +94,7 @@ watch(
   () => form.startDate,
   (date) => {
     if (!regulationTouched.value && /^\d{4}-\d{2}-\d{2}$/.test(date))
-      form.regulation = regulationOn(BUNDLED_CALENDAR, date)
+      form.regulation = defaultRegulation(calendar.value, date)
   },
 )
 
@@ -177,12 +176,17 @@ const error = (field: string) => localErrors.value[field] ?? props.fieldErrors?.
           id="regulation"
           v-model="form.regulation"
           class="w-full"
+          :aria-invalid="error('regulation') ? true : undefined"
+          aria-describedby="regulation-error"
           @change="regulationTouched = true"
         >
-          <NativeSelectOption v-for="reg in REGULATIONS" :key="reg" :value="reg">
+          <NativeSelectOption v-for="reg in regulations" :key="reg" :value="reg">
             Reg {{ reg }}
           </NativeSelectOption>
         </NativeSelect>
+        <p v-if="error('regulation')" id="regulation-error" class="text-destructive text-sm">
+          {{ error('regulation') }}
+        </p>
       </div>
     </div>
 

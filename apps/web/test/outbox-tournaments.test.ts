@@ -396,19 +396,23 @@ describe('The dashboard with Tournaments not yet synced', () => {
       summary: { tournamentsPlayed },
     }) as unknown as DashboardView
 
-  it('counts them from the cached Tournaments list', () => {
+  const calendar = { regulations: [{ regulation: 'M-C', start: '2026-09-09' }], seasons: [] }
+
+  it('counts them from the cached Tournaments list and calendar', () => {
     const create = kept(addTournament({ ...FIELDS, placement: 9 }))
     const view = applyPending(['dashboard', {}], dashboard(0), [create], {
       tournaments: [SAVED],
+      calendar,
     }) as DashboardView
     expect(view.summary.tournamentsPlayed).toBe(1)
     expect(view.summary.bestPlacements).toMatchObject([{ name: 'Portland Regional', placement: 9 }])
   })
 
-  it('stays as the server sent it with nothing pending, or no list cached', () => {
+  it('stays as the server sent it with nothing pending, or no list or calendar cached', () => {
     const view = dashboard(4)
-    expect(applyPending(['dashboard', {}], view, [], { tournaments: [SAVED] })).toBe(view)
+    expect(applyPending(['dashboard', {}], view, [], { tournaments: [SAVED], calendar })).toBe(view)
     const create = kept(addTournament(FIELDS))
-    expect(applyPending(['dashboard', {}], view, [create])).toBe(view)
+    expect(applyPending(['dashboard', {}], view, [create], { calendar })).toBe(view)
+    expect(applyPending(['dashboard', {}], view, [create], { tournaments: [SAVED] })).toBe(view)
   })
 })

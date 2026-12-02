@@ -30,7 +30,12 @@ const save = useMutation({
     sentLines.value = paste.value.split(/\r?\n/)
     return $fetch<CreatedTeam>('/api/teams', {
       method: 'POST',
-      body: { ...pickTeamFields(fields), paste: paste.value },
+      // A blank Regulation is left for the API to fill in with the current one.
+      body: {
+        ...pickTeamFields(fields),
+        regulation: fields.regulation || undefined,
+        paste: paste.value,
+      },
     })
   },
   onMutate: () => {

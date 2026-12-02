@@ -1,6 +1,6 @@
 import {
   type AppliedFilters,
-  BUNDLED_CALENDAR,
+  type Calendar,
   compareRounds,
   type DashboardView,
   isUpcoming,
@@ -14,7 +14,6 @@ import {
   roundInputSchema,
   roundResult,
   type RoundView,
-  regulationOn,
   type StatisticsView,
   settleRound,
   statistics,
@@ -223,7 +222,8 @@ export function addedTournament(write: OutboxWrite): TournamentView | undefined 
     endDate: null,
     eventTier: 'other',
     online: false,
-    regulation: regulationOn(BUNDLED_CALENDAR, startDate),
+    // Sent without one only before the device has ever had the calendar: the API fills it in.
+    regulation: '',
     defaultBestOf: 1,
     location: null,
     organizer: null,
@@ -398,20 +398,21 @@ const filteredIn = (t: TournamentView, filters: AppliedFilters) =>
 
 /**
  * The dashboard as it will be once the pending writes on Tournaments and Rounds are sent, worked
- * out from the cached Tournaments list. Without that list, or with nothing pending on them, it
- * stays as the server sent it.
+ * out from the cached Tournaments list and calendar. Without them, or with nothing pending on
+ * them, it stays as the server sent it.
  */
 export function applyToDashboard(
   view: DashboardView,
   tournaments: TournamentView[] | undefined,
+  calendar: Calendar | undefined,
   writes: readonly OutboxWrite[],
 ): DashboardView {
   const pending = writes.filter((w) => isPending(w) && (isRoundWrite(w) || isTournamentWrite(w)))
-  if (!pending.length || !Array.isArray(tournaments) || !view.filters) return view
+  if (!pending.length || !Array.isArray(tournaments) || !calendar || !view.filters) return view
   const counted = applyToTournamentList(tournaments, pending).filter((t) =>
     filteredIn(t, view.filters),
   )
-  return { ...view, summary: summarize(counted.map(toSummary), BUNDLED_CALENDAR) }
+  return { ...view, summary: summarize(counted.map(toSummary), calendar) }
 }
 
 /**
@@ -796,10 +797,11 @@ const sameIfUnchanged = <T>(before: T[], after: T[]) =>
 
 /**
  * Other cached data a query's data is worked out from: the dashboard and Statistics need the
- * Tournaments list.
+ * Tournaments list, and the dashboard the calendar for its Seasons.
  */
 export interface ApplyContext {
   tournaments?: unknown
+  calendar?: Calendar
 }
 
 /**
@@ -828,6 +830,7 @@ export function applyPending(
         ? applyToDashboard(
             data as DashboardView,
             context.tournaments as TournamentView[] | undefined,
+            context.calendar,
             writes,
           )
         : data

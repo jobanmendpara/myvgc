@@ -20,7 +20,6 @@ import {
   type RoundView,
   type TopCutStage,
   type TournamentView,
-  BUNDLED_CALENDAR,
   isEmptyGame,
   latestOpponentAgeDivision,
   latestOpponentTeam,
@@ -208,6 +207,7 @@ const copyable = computed(() => {
 // Their Age Division (ADR 30), shared the same way. Choosing an Opponent with none here fills in
 // theirs from the latest other Tournament this Season, as a Junior may be a Senior next Season.
 type AgeDivisionChoice = AgeDivision | 'unknown'
+const calendar = useInstallCalendar()
 const savedAgeDivisionOf = (id: string | undefined) =>
   opponentAgeDivisionOf(props.tournament.opponentAgeDivisions, id)
 const ageDivision = ref<AgeDivisionChoice>(savedAgeDivisionOf(opponentId.value) ?? 'unknown')
@@ -223,7 +223,7 @@ watch(opponentId, (id) => {
             tournamentId: props.tournament.id,
             startDate: props.tournament.startDate,
           },
-          BUNDLED_CALENDAR,
+          calendar.value,
         )
       : undefined
   ageDivision.value = saved ?? latest?.ageDivision ?? 'unknown'

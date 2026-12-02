@@ -113,6 +113,11 @@ describe('A Team built with no signal', () => {
     expect(changeTitle(create)).toBe('New Team Sun')
   })
 
+  it('is sent without a Regulation for the API to fill in, before the device has the calendar', () => {
+    const create = addTeam({ ...BODY, regulation: '' }, NAMES)
+    expect(JSON.parse(JSON.stringify(create.request.body))).not.toHaveProperty('regulation')
+  })
+
   it('shows at once, first in the Teams list, named from the names on the phone and not checked', () => {
     const create = kept(addTeam(BODY, NAMES))
     const id = create.subject.teamId!
