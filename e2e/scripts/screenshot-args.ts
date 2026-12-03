@@ -11,13 +11,21 @@ import {
 } from '../../apps/web/app/lib/sprites.ts'
 import {
   buildCardPageOf,
+  DEFAULT_DETAILS_STYLE,
   DEFAULT_MOVE_LAYOUT,
   DEFAULT_TYPE_ICON_STYLE,
+  DETAILS_STYLES,
+  DETAILS_STYLES_KEY,
   MOVE_LAYOUTS,
   MOVE_LAYOUTS_KEY,
   TYPE_ICON_STYLES,
   TYPE_ICON_STYLES_KEY,
 } from '../../apps/web/app/lib/icons.ts'
+import {
+  DEFAULT_EDITOR_LAYOUT,
+  EDITOR_LAYOUT_KEY,
+  EDITOR_LAYOUTS,
+} from '../../apps/web/app/lib/editor-layout.ts'
 import { MODE_KEY } from '../../apps/web/app/lib/theme.ts'
 import {
   DEFAULT_TYPES_LAYOUT,
@@ -31,6 +39,10 @@ import {
  * find it. Each is an option, `--<flag> <value>`, and is named in the file name of every shot of a
  * page that has it, the default included, so a shot always says which it was taken in. To add one,
  * add an entry here: parsing, `--help`, storage and names follow.
+ *
+ * A setting that shows at only some widths, such as the Editor layout on a wide screen, says so
+ * in `widths`: at another width it is neither stored nor named, and that width's shot is still
+ * saved, as the page looks there whatever the setting (DEV-413).
  */
 interface PageSetting {
   /** What `--help` and errors call it, such as `Sprite style`. */
@@ -44,7 +56,18 @@ interface PageSetting {
   pageOf(path: string): string | undefined
   /** Puts `value`, for `page`, in what's stored before the page loads. */
   store(storage: Record<string, string>, page: string, value: string): void
+  /** The widths at which the page shows it; every width when not given. */
+  widths?: readonly Width[]
 }
+
+/** The widths every path is taken at, as file names end. */
+export const WIDTHS = ['phone', 'desktop'] as const
+export type Width = (typeof WIDTHS)[number]
+
+// Whether a setting is stored and named in a shot of `path` at `width`: on its page, at a width
+// it shows at.
+const appliesTo = (setting: PageSetting, path: string, width: string) =>
+  setting.pageOf(path) !== undefined && (setting.widths?.some((one) => one === width) ?? true)
 
 export const PAGE_SETTINGS = {
   'sprite-style': {
@@ -76,6 +99,29 @@ export const PAGE_SETTINGS = {
     store(storage, page, value) {
       storage[MOVE_LAYOUTS_KEY] = JSON.stringify({ [page]: value })
     },
+  },
+  'details-style': {
+    label: 'Details style',
+    values: DETAILS_STYLES,
+    fallback: DEFAULT_DETAILS_STYLE,
+    namePart: 'details',
+    pageOf: buildCardPageOf,
+    store(storage, page, value) {
+      storage[DETAILS_STYLES_KEY] = JSON.stringify({ [page]: value })
+    },
+  },
+  'editor-layout': {
+    label: 'Editor layout',
+    values: EDITOR_LAYOUTS,
+    fallback: DEFAULT_EDITOR_LAYOUT,
+    namePart: 'editor',
+    // Teams only, and kept as one value for the device, not per page.
+    pageOf: (path) => (buildCardPageOf(path) === 'teams' ? 'teams' : undefined),
+    store(storage, _page, value) {
+      storage[EDITOR_LAYOUT_KEY] = value
+    },
+    // A phone always edits a Pokémon build in a full-screen sheet (DEV-304).
+    widths: ['desktop'],
   },
   'types-layout': {
     label: 'Types layout',
@@ -144,11 +190,18 @@ export const USAGE = [
   '                          --click "Held item". Goes before the --click, with or without --within',
   'Page settings, stored before the page loads; every shot of a page that has one names it in',
   'its file name, the default too. Given after one path, give it for every path that has it:',
-  ...FLAGS.map((flag) => {
-    const { label, values, fallback } = settingOf(flag)
-    return (
+  ...FLAGS.flatMap((flag) => {
+    const { label, values, fallback, widths } = settingOf(flag)
+    const line =
       `  --${flag} <value> `.padEnd(26) + `the ${label}: ${values.join(', ')} (default ${fallback})`
-    )
+    if (!widths) return [line]
+    // Its own line, so the line above stays within 100 columns.
+    const others = WIDTHS.filter((width) => !widths.includes(width)).join(' and ')
+    return [
+      line,
+      `${' '.repeat(26)}shows at ${widths.join(' and ')} width only; the ${others} shot is saved ` +
+        'without it',
+    ]
   }),
   '  --help                  print this',
 ].join('\n')
@@ -256,7 +309,10 @@ function checkSetting(flag: PageSettingFlag, general: Part, paths: Part[]) {
   const having = paths.filter((own) => setting.pageOf(own.path!))
   if (general.settings[flag]) {
     if (!having.length)
-      throw new Error(`None of the paths has a ${setting.label}, so --${flag} has nothing to set.`)
+      throw new Error(
+        `None of the paths has ${/^[AEIOU]/.test(setting.label) ? 'an' : 'a'} ${setting.label}, ` +
+          `so --${flag} has nothing to set.`,
+      )
     return
   }
   const without = having.filter((own) => !own.settings[flag])
@@ -271,21 +327,24 @@ function checkSetting(flag: PageSettingFlag, general: Part, paths: Part[]) {
 // A path as errors name it, by position too, so a path given twice can be told apart (DEV-241).
 const named = (own: Part) => `path ${own.position} (${own.path})`
 
-/** What to put in the page's localStorage before it loads, for a shot of `path`. */
-export function shotStorage(shot: Shot, path: string): Record<string, string> {
+/** What to put in the page's localStorage before it loads, for a shot of `path` at `width`. */
+export function shotStorage(shot: Shot, path: string, width: string): Record<string, string> {
   const storage: Record<string, string> = {}
   for (const flag of FLAGS) {
     const setting = settingOf(flag)
     const page = setting.pageOf(path)
     const value = shot.settings[flag]
-    if (value && page) setting.store(storage, page, value)
+    if (value && page && appliesTo(setting, path, width)) setting.store(storage, page, value)
   }
   if (shot.dark) storage[MODE_KEY] = 'dark'
   return storage
 }
 
-/** Longest file name before the width, past which the name is cut and a hash added. */
-const MAX_NAME = 100
+/**
+ * Longest file name before the width, past which the name is cut and a hash added. Long enough
+ * for a Team's edit page with every page setting named (DEV-413), well within a file system's 255.
+ */
+export const MAX_NAME = 160
 
 /**
  * The file name for a shot of `path` at a width, without `.png`: the page, then each page setting
@@ -304,7 +363,7 @@ export function shotName(shot: Shot, path: string, width: string): string {
       .replace(/^-|-$/g, '')
   const settings = FLAGS.flatMap((flag) => {
     const setting = settingOf(flag)
-    if (!setting.pageOf(path)) return []
+    if (!appliesTo(setting, path, width)) return []
     return [`${setting.namePart}-${shot.settings[flag] ?? setting.fallback}`]
   })
   const parts = [

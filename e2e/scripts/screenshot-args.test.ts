@@ -11,6 +11,7 @@ import {
   ambiguousClick,
   parseShots,
   shotName,
+  MAX_NAME,
   shotStorage,
 } from './screenshot-args.ts'
 
@@ -132,6 +133,26 @@ describe('parseShots', () => {
     ])
   })
 
+  test('gives an Editor layout before the first path to the Teams paths only', () => {
+    expect(
+      parseShots([
+        '--editor-layout',
+        'slot-rail',
+        '--details-style',
+        'inline',
+        '/teams/a/edit',
+        '/opponents',
+      ]),
+    ).toEqual([
+      {
+        path: '/teams/a/edit',
+        clicks: [],
+        settings: { 'details-style': 'inline', 'editor-layout': 'slot-rail' },
+      },
+      { path: '/opponents', clicks: [], settings: { 'details-style': 'inline' } },
+    ])
+  })
+
   test('gives the dark theme and 2× pixel ratio before the first path to every path', () => {
     expect(parseShots(['--dark', '/statistics', '--2x', '/teams'])).toEqual([
       { path: '/statistics', clicks: [], settings: {}, dark: true, double: true },
@@ -167,6 +188,10 @@ describe('parseShots', () => {
     ],
     [['--type-icon-style', 'pills'], /--type-icon-style needs one of compact, badges, labelled/],
     [['/statistics', '--move-layout', 'two-columns'], /path 1 \(\/statistics\) has no Move layout/],
+    [['--details-style', 'card'], /--details-style needs one of short-card, full-card, inline/],
+    [['--editor-layout', 'rail'], /--editor-layout needs one of whole-form, slot-rail, slot-strip/],
+    [['/opponents', '--editor-layout', 'slot-rail'], /path 1 \(\/opponents\) has no Editor layout/],
+    [['--editor-layout', 'slot-rail', '/opponents'], /None of the paths has an Editor layout/],
     [['--click'], /--click needs/],
     [['/teams', '--click', '--click', 'x'], /--click needs/],
     [['--click', ' '], /--click needs/],
@@ -224,6 +249,12 @@ describe('USAGE', () => {
       /--type-icon-style <value> +the Type icon style: compact, badges, labelled/,
     )
     expect(USAGE).toMatch(/--move-layout <value> +the Move layout: one-column, two-columns/)
+    expect(USAGE).toMatch(
+      /--details-style <value> +the Details style: short-card, full-card, inline/,
+    )
+    expect(USAGE).toMatch(
+      /--editor-layout <value> +the Editor layout: whole-form, slot-rail, slot-strip \(default whole-form\)\n +shows at desktop width only; the phone shot is saved without it/,
+    )
     expect(USAGE).toMatch(/--within <region>/)
     expect(USAGE).toMatch(/--nth <n>/)
   })
@@ -232,9 +263,13 @@ describe('USAGE', () => {
 describe('shotStorage', () => {
   test('stores the Sprite style for the page the path belongs to', () => {
     expect(
-      shotStorage({ clicks: [], settings: { 'sprite-style': 'stacked-tiles' } }, '/opponents/x'),
+      shotStorage(
+        { clicks: [], settings: { 'sprite-style': 'stacked-tiles' } },
+        '/opponents/x',
+        'phone',
+      ),
     ).toEqual({ 'myvgc-sprite-styles': '{"opponents":"stacked-tiles"}' })
-    expect(shotStorage({ clicks: [], settings: {} }, '/opponents/x')).toEqual({})
+    expect(shotStorage({ clicks: [], settings: {} }, '/opponents/x', 'phone')).toEqual({})
   })
 
   test('stores the Type icon style and Move layout for the page the path belongs to', () => {
@@ -242,6 +277,7 @@ describe('shotStorage', () => {
       shotStorage(
         { clicks: [], settings: { 'type-icon-style': 'labelled', 'move-layout': 'two-columns' } },
         '/tournaments/x',
+        'desktop',
       ),
     ).toEqual({
       'myvgc-type-icon-styles': '{"tournaments":"labelled"}',
@@ -251,15 +287,38 @@ describe('shotStorage', () => {
 
   test('stores the Types layout on the Types page only', () => {
     expect(
-      shotStorage({ clicks: [], settings: { 'types-layout': 'calculator' } }, '/pokedex/types'),
+      shotStorage(
+        { clicks: [], settings: { 'types-layout': 'calculator' } },
+        '/pokedex/types',
+        'phone',
+      ),
     ).toEqual({ 'myvgc-types-layout': 'calculator' })
     expect(
-      shotStorage({ clicks: [], settings: { 'types-layout': 'list' } }, '/pokedex/types/fire'),
+      shotStorage(
+        { clicks: [], settings: { 'types-layout': 'list' } },
+        '/pokedex/types/fire',
+        'phone',
+      ),
     ).toEqual({})
   })
 
+  test('stores the Details style for the page the path belongs to', () => {
+    expect(
+      shotStorage({ clicks: [], settings: { 'details-style': 'inline' } }, '/opponents/x', 'phone'),
+    ).toEqual({ 'myvgc-details-styles': '{"opponents":"inline"}' })
+  })
+
+  test('stores the Editor layout on Teams at desktop width only, where it shows', () => {
+    const shot = { clicks: [], settings: { 'editor-layout': 'slot-rail' } }
+    expect(shotStorage(shot, '/teams/abc/edit', 'desktop')).toEqual({
+      'myvgc-editor-layout': 'slot-rail',
+    })
+    expect(shotStorage(shot, '/teams/abc/edit', 'phone')).toEqual({})
+    expect(shotStorage(shot, '/opponents/x', 'desktop')).toEqual({})
+  })
+
   test('stores the dark theme as the theme Device setting does', () => {
-    expect(shotStorage({ clicks: [], settings: {}, dark: true }, '/settings')).toEqual({
+    expect(shotStorage({ clicks: [], settings: {}, dark: true }, '/settings', 'phone')).toEqual({
       'myvgc-mode': 'dark',
     })
   })
@@ -273,9 +332,9 @@ describe('shotName', () => {
         '/opponents',
         'phone',
       ),
-    ).toBe('opponents-sprite-inline-types-badges-moves-two-columns-phone')
+    ).toBe('opponents-sprite-inline-types-badges-moves-two-columns-details-short-card-phone')
     expect(shotName({ clicks: [], settings: {} }, '/teams/aBc1', 'phone')).toBe(
-      'teams-aBc1-sprite-inline-types-compact-moves-one-column-phone',
+      'teams-aBc1-sprite-inline-types-compact-moves-one-column-details-short-card-phone',
     )
     expect(
       shotName(
@@ -287,7 +346,7 @@ describe('shotName', () => {
         'desktop',
       ),
     ).toBe(
-      'teams-aBc1-sprite-leading-slot-types-compact-moves-one-column-sprite-style-stacked-tiles-desktop',
+      'teams-aBc1-sprite-leading-slot-types-compact-moves-one-column-details-short-card-editor-whole-form-sprite-style-stacked-tiles-desktop',
     )
     expect(shotName({ clicks: [], settings: {} }, '/', 'phone')).toBe('home-phone')
     expect(shotName({ clicks: [], settings: {} }, '/settings', 'phone')).toBe('settings-phone')
@@ -298,6 +357,26 @@ describe('shotName', () => {
         'phone',
       ),
     ).toBe('statistics-sprite-inline-dark-2x-games-phone')
+  })
+
+  test('names the Editor layout on Teams at desktop width only, where it shows', () => {
+    const shot = { clicks: [], settings: { 'editor-layout': 'slot-rail' } }
+    expect(shotName(shot, '/teams/aBc1/edit', 'desktop')).toBe(
+      'teams-aBc1-edit-sprite-inline-types-compact-moves-one-column-details-short-card-editor-slot-rail-desktop',
+    )
+    expect(shotName(shot, '/teams/aBc1/edit', 'phone')).toBe(
+      'teams-aBc1-edit-sprite-inline-types-compact-moves-one-column-details-short-card-phone',
+    )
+  })
+
+  test('keeps a seeded Team’s edit page whole, every page setting named', () => {
+    const name = shotName(
+      { clicks: [], settings: { 'details-style': 'full-card', 'editor-layout': 'slot-strip' } },
+      '/teams/ecd6a993-cee1-41e1-86a7-f02d1fdd2390/edit',
+      'desktop',
+    )
+    expect(name).toMatch(/-details-full-card-editor-slot-strip-desktop$/)
+    expect(name).not.toMatch(/[0-9a-f]{8}-desktop$/)
   })
 
   test('names a click’s region before its text', () => {
@@ -332,7 +411,7 @@ describe('shotName', () => {
     )
     expect(one).not.toBe(two)
     expect(one).toMatch(/^tournaments-ecd6a993-.*-[0-9a-f]{8}-phone$/)
-    expect(one.length).toBeLessThanOrEqual(100 + '-phone'.length)
+    expect(one.length).toBeLessThanOrEqual(MAX_NAME + '-phone'.length)
   })
 })
 

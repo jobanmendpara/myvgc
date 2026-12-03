@@ -348,7 +348,7 @@ try {
           headers: { origin: state.url },
         })
         if (!login.ok()) throw new Error(`Logging in as ${state.email} failed: ${login.status()}`)
-        const storage = shotStorage(shot, path)
+        const storage = shotStorage(shot, path, width)
         // Set once, before the first page loads: a later page keeps whatever the clicks changed.
         if (Object.keys(storage).length)
           await context.addInitScript((items) => {
