@@ -16,6 +16,7 @@ import { mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PAGE_SETTINGS } from '../e2e/scripts/screenshot-args.ts'
 
 /** Ports the preview may use: never 3000 or 3001, which `pnpm dev` and `pnpm up:local` use. */
 export const PORT_RANGE = { from: 3100, to: 3999 } as const
@@ -207,7 +208,29 @@ export async function start(root = ROOT): Promise<PreviewState> {
   }
 }
 
-function summary(state: PreviewState) {
+const HINT_INDENT = ' '.repeat(13)
+const HINT_WIDTH = 100
+
+/**
+ * `pnpm screenshots`'s page settings, then `--dark --2x`, wrapped under the hint's first line. Built
+ * from PAGE_SETTINGS, so a new page setting shows up here too (DEV-419).
+ */
+function screenshotOptionLines() {
+  const options = [
+    ...Object.entries(PAGE_SETTINGS).map(([flag, { values }]) => `--${flag} <${values.join('|')}>`),
+    '--dark --2x',
+  ]
+  const lines: string[] = []
+  for (const option of options) {
+    const last = lines.at(-1)
+    if (last !== undefined && `${last} ${option}`.length <= HINT_WIDTH) {
+      lines[lines.length - 1] = `${last} ${option}`
+    } else lines.push(HINT_INDENT + option)
+  }
+  return lines
+}
+
+export function summary(state: PreviewState) {
   return [
     `Preview running at ${state.url} (API on ${state.apiPort}), with a throwaway database.`,
     ...(state.logins?.length
@@ -219,8 +242,7 @@ function summary(state: PreviewState) {
       : [`Log in as ${state.email} / ${state.password}. Seeded pages:`]),
     ...(state.pages ?? []).map(({ label, path }) => `  ${path}  ${label}`),
     'Screenshots: pnpm screenshots [options for every path] [path [its options]]...',
-    '             --sprite-style <inline|leading-slot|stacked-tiles> --dark --2x',
-    '             --type-icon-style <compact|badges|labelled> --move-layout <one-column|two-columns>',
+    ...screenshotOptionLines(),
     '             [--within <region>] [--nth <n>] --click <text>   (--help for more)',
     'Stop: pnpm preview:stop',
   ].join('\n')

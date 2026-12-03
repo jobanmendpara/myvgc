@@ -7,14 +7,17 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
+import { PAGE_SETTINGS } from '../e2e/scripts/screenshot-args.ts'
 import {
   PORT_RANGE,
+  type PreviewState,
   isFree,
   pickPorts,
   previewDir,
   readState,
   runningPreview,
   stop,
+  summary,
 } from './preview'
 
 describe('pickPorts', () => {
@@ -82,5 +85,29 @@ describe('a preview that has stopped', () => {
     const dir = writeState([await deadPid()])
     expect(await stop(dir)).toBe('Stopped the preview at http://localhost:3999.')
     expect(await stop(dir)).toBe('No preview is running.')
+  })
+})
+
+describe('the summary', () => {
+  const state: PreviewState = {
+    url: 'http://localhost:3100',
+    apiPort: 3101,
+    webPort: 3100,
+    pids: [],
+    email: 'ash@example.com',
+    password: 'pikachu',
+    teamPath: '/teams/1',
+    pages: [{ label: 'Team', path: '/teams/1' }],
+  }
+
+  test('names each page setting with its values, so `pnpm screenshots` hints at all of them', () => {
+    const text = summary(state)
+    expect(text).toContain('--sprite-style <inline|leading-slot|stacked-tiles>')
+    expect(text).toContain('--types-layout <chart|list|calculator>')
+    for (const flag of Object.keys(PAGE_SETTINGS)) expect(text).toContain(`--${flag} <`)
+  })
+
+  test('keeps the screenshot hint within 100 columns', () => {
+    for (const line of summary(state).split('\n')) expect(line.length).toBeLessThanOrEqual(100)
   })
 })

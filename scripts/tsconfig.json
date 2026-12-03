@@ -2,6 +2,10 @@
   "extends": "../tsconfig.base.json",
   "include": ["*.ts"],
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // preview.ts reads PAGE_SETTINGS from e2e/scripts/screenshot-args.ts, which imports the web
+    // app's libs, as e2e/tsconfig.json allows (DEV-419).
+    "lib": ["ES2023", "DOM"],
+    "allowImportingTsExtensions": true
   }
 }
