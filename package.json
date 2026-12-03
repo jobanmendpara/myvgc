@@ -8,12 +8,13 @@
     "node": "^24.11.0"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev": "STUDIO_URL=https://local.drizzle.studio pnpm --parallel --filter \"./apps/*\" \"/^dev(:studio)?$/\"",
     "dev:lan": "WEB_HOST=0.0.0.0 pnpm dev",
     "preview": "node scripts/preview.ts",
     "preview:stop": "node scripts/preview.ts stop",
     "screenshots": "node e2e/scripts/screenshots.ts",
     "db:up": "docker compose -f compose.yaml -f compose.dev.yaml up -d db",
+    "db:studio": "pnpm --filter @myvgc/api db:studio",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck && pnpm typecheck:scripts",
     "typecheck:scripts": "tsc -p scripts",

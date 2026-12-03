@@ -169,8 +169,10 @@ pnpm install
 pnpm db:up   # Postgres in Docker, exposed on localhost:5432 (needs a .env copied from .env.example)
 ```
 
+To look at the data or run SQL, open Drizzle Studio at https://local.drizzle.studio. `pnpm dev` starts it on the database in `.env`; `pnpm db:studio` starts it alone. It listens only on this computer, even with `pnpm dev:lan`.
+
 ```bash
-pnpm dev     # API on :3001, web app on :3000 proxying /api
+pnpm dev     # API on :3001, web app on :3000 proxying /api, Drizzle Studio at https://local.drizzle.studio
 ```
 
 To try the app from a phone or another computer on your network, run `pnpm dev:lan` instead. The web app then listens on every network address, without authentication. Set `APP_URL` in `.env` to the network address you open, such as `http://192.168.1.20:3000`, because log-ins only work from that address.

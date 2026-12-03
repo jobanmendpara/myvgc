@@ -106,6 +106,15 @@ export default defineNuxtConfig({
       },
     },
   },
+  hooks: {
+    // `pnpm dev` and `pnpm dev:lan` start Drizzle Studio too (apps/api `dev:studio`) and set
+    // STUDIO_URL, so its address shows beside the web app's. Studio listens on 127.0.0.1 only.
+    listen() {
+      if (process.env.STUDIO_URL) {
+        console.log(`  ➜ Studio:   ${process.env.STUDIO_URL} (this computer only)`)
+      }
+    },
+  },
   typescript: {
     strict: true,
     // Typecheck the unit tests (`vitest run`) with the app's types, such as the global `$fetch`.
