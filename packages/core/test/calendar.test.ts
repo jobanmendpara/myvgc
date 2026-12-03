@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { calendar } from './calendar-fixture'
 import { describe, expect, it } from 'vitest'
+import { REGULATION_MODS } from '../src/calendar'
 import { modDexes } from '../src/champions'
 import {
   ageDivisionIn,
@@ -131,5 +132,40 @@ describe('ChampionsMod', () => {
         'doesn’t list, so a new Regulation has probably arrived. Follow ' +
         'docs/wiki/adding-a-regulation.md.',
     ).toEqual([])
+  })
+
+  // What each Regulation brought into Champions that the one before it lacked, as Showdown's
+  // `champions` mod first marked them in. A new Regulation can arrive in `champions` without a
+  // new mod for the outgoing one (Showdown did that for M-D on 2026-12-02), so the test above
+  // misses it; these markers catch it.
+  const BROUGHT_IN: Record<string, { species: string; item: string; move: string }> = {
+    'M-D': { species: 'Heatran', item: 'Assault Vest', move: 'Magma Storm' },
+  }
+
+  it('holds the data of the Regulation REGULATION_MODS maps to champions', () => {
+    const regulations = Object.keys(REGULATION_MODS)
+    const mapped = regulations.find((regulation) => REGULATION_MODS[regulation] === 'champions')
+    const dex = modDexes.champions
+    const inData = (entry: { exists: boolean; isNonstandard?: string | null }) =>
+      entry.exists && !entry.isNonstandard
+    const found = Object.entries(BROUGHT_IN).flatMap(([regulation, markers]) => {
+      const present = [
+        inData(dex.species.get(markers.species)),
+        inData(dex.items.get(markers.item)),
+        inData(dex.moves.get(markers.move)),
+      ]
+      return present.some(Boolean) ? [regulation] : []
+    })
+    // The newest Regulation whose markers are in the data, or none if it predates them all.
+    const held = found.at(-1)
+    const holds = held ? `Reg ${held}’s data` : 'data from before every Regulation listed here'
+    expect(
+      held,
+      `The champions mod in @pkmn/mods holds ${holds}, but REGULATION_MODS ` +
+        `(packages/core/src/calendar.ts) maps ${mapped ?? 'no Regulation'} to champions, so ` +
+        'its Teams would be judged against the wrong rules. Map the new Regulation to ' +
+        'champions, and the outgoing one to its own mod, or to null until @pkmn ships one. ' +
+        'Follow docs/wiki/adding-a-regulation.md.',
+    ).toBe(mapped !== undefined && mapped in BROUGHT_IN ? mapped : undefined)
   })
 })
