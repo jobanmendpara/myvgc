@@ -1,7 +1,7 @@
 # 40. Regulation corrections over Showdown's data
 
 Date: 2026-12-03
-Status: Accepted (DEV-474). Builds on ADR 18 and ADR 36.
+Status: Accepted (DEV-474). Builds on ADR 18 and ADR 36. Amended by ADR 41: a correction bridges the wait for the Data bump that brings Showdown's change, and the expiry test reads the data extracted from Showdown instead of @pkmn.
 
 ## Context
 MyVGC judges a Team against its Regulation with Showdown's data, through exact pins of `@pkmn/dex` and `@pkmn/mods` (ADRs 12 and 18). An older Regulation has its own mod, such as `championsregmb` for M-B, which inherits the latest mod and marks what the older Regulation lacks as non-standard (`isNonstandard`). Its learnsets inherit the latest ones too, so a move a species learns only in a later Regulation is in its M-B learnset, and only that mark keeps it out.

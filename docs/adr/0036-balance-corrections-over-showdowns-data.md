@@ -1,7 +1,7 @@
 # 36. Balance corrections over Showdown's data
 
 Date: 2026-11-30
-Status: Accepted (DEV-369, DEV-375). Builds on ADR 12.
+Status: Accepted (DEV-369, DEV-375). Builds on ADR 12. Amended by ADR 41: a correction bridges the wait for the Data bump that brings the patch, and **from** and the expiry test read the data extracted from Showdown instead of @pkmn.
 
 ## Context
 MyVGC reads Pokémon Champions' numbers from Showdown's data, through exact pins of `@pkmn/dex` and `@pkmn/mods` (ADR 12), and Renovate bumps the pins. A Balance patch can't reach MyVGC until @pkmn publishes it. DEV-364 found that @pkmn publishes by hand: once an import is done, npm has it within 6 hours to 2.4 days, but a change waits for the next import. That wait was about 10 hours for one change, 49 days for Regulation M-C, and once four months. npm has no nightly or prerelease tag.
