@@ -1,5 +1,5 @@
 // Reads `pnpm screenshots`'s arguments into shots (DEV-186, DEV-198, DEV-199, DEV-227, DEV-228,
-// DEV-232, DEV-241),
+// DEV-232, DEV-241, DEV-409),
 // and names their files. Kept apart from screenshots.ts so it can be tested without a browser or
 // a running preview.
 import { createHash } from 'node:crypto'
@@ -141,23 +141,47 @@ const FLAGS = Object.keys(PAGE_SETTINGS) as PageSettingFlag[]
 const settingOf = (flag: PageSettingFlag): PageSetting => PAGE_SETTINGS[flag]
 
 /**
- * A click: the element's visible text or accessible name, the region it's in, if given, and which
- * of several matches it is, if given.
+ * A step before the shot, a click or a hover (DEV-409): the element's visible text or accessible
+ * name, the region it's in, if given, which of several matches it is, if given, and the one width
+ * it's taken at, if only one.
  */
-export interface Click {
+export interface Step {
   text: string
   /** A landmark's role (`main`, `complementary`) or a region's accessible name. */
   within?: string
   /** Counting from 1, in page order, among the elements that match (DEV-232). */
   nth?: number
+  /** Hovers rather than clicks; always at desktop width only, since a phone has no hover. */
+  hover?: true
+  /** Taken at this width only, such as a tap on an ⓘ that a phone alone shows. */
+  width?: Width
 }
 
-/** One screenshot: a page, how the device is set up before it loads, and what to click first. */
+/**
+ * The options that give a step, each with what it takes; `--within` and `--nth` go before any of
+ * them. A phone has a touch screen and no hover, so `--hover` is at desktop width only.
+ */
+const STEP_OPTIONS: Record<string, Pick<Step, 'hover' | 'width'>> = {
+  '--click': {},
+  '--phone-click': { width: 'phone' },
+  '--desktop-click': { width: 'desktop' },
+  '--hover': { hover: true, width: 'desktop' },
+}
+
+/** The option that gives `step`, as `--help` and errors name it. */
+export const stepOption = (step: Step): string =>
+  step.hover ? '--hover' : step.width ? `--${step.width}-click` : '--click'
+
+/** A shot's steps taken at `width`, in order. */
+export const stepsAt = (shot: Shot, width: Width): Step[] =>
+  shot.steps.filter((step) => !step.width || step.width === width)
+
+/** One screenshot: a page, how the device is set up before it loads, and what to do first. */
 export interface Shot {
   /** The page's path, such as `/teams`; undefined for the preview User's Team. */
   path?: string
-  /** In order. */
-  clicks: Click[]
+  /** Clicks and hovers, in order. */
+  steps: Step[]
   /** Page settings given for this shot; a page without one shows its default. */
   settings: Partial<Record<PageSettingFlag, string>>
   /** In the dark theme, stored as the theme Device setting is. */
@@ -188,6 +212,13 @@ export const USAGE = [
   '  --nth <n>               click the nth element, counting from 1 in page order, that matches the',
   '                          next --click, such as a picker on a build page: --nth 3 --click Change',
   '                          --click "Held item". Goes before the --click, with or without --within',
+  '  --hover <text>          hover the element with that exact text or accessible name, at desktop',
+  '                          width only (a phone has no hover), such as a move’s name to open its',
+  '                          Short card. Takes --within and --nth as --click does',
+  '  --phone-click <text>    click it at phone width only, and --desktop-click <text> at desktop',
+  '                          width only, such as the name a phone taps to open a Short card. Steps',
+  '                          run in the order given, each at its widths. A Short card at each width:',
+  '                          /teams/<id> --hover "Fake Out" --phone-click "Fake Out details"',
   'Page settings, stored before the page loads; every shot of a page that has one names it in',
   'its file name, the default too. Given after one path, give it for every path that has it:',
   ...FLAGS.flatMap((flag) => {
@@ -211,7 +242,7 @@ interface Part {
   path?: string
   /** Counting from 1, in the order the paths are given; undefined before the first path. */
   position?: number
-  clicks: Click[]
+  steps: Step[]
   settings: Partial<Record<PageSettingFlag, string>>
   dark?: true
   double?: true
@@ -228,39 +259,44 @@ export function refusal(reason: string): string {
 /** Reads the arguments, or throws an Error whose message says what's wrong. */
 export function parseShots(args: string[]): Shot[] | typeof HELP {
   if (args.includes('--help') || args.includes('-h')) return HELP
-  const general: Part = { clicks: [], settings: {} }
+  const general: Part = { steps: [], settings: {} }
   const paths: Part[] = []
   let part = general
   const where = () => (part.path ? named(part) : 'every path')
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!
     if (arg === '--') continue
-    if (arg === '--click' || arg === '--within' || arg === '--nth') {
-      // `--within` and `--nth`, in either order, go before the --click they're for.
-      const step: Partial<Click> = {}
+    if (Object.hasOwn(STEP_OPTIONS, arg) || arg === '--within' || arg === '--nth') {
+      // `--within` and `--nth`, in either order, go before the step they're for.
+      const step: Partial<Step> = {}
       let option = arg
-      while (option !== '--click') {
+      while (!Object.hasOwn(STEP_OPTIONS, option)) {
         const value = args[++i]
         if (option === '--within') {
-          if (step.within !== undefined) throw new Error('--within is given twice for one --click.')
+          if (step.within !== undefined) throw new Error('--within is given twice for one step.')
           if (value === undefined || value.startsWith('--') || value.trim() === '')
             throw new Error('--within needs the region to look in, such as --within main.')
           step.within = value
         } else {
-          if (step.nth !== undefined) throw new Error('--nth is given twice for one --click.')
+          if (step.nth !== undefined) throw new Error('--nth is given twice for one step.')
           if (value === undefined || !/^[1-9]\d*$/.test(value))
             throw new Error('--nth needs a whole number from 1, such as --nth 2.')
           step.nth = Number(value)
         }
         const given = `${option} ${value}`
         option = args[++i]!
-        if (option !== '--click' && option !== '--within' && option !== '--nth')
-          throw new Error(`${given} needs a --click right after it.`)
+        if (!Object.hasOwn(STEP_OPTIONS, option) && option !== '--within' && option !== '--nth')
+          throw new Error(`${given} needs a --click or --hover right after it.`)
       }
       const text = args[++i]
       if (text === undefined || text.startsWith('--') || text.trim() === '')
-        throw new Error('--click needs the text of what to click, such as --click Badges.')
-      part.clicks.push({ text, ...step })
+        throw new Error(`${option} needs the text of the element, such as ${option} Badges.`)
+      part.steps.push({ text, ...step, ...STEP_OPTIONS[option] })
+    } else if (arg === '--phone-hover' || arg === '--desktop-hover') {
+      throw new Error(
+        `There is no ${arg}: a phone has no hover, so --hover is taken at desktop width only. ` +
+          'For what a phone taps, use --phone-click.',
+      )
     } else if (arg.startsWith('--') && FLAGS.includes(arg.slice(2) as PageSettingFlag)) {
       const flag = arg.slice(2) as PageSettingFlag
       const setting = settingOf(flag)
@@ -279,7 +315,7 @@ export function parseShots(args: string[]): Shot[] | typeof HELP {
     } else if (arg.startsWith('-')) {
       throw new Error(`Unknown option ${arg}.`)
     } else if (arg.startsWith('/')) {
-      paths.push((part = { path: arg, position: paths.length + 1, clicks: [], settings: {} }))
+      paths.push((part = { path: arg, position: paths.length + 1, steps: [], settings: {} }))
     } else {
       throw new Error(`Give paths that start with /, such as /teams, not ${arg}.`)
     }
@@ -292,7 +328,7 @@ export function parseShots(args: string[]): Shot[] | typeof HELP {
 
 /** A path's shot: the options before the first path, then its own. */
 function withGeneral(general: Part, own: Part): Shot {
-  const shot: Shot = { path: own.path, clicks: [...general.clicks, ...own.clicks], settings: {} }
+  const shot: Shot = { path: own.path, steps: [...general.steps, ...own.steps], settings: {} }
   for (const flag of FLAGS) {
     const value = own.settings[flag] ?? general.settings[flag]
     if (value && settingOf(flag).pageOf(own.path!)) shot.settings[flag] = value
@@ -348,12 +384,13 @@ export const MAX_NAME = 160
 
 /**
  * The file name for a shot of `path` at a width, without `.png`: the page, then each page setting
- * it has (the default when none is given), `dark` and `2x`, then each click, then the width, such
- * as `teams-abc-sprite-stacked-tiles-dark-sprite-style-phone`. A click given `--within` adds the
- * region before its text, and one given `--nth` adds `nth-<n>`. A name too long to keep whole is cut and ends in a hash of the whole
- * shot, so shots never share a file.
+ * it has (the default when none is given), `dark` and `2x`, then each step taken at that width,
+ * then the width, such as `teams-abc-sprite-stacked-tiles-dark-sprite-style-phone`. A step given
+ * `--within` adds the region before its text, one given `--nth` adds `nth-<n>`, and a hover adds
+ * `hover`. A name too long to keep whole is cut and ends in a hash of the whole shot, so shots
+ * never share a file.
  */
-export function shotName(shot: Shot, path: string, width: string): string {
+export function shotName(shot: Shot, path: string, width: Width): string {
   const slug = (text: string) =>
     text
       .normalize('NFD')
@@ -361,6 +398,7 @@ export function shotName(shot: Shot, path: string, width: string): string {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
+  const steps = stepsAt(shot, width)
   const settings = FLAGS.flatMap((flag) => {
     const setting = settingOf(flag)
     if (!appliesTo(setting, path, width)) return []
@@ -371,14 +409,18 @@ export function shotName(shot: Shot, path: string, width: string): string {
     ...settings,
     shot.dark && 'dark',
     shot.double && '2x',
-    ...shot.clicks.map((click) =>
-      slug([click.within, click.nth && `nth ${click.nth}`, click.text].filter(Boolean).join(' ')),
+    ...steps.map((step) =>
+      slug(
+        [step.hover && 'hover', step.within, step.nth && `nth ${step.nth}`, step.text]
+          .filter(Boolean)
+          .join(' '),
+      ),
     ),
   ]
   const name = parts.filter(Boolean).join('-')
   if (name.length <= MAX_NAME) return `${name}-${width}`
   const hash = createHash('sha256')
-    .update(JSON.stringify([path, settings, shot.dark, shot.double, shot.clicks]))
+    .update(JSON.stringify([path, settings, shot.dark, shot.double, steps]))
     .digest('hex')
     .slice(0, 8)
   return `${name.slice(0, MAX_NAME - 9).replace(/-$/, '')}-${hash}-${width}`
@@ -391,22 +433,23 @@ export interface Match {
 }
 
 /**
- * The error for a click that matches several elements: each match, and the `--within` that picks
+ * The error for a step that matches several elements: each match, and the `--within` that picks
  * it, the innermost region no other match is in, or else the `--nth` that does.
  */
-export function ambiguousClick(url: string, click: Click, matches: Match[]): string {
+export function ambiguousStep(url: string, step: Step, matches: Match[]): string {
+  const option = stepOption(step)
   const lines = matches.map((match, index) => {
     const others = matches.filter((_, other) => other !== index).flatMap((other) => other.regions)
     const pick = match.regions.find((region) => !others.includes(region))
     const place = match.regions.length ? ` in ${match.regions.join(' in ')}` : ''
     const how = pick
-      ? `pick it with --within ${quote(pick)} --click ${quote(click.text)}`
-      : `pick it with ${click.within ? `--within ${quote(click.within)} ` : ''}--nth ${index + 1} --click ${quote(click.text)}`
+      ? `pick it with --within ${quote(pick)} ${option} ${quote(step.text)}`
+      : `pick it with ${step.within ? `--within ${quote(step.within)} ` : ''}--nth ${index + 1} ${option} ${quote(step.text)}`
     return `  ${index + 1}. ${match.kind}${place}: ${how}`
   })
-  const scope = click.within ? ` within ${click.within}` : ''
+  const scope = step.within ? ` within ${step.within}` : ''
   return [
-    `${matches.length} elements on ${url} match --click "${click.text}"${scope}:`,
+    `${matches.length} elements on ${url} match ${option} "${step.text}"${scope}:`,
     ...lines,
   ].join('\n')
 }

@@ -1,4 +1,4 @@
-// Tests how `pnpm screenshots` reads its arguments and names its files (DEV-186, DEV-198, DEV-199,
+// Tests how `pnpm screenshots` reads its arguments and names its files (DEV-186, DEV-198, DEV-199, DEV-409,
 // DEV-227, DEV-228), and what a refused run prints (DEV-241). Taking real shots needs a running
 // preview; DEV-186's, DEV-198's and DEV-227's PRs show it run end to end. Run with
 // `pnpm test:scripts`.
@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest'
 import {
   HELP,
   USAGE,
-  ambiguousClick,
+  ambiguousStep,
   parseShots,
   shotName,
   MAX_NAME,
@@ -17,10 +17,10 @@ import {
 
 describe('parseShots', () => {
   test('with no path, takes the Team, with every option given', () => {
-    expect(parseShots([])).toEqual([{ clicks: [], settings: {} }])
-    expect(parseShots(['--'])).toEqual([{ clicks: [], settings: {} }])
+    expect(parseShots([])).toEqual([{ steps: [], settings: {} }])
+    expect(parseShots(['--'])).toEqual([{ steps: [], settings: {} }])
     expect(parseShots(['--click', 'Sprite style', '--sprite-style', 'inline', '--dark'])).toEqual([
-      { clicks: [{ text: 'Sprite style' }], settings: { 'sprite-style': 'inline' }, dark: true },
+      { steps: [{ text: 'Sprite style' }], settings: { 'sprite-style': 'inline' }, dark: true },
     ])
   })
 
@@ -36,10 +36,10 @@ describe('parseShots', () => {
         'Stacked tiles',
       ]),
     ).toEqual([
-      { path: '/opponents', clicks: [{ text: 'Sprite style' }], settings: {} },
+      { path: '/opponents', steps: [{ text: 'Sprite style' }], settings: {} },
       {
         path: '/teams',
-        clicks: [{ text: 'Sprite style' }, { text: 'Stacked tiles' }],
+        steps: [{ text: 'Sprite style' }, { text: 'Stacked tiles' }],
         settings: {},
       },
     ])
@@ -51,7 +51,7 @@ describe('parseShots', () => {
     ).toEqual([
       {
         path: '/teams/abc/edit',
-        clicks: [{ text: 'Dragonite', within: 'main' }, { text: 'x' }],
+        steps: [{ text: 'Dragonite', within: 'main' }, { text: 'x' }],
         settings: {},
       },
     ])
@@ -81,10 +81,41 @@ describe('parseShots', () => {
     ).toEqual([
       {
         path: '/teams/new/build',
-        clicks: [
+        steps: [
           { text: 'Add a Pokémon', nth: 1 },
           { text: 'Change', within: 'main', nth: 3 },
           { text: 'Held item', within: 'dialog', nth: 2 },
+        ],
+        settings: {},
+      },
+    ])
+  })
+
+  test('takes hovers at desktop width, and clicks at one width, in order with the rest', () => {
+    expect(
+      parseShots([
+        '--click',
+        'Display options for Teams',
+        '/teams/abc',
+        '--nth',
+        '1',
+        '--hover',
+        'Fake Out',
+        '--within',
+        'main',
+        '--phone-click',
+        'Fake Out details',
+        '--desktop-click',
+        'Close',
+      ]),
+    ).toEqual([
+      {
+        path: '/teams/abc',
+        steps: [
+          { text: 'Display options for Teams' },
+          { text: 'Fake Out', nth: 1, hover: true, width: 'desktop' },
+          { text: 'Fake Out details', within: 'main', width: 'phone' },
+          { text: 'Close', width: 'desktop' },
         ],
         settings: {},
       },
@@ -95,9 +126,9 @@ describe('parseShots', () => {
     expect(
       parseShots(['--sprite-style', 'stacked-tiles', '/teams/abc/edit', '/settings', '/opponents']),
     ).toEqual([
-      { path: '/teams/abc/edit', clicks: [], settings: { 'sprite-style': 'stacked-tiles' } },
-      { path: '/settings', clicks: [], settings: {} },
-      { path: '/opponents', clicks: [], settings: { 'sprite-style': 'stacked-tiles' } },
+      { path: '/teams/abc/edit', steps: [], settings: { 'sprite-style': 'stacked-tiles' } },
+      { path: '/settings', steps: [], settings: {} },
+      { path: '/opponents', steps: [], settings: { 'sprite-style': 'stacked-tiles' } },
     ])
   })
 
@@ -112,8 +143,8 @@ describe('parseShots', () => {
         'inline',
       ]),
     ).toEqual([
-      { path: '/teams', clicks: [], settings: { 'sprite-style': 'leading-slot' } },
-      { path: '/opponents', clicks: [], settings: { 'sprite-style': 'inline' } },
+      { path: '/teams', steps: [], settings: { 'sprite-style': 'leading-slot' } },
+      { path: '/opponents', steps: [], settings: { 'sprite-style': 'inline' } },
     ])
   })
 
@@ -128,8 +159,8 @@ describe('parseShots', () => {
         'stacked-tiles',
       ]),
     ).toEqual([
-      { path: '/teams', clicks: [], settings: { 'sprite-style': 'inline' } },
-      { path: '/teams', clicks: [], settings: { 'sprite-style': 'stacked-tiles' } },
+      { path: '/teams', steps: [], settings: { 'sprite-style': 'inline' } },
+      { path: '/teams', steps: [], settings: { 'sprite-style': 'stacked-tiles' } },
     ])
   })
 
@@ -146,21 +177,21 @@ describe('parseShots', () => {
     ).toEqual([
       {
         path: '/teams/a/edit',
-        clicks: [],
+        steps: [],
         settings: { 'details-style': 'inline', 'editor-layout': 'slot-rail' },
       },
-      { path: '/opponents', clicks: [], settings: { 'details-style': 'inline' } },
+      { path: '/opponents', steps: [], settings: { 'details-style': 'inline' } },
     ])
   })
 
   test('gives the dark theme and 2× pixel ratio before the first path to every path', () => {
     expect(parseShots(['--dark', '/statistics', '--2x', '/teams'])).toEqual([
-      { path: '/statistics', clicks: [], settings: {}, dark: true, double: true },
-      { path: '/teams', clicks: [], settings: {}, dark: true },
+      { path: '/statistics', steps: [], settings: {}, dark: true, double: true },
+      { path: '/teams', steps: [], settings: {}, dark: true },
     ])
     expect(parseShots(['/statistics', '/statistics', '--dark'])).toEqual([
-      { path: '/statistics', clicks: [], settings: {} },
-      { path: '/statistics', clicks: [], settings: {}, dark: true },
+      { path: '/statistics', steps: [], settings: {} },
+      { path: '/statistics', steps: [], settings: {}, dark: true },
     ])
   })
 
@@ -196,15 +227,23 @@ describe('parseShots', () => {
     [['/teams', '--click', '--click', 'x'], /--click needs/],
     [['--click', ' '], /--click needs/],
     [['--within'], /--within needs the region/],
-    [['--within', 'main'], /--within main needs a --click right after it/],
-    [['--within', 'main', '--dark', '--click', 'x'], /needs a --click right after it/],
+    [['--within', 'main'], /--within main needs a --click or --hover right after it/],
+    [['--within', 'main', '--dark', '--click', 'x'], /needs a --click or --hover right after it/],
     [['--nth'], /--nth needs a whole number from 1/],
     [['--nth', '0', '--click', 'x'], /--nth needs a whole number from 1/],
     [['--nth', 'two', '--click', 'x'], /--nth needs a whole number from 1/],
-    [['--nth', '2'], /--nth 2 needs a --click right after it/],
-    [['--nth', '2', '--within', 'main', '--dark'], /--within main needs a --click right after it/],
-    [['--nth', '2', '--nth', '3', '--click', 'x'], /--nth is given twice for one --click/],
+    [['--nth', '2'], /--nth 2 needs a --click or --hover right after it/],
+    [
+      ['--nth', '2', '--within', 'main', '--dark'],
+      /--within main needs a --click or --hover right after it/,
+    ],
+    [['--nth', '2', '--nth', '3', '--click', 'x'], /--nth is given twice for one step/],
     [['--within', 'a', '--within', 'b', '--click', 'x'], /--within is given twice/],
+    [['--hover'], /--hover needs the text of the element/],
+    [['--phone-click', '--dark'], /--phone-click needs the text of the element/],
+    [['--nth', '2', '--desktop-click'], /--desktop-click needs the text/],
+    [['--phone-hover', 'x'], /There is no --phone-hover: a phone has no hover/],
+    [['--desktop-hover', 'x'], /There is no --desktop-hover/],
     [['teams'], /start with \//],
     [['--full'], /Unknown option --full/],
   ])('refuses %j', (args, message) => {
@@ -257,6 +296,8 @@ describe('USAGE', () => {
     )
     expect(USAGE).toMatch(/--within <region>/)
     expect(USAGE).toMatch(/--nth <n>/)
+    expect(USAGE).toMatch(/--hover <text> +hover the element .* at desktop/)
+    expect(USAGE).toMatch(/--phone-click <text> .* --desktop-click <text>/)
   })
 })
 
@@ -264,18 +305,18 @@ describe('shotStorage', () => {
   test('stores the Sprite style for the page the path belongs to', () => {
     expect(
       shotStorage(
-        { clicks: [], settings: { 'sprite-style': 'stacked-tiles' } },
+        { steps: [], settings: { 'sprite-style': 'stacked-tiles' } },
         '/opponents/x',
         'phone',
       ),
     ).toEqual({ 'myvgc-sprite-styles': '{"opponents":"stacked-tiles"}' })
-    expect(shotStorage({ clicks: [], settings: {} }, '/opponents/x', 'phone')).toEqual({})
+    expect(shotStorage({ steps: [], settings: {} }, '/opponents/x', 'phone')).toEqual({})
   })
 
   test('stores the Type icon style and Move layout for the page the path belongs to', () => {
     expect(
       shotStorage(
-        { clicks: [], settings: { 'type-icon-style': 'labelled', 'move-layout': 'two-columns' } },
+        { steps: [], settings: { 'type-icon-style': 'labelled', 'move-layout': 'two-columns' } },
         '/tournaments/x',
         'desktop',
       ),
@@ -288,14 +329,14 @@ describe('shotStorage', () => {
   test('stores the Types layout on the Types page only', () => {
     expect(
       shotStorage(
-        { clicks: [], settings: { 'types-layout': 'calculator' } },
+        { steps: [], settings: { 'types-layout': 'calculator' } },
         '/pokedex/types',
         'phone',
       ),
     ).toEqual({ 'myvgc-types-layout': 'calculator' })
     expect(
       shotStorage(
-        { clicks: [], settings: { 'types-layout': 'list' } },
+        { steps: [], settings: { 'types-layout': 'list' } },
         '/pokedex/types/fire',
         'phone',
       ),
@@ -304,12 +345,12 @@ describe('shotStorage', () => {
 
   test('stores the Details style for the page the path belongs to', () => {
     expect(
-      shotStorage({ clicks: [], settings: { 'details-style': 'inline' } }, '/opponents/x', 'phone'),
+      shotStorage({ steps: [], settings: { 'details-style': 'inline' } }, '/opponents/x', 'phone'),
     ).toEqual({ 'myvgc-details-styles': '{"opponents":"inline"}' })
   })
 
   test('stores the Editor layout on Teams at desktop width only, where it shows', () => {
-    const shot = { clicks: [], settings: { 'editor-layout': 'slot-rail' } }
+    const shot = { steps: [], settings: { 'editor-layout': 'slot-rail' } }
     expect(shotStorage(shot, '/teams/abc/edit', 'desktop')).toEqual({
       'myvgc-editor-layout': 'slot-rail',
     })
@@ -318,7 +359,7 @@ describe('shotStorage', () => {
   })
 
   test('stores the dark theme as the theme Device setting does', () => {
-    expect(shotStorage({ clicks: [], settings: {}, dark: true }, '/settings', 'phone')).toEqual({
+    expect(shotStorage({ steps: [], settings: {}, dark: true }, '/settings', 'phone')).toEqual({
       'myvgc-mode': 'dark',
     })
   })
@@ -328,18 +369,18 @@ describe('shotName', () => {
   test('names the page, its page settings (the defaults too), then each click, then the width', () => {
     expect(
       shotName(
-        { clicks: [], settings: { 'type-icon-style': 'badges', 'move-layout': 'two-columns' } },
+        { steps: [], settings: { 'type-icon-style': 'badges', 'move-layout': 'two-columns' } },
         '/opponents',
         'phone',
       ),
     ).toBe('opponents-sprite-inline-types-badges-moves-two-columns-details-short-card-phone')
-    expect(shotName({ clicks: [], settings: {} }, '/teams/aBc1', 'phone')).toBe(
+    expect(shotName({ steps: [], settings: {} }, '/teams/aBc1', 'phone')).toBe(
       'teams-aBc1-sprite-inline-types-compact-moves-one-column-details-short-card-phone',
     )
     expect(
       shotName(
         {
-          clicks: [{ text: 'Sprite style' }, { text: 'Stacked tiles' }],
+          steps: [{ text: 'Sprite style' }, { text: 'Stacked tiles' }],
           settings: { 'sprite-style': 'leading-slot' },
         },
         '/teams/aBc1',
@@ -348,11 +389,11 @@ describe('shotName', () => {
     ).toBe(
       'teams-aBc1-sprite-leading-slot-types-compact-moves-one-column-details-short-card-editor-whole-form-sprite-style-stacked-tiles-desktop',
     )
-    expect(shotName({ clicks: [], settings: {} }, '/', 'phone')).toBe('home-phone')
-    expect(shotName({ clicks: [], settings: {} }, '/settings', 'phone')).toBe('settings-phone')
+    expect(shotName({ steps: [], settings: {} }, '/', 'phone')).toBe('home-phone')
+    expect(shotName({ steps: [], settings: {} }, '/settings', 'phone')).toBe('settings-phone')
     expect(
       shotName(
-        { clicks: [{ text: 'Games' }], settings: {}, dark: true, double: true },
+        { steps: [{ text: 'Games' }], settings: {}, dark: true, double: true },
         '/statistics',
         'phone',
       ),
@@ -360,7 +401,7 @@ describe('shotName', () => {
   })
 
   test('names the Editor layout on Teams at desktop width only, where it shows', () => {
-    const shot = { clicks: [], settings: { 'editor-layout': 'slot-rail' } }
+    const shot = { steps: [], settings: { 'editor-layout': 'slot-rail' } }
     expect(shotName(shot, '/teams/aBc1/edit', 'desktop')).toBe(
       'teams-aBc1-edit-sprite-inline-types-compact-moves-one-column-details-short-card-editor-slot-rail-desktop',
     )
@@ -371,7 +412,7 @@ describe('shotName', () => {
 
   test('keeps a seeded Team’s edit page whole, every page setting named', () => {
     const name = shotName(
-      { clicks: [], settings: { 'details-style': 'full-card', 'editor-layout': 'slot-strip' } },
+      { steps: [], settings: { 'details-style': 'full-card', 'editor-layout': 'slot-strip' } },
       '/teams/ecd6a993-cee1-41e1-86a7-f02d1fdd2390/edit',
       'desktop',
     )
@@ -382,30 +423,45 @@ describe('shotName', () => {
   test('names a click’s region before its text', () => {
     expect(
       shotName(
-        { clicks: [{ text: 'Dragonite', within: 'Pokémon' }], settings: {} },
+        { steps: [{ text: 'Dragonite', within: 'Pokémon' }], settings: {} },
         '/settings',
         'phone',
       ),
     ).toBe('settings-pokemon-dragonite-phone')
     expect(
       shotName(
-        { clicks: [{ text: 'Change', within: 'main', nth: 3 }], settings: {} },
+        { steps: [{ text: 'Change', within: 'main', nth: 3 }], settings: {} },
         '/settings',
         'phone',
       ),
     ).toBe('settings-main-nth-3-change-phone')
   })
 
+  test('names only the steps taken at that width, and a hover as one', () => {
+    const shot = {
+      steps: [
+        { text: 'Fake Out', nth: 1, hover: true as const, width: 'desktop' as const },
+        { text: 'Fake Out details', width: 'phone' as const },
+        { text: 'Games' },
+      ],
+      settings: {},
+    }
+    expect(shotName(shot, '/settings', 'desktop')).toBe(
+      'settings-hover-nth-1-fake-out-games-desktop',
+    )
+    expect(shotName(shot, '/settings', 'phone')).toBe('settings-fake-out-details-games-phone')
+  })
+
   test('cuts a long name and adds a hash of the whole shot, so long shots never share a file', () => {
     const round =
       '/tournaments/ecd6a993-cee1-41e1-86a7-f02d1fdd2390/rounds/943e533e-7eed-4e80-9acd-51678ef3231f'
     const one = shotName(
-      { clicks: [{ text: 'Games' }, { text: 'Game 1' }], settings: {} },
+      { steps: [{ text: 'Games' }, { text: 'Game 1' }], settings: {} },
       round,
       'phone',
     )
     const two = shotName(
-      { clicks: [{ text: 'Games' }, { text: 'Game 2' }], settings: {} },
+      { steps: [{ text: 'Games' }, { text: 'Game 2' }], settings: {} },
       round,
       'phone',
     )
@@ -415,9 +471,9 @@ describe('shotName', () => {
   })
 })
 
-describe('ambiguousClick', () => {
+describe('ambiguousStep', () => {
   test('names each match and the --within that picks it', () => {
-    const message = ambiguousClick('http://x/teams/abc/edit', { text: 'Dragonite' }, [
+    const message = ambiguousStep('http://x/teams/abc/edit', { text: 'Dragonite' }, [
       { kind: 'a link', regions: ['Pokémon in Sun', 'complementary', 'main'] },
       { kind: 'a button', regions: ['Pokémon', 'main'] },
     ])
@@ -432,7 +488,7 @@ describe('ambiguousClick', () => {
 
   test('names the --nth that picks a match no region tells apart', () => {
     expect(
-      ambiguousClick('u', { text: 'Save', within: 'main' }, [
+      ambiguousStep('u', { text: 'Save', within: 'main' }, [
         { kind: 'a button', regions: ['main'] },
         { kind: 'a button', regions: ['main'] },
       ]),
@@ -444,10 +500,27 @@ describe('ambiguousClick', () => {
       ].join('\n'),
     )
     expect(
-      ambiguousClick('u', { text: 'Add a Pokémon' }, [
+      ambiguousStep('u', { text: 'Add a Pokémon' }, [
         { kind: 'a button', regions: [] },
         { kind: 'a button', regions: [] },
       ]),
     ).toMatch(/2\. a button: pick it with --nth 2 --click "Add a Pokémon"$/)
+  })
+
+  test('names the step’s own option, such as --hover or --phone-click', () => {
+    const matches = [
+      { kind: 'text in a <span>', regions: [] },
+      { kind: 'text in a <span>', regions: [] },
+    ]
+    expect(ambiguousStep('u', { text: 'Fake Out', hover: true, width: 'desktop' }, matches)).toBe(
+      [
+        '2 elements on u match --hover "Fake Out":',
+        '  1. text in a <span>: pick it with --nth 1 --hover "Fake Out"',
+        '  2. text in a <span>: pick it with --nth 2 --hover "Fake Out"',
+      ].join('\n'),
+    )
+    expect(ambiguousStep('u', { text: 'Close', width: 'phone' }, matches)).toMatch(
+      /^2 elements on u match --phone-click "Close":/,
+    )
   })
 })
