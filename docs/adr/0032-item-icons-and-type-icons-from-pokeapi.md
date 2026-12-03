@@ -1,7 +1,7 @@
 # 32. Item icons and Type icons come from PokeAPI
 
 Date: 2026-11-25
-Status: Accepted (DEV-216, DEV-221). Extends ADR 29.
+Status: Accepted (DEV-216, DEV-221). Extends ADR 29. Amended by ADR 42: a Data bump may merge with missing Item icons, coverage of every held item is a scheduled report instead of a required test, and an automated image bump adds the rows and files. This replaces the "Upkeep" decision's test for held items; the Type icon test stands.
 
 ## Context
 v0.3.0 shows an Item icon beside each held item and a Type icon for a Pokémon build's types and each move's type (map DEV-214). ADR 29 allowed Sprites as the only official art. The research in `docs/research/item-and-type-icon-sources.md` (on the branch `research/item-and-type-icon-sources`, DEV-215) compared the sources. Every one of them is The Pokémon Company's art.
