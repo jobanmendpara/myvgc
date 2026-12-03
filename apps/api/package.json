@@ -6,11 +6,13 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "PORT=${API_PORT:-3001} tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "dev:studio": "pnpm db:studio || echo 'Drizzle Studio did not start (is port 4983 in use?); the API and web app carry on.'",
     "build": "node build.mjs",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
+    "db:studio": "node --env-file-if-exists=../../.env node_modules/drizzle-kit/bin.cjs studio --host 127.0.0.1",
     "accuracy": "node scripts/accuracy.ts",
     "superadmin": "tsx --env-file-if-exists=../../.env src/superadmin.ts"
   },
