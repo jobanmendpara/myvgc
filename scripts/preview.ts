@@ -208,7 +208,8 @@ export async function start(root = ROOT): Promise<PreviewState> {
   }
 }
 
-const HINT_INDENT = ' '.repeat(13)
+const HINT_PREFIX = 'Screenshots: '
+const HINT_INDENT = ' '.repeat(HINT_PREFIX.length)
 const HINT_WIDTH = 100
 
 /**
@@ -241,9 +242,9 @@ export function summary(state: PreviewState) {
         ]
       : [`Log in as ${state.email} / ${state.password}. Seeded pages:`]),
     ...(state.pages ?? []).map(({ label, path }) => `  ${path}  ${label}`),
-    'Screenshots: pnpm screenshots [options for every path] [path [its options]]...',
+    `${HINT_PREFIX}pnpm screenshots [options for every path] [path [its options]]...`,
     ...screenshotOptionLines(),
-    '             [--within <region>] [--nth <n>] --click <text>   (--help for more)',
+    `${HINT_INDENT}[--within <region>] [--nth <n>] --click <text>   (--help for more)`,
     'Stop: pnpm preview:stop',
   ].join('\n')
 }

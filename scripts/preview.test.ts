@@ -107,7 +107,7 @@ describe('the summary', () => {
     for (const flag of Object.keys(PAGE_SETTINGS)) expect(text).toContain(`--${flag} <`)
   })
 
-  test('keeps the screenshot hint within 100 columns', () => {
+  test('keeps every line, the screenshot hint included, within 100 columns', () => {
     for (const line of summary(state).split('\n')) expect(line.length).toBeLessThanOrEqual(100)
   })
 })
