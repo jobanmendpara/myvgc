@@ -3,14 +3,14 @@
 // preview User. Each path can be followed by page settings to store before the page loads, such as
 // a Sprite style (DEV-198), the dark theme or 2× pixel ratio (DEV-199), and clicks to make first,
 // such as opening a dialog (DEV-186), each optionally within a region (DEV-227) or the nth of
-// several matches (DEV-232). Options before
-// the first path apply to every path (DEV-228). `--help` lists them. With no path, the shot is the
+// several matches (DEV-232). A step can hover instead, at desktop width, or be taken at one width
+// only (DEV-409). Options before the first path apply to every path (DEV-228). `--help` lists them. With no path, the shot is the
 // preview User's Team. Each shot starts afresh, so nothing carries over to the next. A shot holds
 // the whole page, including any pane that scrolls on its own, once its images have loaded or
 // failed; with a dialog open, it holds the window, grown to fit the whole dialog (DEV-234). Both
 // widths of a path are taken before either is saved, so a path that fails at one width saves
 // neither (DEV-227).
-// Writes .preview/screenshots/<page>[-<setting>-<value>...][-dark][-2x][-<click>...]-<width>.png,
+// Writes .preview/screenshots/<page>[-<setting>-<value>...][-dark][-2x][-<step>...]-<width>.png,
 // plus <name>.partN.png slices of a shot taller than SLICE image pixels, and prints each path.
 // Arguments it refuses exit 64 with the reason printed last, not the usage (DEV-241).
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
@@ -18,15 +18,19 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type Locator, type Page, chromium } from '@playwright/test'
 import {
-  type Click,
+  type Step,
+  type Width,
+  WIDTHS,
   HELP,
   type Match,
   USAGE,
-  ambiguousClick,
+  ambiguousStep,
   parseShots,
   refusal,
   shotName,
   shotStorage,
+  stepOption,
+  stepsAt,
 } from './screenshot-args.ts'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -121,7 +125,11 @@ function keep(dir: string, names: string[]) {
   }
 }
 
-const WIDTHS = { phone: { width: 375, height: 800 }, desktop: { width: 1280, height: 800 } }
+// The window at each width.
+const VIEWPORTS: Record<Width, { width: number; height: number }> = {
+  phone: { width: 375, height: 800 },
+  desktop: { width: 1280, height: 800 },
+}
 
 // Landmarks an unnamed region can be picked by, with `--within <role>`.
 const LANDMARKS = [
@@ -225,13 +233,13 @@ async function describe(elements: Locator): Promise<Match[]> {
   )
 }
 
-// The one visible element with this exact text or accessible name, inside the click's region if
+// The one visible element with this exact text or accessible name, inside the step's region if
 // it names one: a button, link, form field, or any other element with that text, in that order.
-// Waits for it to appear. When several match, takes the click's `--nth` of them, or else says
+// Waits for it to appear. When several match, takes the step's `--nth` of them, or else says
 // where each is and how to pick it.
-async function target(page: Page, click: Click): Promise<Locator> {
-  const scope = click.within ? await region(page, click.within) : page
-  const { text } = click
+async function target(page: Page, step: Step): Promise<Locator> {
+  const scope = step.within ? await region(page, step.within) : page
+  const { text } = step
   const kinds = [
     scope.getByRole('button', { name: text, exact: true }),
     scope.getByRole('radio', { name: text, exact: true }),
@@ -241,37 +249,54 @@ async function target(page: Page, click: Click): Promise<Locator> {
     scope.getByText(text, { exact: true }),
   ].map((locator) => locator.filter({ visible: true }))
   const found = await firstMatch(page, kinds)
-  const where = click.within ? ` within ${click.within}` : ''
+  const where = step.within ? ` within ${step.within}` : ''
   if (!found) throw new Error(`Nothing on ${page.url()}${where} has the text or name "${text}".`)
   const count = await found.count()
-  if (click.nth) {
-    if (click.nth > count)
+  if (step.nth) {
+    if (step.nth > count)
       throw new Error(
-        `--nth ${click.nth} --click "${text}"${where}: only ${count} element${count === 1 ? '' : 's'} on ${page.url()} match.`,
+        `--nth ${step.nth} ${stepOption(step)} "${text}"${where}: only ${count} element${count === 1 ? '' : 's'} on ${page.url()} match.`,
       )
-    return found.nth(click.nth - 1)
+    return found.nth(step.nth - 1)
   }
-  if (count > 1) throw new Error(ambiguousClick(page.url(), click, await describe(found)))
+  if (count > 1) throw new Error(ambiguousStep(page.url(), step, await describe(found)))
   return found
 }
 
-// Clicks the element. A radio or checkbox inside a label is clicked through its label, as a User
-// would: the input itself may be visually hidden, as each List style's is behind its icon.
-async function click(page: Page, step: Click) {
+// Long enough for a hover card's open delay (up to 450 ms for a Short card, DEV-303) and its
+// fetch.
+const HOVER_WAIT = 1_000
+
+// Clicks or hovers the element. A radio or checkbox inside a label is clicked through its label,
+// as a User would: the input itself may be visually hidden, as each List style's is behind its
+// icon. Returns the element a hover was over, for `hoverAgain`.
+async function take(page: Page, step: Step): Promise<Locator | undefined> {
   const element = await target(page, step)
-  const checkable = await element.evaluate(
-    (node) =>
-      node instanceof HTMLInputElement && (node.type === 'radio' || node.type === 'checkbox'),
-  )
-  const label = page.locator('label').filter({ has: element })
   try {
-    if (checkable && (await label.count()) === 1) await label.click()
-    else await element.click()
+    if (step.hover) {
+      await hoverOver(page, element)
+      return element
+    } else {
+      const checkable = await element.evaluate(
+        (node) =>
+          node instanceof HTMLInputElement && (node.type === 'radio' || node.type === 'checkbox'),
+      )
+      const label = page.locator('label').filter({ has: element })
+      if (checkable && (await label.count()) === 1) await label.click()
+      else await element.click()
+    }
   } catch (error) {
     // Playwright's message goes on to a long call log; its first line says what went wrong.
     const reason = (error as Error).message.split('\n')[0]
-    throw new Error(`Clicking "${step.text}" on ${page.url()} failed: ${reason}`, { cause: error })
+    const doing = step.hover ? 'Hovering' : 'Clicking'
+    throw new Error(`${doing} "${step.text}" on ${page.url()} failed: ${reason}`, { cause: error })
   }
+  await page.waitForLoadState('networkidle')
+}
+
+async function hoverOver(page: Page, element: Locator) {
+  await element.hover()
+  await page.waitForTimeout(HOVER_WAIT)
   await page.waitForLoadState('networkidle')
 }
 
@@ -332,7 +357,8 @@ try {
     const path = shot.path ?? state.teamPath
     taking = mkdtempSync(join(outDir, '.taking-'))
     const names: string[] = []
-    for (const [width, viewport] of Object.entries(WIDTHS)) {
+    for (const width of WIDTHS) {
+      const viewport = VIEWPORTS[width]
       // A fresh context each time, so a Sprite style picked in one shot stays out of the next.
       const context = await browser.newContext({
         baseURL: state.url,
@@ -358,7 +384,9 @@ try {
         const page = await context.newPage()
         // The first visit to a page compiles it under `nuxt dev`, which can take a while.
         await page.goto(path, { waitUntil: 'networkidle', timeout: 120_000 })
-        for (const step of shot.clicks) await click(page, step)
+        // The element the mouse is over, when the last step was a hover.
+        let hovered: Locator | undefined
+        for (const step of stepsAt(shot, width)) hovered = await take(page, step)
         // An open dialog sits over the window, so show the window as the User sees it; a
         // full-page shot would leave a bottom sheet floating partway down the page. The window
         // grows until the dialog's scrolling content fits, so the shot holds the whole dialog
@@ -367,6 +395,9 @@ try {
         const dialogOpen = (await dialogs.count()) > 0
         await fitScrollingPanes(page, viewport, dialogOpen ? dialogs.last() : page.locator('html'))
         await settleImages(page)
+        // Growing the window scrolls a pane back to its top, which moves a hovered element out
+        // from under the mouse and closes its card, so hover it again where it now is.
+        if (hovered) await hoverOver(page, hovered)
         const name = shotName(shot, path, width)
         await save(page, taking, name, !dialogOpen, shot.double ? 2 : 1, width === 'phone')
         names.push(name)

@@ -245,6 +245,7 @@ export function summary(state: PreviewState) {
     `${HINT_PREFIX}pnpm screenshots [options for every path] [path [its options]]...`,
     ...screenshotOptionLines(),
     `${HINT_INDENT}[--within <region>] [--nth <n>] --click <text>   (--help for more)`,
+    `${HINT_INDENT}--hover <text> (desktop only), --phone-click <text>, --desktop-click <text>`,
     'Stop: pnpm preview:stop',
   ].join('\n')
 }
