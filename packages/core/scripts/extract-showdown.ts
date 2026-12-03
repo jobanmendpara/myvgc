@@ -13,13 +13,13 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { REGULATION_MODS } from '../src/calendar.ts'
+import { type ChampionsMod, REGULATION_MODS } from '../src/calendar.ts'
 import { type ExtractedSet, type ShowdownDex, extractSet, planExtraction } from './showdown-data.ts'
 
 const REPOSITORY = 'https://github.com/smogon/pokemon-showdown.git'
 
 /** Mods held at a commit of their own (ADR 41). */
-const FROZEN_MODS: Readonly<Record<string, string>> = {
+const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, string>>> = {
   // M-C, which Showdown gave no mod of its own: the commit @pkmn 0.11.0 imported. Remove it only
   // in the change that maps `champions` to a later Regulation.
   champions: 'a78551b070769eb22e5261bb220d21153bf5788c',

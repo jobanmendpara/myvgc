@@ -4970,32 +4970,6 @@
       "weightkg": 46,
       "learnsetId": "volcarona"
     },
-    "meloettapirouette": {
-      "name": "Meloetta-Pirouette",
-      "num": 648,
-      "tags": [
-        "Mythical"
-      ],
-      "baseSpecies": "Meloetta",
-      "battleOnly": "Meloetta",
-      "changesFrom": "Meloetta",
-      "abilities": {
-        "0": "Serene Grace"
-      },
-      "baseStats": {
-        "hp": 100,
-        "atk": 128,
-        "def": 90,
-        "spa": 77,
-        "spd": 77,
-        "spe": 128
-      },
-      "types": [
-        "Normal",
-        "Fighting"
-      ],
-      "weightkg": 6.5
-    },
     "chesnaught": {
       "name": "Chesnaught",
       "num": 652,
@@ -7103,29 +7077,6 @@
       "weightkg": 82.8,
       "learnsetId": "passimian"
     },
-    "miniormeteor": {
-      "name": "Minior-Meteor",
-      "num": 774,
-      "baseSpecies": "Minior",
-      "battleOnly": "Minior",
-      "changesFrom": "Minior",
-      "abilities": {
-        "0": "Shields Down"
-      },
-      "baseStats": {
-        "hp": 60,
-        "atk": 60,
-        "def": 100,
-        "spa": 60,
-        "spd": 100,
-        "spe": 60
-      },
-      "types": [
-        "Rock",
-        "Flying"
-      ],
-      "weightkg": 40
-    },
     "mimikyu": {
       "name": "Mimikyu",
       "num": 778,
@@ -7350,52 +7301,6 @@
       ],
       "weightkg": 65.5,
       "learnsetId": "sandaconda"
-    },
-    "cramorantgulping": {
-      "name": "Cramorant-Gulping",
-      "num": 845,
-      "baseSpecies": "Cramorant",
-      "battleOnly": "Cramorant",
-      "changesFrom": "Cramorant",
-      "abilities": {
-        "0": "Gulp Missile"
-      },
-      "baseStats": {
-        "hp": 70,
-        "atk": 85,
-        "def": 55,
-        "spa": 85,
-        "spd": 95,
-        "spe": 85
-      },
-      "types": [
-        "Flying",
-        "Water"
-      ],
-      "weightkg": 18
-    },
-    "cramorantgorging": {
-      "name": "Cramorant-Gorging",
-      "num": 845,
-      "baseSpecies": "Cramorant",
-      "battleOnly": "Cramorant",
-      "changesFrom": "Cramorant",
-      "abilities": {
-        "0": "Gulp Missile"
-      },
-      "baseStats": {
-        "hp": 70,
-        "atk": 85,
-        "def": 55,
-        "spa": 85,
-        "spd": 95,
-        "spe": 85
-      },
-      "types": [
-        "Flying",
-        "Water"
-      ],
-      "weightkg": 18
     },
     "polteageist": {
       "name": "Polteageist",
@@ -7772,28 +7677,6 @@
       ],
       "weightkg": 99,
       "learnsetId": "falinks"
-    },
-    "eiscuenoice": {
-      "name": "Eiscue-Noice",
-      "num": 875,
-      "baseSpecies": "Eiscue",
-      "battleOnly": "Eiscue",
-      "changesFrom": "Eiscue",
-      "abilities": {
-        "0": "Ice Face"
-      },
-      "baseStats": {
-        "hp": 75,
-        "atk": 80,
-        "def": 70,
-        "spa": 65,
-        "spd": 50,
-        "spe": 130
-      },
-      "types": [
-        "Ice"
-      ],
-      "weightkg": 89
     },
     "morpeko": {
       "name": "Morpeko",
@@ -8609,112 +8492,6 @@
       "weightkg": 2.2,
       "learnsetId": "sinistcha"
     },
-    "ogerpontealtera": {
-      "name": "Ogerpon-Teal-Tera",
-      "num": 1017,
-      "tags": [
-        "Sub-Legendary"
-      ],
-      "baseSpecies": "Ogerpon",
-      "battleOnly": "Ogerpon",
-      "changesFrom": "Ogerpon",
-      "abilities": {
-        "0": "Embody Aspect (Teal)"
-      },
-      "baseStats": {
-        "hp": 80,
-        "atk": 120,
-        "def": 84,
-        "spa": 60,
-        "spd": 96,
-        "spe": 110
-      },
-      "types": [
-        "Grass"
-      ],
-      "weightkg": 39.8
-    },
-    "ogerponwellspringtera": {
-      "name": "Ogerpon-Wellspring-Tera",
-      "num": 1017,
-      "tags": [
-        "Sub-Legendary"
-      ],
-      "baseSpecies": "Ogerpon",
-      "battleOnly": "Ogerpon-Wellspring",
-      "changesFrom": "Ogerpon-Wellspring",
-      "requiredItem": "Wellspring Mask",
-      "abilities": {
-        "0": "Embody Aspect (Wellspring)"
-      },
-      "baseStats": {
-        "hp": 80,
-        "atk": 120,
-        "def": 84,
-        "spa": 60,
-        "spd": 96,
-        "spe": 110
-      },
-      "types": [
-        "Grass",
-        "Water"
-      ],
-      "weightkg": 39.8
-    },
-    "ogerponhearthflametera": {
-      "name": "Ogerpon-Hearthflame-Tera",
-      "num": 1017,
-      "tags": [
-        "Sub-Legendary"
-      ],
-      "baseSpecies": "Ogerpon",
-      "battleOnly": "Ogerpon-Hearthflame",
-      "changesFrom": "Ogerpon-Hearthflame",
-      "requiredItem": "Hearthflame Mask",
-      "abilities": {
-        "0": "Embody Aspect (Hearthflame)"
-      },
-      "baseStats": {
-        "hp": 80,
-        "atk": 120,
-        "def": 84,
-        "spa": 60,
-        "spd": 96,
-        "spe": 110
-      },
-      "types": [
-        "Grass",
-        "Fire"
-      ],
-      "weightkg": 39.8
-    },
-    "ogerponcornerstonetera": {
-      "name": "Ogerpon-Cornerstone-Tera",
-      "num": 1017,
-      "tags": [
-        "Sub-Legendary"
-      ],
-      "baseSpecies": "Ogerpon",
-      "battleOnly": "Ogerpon-Cornerstone",
-      "changesFrom": "Ogerpon-Cornerstone",
-      "requiredItem": "Cornerstone Mask",
-      "abilities": {
-        "0": "Embody Aspect (Cornerstone)"
-      },
-      "baseStats": {
-        "hp": 80,
-        "atk": 120,
-        "def": 84,
-        "spa": 60,
-        "spd": 96,
-        "spe": 110
-      },
-      "types": [
-        "Grass",
-        "Rock"
-      ],
-      "weightkg": 39.8
-    },
     "archaludon": {
       "name": "Archaludon",
       "num": 1018,
@@ -8762,90 +8539,15 @@
       ],
       "weightkg": 93,
       "learnsetId": "hydrapple"
-    },
-    "terapagosterastal": {
-      "name": "Terapagos-Terastal",
-      "num": 1024,
-      "tags": [
-        "Restricted Legendary"
-      ],
-      "baseSpecies": "Terapagos",
-      "battleOnly": "Terapagos",
-      "changesFrom": "Terapagos",
-      "abilities": {
-        "0": "Tera Shell"
-      },
-      "baseStats": {
-        "hp": 95,
-        "atk": 95,
-        "def": 110,
-        "spa": 105,
-        "spd": 110,
-        "spe": 85
-      },
-      "types": [
-        "Normal"
-      ],
-      "weightkg": 16
     }
   },
   "outsideBaseSpecies": {
-    "meloetta": {
-      "name": "Meloetta",
-      "num": 648,
-      "otherFormes": [
-        "Meloetta-Pirouette"
-      ]
-    },
     "floette": {
       "name": "Floette",
       "num": 670,
       "otherFormes": [
         "Floette-Eternal",
         "Floette-Mega"
-      ]
-    },
-    "minior": {
-      "name": "Minior",
-      "num": 774,
-      "otherFormes": [
-        "Minior-Meteor"
-      ]
-    },
-    "cramorant": {
-      "name": "Cramorant",
-      "num": 845,
-      "otherFormes": [
-        "Cramorant-Gulping",
-        "Cramorant-Gorging"
-      ]
-    },
-    "eiscue": {
-      "name": "Eiscue",
-      "num": 875,
-      "otherFormes": [
-        "Eiscue-Noice"
-      ]
-    },
-    "ogerpon": {
-      "name": "Ogerpon",
-      "num": 1017,
-      "otherFormes": [
-        "Ogerpon-Wellspring",
-        "Ogerpon-Hearthflame",
-        "Ogerpon-Cornerstone",
-        "Ogerpon-Teal-Tera",
-        "Ogerpon-Wellspring-Tera",
-        "Ogerpon-Hearthflame-Tera",
-        "Ogerpon-Cornerstone-Tera"
-      ]
-    },
-    "terapagos": {
-      "name": "Terapagos",
-      "num": 1024,
-      "otherFormes": [
-        "Terapagos-Terastal",
-        "Terapagos-Stellar"
       ]
     }
   },
@@ -33189,7 +32891,6 @@
     "castforms": "castformsunny",
     "castformfire": "castformsunny",
     "decidh": "decidueyehisui",
-    "eiscuen": "eiscuenoice",
     "eternalfloette": "floetteeternal",
     "floettee": "floetteeternal",
     "floetteeternalflower": "floetteeternal",
@@ -33208,9 +32909,6 @@
     "duskroc": "lycanrocdusk",
     "lycand": "lycanrocdusk",
     "lycanrocd": "lycanrocdusk",
-    "meloettap": "meloettapirouette",
-    "meloettas": "meloettapirouette",
-    "meloettastep": "meloettapirouette",
     "meowsticfemale": "meowsticf",
     "morpekofullbelly": "morpeko",
     "morpekoh": "morpekohangry",
@@ -33238,8 +32936,6 @@
     "taurospaldeawater": "taurospaldeaaqua",
     "redbull": "taurospaldeablaze",
     "wetbull": "taurospaldeaaqua",
-    "terapagost": "terapagosterastal",
-    "pagos": "terapagosterastal",
     "typhh": "typhlosionhisui",
     "hzoro": "zoroarkhisui",
     "aegislashs": "aegislash",

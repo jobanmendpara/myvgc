@@ -1,172 +1,116 @@
-// The committed Showdown data against @pkmn 0.11.0, which imported the same commit (DEV-479).
-// "Read game data from the extracted JSON" (DEV-480) drops @pkmn, and this file with it.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { ExtractedSet } from '../scripts/showdown-data.ts'
-import type { ChampionsMod } from '../src/calendar'
-import { learnsetOf, modDexes } from '../src/champions'
+import { extractSet, planExtraction } from '../scripts/showdown-data.ts'
+import { fakeShowdown } from './fake-showdown'
 
-const A78551B0 = 'a78551b070769eb22e5261bb220d21153bf5788c'
-const MODS: ChampionsMod[] = ['champions', 'championsregmb']
+describe('Extracting a Champions mod from Showdown', () => {
+  it('keeps only what Champions has', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.moves.push({ ...showdown.move('tackle'), isNonstandard: 'Past' })
+    expect(Object.keys(extractSet(showdown.Dex, 'champions').moves)).toEqual(['fakeout'])
+  })
 
-const file = (name: string) =>
-  readFileSync(new URL(`../data/showdown/${name}`, import.meta.url), 'utf8')
-const extracted = (mod: ChampionsMod) => JSON.parse(file(`${mod}.json`)) as ExtractedSet
-
-const inGame = <T extends { exists: boolean; isNonstandard?: unknown }>(entries: readonly T[]) =>
-  entries.filter((entry) => entry.exists && !entry.isNonstandard)
-
-/** Unset fields, which @pkmn gives as null, false or an empty list, are left out of both. */
-const set = <T>(value: T) =>
-  value === null || value === false || (Array.isArray(value) && !value.length) ? undefined : value
-
-const byId = <T extends { id: string }>(entries: readonly T[], expected: (entry: T) => object) =>
-  Object.fromEntries(entries.map((entry) => [entry.id, expected(entry)]))
-
-describe('The extracted data', () => {
-  it('records the commit each mod came from, with Showdown’s licence beside it', () => {
-    expect(JSON.parse(file('commits.json'))).toEqual({
-      champions: A78551B0,
-      championsregmb: A78551B0,
+  it('leaves out a battle-only form of a species Champions lacks', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.species.push({
+      ...showdown.mods.champions.species[0]!,
+      id: 'meloettapirouette',
+      battleOnly: 'Meloetta',
     })
-    expect(file('LICENSE')).toContain('The MIT License')
+    expect(Object.keys(extractSet(showdown.Dex, 'champions').species)).toEqual(['incineroar'])
+  })
+
+  it.each([
+    ['a move that makes contact', { flags: {} }],
+    ['a secondary effect with a chance', { secondaries: [{ odds: 100 }] }],
+  ])('throws when a mod no longer has %s', (what, change) => {
+    const showdown = fakeShowdown()
+    Object.assign(showdown.mods.champions.moves[0]!, change)
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow(what)
+  })
+
+  it('throws when a mod no longer says what it inherits from', () => {
+    const showdown = fakeShowdown()
+    delete (showdown.Dex.dexes.champions as { parentMod?: string }).parentMod
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow('no field "parentMod"')
+  })
+
+  it('throws for a mod Showdown doesn’t have', () => {
+    expect(() => extractSet(fakeShowdown().Dex, 'championsregzz')).toThrow(
+      'Showdown has no mod "championsregzz".',
+    )
+  })
+
+  it.each([
+    ['species', 'weightkg'],
+    ['species', 'tags'],
+    ['species', 'requiredItem'],
+    ['moves', 'noPPBoosts'],
+    ['moves', 'secondaries'],
+    ['items', 'megaStone'],
+    ['abilities', 'name'],
+  ] as const)('throws when %s lose the field %s', (table, field) => {
+    const showdown = fakeShowdown()
+    delete showdown.mods.champions[table][0]![field]
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow(`no field "${field}"`)
+  })
+
+  it('throws when a field changes its type', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.moves[0]!.basePower = '40'
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow('"basePower"')
+  })
+
+  it('throws when an entry has no description', () => {
+    const showdown = fakeShowdown()
+    showdown.text.champions.Moves.fakeout = { desc: '', shortDesc: '' }
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow('"desc"')
+  })
+
+  it('throws when a table is empty', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.abilities.length = 0
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow('no abilities')
+  })
+
+  it('throws when a species that should have a learnset has none', () => {
+    const showdown = fakeShowdown()
+    showdown.learnsets.length = 0
+    expect(() => extractSet(showdown.Dex, 'champions')).toThrow('no learnset')
+  })
+
+  it('gives a mod its parent’s text where it has none of its own', () => {
+    const showdown = fakeShowdown()
+    showdown.text.base.Moves.fakeout = { desc: 'Base.', shortDesc: 'Base.' }
+    showdown.text.champions.Moves.fakeout = { desc: 'Champions.', shortDesc: 'Champions.' }
+    showdown.text.championsregmb.Moves.fakeout = { desc: 'Base.', shortDesc: 'Own.' }
+    expect(extractSet(showdown.Dex, 'championsregmb').moves.fakeout).toMatchObject({
+      desc: 'Champions.',
+      shortDesc: 'Own.',
+    })
   })
 })
 
-describe.each(MODS)('The extracted %s data matches @pkmn 0.11.0', (mod) => {
-  const dex = modDexes[mod]
-  const data = extracted(mod)
-  const species = inGame(dex.species.all())
+describe('Planning an extraction', () => {
+  const frozen = { champions: 'a'.repeat(40) }
+  const next = 'b'.repeat(40)
+  const mods = ['champions', 'championsregmb']
 
-  it('for every species and form', () => {
-    expect(
-      Object.fromEntries(
-        Object.entries(data.species).map(([id, { learnsetId: _, ...entry }]) => [id, entry]),
-      ),
-    ).toStrictEqual(
-      byId(species, (s) =>
-        JSON.parse(
-          JSON.stringify({
-            name: s.name,
-            num: s.num,
-            tags: set(s.tags),
-            baseSpecies: s.baseSpecies,
-            otherFormes: set(s.otherFormes),
-            cosmeticFormes: set(s.cosmeticFormes),
-            battleOnly: set(s.battleOnly),
-            changesFrom: set(s.changesFrom),
-            requiredItem: set(s.requiredItem),
-            abilities: s.abilities,
-            baseStats: s.baseStats,
-            types: s.types,
-            weightkg: s.weightkg,
-          }),
-        ),
-      ),
+  it('never regenerates a frozen mod', () => {
+    expect(planExtraction(mods, next, frozen, { champions: frozen.champions })).toEqual(
+      new Map([[next, ['championsregmb']]]),
     )
   })
 
-  it('for the base species Champions doesn’t have', () => {
-    const outside = Object.entries(data.outsideBaseSpecies)
-    expect(outside.map(([id]) => id)).toContain('floette')
-    for (const [id, entry] of outside) {
-      const s = dex.species.get(id)
-      expect(entry).toEqual({ name: s.name, num: s.num, otherFormes: set(s.otherFormes) })
-    }
-  })
-
-  it('for what every species learns', () => {
-    const sorted = (moves: readonly string[] | undefined) => moves && [...moves].sort()
-    for (const s of species) {
-      const theirs = learnsetOf(mod, s)
-      const ours = data.species[s.id]!.learnsetId
-      expect(sorted(ours ? data.learnsets[ours] : undefined), s.id).toEqual(
-        sorted(theirs && Object.keys(theirs)),
-      )
-    }
-  })
-
-  it('for every move', () => {
-    expect(data.moves).toStrictEqual(
-      byId(inGame(dex.moves.all()), (m) =>
-        JSON.parse(
-          JSON.stringify({
-            name: m.name,
-            type: m.type,
-            category: m.category,
-            basePower: m.basePower,
-            accuracy: m.accuracy,
-            // Showdown's `Dex` applies Champions' 20 PP cap, which @pkmn leaves out. The PP
-            // Champions shows is the same either way (`championsPp`).
-            pp: Math.min(m.pp, 20),
-            noPPBoosts: set(m.noPPBoosts),
-            priority: m.priority,
-            target: m.target,
-            contact: m.flags.contact ? true : undefined,
-            secondaries: set(m.secondaries)?.map(({ chance }) => ({ chance })),
-            desc: m.desc || m.shortDesc,
-            shortDesc: m.shortDesc,
-          }),
-        ),
-      ),
+  it('extracts a frozen mod that has no data from its own commit', () => {
+    expect(planExtraction(mods, next, frozen, {})).toEqual(
+      new Map([
+        [next, ['championsregmb']],
+        [frozen.champions, ['champions']],
+      ]),
     )
   })
 
-  it('for every item', () => {
-    expect(data.items).toStrictEqual(
-      byId(inGame(dex.items.all()), (i) =>
-        JSON.parse(
-          JSON.stringify({
-            name: i.name,
-            megaStone: i.megaStone,
-            desc: i.desc || i.shortDesc,
-            shortDesc: i.shortDesc,
-          }),
-        ),
-      ),
-    )
-  })
-
-  it('for every ability', () => {
-    expect(data.abilities).toStrictEqual(
-      byId(inGame(dex.abilities.all()), (a) => ({
-        name: a.name,
-        desc: a.desc || a.shortDesc,
-        shortDesc: a.shortDesc,
-      })),
-    )
-  })
-
-  it('for every Stat Alignment', () => {
-    expect(data.natures).toEqual(byId(inGame(dex.natures.all()), (n) => ({ name: n.name })))
-  })
-
-  it('for every alias of those', () => {
-    const tables = [
-      [dex.species, data.species],
-      [dex.moves, data.moves],
-      [dex.items, data.items],
-      [dex.abilities, data.abilities],
-    ] as const
-    const aliases = Object.keys(dex.data.Aliases)
-    let checked = 0
-    for (const [theirs, ours] of tables) {
-      for (const alias of aliases) {
-        // @pkmn's table carries its own module's `default` export as a key.
-        if (alias === 'default') continue
-        const entry = theirs.get(alias)
-        const target = data.aliases[alias]
-        if (target && Object.hasOwn(ours, target)) {
-          checked++
-          expect(entry.id, alias).toBe(
-            // A cosmetic form's alias names the form it comes from, and the look-up makes it.
-            'isCosmeticForme' in entry && entry.isCosmeticForme ? entry.id : target,
-          )
-        } else if (entry.exists && !entry.isNonstandard && entry.id !== alias) {
-          expect(Object.hasOwn(ours, entry.id), `${alias} → ${entry.id}`).toBe(false)
-        }
-      }
-    }
-    expect(checked).toBeGreaterThan(500)
+  it('refuses anything but a full commit hash', () => {
+    expect(() => planExtraction(mods, 'master', frozen, {})).toThrow('full commit hash')
   })
 })

@@ -41,7 +41,7 @@ const move = (id: string) =>
     priority: 0,
     target: 'normal',
     flags: { contact: 1 },
-    secondaries: null,
+    secondaries: [{ chance: 100 }],
   })
 
 function mod() {
@@ -73,7 +73,9 @@ export function fakeShowdown() {
     const tables = mods[id === 'base' ? 'champions' : id]
     const table = (name: Table) => ({
       all: () => tables[name],
-      get: (wanted: string) => tables[name].find((found) => found.id === wanted),
+      // Like Showdown, it answers for any name.
+      get: (wanted: string) =>
+        tables[name].find((found) => found.id === wanted) ?? entry(wanted, { exists: false }),
     })
     return {
       parentMod: parents[id],

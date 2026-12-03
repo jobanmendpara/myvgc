@@ -23,7 +23,7 @@ export interface ExtractedSpecies {
   types: string[]
   weightkg: number
   /** The key in `learnsets` of what it learns: its own, or that of the form it comes from. */
-  learnsetId?: string
+  learnsetId: string
 }
 
 export interface ExtractedMove extends Described {
@@ -162,7 +162,8 @@ function textsOf(Dex: ShowdownDex, mod: string) {
   const dexOf = (id: string) => Dex.mod(id) as ShowdownModDex
   const base = dexOf('base').loadTextData() as TextData
   return (table: keyof TextData, id: string, field: keyof Described): unknown => {
-    for (let at = mod; at !== 'base' && at !== ''; at = dexOf(at).parentMod) {
+    const parentOf = (id: string) => reader(`mod ${id}`, dexOf(id)).required('parentMod', isString)
+    for (let at = mod; at !== 'base'; at = parentOf(at)) {
       const own = (dexOf(at).loadTextData() as TextData)[table][id]?.[field]
       if (own !== base[table][id]?.[field]) return own
     }
@@ -176,15 +177,35 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
   const dex = Dex.mod(mod) as ShowdownModDex
   const text = textsOf(Dex, mod)
 
-  /** The entries without a non-standard mark ("Past", "Future", ...), each read by `build`. */
+  /**
+   * Whether Champions has an entry: it carries no non-standard mark ("Past", "Future", ...), and,
+   * being a form that exists only in battle, neither does one it changes from.
+   */
+  function inChampions(kind: string, entry: Entry): boolean {
+    const read = reader(`${mod} ${kind} ${(entry as { id?: string }).id}`, entry)
+    if (!read.required('exists', isBoolean) || read.optional('isNonstandard', isString)) {
+      return false
+    }
+    if (kind !== 'species') return true
+    const sources = [read.optional('battleOnly', isStringOrStrings) ?? []].flat()
+    return (
+      !sources.length ||
+      sources.some((name) => {
+        const source = dex.species.get(toId(name))
+        if (!source) throw new Error(`${mod}: no species ${name}.`)
+        return inChampions(kind, source)
+      })
+    )
+  }
+
+  /** What Champions has of one kind, each entry read by `build`. */
   function table<T>(
     kind: 'species' | 'moves' | 'items' | 'abilities' | 'natures',
     build: (read: ReturnType<typeof reader>, id: string) => T,
   ): Record<string, T> {
     const entries = dex[kind].all().flatMap((entry) => {
+      if (!inChampions(kind, entry)) return []
       const read = reader(`${mod} ${kind} ${(entry as { id?: string }).id}`, entry)
-      const exists = read.required('exists', isBoolean)
-      if (!exists || read.optional('isNonstandard', isString)) return []
       const id = read.required('id', isString)
       return [[id, compact(build(read, id) as object) as T] as const]
     })
@@ -203,7 +224,7 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     }
   }
 
-  const species = table('species', (read, id): ExtractedSpecies => {
+  const found = table('species', (read, id): Omit<ExtractedSpecies, 'learnsetId'> => {
     const baseStats = reader(`${mod} species ${id} baseStats`, read.required('baseStats', isRecord))
     return {
       name: read.required('name', isString),
@@ -225,18 +246,19 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
   })
 
   const learnsets: ExtractedSet['learnsets'] = {}
-  for (const [id, entry] of Object.entries(species)) {
+  const species: ExtractedSet['species'] = {}
+  for (const [id, entry] of Object.entries(found)) {
     const [first] = dex.species.getFullLearnset(id as never)
-    const read = first && reader(`${mod} learnset of ${id}`, first)
-    const owner = read?.required('species', isRecord).id as string | undefined
+    if (!first) throw new Error(`${mod} species ${id}: no learnset.`)
+    const read = reader(`${mod} learnset of ${id}`, first)
+    const owner = reader(`${mod} learnset of ${id}, species`, read.required('species', isRecord))
+    const ownerId = owner.required('id', isString)
     // Showdown answers for a species Champions lacks with the base game's learnset.
-    if (read && owner && Object.hasOwn(species, owner)) {
-      learnsets[owner] ??= Object.keys(read.required('learnset', isRecord))
-      entry.learnsetId = owner
-    } else if (!entry.battleOnly) {
-      // Only a battle-only form of such a species has nothing to learn from.
-      throw new Error(`${mod} species ${id}: no learnset.`)
+    if (!Object.hasOwn(found, ownerId)) {
+      throw new Error(`${mod} species ${id}: no learnset but ${ownerId}'s, which Champions lacks.`)
     }
+    learnsets[ownerId] ??= Object.keys(read.required('learnset', isRecord))
+    species[id] = { ...entry, learnsetId: ownerId }
   }
 
   const outsideBaseSpecies: ExtractedSet['outsideBaseSpecies'] = {}
@@ -246,6 +268,7 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     const entry = dex.species.get(id)
     if (!entry) throw new Error(`${mod}: no species ${id}.`)
     const read = reader(`${mod} species ${id}`, entry)
+    if (!read.required('exists', isBoolean)) throw new Error(`${mod}: no species ${id}.`)
     outsideBaseSpecies[id] = compact({
       name: read.required('name', isString),
       num: read.required('num', isNumber),
@@ -253,28 +276,39 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     })
   }
 
+  const moves = table('moves', (read, id): ExtractedMove => {
+    const flags = read.required('flags', isRecord)
+    return {
+      name: read.required('name', isString),
+      type: read.required('type', isString),
+      category: read.required('category', isCategory),
+      basePower: read.required('basePower', isNumber),
+      accuracy: read.required('accuracy', isAccuracy),
+      pp: read.required('pp', isNumber),
+      noPPBoosts: read.optional('noPPBoosts', isBoolean) ? true : undefined,
+      priority: read.required('priority', isNumber),
+      target: read.required('target', isString),
+      contact: flags.contact ? true : undefined,
+      secondaries: read
+        .optional('secondaries', isSecondaries)
+        ?.map(({ chance }) => compact({ chance: chance as number | undefined })),
+      ...described('Moves', id),
+    }
+  })
+
+  // Keys of an effect or a flag can't be checked one entry at a time, as most moves lack them, so a
+  // mod where no move has one means Showdown renamed it.
+  const all = Object.values(moves)
+  if (!all.some((move) => move.contact))
+    throw new Error(`${mod}: no longer has a move that makes contact.`)
+  if (!all.some((move) => move.secondaries?.some((effect) => effect.chance !== undefined))) {
+    throw new Error(`${mod}: no longer has a secondary effect with a chance.`)
+  }
+
   const set = {
     species,
     outsideBaseSpecies,
-    moves: table('moves', (read, id): ExtractedMove => {
-      const flags = read.required('flags', isRecord)
-      return {
-        name: read.required('name', isString),
-        type: read.required('type', isString),
-        category: read.required('category', isCategory),
-        basePower: read.required('basePower', isNumber),
-        accuracy: read.required('accuracy', isAccuracy),
-        pp: read.required('pp', isNumber),
-        noPPBoosts: read.optional('noPPBoosts', isBoolean) ? true : undefined,
-        priority: read.required('priority', isNumber),
-        target: read.required('target', isString),
-        contact: flags.contact ? true : undefined,
-        secondaries: read
-          .optional('secondaries', isSecondaries)
-          ?.map(({ chance }) => compact({ chance: chance as number | undefined })),
-        ...described('Moves', id),
-      }
-    }),
+    moves,
     items: table('items', (read, id): ExtractedItem => ({
       name: read.required('name', isString),
       megaStone: read.optional('megaStone', isStringRecord),
