@@ -6,6 +6,7 @@ export {
   champions,
   championsNames,
   displayName,
+  upstreamRegulationEntry,
   upstreamValue,
   type ChampionsKind,
 } from './champions'
@@ -14,6 +15,11 @@ export {
   balanceCorrectionProblems,
   type BalanceCorrection,
 } from './balance-corrections'
+export {
+  REGULATION_CORRECTIONS,
+  regulationCorrectionProblems,
+  type RegulationCorrection,
+} from './regulation-corrections'
 export { championsPokedex } from './pokedex-data'
 export { checkGames, checkPokemon, type PokemonIssue } from './check-pokemon'
 export { judgeTeam } from './legality'

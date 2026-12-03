@@ -146,6 +146,27 @@ describe('judgeTeam', () => {
     ])
   })
 
+  it('flags a move the species learns but the Regulation doesn’t have, as Showdown does', () => {
+    // Slash was made usable in M-C; M-B's learnsets inherit M-C's (ADR 40, DEV-474).
+    const team = [build('charizard', { moves: ['slash', 'flamethrower'] })]
+    expect(judgeTeam(team, 'M-B')).toEqual({
+      regulation: 'M-B',
+      status: 'illegal',
+      problems: [{ path: ['pokemon', 0, 'moves', 0], message: "Slash isn't allowed in Reg M-B." }],
+    })
+    expect(judgeTeam(team, 'M-C').status).toBe('legal')
+  })
+
+  it('flags an ability the species has but the Regulation doesn’t', () => {
+    // Mega Lucario Z and its Aura Guard came with M-C (ADR 40, DEV-474).
+    const team = [build('lucariomegaz', { ability: 'auraguard' })]
+    expect(judgeTeam(team, 'M-B').problems).toContainEqual({
+      path: ['pokemon', 0, 'ability'],
+      message: "Aura Guard isn't allowed in Reg M-B.",
+    })
+    expect(judgeTeam(team, 'M-C').problems).toEqual([])
+  })
+
   it('flags a move the data no longer has, by its ID', () => {
     expect(judgeTeam([build('incineroar', { moves: ['notamove'] })], 'M-C').problems).toEqual([
       { path: ['pokemon', 0, 'moves', 0], message: "Incineroar can't learn notamove." },

@@ -1,5 +1,6 @@
 import { modOf } from './calendar'
 import { champions, learnsetOf, modDexes } from './champions'
+import { type CorrectedKind, correctedOut } from './regulation-corrections'
 import type { Legality, LegalityBuild, LegalityProblem, Regulation } from './team'
 
 /** Species tags a Regulation bans. Sub-Legendary Pokémon are allowed. */
@@ -29,6 +30,10 @@ export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulat
   const dex = modDexes[mod]
   const problems: LegalityProblem[] = []
   const notAllowed = (name: string) => `${name} isn't allowed in Reg ${regulation}.`
+  // A move or ability the species has but the Regulation doesn't, as Showdown marks it
+  // (non-standard) or a Regulation correction does until @pkmn's data marks it too (ADR 40).
+  const outOfRegulation = (kind: CorrectedKind, entry: { id: string; isNonstandard?: unknown }) =>
+    Boolean(entry.isNonstandard) || correctedOut(mod, kind, entry.id)
 
   pokemon.forEach((build, index) => {
     if (build.species === null) return
@@ -56,6 +61,8 @@ export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulat
           path: path('ability'),
           message: `${name} can't have ${nameOf(ability, build.ability)}.`,
         })
+      } else if (outOfRegulation('ability', ability)) {
+        problems.push({ path: path('ability'), message: notAllowed(ability.name) })
       }
     }
 
@@ -64,11 +71,14 @@ export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulat
     const learnset = species.exists ? learnsetOf(mod, species) : undefined
     build.moves?.forEach((moveId, moveIndex) => {
       const move = dex.moves.get(moveId)
-      if (learnset && !(move.id in learnset)) {
-        problems.push({
-          path: ['pokemon', index, 'moves', moveIndex],
-          message: `${name} can't learn ${nameOf(move, moveId)}.`,
-        })
+      if (!learnset) return
+      const movePath: LegalityProblem['path'] = ['pokemon', index, 'moves', moveIndex]
+      if (!(move.id in learnset)) {
+        problems.push({ path: movePath, message: `${name} can't learn ${nameOf(move, moveId)}.` })
+      } else if (outOfRegulation('move', move)) {
+        // An older Regulation's learnsets inherit the latest one's, so a move the species learns
+        // later is in them too, and only this mark keeps it out (Slash in M-B).
+        problems.push({ path: movePath, message: notAllowed(move.name) })
       }
     })
 
