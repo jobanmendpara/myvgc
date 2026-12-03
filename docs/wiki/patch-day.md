@@ -26,3 +26,11 @@ From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before
 
 4. **Run `pnpm test`.** The expiry test in `packages/core/test/balance-corrections.test.ts` passes while @pkmn still has `from`.
 5. **When the data bump that brings the patch arrives**, that test fails it on purpose (ADR 36, "Expiry"). Remove the entry in the bump's PR, or decide which number is right.
+
+## When Showdown takes something out of an older Regulation
+
+From 2026-12-03 (DEV-474, ADR 40). When Showdown's `master` marks a move or ability non-standard in an older Regulation's mod (such as `championsregmb`) and @pkmn hasn't published it yet:
+
+1. **Check it against the game** on Serebii or Bulbapedia. If Showdown is wrong, report it rather than copying it.
+2. **Write a Regulation correction** in `packages/core/src/regulation-corrections.ts`: the mod, `move` or `ability`, and the Showdown ID.
+3. **Run `pnpm test`.** The expiry test in `packages/core/test/regulation-corrections.test.ts` passes while @pkmn still allows the entry, and fails the data bump that brings Showdown's change, so the entry is removed in that PR.

@@ -13,6 +13,7 @@ import {
   targetedValue,
 } from './balance-corrections'
 import type { ChampionsMod } from './calendar'
+import type { RegulationCorrection, UpstreamEntry } from './regulation-corrections'
 import type { ChampionsNames, Named, NamesTable } from './names-list'
 import { type MovePowerAccuracy, type TypeId, typeName } from './pokemon-type'
 import type { BaseStats } from './stat-values'
@@ -259,4 +260,15 @@ export function upstreamValue(correction: BalanceCorrection): number | true | un
     }
   }
   return undefined
+}
+
+/**
+ * What @pkmn's data has for a Regulation correction's move or ability, in the correction's mod.
+ * The expiry test checks that @pkmn still allows it there.
+ */
+export function upstreamRegulationEntry(correction: RegulationCorrection): UpstreamEntry {
+  const modDex = modDexes[correction.mod]
+  return correction.kind === 'move'
+    ? modDex.moves.get(correction.id)
+    : modDex.abilities.get(correction.id)
 }
