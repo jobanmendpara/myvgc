@@ -134,13 +134,13 @@ describe('POST /api/teams', () => {
 
   it('rejects a malformed paste with line errors and stores nothing', async () => {
     const { cookie } = await asUser()
-    const paste = 'Incineroar @ Choice Specs\nLevel: 50\nEVs: 33 HP\n- Fake Out'
+    const paste = 'Incineroar @ Master Ball\nLevel: 50\nEVs: 33 HP\n- Fake Out'
     const res = await post(t!.app, '/api/teams', { name: 'Broken', paste }, cookie)
 
     expect(res.status).toBe(422)
     expect(await json(res)).toEqual({
       errors: [
-        { line: 1, message: '"Choice Specs" is not an item in Pokémon Champions.' },
+        { line: 1, message: '"Master Ball" is not an item in Pokémon Champions.' },
         { line: 3, message: 'HP has 33 Stat Points; the most for one stat is 32.' },
       ],
       warnings: [

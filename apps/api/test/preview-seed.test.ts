@@ -58,16 +58,22 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
   // Regulation they default to, has no rules; DEV-430 makes this 'legal' again.
   for (const team of teams) expect(team.legality.status, team.name).not.toBe('illegal')
 
-  // Six different items, the longest names in Champions: the longest of all, and none shorter
-  // than the sixth longest (DEV-242).
-  const lengths = Object.values(championsNames().items)
-    .map((name) => name.length)
-    .sort((a, b) => b - a)
+  // Six different items, the longest names in Champions: any longer one is one the Team's
+  // Regulation doesn't allow (DEV-242).
   const longItems = teams.find((team: { name: string }) => team.name === 'Long items Team')
-  const items = longItems.pokemon.map((build: { item: string }) => displayName('item', build.item))
-  expect(new Set(items).size).toBe(6)
-  expect(Math.max(...items.map((name: string) => name.length))).toBe(lengths[0])
-  for (const name of items) expect(name.length, name).toBeGreaterThanOrEqual(lengths[5]!)
+  const held: string[] = longItems.pokemon.map((build: { item: string }) => build.item)
+  expect(new Set(held).size).toBe(6)
+  const shortest = Math.min(...held.map((id) => displayName('item', id).length))
+  const passedOver = Object.entries(championsNames().items).filter(
+    ([id, name]) => name.length > shortest && !held.includes(id),
+  )
+  for (const [item, name] of passedOver) {
+    const { problems } = judgeTeam([{ species: 'rillaboom', item }], longItems.regulation)
+    expect(
+      problems.map((problem) => problem.path.at(-1)),
+      name,
+    ).toContain('item')
+  }
 
   const tournamentPath = seed.pages.find((page) => page.label === 'Tournament')!.path
   const tournament = await json(await get(t.app, `/api${tournamentPath}`, cookie))

@@ -195,10 +195,12 @@ describe('rejecting pastes', () => {
     expect(errors.map((e) => e.line)).toEqual([2, 2, 2])
   })
 
+  // Syclant is a Create-A-Pokémon of Showdown's own and a Master Ball is no held item, so no Data
+  // bump brings either to Champions.
   it.each([
-    ['a Pokémon', 'Flutter Mane', 'Flutter Mane'],
+    ['a Pokémon', 'Syclant', 'Syclant'],
     ['a Pokémon', 'Notamon @ Leftovers', 'Notamon'],
-    ['an item', 'Incineroar @ Choice Specs', 'Choice Specs'],
+    ['an item', 'Incineroar @ Master Ball', 'Master Ball'],
     ['an item', 'Incineroar @ Shiny Rock', 'Shiny Rock'],
   ])('rejects %s that Champions does not have (%s)', (kind, line, name) => {
     expect(expectErrors(line)).toEqual([
@@ -236,7 +238,7 @@ describe('rejecting pastes', () => {
   })
 
   it('reports every error in the paste, in line order', () => {
-    const paste = 'Incineroar @ Choice Specs\n- Tera Blast\n\nFlutter Mane\nEVs: 40 Spe'
+    const paste = 'Incineroar @ Master Ball\n- Tera Blast\n\nSyclant\nEVs: 40 Spe'
     expect(expectErrors(paste).map((e) => e.line)).toEqual([1, 2, 4, 5])
   })
 })

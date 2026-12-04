@@ -7,82 +7,89 @@ import {
   championsPokedex,
   upstreamValue,
 } from '../src'
+import { showdownSets } from '../src/champions'
+
+// A Balance patch changes these numbers, so the tests read what the data has and correct it to
+// something else (DEV-478).
+const { incineroar } = showdownSets.champions.species
+const { rockslide: rockSlide, thunder, firefang: fireFang } = showdownSets.champions.moves
+const speed = incineroar!.baseStats.spe
+const rockSlidePower = rockSlide!.basePower
+const rockSlideAccuracy = rockSlide!.accuracy as number
+const rockSlideFlinch = rockSlide!.secondaries![0]!.chance!
+const thunderAccuracy = thunder!.accuracy as number
+// Fire Fang's second chance is its flinch.
+const fireFangFlinch = fireFang!.secondaries![1]!.chance!
 
 describe('Balance corrections', () => {
   it('reach the names list’s base stats', () => {
-    const names = championsNames([{ species: 'incineroar', field: 'spe', from: 60, to: 65 }])
-    expect(names.baseStats.incineroar).toEqual({
-      hp: 95,
-      atk: 115,
-      def: 90,
-      spa: 80,
-      spd: 90,
-      spe: 65,
-    })
-    expect(championsNames().baseStats.incineroar?.spe).toBe(60)
+    const before = championsNames([]).baseStats.incineroar!
+    const names = championsNames([
+      { species: 'incineroar', field: 'spe', from: speed, to: speed + 5 },
+    ])
+    expect(names.baseStats.incineroar).toEqual({ ...before, spe: speed + 5 })
+    expect(championsNames([]).baseStats.incineroar).toEqual(before)
   })
 
   it('reach a move’s power and accuracy in the names list', () => {
+    const [power, accuracy] = [rockSlidePower + 5, rockSlideAccuracy - 5]
     const names = championsNames([
-      { move: 'rockslide', field: 'power', from: 75, to: 80 },
-      { move: 'rockslide', field: 'accuracy', from: 90, to: 95 },
+      { move: 'rockslide', field: 'power', from: rockSlidePower, to: power },
+      { move: 'rockslide', field: 'accuracy', from: rockSlideAccuracy, to: accuracy },
     ])
-    expect(names.powerAndAccuracy.rockslide).toEqual({ power: 80, accuracy: 95 })
+    expect(names.powerAndAccuracy.rockslide).toEqual({ power, accuracy })
   })
 
   it('reach a move’s accuracy, PP and priority in the Pokédex, PP as Champions shows it', () => {
+    const accuracy = rockSlideAccuracy - 5
+    const priority = rockSlide!.priority + 1
     const { rockslide } = championsPokedex([
-      { move: 'rockslide', field: 'accuracy', from: 90, to: 95 },
-      { move: 'rockslide', field: 'pp', from: 10, to: 15 },
-      { move: 'rockslide', field: 'priority', from: 0, to: 1 },
+      { move: 'rockslide', field: 'accuracy', from: rockSlideAccuracy, to: accuracy },
+      { move: 'rockslide', field: 'pp', from: rockSlide!.pp, to: 15 },
+      { move: 'rockslide', field: 'priority', from: rockSlide!.priority, to: priority },
     ]).moves
-    expect(rockslide).toMatchObject({ accuracy: 95, pp: 16, priority: 1 })
+    expect(rockslide).toMatchObject({ accuracy, pp: 16, priority })
   })
 
   it('rewrite a move’s text through the one-percentage rule when its chance changes', () => {
+    const chance = rockSlideFlinch - 5
     const { rockslide } = championsPokedex([
-      { move: 'rockslide', field: 'chance', from: 30, to: 20 },
+      { move: 'rockslide', field: 'chance', from: rockSlideFlinch, to: chance },
     ]).moves
-    expect(rockslide?.shortDesc).toContain('20% chance')
-    expect(rockslide?.desc).toContain('20% chance')
-    expect(championsPokedex().moves.rockslide?.shortDesc).toContain('30% chance')
+    expect(rockslide?.shortDesc).toContain(`${chance}% chance`)
+    expect(rockslide?.desc).toContain(`${chance}% chance`)
+    expect(championsPokedex([]).moves.rockslide?.shortDesc).toContain(`${rockSlideFlinch}% chance`)
   })
 
   it('rewrite a stated accuracy through the rule when the accuracy changes', () => {
+    const accuracy = thunderAccuracy + 5
     const { thunder } = championsPokedex([
-      { move: 'thunder', field: 'accuracy', from: 70, to: 80 },
+      { move: 'thunder', field: 'accuracy', from: thunderAccuracy, to: accuracy },
     ]).moves
-    expect(thunder?.accuracy).toBe(80)
-    expect(thunder?.desc).toContain('accuracy remains at 80%')
+    expect(thunder?.accuracy).toBe(accuracy)
+    expect(thunder?.desc).toContain(`accuracy remains at ${accuracy}%`)
+  })
+
+  const flinchCorrection = (stale: string): BalanceCorrection => ({
+    move: 'firefang',
+    field: 'chance',
+    secondary: 1,
+    from: fireFangFlinch,
+    to: fireFangFlinch + 10,
+    shortDesc: [stale, `${fireFangFlinch + 10}% chance to flinch`],
   })
 
   it('swap the text the rule can’t fix, for a move with two chances', () => {
     const { firefang } = championsPokedex([
-      {
-        move: 'firefang',
-        field: 'chance',
-        secondary: 1,
-        from: 10,
-        to: 20,
-        shortDesc: ['10% chance to flinch', '20% chance to flinch'],
-      },
+      flinchCorrection(`${fireFangFlinch}% chance to flinch`),
     ]).moves
-    expect(firefang?.shortDesc).toContain('20% chance to flinch')
+    expect(firefang?.shortDesc).toContain(`${fireFangFlinch + 10}% chance to flinch`)
   })
 
   it('throw when the data’s text no longer says the sentence to swap', () => {
-    expect(() =>
-      championsPokedex([
-        {
-          move: 'firefang',
-          field: 'chance',
-          secondary: 1,
-          from: 10,
-          to: 20,
-          shortDesc: ['50% chance to flinch', '20% chance to flinch'],
-        },
-      ]),
-    ).toThrow('The description no longer says "50% chance to flinch".')
+    expect(() => championsPokedex([flinchCorrection('101% chance to flinch')])).toThrow(
+      'The description no longer says "101% chance to flinch".',
+    )
   })
 
   it('throw when a chance correction doesn’t say which of two secondary effects it sets', () => {
@@ -120,12 +127,14 @@ describe('the expiry test', () => {
   })
 
   it('reads the extracted data’s numbers for species and moves', () => {
-    expect(upstreamValue({ species: 'incineroar', field: 'spe', from: 60, to: 65 })).toBe(60)
-    expect(upstreamValue(correction)).toBe(30)
-    expect(
-      upstreamValue({ move: 'firefang', field: 'chance', secondary: 1, from: 10, to: 20 }),
-    ).toBe(10)
-    expect(upstreamValue({ move: 'rockslide', field: 'pp', from: 10, to: 15 })).toBe(10)
+    // `from` and `to` play no part in what the data has.
+    const unused = { from: 0, to: 1 }
+    expect(upstreamValue({ species: 'incineroar', field: 'spe', ...unused })).toBe(speed)
+    expect(upstreamValue({ move: 'rockslide', field: 'chance', ...unused })).toBe(rockSlideFlinch)
+    expect(upstreamValue({ move: 'firefang', field: 'chance', secondary: 1, ...unused })).toBe(
+      fireFangFlinch,
+    )
+    expect(upstreamValue({ move: 'rockslide', field: 'pp', ...unused })).toBe(rockSlide!.pp)
   })
 
   it('fails a correction that names nothing in the data', () => {

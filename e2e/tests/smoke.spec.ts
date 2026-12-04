@@ -721,8 +721,11 @@ test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find mo
   await expect(fakeOut.getByTestId('pokedex-move-numbers')).toContainText(/PP\s*12/)
   await expect(fakeOut).toContainText('Priority +3')
   const learners = fakeOut.getByTestId('pokedex-learners')
-  await learners.getByRole('button', { name: 'Pokémon that learn it (44)' }).click()
-  await expect(learners.getByRole('link')).toHaveCount(44)
+  // How many learn it is the data's to say, so the list is checked against the button's count.
+  const show = learners.getByRole('button', { name: /^Pokémon that learn it \(\d+\)$/ })
+  const count = Number(/\d+/.exec(await show.innerText())?.[0])
+  await show.click()
+  await expect(learners.getByRole('link')).toHaveCount(count)
 
   // Back at Incineroar, its ability opens its entry.
   await learners.getByRole('link', { name: 'Incineroar' }).click()

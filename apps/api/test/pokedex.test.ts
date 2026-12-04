@@ -1,4 +1,5 @@
 import { gunzipSync } from 'node:zlib'
+import { championsPokedex } from '@myvgc/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type TestApp, createTestApp, get, signUp } from './app'
 
@@ -30,7 +31,7 @@ describe('GET /api/pokedex', () => {
     expect(body.species.incineroar).toMatchObject({ weightkg: 83, hiddenAbility: 'intimidate' })
     expect(body.items.charizarditex.megas).toEqual(['charizardmegax'])
     expect(body.abilities.runaway.shortDesc).toBe('This Pokemon can’t be trapped.')
-    expect(Object.keys(body.species)).toHaveLength(382)
+    expect(Object.keys(body.species)).toEqual(Object.keys(championsPokedex().species))
   })
 
   it('needs a session', async () => {

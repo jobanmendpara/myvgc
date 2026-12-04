@@ -1,4 +1,3 @@
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import {
   championsNames,
@@ -8,10 +7,13 @@ import {
   pokemonWithAbility,
   speciesLearnset,
 } from '../src'
+import { showdownSets } from '../src/champions'
+import { gzippedBytesPerEntry } from './size-budget'
 
-// About 78 KB gzipped: descriptions and move fields about 50 KB, learnsets about 16 KB and the
-// species' fields about 10 KB (DEV-262 estimated about 64 KB, leaving out the species' fields).
-const LIMIT = 80_000
+// About 57 gzipped bytes an entry. On 2026-12-04, about 79 KB: descriptions and move fields about
+// 53 KB, learnsets about 16 KB and the species' fields about 10 KB (DEV-262 estimated about 64 KB,
+// leaving out the species' fields).
+const BYTES_PER_ENTRY = 60
 
 describe('championsPokedex', () => {
   const pokedex = championsPokedex()
@@ -24,8 +26,8 @@ describe('championsPokedex', () => {
     expect(Object.keys(pokedex.abilities).sort()).toEqual(Object.keys(names.abilities).sort())
   })
 
-  it('stays small enough to keep on a phone, about 78 KB gzipped', () => {
-    expect(gzipSync(JSON.stringify(pokedex)).length).toBeLessThan(LIMIT)
+  it('stays small enough to keep on a phone, about 57 gzipped bytes an entry', () => {
+    expect(gzippedBytesPerEntry(pokedex, names)).toBeLessThan(BYTES_PER_ENTRY)
   })
 
   describe('a move', () => {
@@ -57,9 +59,14 @@ describe('championsPokedex', () => {
       expect(pokedex.moves.aerialace!.accuracy).toBeNull()
     })
 
-    it('lists the 44 species and forms that learn Fake Out, in name order', () => {
+    it('lists the species and forms that learn Fake Out, in name order', () => {
       const learners = pokemonThatLearn(pokedex, names.species, 'fakeout')
-      expect(learners).toHaveLength(44)
+      // As the data has it, read from the latest Regulation that has each species.
+      const inData = Object.keys(names.species).filter((id) => {
+        const set = Object.values(showdownSets).find((set) => id in set.species)!
+        return set.learnsets[set.species[id]!.learnsetId]?.includes('fakeout')
+      })
+      expect(learners.map(({ id }) => id).sort()).toEqual(inData.sort())
       expect(learners.map(({ id }) => id)).toEqual(
         expect.arrayContaining(['incineroar', 'kangaskhanmega', 'rillaboom']),
       )

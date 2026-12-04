@@ -1,3 +1,4 @@
+import { championsNames } from '@myvgc/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type TestApp, createTestApp, get, json, signUp } from './app'
 
@@ -44,7 +45,7 @@ describe('GET /api/names', () => {
     expect(body.powerAndAccuracy.moonblast).toEqual({ power: 95, accuracy: 100 })
     expect(body.powerAndAccuracy.kowtowcleave).toEqual({ power: 85, accuracy: null })
     expect(body.powerAndAccuracy.protect).toBeUndefined()
-    expect(Object.keys(body.species)).toHaveLength(382)
+    expect(Object.keys(body.species)).toEqual(Object.keys(championsNames().species))
   })
 
   it('needs a session', async () => {
