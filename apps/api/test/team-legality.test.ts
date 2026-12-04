@@ -217,6 +217,26 @@ describe('Team legality', () => {
       expect((await json(await get(t.app, url, ash))).team.legality.status).toBe('legal')
     })
 
+    it('judges the same Team by M-C’s rules or M-D’s, by the Tournament’s Regulation', async () => {
+      await setUp()
+      const { team } = await json(await createFromPaste('M-D', 'Heatran\n- Magma Storm'))
+      expect(team.legality.status).toBe('legal')
+      const { id } = await json(
+        await post(
+          t.app,
+          '/api/tournaments',
+          { name: 'Cup', startDate: '2026-11-20', eventTier: 'local', regulation: 'M-C' },
+          ash,
+        ),
+      )
+      const url = `/api/tournaments/${id}`
+      expect((await put(t.app, `${url}/team`, { teamId: team.id }, ash)).status).toBe(200)
+      expect((await json(await get(t.app, url, ash))).team.legality.problems).toContainEqual({
+        path: ['pokemon', 0, 'species'],
+        message: "Heatran isn't allowed in Reg M-C.",
+      })
+    })
+
     it('is unchecked in a Tournament of a Regulation with no rules', async () => {
       await setUp()
       const url = await tournamentWith('M-C', 'M-A')

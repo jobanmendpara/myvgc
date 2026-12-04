@@ -131,14 +131,22 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
   const text = textsOf(Dex, mod)
 
   /**
+   * The abilities that are the only one of a species Champions has, filled once the species are
+   * read. Champions has them, whatever Showdown marks: it marks Special Order, the Tatsugiri
+   * Megas', "Future", and its validator never looks, as it judges a Mega by its base form.
+   */
+  const onlyAbilities = new Set<string>()
+
+  /**
    * Whether Champions has an entry: it carries no non-standard mark ("Past", "Future", ...), and,
-   * being a form that exists only in battle, neither does one it changes from.
+   * being a form that exists only in battle, neither does one it changes from. An ability in
+   * `onlyAbilities` needs neither.
    */
   function inChampions(kind: string, entry: Entry): boolean {
     const read = reader(`${mod} ${kind} ${(entry as { id?: string }).id}`, entry)
-    if (!read.required('exists', isBoolean) || read.optional('isNonstandard', isString)) {
-      return false
-    }
+    if (!read.required('exists', isBoolean)) return false
+    if (kind === 'abilities' && onlyAbilities.has(read.required('id', isString))) return true
+    if (read.optional('isNonstandard', isString)) return false
     if (kind !== 'species') return true
     const sources = [read.optional('battleOnly', isStringOrStrings) ?? []].flat()
     return (
@@ -229,6 +237,11 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     }
     learnsets[ownerId] ??= Object.keys(read.required('learnset', isRecord))
     species[id] = { ...entry, learnsetId: ownerId }
+  }
+
+  for (const { abilities } of Object.values(species)) {
+    const [only, ...others] = Object.values(abilities)
+    if (only && !others.length) onlyAbilities.add(toId(only))
   }
 
   const outside: ExtractedSet['outside'] = {
@@ -328,11 +341,17 @@ export function championsMods(Dex: ShowdownDex): string[] {
 
 const FULL_HASH = /^[0-9a-f]{40}$/
 
-/** Mods held at a commit of their own (ADR 41). */
-export const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, string>>> = {
-  // M-C, which Showdown gave no mod of its own: the commit @pkmn 0.11.0 imported. Remove it only
-  // in the change that maps `champions` to a later Regulation.
-  champions: 'a78551b070769eb22e5261bb220d21153bf5788c',
+/** A mod held at a commit of its own (ADR 41). */
+export interface FrozenMod {
+  commit: string
+  /** Showdown's mod that held the Regulation at that commit. */
+  showdownMod: string
+}
+
+export const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, FrozenMod>>> = {
+  // M-C, which Showdown gave no mod of its own: `champions` at the commit @pkmn 0.11.0 imported.
+  // Once Showdown has a mod for M-C, remove this entry so M-C follows it.
+  championsregmc: { commit: 'a78551b070769eb22e5261bb220d21153bf5788c', showdownMod: 'champions' },
 }
 
 /**
@@ -347,6 +366,12 @@ export function pinnedCommit(recorded: Readonly<Record<string, string>>): string
   return pinned
 }
 
+/** One mod to extract: the name MyVGC gives it, and the Showdown mod its data is read from. */
+export interface PlannedMod {
+  mod: string
+  showdownMod: string
+}
+
 /**
  * Which mods to extract from which commit, for a bump to `commit`. A frozen mod follows its own
  * commit and is never regenerated: it is extracted only while `recorded`, the commits the
@@ -355,16 +380,16 @@ export function pinnedCommit(recorded: Readonly<Record<string, string>>): string
 export function planExtraction(
   mods: readonly string[],
   commit: string,
-  frozen: Readonly<Record<string, string>>,
+  frozen: Readonly<Record<string, FrozenMod | undefined>>,
   recorded: Readonly<Record<string, string>>,
-): Map<string, string[]> {
+): Map<string, PlannedMod[]> {
   if (!FULL_HASH.test(commit)) throw new Error(`"${commit}" is not a full commit hash.`)
-  const plan = new Map<string, string[]>([[commit, []]])
+  const plan = new Map<string, PlannedMod[]>([[commit, []]])
   for (const mod of mods) {
     const pinned = frozen[mod]
-    if (pinned && recorded[mod] === pinned) continue
-    const from = pinned ?? commit
-    plan.set(from, [...(plan.get(from) ?? []), mod])
+    if (pinned && recorded[mod] === pinned.commit) continue
+    const from = pinned?.commit ?? commit
+    plan.set(from, [...(plan.get(from) ?? []), { mod, showdownMod: pinned?.showdownMod ?? mod }])
   }
   return plan
 }

@@ -67,8 +67,8 @@ try {
     await mkdir(folder)
     const Dex = buildShowdown(from, folder)
     if (from === commit) showdownMods = championsMods(Dex)
-    for (const mod of extracting) {
-      sets[mod] = extractSet(Dex, mod)
+    for (const { mod, showdownMod } of extracting) {
+      sets[mod] = extractSet(Dex, showdownMod)
       commits[mod] = from
     }
   }

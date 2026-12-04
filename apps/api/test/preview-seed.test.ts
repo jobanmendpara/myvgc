@@ -54,9 +54,8 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
     'Long names Team',
     'Preview Team',
   ])
-  // Legal, so a page shows the awkward case and not a legality warning. Unchecked while M-D, the
-  // Regulation they default to, has no rules; DEV-430 makes this 'legal' again.
-  for (const team of teams) expect(team.legality.status, team.name).not.toBe('illegal')
+  // Legal, so a page shows the awkward case and not a legality warning.
+  for (const team of teams) expect(team.legality.status, team.name).toBe('legal')
 
   // Six different items, the longest names in Champions: any longer one is one the Team's
   // Regulation doesn't allow (DEV-242).
@@ -95,7 +94,7 @@ it('seeds the preview through the app, with Statistics showing rows without a qu
     expect(build.item, build.species).toBeTruthy()
     expect(build.ability, build.species).toBeTruthy()
   }
-  expect(judgeTeam(full.pokemon, tournament.regulation).status).not.toBe('illegal')
+  expect(judgeTeam(full.pokemon, tournament.regulation).status).toBe('legal')
 
   const { statistics } = await json(await get(t.app, '/api/statistics', cookie))
   expect(statistics.speciesFaced.rows.length).toBeGreaterThan(0)

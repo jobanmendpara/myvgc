@@ -39,7 +39,7 @@ describe('The calendar in the database', () => {
       { regulation: 'M-A', start: '2026-04-08', end: '2026-06-16', checked: false },
       { regulation: 'M-B', start: '2026-06-17', end: '2026-09-08', checked: true },
       { regulation: 'M-C', start: '2026-09-09', end: '2026-12-01', checked: true },
-      { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02', checked: false },
+      { regulation: 'M-D', start: '2026-12-02', end: '2027-03-02', checked: true },
     ])
     expect(body.seasons).toEqual([
       { id: '2026', name: '2026 Season', start: '2026-04-08', end: '2026-08-30', partial: true },

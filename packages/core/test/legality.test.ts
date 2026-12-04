@@ -26,12 +26,12 @@ describe('REGULATION_MODS', () => {
     })
   })
 
-  it('reads M-C from the latest mod, M-B from its own, and has no rules for M-A or, until its data arrives, M-D', () => {
+  it('reads M-D from the latest mod, M-C and M-B from their own, and has no rules for M-A', () => {
     expect(REGULATION_MODS).toEqual({
       'M-A': null,
       'M-B': 'championsregmb',
-      'M-C': 'champions',
-      'M-D': null,
+      'M-C': 'championsregmc',
+      'M-D': 'champions',
     })
   })
 })
@@ -166,6 +166,38 @@ describe('judgeTeam', () => {
     })
     expect(judgeTeam(team, 'M-C').problems).toEqual([])
   })
+
+  it('judges what M-D adds as legal in M-D and not allowed in M-C', () => {
+    const team = [
+      build('heatran', { item: 'assaultvest', ability: 'flashfire', moves: ['magmastorm'] }),
+      build('dondozo', { ability: 'unaware', moves: ['orderup'] }),
+    ]
+    expect(judgeTeam(team, 'M-D')).toEqual({ regulation: 'M-D', status: 'legal', problems: [] })
+    expect(judgeTeam(team, 'M-C').problems.map((problem) => problem.message)).toEqual([
+      "Heatran isn't allowed in Reg M-C.",
+      "Magma Storm isn't allowed in Reg M-C.",
+      "Assault Vest isn't allowed in Reg M-C.",
+      "Dondozo isn't allowed in Reg M-C.",
+      "Order Up isn't allowed in Reg M-C.",
+    ])
+  })
+
+  it('reads M-D’s learnsets for M-D alone', () => {
+    // Vaporeon learned Play Rough in M-D.
+    const team = [build('vaporeon', { moves: ['playrough'] })]
+    expect(judgeTeam(team, 'M-D').status).toBe('legal')
+    expect(judgeTeam(team, 'M-C').problems).toEqual([
+      { path: ['pokemon', 0, 'moves', 0], message: "Vaporeon can't learn Play Rough." },
+    ])
+  })
+
+  it.each(['specialorder', 'commander'])(
+    'lets a Tatsugiri Mega have %s, its own ability or the one it has before Mega Evolving',
+    (ability) => {
+      const team = [build('tatsugiricurlymega', { item: 'tatsugirinite', ability })]
+      expect(judgeTeam(team, 'M-D').problems).toEqual([])
+    },
+  )
 
   it('flags a move the data no longer has, by its ID', () => {
     expect(judgeTeam([build('incineroar', { moves: ['notamove'] })], 'M-C').problems).toEqual([

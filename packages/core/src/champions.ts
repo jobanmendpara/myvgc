@@ -1,5 +1,6 @@
 import championsData from '../data/showdown/champions.json' with { type: 'json' }
 import championsRegMbData from '../data/showdown/championsregmb.json' with { type: 'json' }
+import championsRegMcData from '../data/showdown/championsregmc.json' with { type: 'json' }
 import {
   BALANCE_CORRECTIONS,
   type BalanceCorrection,
@@ -19,6 +20,7 @@ import type { BaseStats } from './stat-values'
 /** Each mod's data as extracted from Showdown (ADR 41), latest Regulation first. */
 export const showdownSets: Record<ChampionsMod, ExtractedSet> = {
   champions: championsData as unknown as ExtractedSet,
+  championsregmc: championsRegMcData as unknown as ExtractedSet,
   championsregmb: championsRegMbData as unknown as ExtractedSet,
 }
 
@@ -154,7 +156,7 @@ function powerAndAccuracy(
 /**
  * The names list for pickers: every species and form, move, item and ability in any Regulation,
  * keyed by Showdown ID, each species' or form's own abilities, base stats and types, and each
- * move's type, power and accuracy. About 31 KB gzipped, against about 350 KB for the full data.
+ * move's type, power and accuracy. About 31 KB gzipped, against about 510 KB for the full data.
  * Base stats, power and accuracy carry the Balance corrections. Built once, on first use; tests
  * pass their own corrections and get a fresh list.
  */

@@ -211,10 +211,10 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await page.getByRole('link', { name: /Build/ }).click()
   await expect(page.getByRole('heading', { name: 'Build a Team' })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Built Team')
-  // A new Team starts in the current Regulation. Check this one against M-C's, which MyVGC has
-  // rules for.
+  // A new Team starts in the current Regulation. Check this one against M-D's, whichever is
+  // current when this runs.
   await expect(page.getByLabel('Regulation')).toHaveValue(await currentRegulation(page))
-  await page.getByLabel('Regulation').selectOption('M-C')
+  await page.getByLabel('Regulation').selectOption('M-D')
 
   // A move's option is also named by its Type icon, such as "Fire Flare Blitz" (DEV-225), so
   // match the option by its text.
@@ -276,7 +276,7 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await page.getByRole('button', { name: 'Done' }).click()
   if (wide) await expect(page.getByRole('complementary', { name: 'Teams' })).toBeVisible()
   await expect(page.getByTestId('build-warning')).toHaveText([warning, moveWarning])
-  await expect(page.getByTestId('legality-note')).toHaveText("This Team isn't legal in M-C.")
+  await expect(page.getByTestId('legality-note')).toHaveText("This Team isn't legal in M-D.")
   await page.getByRole('button', { name: 'Save Team' }).click()
 
   await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
@@ -288,7 +288,7 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await expect(moves.filter({ hasText: 'Fake Out' })).not.toContainText(moveWarning)
   // The Team's own badge; on wide screens its list row shows one too.
   await expect(page.getByTestId('team-header').getByTestId('legality-badge')).toHaveText(
-    'Illegal in M-C',
+    'Illegal in M-D',
   )
 
   await page.getByRole('link', { name: 'Edit' }).click()
