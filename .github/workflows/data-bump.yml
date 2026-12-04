@@ -1,0 +1,129 @@
+# The scheduled Data bump (DEV-481, ADR 41): take the newest settled Showdown commit, extract the
+# data from it, and, when the data changed, open or update the one bump PR through MyVGC's own
+# GitHub App, with auto-merge queued. A PR opened with GITHUB_TOKEN would start no checks. Merging it
+# releases the next patch version (auto-release.yml). A run with nothing new does nothing, and a
+# failed run opens a Linear Bug (report-failure.yml). By hand: "Run workflow" in the Actions tab.
+# To stop bumps, disable this workflow there; closing its PR only gets it opened again.
+#
+# Extracting runs Showdown's own code, so it has a job of its own with a read-only token. The App's
+# private key is only on the publishing job's runner, which gets the data as files.
+#
+# Needs the repository secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY, of a GitHub App
+# installed on this repository only, with read and write access to contents and pull requests.
+# Without them, as in a self-hoster's fork, it skips with a notice.
+name: Data bump
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One bump at a time, so two runs never push the branch or open a PR together.
+concurrency:
+  group: data-bump
+  cancel-in-progress: false
+
+jobs:
+  # A job of its own: a job that names a secret gets it on its runner.
+  configured:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.app.outputs.app }}
+    steps:
+      - name: Look for the App's secrets
+        id: app
+        env:
+          HAS_APP: ${{ secrets.DATA_BUMP_APP_CLIENT_ID != '' && secrets.DATA_BUMP_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [[ $HAS_APP != true ]]; then
+            echo "::notice title=Data bump skipped::The secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY aren't both set."
+          fi
+          echo "app=$HAS_APP" >> "$GITHUB_OUTPUT"
+
+  extract:
+    needs: configured
+    if: needs.configured.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      commit: ${{ steps.settled.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The scripts need no packages. No cache, which Showdown's code could write to.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Find the settled Showdown commit
+        id: settled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          commit=$(node packages/core/scripts/settled-commit.ts)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Extract its data and describe what changed
+        if: steps.settled.outputs.commit != ''
+        env:
+          COMMIT: ${{ steps.settled.outputs.commit }}
+          BUMP: ${{ runner.temp }}/bump
+        run: |
+          set -euo pipefail
+          data=packages/core/data/showdown
+          cp -R "$data" "$RUNNER_TEMP/before"
+          node packages/core/scripts/extract-showdown.ts "$COMMIT"
+          node packages/core/scripts/describe-bump.ts "$RUNNER_TEMP/before" "$data" "$BUMP"
+          cp -R "$data" "$BUMP/data"
+          cat "$BUMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.settled.outputs.commit != ''
+        with:
+          name: data-bump
+          path: ${{ runner.temp }}/bump
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: extract
+    if: needs.extract.outputs.commit != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Make a token for the App
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.DATA_BUMP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DATA_BUMP_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # With the App's token, so the push starts the PR's checks.
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: data-bump
+          path: ${{ runner.temp }}/bump
+
+      - name: Open or update the Data bump PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BUMP: ${{ runner.temp }}/bump
+        run: .github/scripts/open-data-bump-pr.sh

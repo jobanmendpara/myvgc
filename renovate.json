@@ -1,26 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Keeps @pkmn/dex and @pkmn/mods current and merges each bump once the required checks pass (ADR 34). Every other package is left alone.",
+  "description": "Renovate updates nothing here: every package is left alone. Pokémon data is bumped by .github/workflows/data-bump.yml (ADR 41).",
   "schedule": ["* 0-3 * * *"],
   "dependencyDashboard": {
     "enabled": true
   },
   "packageRules": [
     {
-      "description": "Only the Showdown data packages are updated.",
+      "description": "No package is updated.",
       "matchPackageNames": ["*"],
       "enabled": false
-    },
-    {
-      "description": "Bump @pkmn/dex and @pkmn/mods together, pinned exactly, and merge once main's required checks pass.",
-      "matchPackageNames": ["@pkmn/dex", "@pkmn/mods"],
-      "enabled": true,
-      "groupName": "Showdown data",
-      "rangeStrategy": "pin",
-      "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true,
-      "automergeStrategy": "merge-commit"
     }
   ]
 }
