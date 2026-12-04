@@ -1,4 +1,4 @@
-# On a push to main that is a Data bump (the pinned Showdown commit in packages/core/data/showdown/
+# On a push to main that is a Data bump (a Showdown commit in packages/core/data/showdown/
 # commits.json changed, ADR 41) or a Balance-corrections change (packages/core/src/
 # balance-corrections.ts changed): tag the next patch version on that commit and release it with
 # release.yml (ADR 34). Any other push does nothing; other releases stay manual.

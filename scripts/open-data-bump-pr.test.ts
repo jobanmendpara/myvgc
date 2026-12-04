@@ -22,13 +22,16 @@ case "$1 $2" in
   'pr list') echo "\${PRS:-[]}" ;;
   'pr view') echo "\${VIEW:-{\\"isDraft\\":false,\\"autoMergeRequest\\":null\\}}" ;;
   'pr create') echo 'https://github.com/jobanmendpara/myvgc/pull/900' ;;
-  'pr edit' | 'pr merge') ;;
+  'pr edit' | 'pr merge' | 'pr close') ;;
   *) echo "unexpected: gh $*" >&2; exit 64 ;;
 esac
 `
 
 const OURS = { number: 800, isCrossRepository: false }
 const QUEUED = JSON.stringify({ isDraft: false, autoMergeRequest: { mergeMethod: 'MERGE' } })
+
+/** A file's path from the data folder, for one outside it. */
+const OUTSIDE_DATA = '../../../../README.md'
 
 const PINNED = { 'commits.json': 'at a', 'championsregmb.json': 'data 1', 'mods.json': 'mods 1' }
 
@@ -142,7 +145,8 @@ const called = (gh: string[][], command: string) =>
 /** A bump that brings new data. */
 const NEWER = { 'commits.json': 'at b', 'championsregmb.json': 'data 2' }
 
-describe.concurrent('open-data-bump-pr.sh', () => {
+// Each case starts git some dozens of times, beside the others.
+describe.concurrent('open-data-bump-pr.sh', { timeout: 30_000 }, () => {
   test('pushes the new data to the bump’s branch, opens a PR and queues auto-merge', async () => {
     const repo = world()
     const result = await repo.open(NEWER)
@@ -178,22 +182,40 @@ describe.concurrent('open-data-bump-pr.sh', () => {
     expect(repo.file(BRANCH, 'mods.json')).toBe('mods 2')
   })
 
-  test('updates the open PR rather than opening a second, from main as it is now', async () => {
+  // A commit on top, never a rebuild: GitHub refuses an App without the `workflows` permission when
+  // a push moves a branch past a change to a workflow on `main`.
+  test('updates the open PR, rather than opening a second, with a commit on its branch', async () => {
     const repo = world()
     await repo.open(NEWER)
-    repo.push('main', { 'README.md': 'a later merge' })
+    const first = repo.head(BRANCH)
+    repo.push('main', { [OUTSIDE_DATA]: 'a later merge' })
     const result = await repo.open(
       { 'commits.json': 'at c', 'championsregmb.json': 'data 3' },
       { PRS: JSON.stringify([OURS]), VIEW: QUEUED },
     )
     expect(result.code).toBe(0)
     expect(repo.file(BRANCH, 'championsregmb.json')).toBe('data 3')
-    expect(repo.git(repo.origin, 'rev-parse', `${BRANCH}^`)).toBe(repo.head('main'))
+    expect(repo.git(repo.origin, 'rev-parse', `${BRANCH}^`)).toBe(first)
     expect(called(result.gh, 'pr create')).toEqual([])
     expect(called(result.gh, 'pr edit')[0]).toEqual(
       expect.arrayContaining(['800', '--title', 'Data bump: Showdown 22222222']),
     )
     expect(called(result.gh, 'pr merge')).toEqual([])
+  })
+
+  test('starts a new PR when the data on main has moved under the open one', async () => {
+    const repo = world()
+    await repo.open(NEWER)
+    repo.push('main', { 'commits.json': 'at m', 'championsregmb.json': 'data by hand' })
+    const result = await repo.open(
+      { 'commits.json': 'at c', 'championsregmb.json': 'data 3' },
+      { PRS: JSON.stringify([OURS]) },
+    )
+    expect(result.code).toBe(0)
+    expect(called(result.gh, 'pr close')[0]).toEqual(expect.arrayContaining(['800']))
+    expect(called(result.gh, 'pr create')).toHaveLength(1)
+    expect(repo.git(repo.origin, 'rev-parse', `${BRANCH}^`)).toBe(repo.head('main'))
+    expect(repo.file(BRANCH, 'championsregmb.json')).toBe('data 3')
   })
 
   test('leaves the open PR’s branch alone when its data is already this', async () => {
@@ -210,12 +232,15 @@ describe.concurrent('open-data-bump-pr.sh', () => {
     expect(called(result.gh, 'pr merge')).toEqual([])
   })
 
-  test('updates the open PR when Showdown takes its change back', async () => {
+  test('closes the open PR, unmerged, when the data is back to what main has', async () => {
     const repo = world()
     await repo.open(NEWER)
-    await repo.open({ 'commits.json': 'at c' }, { PRS: JSON.stringify([OURS]), VIEW: QUEUED })
-    expect(repo.file(BRANCH, 'championsregmb.json')).toBe('data 1')
-    expect(repo.file(BRANCH, 'commits.json')).toBe('at c')
+    const result = await repo.open({ 'commits.json': 'at c' }, { PRS: JSON.stringify([OURS]) })
+    expect(result.code).toBe(0)
+    expect(called(result.gh, 'pr close')[0]).toEqual(expect.arrayContaining(['800']))
+    expect(called(result.gh, 'pr merge')).toEqual([])
+    expect(called(result.gh, 'pr create')).toEqual([])
+    expect(repo.head(BRANCH)).toBeUndefined()
   })
 
   test.each([

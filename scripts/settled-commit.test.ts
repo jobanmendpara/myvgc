@@ -93,7 +93,8 @@ function showdown() {
   return { commit, settled, git, pinned }
 }
 
-describe.concurrent('The settle rule (ADR 41)', () => {
+// Each case starts git many times, beside the others.
+describe.concurrent('The settle rule (ADR 41)', { timeout: 30_000 }, () => {
   test('takes the newest commit with a passed build and 6 quiet hours after it', async () => {
     const repo = showdown()
     repo.commit(30, 'data/mods/champions/moves.ts')

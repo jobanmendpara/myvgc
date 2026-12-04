@@ -1,15 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Renovate updates nothing here: every package is left alone. Pokémon data is bumped by .github/workflows/data-bump.yml (ADR 41).",
-  "schedule": ["* 0-3 * * *"],
-  "dependencyDashboard": {
-    "enabled": true
-  },
-  "packageRules": [
-    {
-      "description": "No package is updated.",
-      "matchPackageNames": ["*"],
-      "enabled": false
-    }
-  ]
+  "description": "Renovate updates nothing here. Pokémon data is bumped by .github/workflows/data-bump.yml (ADR 41).",
+  "enabled": false
 }

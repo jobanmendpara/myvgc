@@ -339,11 +339,8 @@ export const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, string>>> = {
  * The Showdown commit the data is pinned at: the one every mod that isn't frozen came from, given
  * `recorded`, the commits in `data/showdown/commits.json`.
  */
-export function pinnedCommit(
-  recorded: Readonly<Record<string, string>>,
-  frozen: Readonly<Record<string, string>> = FROZEN_MODS,
-): string {
-  const pinned = Object.entries(recorded).find(([mod]) => !Object.hasOwn(frozen, mod))?.[1]
+export function pinnedCommit(recorded: Readonly<Record<string, string>>): string {
+  const pinned = Object.entries(recorded).find(([mod]) => !Object.hasOwn(FROZEN_MODS, mod))?.[1]
   if (!pinned || !FULL_HASH.test(pinned)) {
     throw new Error('Every recorded mod is frozen or has no commit, so there is no pin.')
   }

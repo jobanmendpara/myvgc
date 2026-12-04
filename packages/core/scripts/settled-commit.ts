@@ -40,7 +40,7 @@ const { values: options } = parseArgs({
   },
 })
 
-const output = (command: string, args: string[]) =>
+const run = (command: string, args: string[]) =>
   execFileSync(command, args, {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
@@ -49,11 +49,11 @@ const output = (command: string, args: string[]) =>
 
 /** `master`'s commits after `pinned`, newest first, from a clone of its history without files. */
 function commitsAfter(pinned: string, folder: string): Commit[] {
-  output('git', [
+  run('git', [
     ...['clone', '--quiet', '--filter=blob:none', '--no-checkout', '--single-branch'],
     ...['--branch', 'master', options.repository, folder],
   ])
-  const git = (...args: string[]) => output('git', ['-C', folder, ...args])
+  const git = (...args: string[]) => run('git', ['-C', folder, ...args])
   try {
     git('merge-base', '--is-ancestor', pinned, 'HEAD')
   } catch {
@@ -80,7 +80,7 @@ function commitsAfter(pinned: string, folder: string): Commit[] {
 /** Whether Showdown's own `build` check, each job of it, passed on a commit. */
 function buildPassed(sha: string): boolean {
   const { check_runs: runs } = JSON.parse(
-    output('gh', ['api', `repos/${SHOWDOWN}/commits/${sha}/check-runs?per_page=100`]),
+    run('gh', ['api', `repos/${SHOWDOWN}/commits/${sha}/check-runs?per_page=100`]),
   ) as { check_runs: CheckRun[] }
   const builds = runs.filter(
     ({ name, app }) => app.slug === 'github-actions' && /^build( \(|$)/.test(name),

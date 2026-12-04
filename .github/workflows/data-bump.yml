@@ -6,7 +6,8 @@
 # To stop bumps, disable this workflow there; closing its PR only gets it opened again.
 #
 # Extracting runs Showdown's own code, so it has a job of its own with a read-only token. The App's
-# private key is only on the publishing job's runner, which gets the data as files.
+# private key is only on the publishing job's runner, which gets the data as files. That protects
+# the key and this repository, not the Actions cache, which any job on `main` can reach.
 #
 # Needs the repository secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY, of a GitHub App
 # installed on this repository only, with read and write access to contents and pull requests.
@@ -33,21 +34,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      app: ${{ steps.app.outputs.app }}
+      has_app: ${{ steps.secrets.outputs.has_app }}
     steps:
       - name: Look for the App's secrets
-        id: app
+        id: secrets
         env:
           HAS_APP: ${{ secrets.DATA_BUMP_APP_CLIENT_ID != '' && secrets.DATA_BUMP_APP_PRIVATE_KEY != '' }}
         run: |
           if [[ $HAS_APP != true ]]; then
             echo "::notice title=Data bump skipped::The secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY aren't both set."
           fi
-          echo "app=$HAS_APP" >> "$GITHUB_OUTPUT"
+          echo "has_app=$HAS_APP" >> "$GITHUB_OUTPUT"
 
   extract:
     needs: configured
-    if: needs.configured.outputs.app == 'true'
+    if: needs.configured.outputs.has_app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -57,7 +58,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # The scripts need no packages. No cache, which Showdown's code could write to.
+      # The scripts need no packages, so this job installs and caches none.
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc

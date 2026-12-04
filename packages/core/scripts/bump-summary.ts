@@ -44,7 +44,7 @@ function changedFields(before: ExtractedSet, after: ExtractedSet, table: Table, 
   return fields
 }
 
-function line(what: string, names: string[]): string[] {
+function listLine(what: string, names: string[]): string[] {
   if (!names.length) return []
   const more = names.length - LISTED
   const listed = names.slice(0, LISTED).join(', ')
@@ -65,31 +65,31 @@ function modSection(mod: string, before: ExtractedSet | undefined, after: Extrac
   const old = before ?? empty
   const lines = TABLES.flatMap(([table, title]) => {
     const was: Entries = old[table]
-    const is: Entries = after[table]
-    const added = Object.keys(is).filter((id) => !Object.hasOwn(was, id))
-    const removed = Object.keys(was).filter((id) => !Object.hasOwn(is, id))
-    const changed = Object.keys(is).flatMap((id) => {
+    const now: Entries = after[table]
+    const added = Object.keys(now).filter((id) => !Object.hasOwn(was, id))
+    const removed = Object.keys(was).filter((id) => !Object.hasOwn(now, id))
+    const changed = Object.keys(now).flatMap((id) => {
       if (!Object.hasOwn(was, id)) return []
       const fields = changedFields(old, after, table, id)
-      return fields.length ? [`${is[id]!.name} (${fields.join(', ')})`] : []
+      return fields.length ? [`${now[id]!.name} (${fields.join(', ')})`] : []
     })
     return [
-      ...line(
+      ...listLine(
         `${title} added`,
-        added.map((id) => is[id]!.name),
+        added.map((id) => now[id]!.name),
       ),
-      ...line(`${title} changed`, changed),
-      ...line(
+      ...listLine(`${title} changed`, changed),
+      ...listLine(
         `${title} removed`,
         removed.map((id) => was[id]!.name),
       ),
     ]
   })
   if (!lines.length) lines.push('- No species, moves, items or abilities changed.')
-  const rest = (['outside', 'natures', 'types', 'aliases'] as const).filter(
+  const otherChanges = (['outside', 'natures', 'types', 'aliases'] as const).filter(
     (key) => !isDeepStrictEqual(old[key], after[key]),
   )
-  if (before && rest.length) lines.push(`- Also changed: ${rest.join(', ')}`)
+  if (before && otherChanges.length) lines.push(`- Also changed: ${otherChanges.join(', ')}`)
   return [`### ${mod}`, '', ...lines, '']
 }
 

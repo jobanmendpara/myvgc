@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Says whether a push to `main` releases by itself: a Data bump, which changes the Showdown commit
-# the data is pinned at (ADR 41), or a Balance-corrections change (ADR 34). Run by
+# Says whether a push to `main` releases by itself: a Data bump, which changes a Showdown commit in
+# data/showdown/commits.json and with it the Data version (ADR 41), or a Balance-corrections change
+# (ADR 34). Run by
 # .github/workflows/auto-release.yml; tested by scripts/decide-release.test.ts.
 #
 # Reads BEFORE and AFTER, the commits either side of the push, and writes `release=true` or
