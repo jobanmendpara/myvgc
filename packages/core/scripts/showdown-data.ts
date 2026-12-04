@@ -2,74 +2,20 @@
 // No I/O here. Every field is checked as it is read, so a Showdown refactor that renames, drops
 // or retypes one stops the extraction instead of shipping wrong data. Showdown's `Dex` does the
 // mod layering and form learnsets; none of its rules are copied.
+import type { StatId } from '../src/build.ts'
+import type {
+  Described,
+  ExtractedAbility,
+  ExtractedItem,
+  ExtractedMove,
+  ExtractedSet,
+  ExtractedSpecies,
+  ExtractedType,
+  OutsideSpecies,
+} from '../src/showdown-set.ts'
 
-export interface Described {
-  desc: string
-  shortDesc: string
-}
-
-export interface ExtractedSpecies {
-  name: string
-  num: number
-  tags?: string[]
-  baseSpecies: string
-  otherFormes?: string[]
-  cosmeticFormes?: string[]
-  battleOnly?: string | string[]
-  changesFrom?: string
-  requiredItem?: string
-  abilities: Record<string, string>
-  baseStats: Record<(typeof STATS)[number], number>
-  types: string[]
-  weightkg: number
-  /** The key in `learnsets` of what it learns: its own, or that of the form it comes from. */
-  learnsetId: string
-}
-
-export interface ExtractedMove extends Described {
-  name: string
-  type: string
-  category: (typeof CATEGORIES)[number]
-  basePower: number
-  accuracy: number | true
-  /** Stored PP as Showdown's `Dex` gives it, which Champions caps at 20. */
-  pp: number
-  noPPBoosts?: true
-  priority: number
-  target: string
-  contact?: true
-  /** Each secondary effect, with its chance if it has one. */
-  secondaries?: { chance?: number }[]
-}
-
-export interface ExtractedItem extends Described {
-  name: string
-  /** Species name → the Mega it turns that species into. */
-  megaStone?: Record<string, string>
-}
-
-export interface ExtractedAbility extends Described {
-  name: string
-}
-
-/** One mod's data, keyed by Showdown ID, holding only what Champions has. */
-export interface ExtractedSet {
-  species: Record<string, ExtractedSpecies>
-  /** Base species Champions doesn't have, of forms it does (Floette, of Floette-Eternal). */
-  outsideBaseSpecies: Record<string, { name: string; num: number; otherFormes?: string[] }>
-  moves: Record<string, ExtractedMove>
-  items: Record<string, ExtractedItem>
-  abilities: Record<string, ExtractedAbility>
-  natures: Record<string, { name: string }>
-  /** Move IDs, including any the species learns that this mod doesn't have. */
-  learnsets: Record<string, string[]>
-  /** Showdown's aliases for the entries above: alias → ID. */
-  aliases: Record<string, string>
-}
-
-const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const
-const CATEGORIES = ['Physical', 'Special', 'Status'] as const
-
+const STATS: readonly StatId[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
+const CATEGORIES: readonly ExtractedMove['category'][] = ['Physical', 'Special', 'Status']
 type Entry = object
 type TextTable = Record<string, Partial<Described> | undefined>
 type TextData = Record<'Moves' | 'Items' | 'Abilities', TextTable>
@@ -90,6 +36,7 @@ export interface ShowdownModDex {
   items: Table
   abilities: Table
   natures: Table
+  types: Table
   loadTextData(): unknown
   loadAliases(): ReadonlyMap<string, string>
 }
@@ -113,12 +60,17 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isStringRecord = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(isString)
+/** As `isStringRecord`, but a value may be empty. */
+const isRecordOfStrings = (value: unknown): value is Record<string, string> =>
+  isRecord(value) && Object.values(value).every((text) => typeof text === 'string')
 const isAccuracy = (value: unknown): value is number | true => value === true || isNumber(value)
 const isCategory = (value: unknown): value is ExtractedMove['category'] =>
   CATEGORIES.includes(value as ExtractedMove['category'])
 const isSecondaries = (value: unknown): value is { chance?: unknown }[] =>
   Array.isArray(value) &&
   value.every((s) => isRecord(s) && (s.chance === undefined || isNumber(s.chance)))
+const isNumberRecord = (value: unknown): value is Record<string, number> =>
+  isRecord(value) && Object.values(value).every(isNumber)
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
 
 /** Reads one entry's fields, naming the mod, table and entry when one is wrong. */
@@ -198,9 +150,26 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     )
   }
 
+  /** Every entry of one kind Showdown has that Champions doesn't, each read by `build`. */
+  function outsideTable<T>(
+    kind: 'species' | 'moves' | 'items' | 'abilities',
+    build: (read: ReturnType<typeof reader>) => T,
+  ): Record<string, T> {
+    const found: Record<string, T> = {}
+    for (const entry of dex[kind].all()) {
+      const read = reader(`${mod} ${kind} ${(entry as { id?: string }).id}`, entry)
+      if (!read.required('exists', isBoolean) || inChampions(kind, entry)) continue
+      // Entries can share an ID, as each type's Hidden Power does: the first is the plain one.
+      found[read.required('id', isString)] ??= compact(build(read) as object) as T
+    }
+    return found
+  }
+
+  const named = (read: ReturnType<typeof reader>) => ({ name: read.required('name', isString) })
+
   /** What Champions has of one kind, each entry read by `build`. */
   function table<T>(
-    kind: 'species' | 'moves' | 'items' | 'abilities' | 'natures',
+    kind: 'species' | 'moves' | 'items' | 'abilities' | 'natures' | 'types',
     build: (read: ReturnType<typeof reader>, id: string) => T,
   ): Record<string, T> {
     const entries = dex[kind].all().flatMap((entry) => {
@@ -261,19 +230,28 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
     species[id] = { ...entry, learnsetId: ownerId }
   }
 
-  const outsideBaseSpecies: ExtractedSet['outsideBaseSpecies'] = {}
-  for (const { baseSpecies } of Object.values(species)) {
-    const id = toId(baseSpecies)
-    if (Object.hasOwn(species, id)) continue
-    const entry = dex.species.get(id)
-    if (!entry) throw new Error(`${mod}: no species ${id}.`)
-    const read = reader(`${mod} species ${id}`, entry)
-    if (!read.required('exists', isBoolean)) throw new Error(`${mod}: no species ${id}.`)
-    outsideBaseSpecies[id] = compact({
+  const outside: ExtractedSet['outside'] = {
+    species: outsideTable('species', (read): OutsideSpecies => ({
       name: read.required('name', isString),
       num: read.required('num', isNumber),
+      tags: read.optional('tags', isStrings),
+      baseSpecies: read.required('baseSpecies', isString),
       otherFormes: read.optional('otherFormes', isStrings),
-    })
+      cosmeticFormes: read.optional('cosmeticFormes', isStrings),
+      battleOnly: read.optional('battleOnly', isStringOrStrings),
+      // MissingNo.'s one ability is blank.
+      abilities: read.required('abilities', isRecordOfStrings),
+    })),
+    moves: outsideTable('moves', named),
+    items: outsideTable('items', named),
+    abilities: outsideTable('abilities', named),
+  }
+  // A form Champions has needs its base species' list of forms, whether Champions has that or not.
+  for (const { baseSpecies } of Object.values(species)) {
+    const id = toId(baseSpecies)
+    if (!Object.hasOwn(species, id) && !Object.hasOwn(outside.species, id)) {
+      throw new Error(`${mod}: no species ${id}.`)
+    }
   }
 
   const moves = table('moves', (read, id): ExtractedMove => {
@@ -307,7 +285,7 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
 
   const set = {
     species,
-    outsideBaseSpecies,
+    outside,
     moves,
     items: table('items', (read, id): ExtractedItem => ({
       name: read.required('name', isString),
@@ -319,15 +297,32 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
       ...described('Abilities', id),
     })),
     natures: table('natures', (read) => ({ name: read.required('name', isString) })),
+    types: table('types', (read): ExtractedType => ({
+      name: read.required('name', isString),
+      damageTaken: read.required('damageTaken', isNumberRecord),
+    })),
     learnsets,
   }
 
+  // Those for what Champions lacks too: such a name must not be read as something else, as
+  // `coba` (Cobalion) would be as Coba Berry.
   const ids = new Set(
-    [set.species, set.moves, set.items, set.abilities, set.natures].flatMap(Object.keys),
+    [set.species, set.moves, set.items, set.abilities, set.natures]
+      .concat(Object.values(outside))
+      .flatMap(Object.keys),
   )
   const aliases = Object.fromEntries([...dex.loadAliases()].filter(([, target]) => ids.has(target)))
   if (!Object.keys(aliases).length) throw new Error(`${mod}: no aliases.`)
   return { ...set, aliases }
+}
+
+/** Every Champions mod Showdown has, so a new one is noticed before MyVGC extracts it. */
+export function championsMods(Dex: ShowdownDex): string[] {
+  const mods = Object.keys(Dex.dexes)
+    .filter((mod) => mod.startsWith('champions'))
+    .sort()
+  if (!mods.length) throw new Error('Showdown has no Champions mod.')
+  return mods
 }
 
 const FULL_HASH = /^[0-9a-f]{40}$/

@@ -70,7 +70,7 @@ describe('Balance corrections', () => {
     expect(firefang?.shortDesc).toContain('20% chance to flinch')
   })
 
-  it('throw when @pkmn’s text no longer says the sentence to swap', () => {
+  it('throw when the data’s text no longer says the sentence to swap', () => {
     expect(() =>
       championsPokedex([
         {
@@ -97,19 +97,19 @@ describe('the expiry test', () => {
   const problems = (upstream: number | undefined) =>
     balanceCorrectionProblems([correction], () => upstream)
 
-  it('passes while @pkmn still has the old number', () => {
+  it('passes while the data still has the old number', () => {
     expect(problems(30)).toEqual([])
   })
 
-  it('fails once @pkmn has the patched number', () => {
+  it('fails once the data has the patched number', () => {
     expect(problems(20)).toEqual([
-      'rockslide chance 30 → 20: @pkmn has this now: remove the correction.',
+      'rockslide chance 30 → 20: the Data bump has this now: remove the correction.',
     ])
   })
 
-  it('fails when @pkmn has some other number', () => {
+  it('fails when the data has some other number', () => {
     expect(problems(25)).toEqual([
-      'rockslide chance 30 → 20: @pkmn disagrees with this correction: decide which is right. @pkmn has 25.',
+      'rockslide chance 30 → 20: the Data bump disagrees with this correction: decide which is right. The data has 25.',
     ])
   })
 
@@ -119,7 +119,7 @@ describe('the expiry test', () => {
     ])
   })
 
-  it('reads @pkmn’s numbers for species and moves', () => {
+  it('reads the extracted data’s numbers for species and moves', () => {
     expect(upstreamValue({ species: 'incineroar', field: 'spe', from: 60, to: 65 })).toBe(60)
     expect(upstreamValue(correction)).toBe(30)
     expect(
@@ -128,13 +128,13 @@ describe('the expiry test', () => {
     expect(upstreamValue({ move: 'rockslide', field: 'pp', from: 10, to: 15 })).toBe(10)
   })
 
-  it('fails a correction that names nothing in @pkmn’s data', () => {
+  it('fails a correction that names nothing in the data', () => {
     expect(
       balanceCorrectionProblems(
         [{ species: 'rock slide', field: 'spe', from: 1, to: 2 }],
         upstreamValue,
       ),
-    ).toEqual(["rock slide spe 1 → 2: @pkmn's data has no such species or move."])
+    ).toEqual(['rock slide spe 1 → 2: the extracted data has no such species or move.'])
   })
 
   it('passes for every Balance correction in the table', () => {

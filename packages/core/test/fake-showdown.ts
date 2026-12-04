@@ -1,6 +1,6 @@
 // The parts of Showdown's `Dex` the extractor reads, small enough to break one at a time.
 type Entry = Record<string, unknown>
-type Table = 'species' | 'moves' | 'items' | 'abilities' | 'natures'
+type Table = 'species' | 'moves' | 'items' | 'abilities' | 'natures' | 'types'
 type Text = Record<
   'Moves' | 'Items' | 'Abilities',
   Record<string, { desc: string; shortDesc: string }>
@@ -51,6 +51,7 @@ function mod() {
     items: [entry('leftovers', { megaStone: undefined })],
     abilities: [entry('blaze')],
     natures: [entry('adamant')],
+    types: [entry('fire', { damageTaken: { Water: 1 } })],
   } satisfies Record<Table, Entry[]>
 }
 
@@ -84,6 +85,7 @@ export function fakeShowdown() {
       items: table('items'),
       abilities: table('abilities'),
       natures: table('natures'),
+      types: table('types'),
       loadTextData: () => texts[id],
       loadAliases: () => new Map([['incin', 'incineroar']]),
     }

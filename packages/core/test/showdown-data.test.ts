@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractSet, planExtraction } from '../scripts/showdown-data.ts'
+import { championsMods, extractSet, planExtraction } from '../scripts/showdown-data.ts'
 import { fakeShowdown } from './fake-showdown'
 
 describe('Extracting a Champions mod from Showdown', () => {
@@ -7,6 +7,44 @@ describe('Extracting a Champions mod from Showdown', () => {
     const showdown = fakeShowdown()
     showdown.mods.champions.moves.push({ ...showdown.move('tackle'), isNonstandard: 'Past' })
     expect(Object.keys(extractSet(showdown.Dex, 'champions').moves)).toEqual(['fakeout'])
+  })
+
+  it('keeps the name of what Champions lacks, and a species’ banned categories', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.species.push({
+      ...showdown.mods.champions.species[0]!,
+      id: 'mew',
+      name: 'Mew',
+      num: 151,
+      tags: ['Mythical'],
+      baseSpecies: 'Mew',
+      isNonstandard: 'Past',
+    })
+    for (const name of ['Hidden Power', 'Hidden Power Water']) {
+      showdown.mods.champions.moves.push({
+        ...showdown.move('hiddenpower'),
+        name,
+        isNonstandard: 'Past',
+      })
+    }
+    expect(extractSet(showdown.Dex, 'champions').outside).toEqual({
+      species: {
+        mew: {
+          name: 'Mew',
+          num: 151,
+          tags: ['Mythical'],
+          baseSpecies: 'Mew',
+          abilities: { 0: 'blaze' },
+        },
+      },
+      moves: { hiddenpower: { name: 'Hidden Power' } },
+      items: {},
+      abilities: {},
+    })
+  })
+
+  it('lists every Champions mod Showdown has', () => {
+    expect(championsMods(fakeShowdown().Dex)).toEqual(['champions', 'championsregmb'])
   })
 
   it('leaves out a battle-only form of a species Champions lacks', () => {
@@ -48,6 +86,7 @@ describe('Extracting a Champions mod from Showdown', () => {
     ['moves', 'secondaries'],
     ['items', 'megaStone'],
     ['abilities', 'name'],
+    ['types', 'damageTaken'],
   ] as const)('throws when %s lose the field %s', (table, field) => {
     const showdown = fakeShowdown()
     delete showdown.mods.champions[table][0]![field]

@@ -1,5 +1,5 @@
 import { modOf } from './calendar'
-import { champions, learnsetOf, modDexes } from './champions'
+import { champions, modDexes } from './champions'
 import { type CorrectedKind, correctedOut } from './regulation-corrections'
 import type { Legality, LegalityBuild, LegalityProblem, Regulation } from './team'
 
@@ -30,8 +30,8 @@ export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulat
   const dex = modDexes[mod]
   const problems: LegalityProblem[] = []
   const notAllowed = (name: string) => `${name} isn't allowed in Reg ${regulation}.`
-  // A move or ability the species has but the Regulation doesn't, as Showdown marks it
-  // (non-standard) or a Regulation correction does until @pkmn's data marks it too (ADR 40).
+  // A move or ability the species has but the Regulation doesn't, as the data marks it
+  // (non-standard) or a Regulation correction does until the Data bump brings that mark (ADR 40).
   const outOfRegulation = (kind: CorrectedKind, entry: { id: string; isNonstandard?: unknown }) =>
     Boolean(entry.isNonstandard) || correctedOut(mod, kind, entry.id)
 
@@ -68,12 +68,12 @@ export function judgeTeam(pokemon: readonly LegalityBuild[], regulation: Regulat
 
     // A species with no learnset in the data, such as a battle-only form of a species Champions
     // doesn't have, can't be judged on its moves.
-    const learnset = species.exists ? learnsetOf(mod, species) : undefined
+    const { learnset } = species
     build.moves?.forEach((moveId, moveIndex) => {
       const move = dex.moves.get(moveId)
       if (!learnset) return
       const movePath: LegalityProblem['path'] = ['pokemon', index, 'moves', moveIndex]
-      if (!(move.id in learnset)) {
+      if (!learnset.has(move.id)) {
         problems.push({ path: movePath, message: `${name} can't learn ${nameOf(move, moveId)}.` })
       } else if (outOfRegulation('move', move)) {
         // An older Regulation's learnsets inherit the latest one's, so a move the species learns

@@ -43,7 +43,7 @@ function isWebp(file: URL) {
 describe('ITEM_ICON_FILES', () => {
   it('has a row for every held item in Champions', () => {
     const missing = itemIds.filter((id) => !ITEM_ICON_FILES[id])
-    // A @pkmn/mods bump added an item: add its row and run `pnpm sprites:update`.
+    // A Data bump added an item: add its row and run `pnpm sprites:update`.
     expect(missing).toEqual([])
   })
 

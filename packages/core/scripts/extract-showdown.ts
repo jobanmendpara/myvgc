@@ -3,6 +3,7 @@
 // `packages/core/data/showdown/` (ADR 41):
 // - `<mod>.json` for each mod in REGULATION_MODS
 // - `commits.json`, the Showdown commit each one came from
+// - `mods.json`, every Champions mod Showdown has at the commit given, extracted or not
 // - `LICENSE`, Showdown's own (MIT)
 // A frozen mod keeps the data it has; to extract it again at its own commit (after a change to
 // the extractor), delete its JSON. Nothing is written unless every mod extracts.
@@ -14,7 +15,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ChampionsMod, REGULATION_MODS } from '../src/calendar.ts'
-import { type ExtractedSet, type ShowdownDex, extractSet, planExtraction } from './showdown-data.ts'
+import type { ExtractedSet } from '../src/showdown-set.ts'
+import { type ShowdownDex, championsMods, extractSet, planExtraction } from './showdown-data.ts'
 
 const REPOSITORY = 'https://github.com/smogon/pokemon-showdown.git'
 
@@ -59,11 +61,13 @@ const work = await mkdtemp(join(tmpdir(), 'showdown-'))
 try {
   const sets: Record<string, ExtractedSet> = {}
   const commits = { ...recorded }
+  let showdownMods: string[] = []
   for (const [from, extracting] of plan) {
     console.log(`Building Showdown at ${from}`)
     const folder = join(work, from)
     await mkdir(folder)
     const Dex = buildShowdown(from, folder)
+    if (from === commit) showdownMods = championsMods(Dex)
     for (const mod of extracting) {
       sets[mod] = extractSet(Dex, mod)
       commits[mod] = from
@@ -76,6 +80,7 @@ try {
     console.log(`Wrote ${mod}.json from ${commits[mod]}`)
   }
   await writeFile(commitsFile, json(Object.fromEntries(mods.map((mod) => [mod, commits[mod]]))))
+  await writeFile(new URL('mods.json', output), json(showdownMods))
   await copyFile(join(work, commit, 'LICENSE'), new URL('LICENSE', output))
 } finally {
   await rm(work, { recursive: true, force: true })

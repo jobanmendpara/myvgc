@@ -10,7 +10,7 @@ const speciesIds = Object.keys(championsNames().species)
 describe('SPRITE_FILES', () => {
   it('has a row for every Champions species and form', () => {
     const missing = speciesIds.filter((id) => !SPRITE_FILES[id])
-    // A @pkmn/mods bump added a form: add its row and run `pnpm sprites:update`.
+    // A Data bump added a form: add its row and run `pnpm sprites:update`.
     expect(missing).toEqual([])
   })
 

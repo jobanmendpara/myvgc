@@ -1,6 +1,6 @@
-import { Dex } from '@pkmn/dex'
 import { describe, expect, it } from 'vitest'
-import { MAX_TEAM_NAME_LENGTH, TEAM_NAME_WORDS, randomTeamName } from '../src/schema'
+import { modDexes } from '../src/champions'
+import { MAX_TEAM_NAME_LENGTH, TEAM_NAME_WORDS, TYPES, randomTeamName } from '../src/schema'
 
 /** A random source that returns these numbers in turn. */
 const sequence =
@@ -35,10 +35,18 @@ describe('A random Team name', () => {
   })
 
   it('uses no Pokémon, move, ability, item, Stat Alignment or type name', () => {
-    const pokemonTerms = TEAM_NAME_WORDS.flat().filter((word) =>
-      [Dex.species, Dex.moves, Dex.abilities, Dex.items, Dex.natures, Dex.types].some(
-        (table) => table.get(word).exists,
-      ),
+    // Every name the data knows, in Champions or not.
+    const tables = Object.values(modDexes).flatMap((dex) => [
+      dex.species,
+      dex.moves,
+      dex.abilities,
+      dex.items,
+      dex.natures,
+    ])
+    const types: readonly string[] = TYPES.map((type) => type.id)
+    const pokemonTerms = TEAM_NAME_WORDS.flat().filter(
+      (word) =>
+        types.includes(word.toLowerCase()) || tables.some((table) => table.get(word).exists),
     )
     expect(pokemonTerms).toEqual([])
   })

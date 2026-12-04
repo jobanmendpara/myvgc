@@ -11,23 +11,23 @@ describe('the Regulation corrections’ expiry test', () => {
   const problems = (isNonstandard: string | null, exists = true) =>
     regulationCorrectionProblems([correction], () => ({ id: 'slash', exists, isNonstandard }))
 
-  it('passes while @pkmn still allows the entry in the Regulation', () => {
+  it('passes while the data still allows the entry in the Regulation', () => {
     expect(problems(null)).toEqual([])
   })
 
-  it('fails once @pkmn takes it out of the Regulation too', () => {
+  it('fails once a Data bump takes it out of the Regulation too', () => {
     expect(problems('Future')).toEqual([
-      'move slash in championsregmb: @pkmn has this now: remove the correction.',
+      'move slash in championsregmb: the Data bump has this now: remove the correction.',
     ])
   })
 
-  it('fails a correction that names nothing in @pkmn’s data', () => {
+  it('fails a correction that names nothing in the data', () => {
     expect(
       regulationCorrectionProblems(
         [{ mod: 'championsregmb', kind: 'ability', id: 'slash' }],
         upstreamRegulationEntry,
       ),
-    ).toEqual(["ability slash in championsregmb: @pkmn's data has no such ability."])
+    ).toEqual(['ability slash in championsregmb: the extracted data has no such ability.'])
   })
 
   it('fails a second correction naming the same entry', () => {
@@ -40,7 +40,7 @@ describe('the Regulation corrections’ expiry test', () => {
     ).toEqual(['move slash in championsregmb: another correction names this too.'])
   })
 
-  it('reads whether @pkmn allows a move or ability in a mod', () => {
+  it('reads whether the data allows a move or ability in a mod', () => {
     expect(upstreamRegulationEntry(correction)).toMatchObject({ id: 'slash', exists: true })
     expect(
       upstreamRegulationEntry({ mod: 'championsregmb', kind: 'ability', id: 'auraguard' }),
