@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "showdown:extract": "node scripts/extract-showdown.ts",
-    "sprites:update": "node scripts/update-sprites.ts"
+    "sprites:update": "node scripts/update-sprites.ts",
+    "pictures:gaps": "tsx scripts/picture-gaps.ts"
   },
   "dependencies": {
     "@leeoniya/ufuzzy": "1.0.19",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^24.19.2",
     "sharp": "0.34.5",
+    "tsx": "^4.23.15",
     "vitest": "^5.1.0"
   }
 }

@@ -1,24 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { SPRITE_FILES, championsNames } from '../src'
+import { SPRITE_FILES } from '../src'
 
 // The Sprite files the web app serves, written by `pnpm sprites:update` (ADR 29).
 const SPRITES = new URL('../../../apps/web/public/sprites/', import.meta.url)
 
-const speciesIds = Object.keys(championsNames().species)
-
+// That every Champions species and form has a row, and no other, is not tested here: a Data bump
+// may merge with gaps, which a scheduled check reports (ADR 42, `pictureGaps`).
 describe('SPRITE_FILES', () => {
-  it('has a row for every Champions species and form', () => {
-    const missing = speciesIds.filter((id) => !SPRITE_FILES[id])
-    // A Data bump added a form: add its row and run `pnpm sprites:update`.
-    expect(missing).toEqual([])
-  })
-
-  it('has no row for anything that is not a Champions species or form', () => {
-    const extra = Object.keys(SPRITE_FILES).filter((id) => !speciesIds.includes(id))
-    expect(extra).toEqual([])
-  })
-
   it('names a PokeAPI Champions icon for each row', () => {
     for (const file of Object.values(SPRITE_FILES)) expect(file).toMatch(/^\d+(-[a-z-]+)?\.png$/)
   })
