@@ -26,12 +26,11 @@ describe('GET /api/pokedex', () => {
       'moves',
       'species',
     ])
-    expect(body.moves.protect).toMatchObject({ category: 'Status', pp: 8, priority: 4 })
-    expect(body.moves.ironhead.pp).toBe(16)
+    expect(body.moves.protect).toMatchObject({ category: 'Status', priority: 4 })
     expect(body.species.incineroar).toMatchObject({ weightkg: 83, hiddenAbility: 'intimidate' })
     expect(body.items.charizarditex.megas).toEqual(['charizardmegax'])
     expect(body.abilities.runaway.shortDesc).toBe('This Pokemon can’t be trapped.')
-    expect(Object.keys(body.species)).toEqual(Object.keys(championsPokedex().species))
+    expect(body).toEqual(championsPokedex())
   })
 
   it('needs a session', async () => {

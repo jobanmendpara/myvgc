@@ -31,21 +31,12 @@ describe('GET /api/names', () => {
     expect(body.items.floettite).toBe('Floettite')
     expect(body.abilities.flowerveil).toBe('Flower Veil')
     expect(body.abilitiesBySpecies.incineroar).toEqual(['blaze', 'intimidate'])
-    expect(body.baseStats.incineroar).toEqual({
-      hp: 95,
-      atk: 115,
-      def: 90,
-      spa: 80,
-      spd: 90,
-      spe: 60,
-    })
     expect(body.typesBySpecies.garchomp).toEqual(['dragon', 'ground'])
     expect(body.typesBySpecies.charizardmegax).toEqual(['fire', 'dragon'])
     expect(body.moveTypes.hypervoice).toBe('normal')
-    expect(body.powerAndAccuracy.moonblast).toEqual({ power: 95, accuracy: 100 })
-    expect(body.powerAndAccuracy.kowtowcleave).toEqual({ power: 85, accuracy: null })
     expect(body.powerAndAccuracy.protect).toBeUndefined()
-    expect(Object.keys(body.species)).toEqual(Object.keys(championsNames().species))
+    // Base stats, power and accuracy are the data's to say.
+    expect(body).toEqual(championsNames())
   })
 
   it('needs a session', async () => {

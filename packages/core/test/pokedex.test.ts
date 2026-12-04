@@ -13,7 +13,7 @@ import { gzippedBytesPerEntry } from './size-budget'
 // About 57 gzipped bytes an entry. On 2026-12-04, about 79 KB: descriptions and move fields about
 // 53 KB, learnsets about 16 KB and the species' fields about 10 KB (DEV-262 estimated about 64 KB,
 // leaving out the species' fields).
-const BYTES_PER_ENTRY = 60
+const MAX_BYTES_PER_ENTRY = 60
 
 describe('championsPokedex', () => {
   const pokedex = championsPokedex()
@@ -27,7 +27,7 @@ describe('championsPokedex', () => {
   })
 
   it('stays small enough to keep on a phone, about 57 gzipped bytes an entry', () => {
-    expect(gzippedBytesPerEntry(pokedex, names)).toBeLessThan(BYTES_PER_ENTRY)
+    expect(gzippedBytesPerEntry(pokedex, names)).toBeLessThan(MAX_BYTES_PER_ENTRY)
   })
 
   describe('a move', () => {
@@ -49,7 +49,11 @@ describe('championsPokedex', () => {
     })
 
     it('carries Champions’ own text where the mod rewrites it', () => {
-      expect(pokedex.moves.ironhead!.shortDesc).toBe('20% chance to make the target flinch.')
+      // Champions lowered Iron Head's flinch chance, and may again.
+      const [flinch] = showdownSets.champions.moves.ironhead!.secondaries!
+      expect(pokedex.moves.ironhead!.shortDesc).toBe(
+        `${flinch!.chance}% chance to make the target flinch.`,
+      )
     })
 
     it('has its accuracy, status moves’ too, and none for a move that never misses', () => {
@@ -77,15 +81,19 @@ describe('championsPokedex', () => {
   })
 
   describe('PP, as Champions shows it', () => {
+    // A correction sets each stored PP, since a Balance patch changes the data's.
     it.each([
-      ['protect', 8],
-      ['ironhead', 16],
-      ['flamethrower', 16],
-      ['dragondance', 20],
-      // Stored as 30, but Champions caps every move at 20 first.
-      ['quickattack', 20],
-    ])('%s has %i PP', (move, pp) => {
-      expect(pokedex.moves[move]!.pp).toBe(pp)
+      [5, 8],
+      [10, 12],
+      [15, 16],
+      [20, 20],
+      // Champions caps every move at 20 first.
+      [30, 20],
+    ])('shows a stored %i as %i', (stored, shown) => {
+      const { protect } = championsPokedex([
+        { move: 'protect', field: 'pp', from: 0, to: stored },
+      ]).moves
+      expect(protect!.pp).toBe(shown)
     })
 
     it('is the stored PP for a move that takes no PP boosts', () => {

@@ -22,13 +22,14 @@ const thunderAccuracy = thunder!.accuracy as number
 const fireFangFlinch = fireFang!.secondaries![1]!.chance!
 
 describe('Balance corrections', () => {
-  it('reach the names list’s base stats', () => {
+  it('reach the names list’s base stats, and no other list', () => {
+    const shared = { ...championsNames().baseStats.incineroar! }
     const before = championsNames([]).baseStats.incineroar!
     const names = championsNames([
       { species: 'incineroar', field: 'spe', from: speed, to: speed + 5 },
     ])
     expect(names.baseStats.incineroar).toEqual({ ...before, spe: speed + 5 })
-    expect(championsNames([]).baseStats.incineroar).toEqual(before)
+    expect(championsNames().baseStats.incineroar).toEqual(shared)
   })
 
   it('reach a move’s power and accuracy in the names list', () => {
@@ -43,22 +44,25 @@ describe('Balance corrections', () => {
   it('reach a move’s accuracy, PP and priority in the Pokédex, PP as Champions shows it', () => {
     const accuracy = rockSlideAccuracy - 5
     const priority = rockSlide!.priority + 1
+    // A stored PP the data doesn't already have, with what Champions shows for it.
+    const [pp, shown] = rockSlide!.pp === 15 ? [10, 12] : [15, 16]
     const { rockslide } = championsPokedex([
       { move: 'rockslide', field: 'accuracy', from: rockSlideAccuracy, to: accuracy },
-      { move: 'rockslide', field: 'pp', from: rockSlide!.pp, to: 15 },
+      { move: 'rockslide', field: 'pp', from: rockSlide!.pp, to: pp },
       { move: 'rockslide', field: 'priority', from: rockSlide!.priority, to: priority },
     ]).moves
-    expect(rockslide).toMatchObject({ accuracy, pp: 16, priority })
+    expect(rockslide).toMatchObject({ accuracy, pp: shown, priority })
   })
 
   it('rewrite a move’s text through the one-percentage rule when its chance changes', () => {
+    const shared = championsPokedex().moves.rockslide!.shortDesc
     const chance = rockSlideFlinch - 5
     const { rockslide } = championsPokedex([
       { move: 'rockslide', field: 'chance', from: rockSlideFlinch, to: chance },
     ]).moves
     expect(rockslide?.shortDesc).toContain(`${chance}% chance`)
     expect(rockslide?.desc).toContain(`${chance}% chance`)
-    expect(championsPokedex([]).moves.rockslide?.shortDesc).toContain(`${rockSlideFlinch}% chance`)
+    expect(championsPokedex().moves.rockslide?.shortDesc).toBe(shared)
   })
 
   it('rewrite a stated accuracy through the rule when the accuracy changes', () => {
@@ -70,20 +74,21 @@ describe('Balance corrections', () => {
     expect(thunder?.desc).toContain(`accuracy remains at ${accuracy}%`)
   })
 
+  const patchedFlinch = fireFangFlinch + 10
   const flinchCorrection = (stale: string): BalanceCorrection => ({
     move: 'firefang',
     field: 'chance',
     secondary: 1,
     from: fireFangFlinch,
-    to: fireFangFlinch + 10,
-    shortDesc: [stale, `${fireFangFlinch + 10}% chance to flinch`],
+    to: patchedFlinch,
+    shortDesc: [stale, `${patchedFlinch}% chance to flinch`],
   })
 
   it('swap the text the rule can’t fix, for a move with two chances', () => {
     const { firefang } = championsPokedex([
       flinchCorrection(`${fireFangFlinch}% chance to flinch`),
     ]).moves
-    expect(firefang?.shortDesc).toContain(`${fireFangFlinch + 10}% chance to flinch`)
+    expect(firefang?.shortDesc).toContain(`${patchedFlinch}% chance to flinch`)
   })
 
   it('throw when the data’s text no longer says the sentence to swap', () => {

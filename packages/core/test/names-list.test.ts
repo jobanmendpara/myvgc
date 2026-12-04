@@ -15,7 +15,7 @@ import { gzippedBytesPerEntry } from './size-budget'
 
 // About 22 gzipped bytes an entry with types, power and accuracy (DEV-222): about 30 KB on
 // 2026-12-04.
-const BYTES_PER_ENTRY = 23
+const MAX_BYTES_PER_ENTRY = 23
 
 describe('championsNames', () => {
   const names = championsNames()
@@ -43,7 +43,7 @@ describe('championsNames', () => {
   })
 
   it('stays small enough to keep on a phone, about 22 gzipped bytes an entry', () => {
-    expect(gzippedBytesPerEntry(names, names)).toBeLessThan(BYTES_PER_ENTRY)
+    expect(gzippedBytesPerEntry(names, names)).toBeLessThan(MAX_BYTES_PER_ENTRY)
   })
 
   it('holds only names the Champions look-ups recognise, under their own IDs', () => {
