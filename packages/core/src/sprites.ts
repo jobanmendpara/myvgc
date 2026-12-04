@@ -4,7 +4,7 @@
  */
 export const POKEAPI_SPRITES = {
   repository: 'PokeAPI/sprites',
-  commit: 'c0542f7c51215d9672439012838c99f520596cbd',
+  commit: 'd7b009d97244ac1454f6ef44ed808ad5b9f8edab',
   folder: 'sprites/pokemon/versions/generation-ix/champions/icons',
 } as const
 
@@ -164,6 +164,7 @@ const GENERATED: Record<string, string> = {
   hatterene: '858.png',
   hawlucha: '701.png',
   hawluchamega: '10300.png',
+  heatran: '485.png',
   heliolisk: '695.png',
   heracross: '214.png',
   heracrossmega: '10047.png',
@@ -286,6 +287,7 @@ const GENERATED: Record<string, string> = {
   scrafty: '560.png',
   scraftymega: '10289.png',
   serperior: '497.png',
+  seviper: '336.png',
   sharpedo: '319.png',
   sharpedomega: '10070.png',
   simipour: '516.png',
