@@ -15,30 +15,8 @@ export interface RegulationCorrection {
   id: string
 }
 
-// Showdown's "Preserve Regulation M-B for VGC 2026" (smogon/pokemon-showdown#12525, dd7a835c,
-// 2026-12-03), after the commit the data was extracted from. Slash was made usable, and the Pokémon who alone learn the other
-// moves or have Aura Guard (Mega Lucario Z) were added, by Version 1.2.0 on 2026-09-09, the first
-// day of M-C (DEV-474).
-const NOT_IN_M_B_MOVES = [
-  'courtchange',
-  'doubleshock',
-  'drumbeating',
-  'glaiverush',
-  'jawlock',
-  'milkdrink',
-  'overdrive',
-  'pyroball',
-  'revivalblessing',
-  'shiftgear',
-  'slash',
-  'snipeshot',
-  'zingzap',
-]
-
-export const REGULATION_CORRECTIONS: readonly RegulationCorrection[] = [
-  ...NOT_IN_M_B_MOVES.map((id) => ({ mod: 'championsregmb' as const, kind: 'move' as const, id })),
-  { mod: 'championsregmb', kind: 'ability', id: 'auraguard' },
-]
+/** None today: the data at Showdown `992df22b` has every change set here by hand before. */
+export const REGULATION_CORRECTIONS: readonly RegulationCorrection[] = []
 
 /** Whether a Regulation correction takes a move or ability out of a mod. */
 export function correctedOut(
