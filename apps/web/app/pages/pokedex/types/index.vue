@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { typeName } from '@myvgc/core/schema'
+import { readSessionStored, writeSessionStored } from '@/lib/storage'
 
 // The Pokédex's Types page, in the User's Types layout (DEV-301, DEV-305), chosen from Display
 // options: Chart (a picker for up to two types, their Type matchups and what each one hits, above
@@ -16,8 +17,14 @@ const picked = usePickedTypes(PICKED_TYPES_KEYS.typesPage)
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 
-// Calculator shows the chart only when asked, for as long as the page is open.
-const chartShown = ref(false)
+// Calculator shows the chart only when asked, and keeps it open for the browser tab's session
+// (DEV-417), as the picks are, so a reload or coming back still shows it.
+const CHART_SHOWN_KEY = 'pokedex-types-chart-shown'
+const chartShown = useState<boolean>(
+  CHART_SHOWN_KEY,
+  () => readSessionStored(CHART_SHOWN_KEY) === 'true',
+)
+watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
 </script>
 
 <template>
