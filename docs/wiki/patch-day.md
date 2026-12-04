@@ -1,10 +1,10 @@
 # Patch day
 
-From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before MyVGC's data has it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections. Rewritten on 2026-12-03 for DEV-480: the data is now extracted from Showdown (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so there is no third party to ask for a release. (Superseded: until then step 1 asked @pkmn for one.)
+From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before MyVGC's data has it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections. Rewritten on 2026-12-03 for DEV-480: the data is now extracted from Showdown (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so there is no third party to ask for a release. (Superseded: until then step 1 asked @pkmn for one.) [Data bump](#data-bump) rewritten on 2026-12-04 for DEV-481, which made the bump a scheduled workflow.
 
 ## Patch day
 
-1. **Look for it on Showdown.** If Showdown's `master` has the patch, make a [data bump](#data-bump) instead of correcting by hand.
+1. **Look for it on Showdown.** If Showdown's `master` has the patch, make a [data bump](#data-bump) instead of correcting by hand. (Added 2026-12-04, DEV-481, `jobanmendpara/myvgc@32a36ae`: the scheduled workflow opens it by itself once the patch has settled, so there is nothing to do but check for its PR.)
 2. **Otherwise decide whether to correct**, by ADR 36's rule: base stats always, other numbers when the wait would cause faults.
 3. **Write a Balance correction** in `packages/core/src/balance-corrections.ts`, one entry per number, with Showdown IDs and Showdown's numbers (`pp` is the stored PP, which Champions caps at 20):
 
@@ -29,15 +29,38 @@ From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before
 
 ## Data bump
 
-As of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`) a bump is by hand, until "Scheduled Showdown data bump" ([DEV-481](https://linear.app/mendpara/issue/DEV-481)) lands:
+From 2026-12-04 ([DEV-481](https://linear.app/mendpara/issue/DEV-481), `jobanmendpara/myvgc@ae3bdae`) the "Data bump" workflow (`.github/workflows/data-bump.yml`) makes the bump:
 
-1. Pick a settled Showdown commit by ADR 41's rule.
-2. Run `pnpm --filter @myvgc/core showdown:extract <full commit hash>`, then `pnpm test`.
-3. Open a PR with the changed JSON in `packages/core/data/showdown/`. The auto-release workflow still watches the old @pkmn versions until DEV-481, so release it by pushing a tag.
+- It runs hourly, and by hand from the Actions tab. `packages/core/scripts/settled-commit.ts` picks the commit by ADR 41's settle rule, and does nothing when none is newer than the pinned one.
+- It extracts that commit's data. Only a change to a mod's data or to the list of Champions mods counts: a commit that leaves them alone moves no pin and releases nothing.
+- It opens one PR on the branch `data-bump/showdown`, through MyVGC's own GitHub App, with the Showdown compare link and the species, moves, items and abilities that changed. Auto-merge is queued on it. A later run adds a commit to that branch when Showdown's data has moved on. It closes the PR when the data is the same as on `main` again, and replaces it when the data on `main` has changed under it.
+- Merging it changes `data/showdown/commits.json`, which "Auto-release" releases as the next patch version.
+- Without the repository secrets `DATA_BUMP_APP_CLIENT_ID` and `DATA_BUMP_APP_PRIVATE_KEY`, it skips with a notice.
+
+(Superseded 2026-12-04: from 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`) until DEV-481 a bump was by hand, and was released by pushing a tag, since the auto-release workflow still watched the old @pkmn versions.)
 
 From 2026-12-04 ([DEV-478](https://linear.app/mendpara/issue/DEV-478), `jobanmendpara/myvgc@eb65c51`), tests pick their examples from the extracted data, or from something Champions never has (Syclant, a Master Ball), and the names list's and Pokédex's size budgets are gzipped bytes per entry. Write new ones the same way. With both mods extracted at Showdown `992df22b` (M-D's data, in a scratch copy), the only core tests that failed were ones M-D itself causes: the calendar's M-D mapping guard, the Regulation corrections' expiry test, Special Order's missing ability ([DEV-430](https://linear.app/mendpara/issue/DEV-430)), and the Sprite and Item icon coverage rows ([DEV-482](https://linear.app/mendpara/issue/DEV-482)). With `champions` still frozen, only the expiry test failed. API tests passed both ways. (Superseded for the coverage rows later on 2026-12-04, by DEV-482 below.)
 
 From 2026-12-04 ([DEV-482](https://linear.app/mendpara/issue/DEV-482), `jobanmendpara/myvgc@d4ca8b4`, ADR 42), those coverage rows are no longer tests, so a bump that adds a species or held item with no Sprite or Item icon, or removes one that has a row, passes them. `.github/workflows/picture-gaps.yml` runs `pnpm --filter @myvgc/core pictures:gaps` daily and reports the gaps as a Linear Chore, "Missing or leftover Sprites and Item icons", commenting on the open one only when the list changes. To fill a gap, add or remove the row and run `pnpm sprites:update`; the files still have to match the rows, which stays a required test.
+
+### When the PR's checks fail
+
+1. **Push the fix to `data-bump/showdown`**, such as removing a Balance correction or Regulation correction its expiry test names. Auto-merge is still queued, so it merges once the checks pass.
+2. Once a person's commit is on the branch, "Update branch" included, the workflow leaves the PR alone until it merges or closes. The next bump brings anything newer.
+3. To start over, close the PR: the next run deletes the branch and opens a new one.
+4. A fix that belongs on `main` instead, such as to the extractor, goes in its own PR. Once it merges, close the bump PR so the next run opens one from the new `main`.
+
+To hold bumps back, disable the workflow in the Actions tab. Closing the PR only gets it opened again. Converting the PR to a draft keeps the workflow from queuing auto-merge on it, but not from updating it.
+
+On 2026-12-04 a trial extraction at Showdown `992df22b` (`jobanmendpara/myvgc@32a36ae`, undone afterwards) failed only the Regulation corrections' expiry test among core's tests, and with the Regulation corrections removed every package's tests passed. That commit has Showdown's M-B changes (`dd7a835c`), so the first scheduled bump needs the `championsregmb` corrections removed in its PR.
+
+### When the workflow fails
+
+A failed run opens a Linear Bug, "Data bump workflow failed", or comments on the open one. It runs hourly, so a lasting fault, such as Showdown changing its `Dex` API (ADR 41 expects about 4 a year), adds a comment each hour until it is fixed or the workflow is disabled.
+
+### By hand
+
+`GH_TOKEN=$(gh auth token) pnpm --filter @myvgc/core showdown:settled` prints the commit a bump would take, or nothing. `pnpm --filter @myvgc/core showdown:extract <full commit hash>` extracts any commit.
 
 ## When Showdown takes something out of an older Regulation
 

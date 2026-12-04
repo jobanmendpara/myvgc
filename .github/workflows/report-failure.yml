@@ -1,8 +1,8 @@
-# When Release, Auto-release or Deploy fails, open a Bug in Linear, or comment on the one already open
-# (DEV-379, as the research in DEV-368 suggests). Auto-release calls release.yml, and that run
-# belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:` and the
-# dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under .github/ so
-# that the code holding the key stays behind the risky-path gate.
+# When Release, Auto-release, Deploy or Data bump fails, open a Bug in Linear, or comment on the one
+# already open (DEV-379, as the research in DEV-368 suggests). Auto-release calls release.yml, and
+# that run belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:`
+# and the dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under
+# .github/ so that the code holding the key stays behind the risky-path gate.
 #
 # `workflow_run` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch) and pick a workflow: it reports this run as a test failure of that
@@ -15,14 +15,14 @@ name: Report a failed release
 
 on:
   workflow_run:
-    workflows: [Release, Auto-release, Deploy]
+    workflows: [Release, Auto-release, Deploy, Data bump]
     types: [completed]
   workflow_dispatch:
     inputs:
       workflow:
         description: The workflow to report a test failure for
         type: choice
-        options: [Release, Auto-release, Deploy]
+        options: [Release, Auto-release, Deploy, Data bump]
         required: true
 
 permissions:
@@ -56,8 +56,9 @@ jobs:
       # Release runs on a tag push, so its ref is the tag. Auto-release runs on `main` and pushes
       # the tag itself, so look for a tag on the failed commit (none if it failed before tagging).
       # Only detail for the Bug, so a failed lookup leaves the tag empty rather than stopping the
-      # report.
+      # report. A Data bump releases nothing itself.
       - name: Find the release tag
+        if: env.WORKFLOW != 'Data bump'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

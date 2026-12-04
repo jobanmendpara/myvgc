@@ -3,6 +3,7 @@
 // or retypes one stops the extraction instead of shipping wrong data. Showdown's `Dex` does the
 // mod layering and form learnsets; none of its rules are copied.
 import type { StatId } from '../src/build.ts'
+import type { ChampionsMod } from '../src/calendar.ts'
 import type {
   Described,
   ExtractedAbility,
@@ -326,6 +327,25 @@ export function championsMods(Dex: ShowdownDex): string[] {
 }
 
 const FULL_HASH = /^[0-9a-f]{40}$/
+
+/** Mods held at a commit of their own (ADR 41). */
+export const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, string>>> = {
+  // M-C, which Showdown gave no mod of its own: the commit @pkmn 0.11.0 imported. Remove it only
+  // in the change that maps `champions` to a later Regulation.
+  champions: 'a78551b070769eb22e5261bb220d21153bf5788c',
+}
+
+/**
+ * The Showdown commit the data is pinned at: the one every mod that isn't frozen came from, given
+ * `recorded`, the commits in `data/showdown/commits.json`.
+ */
+export function pinnedCommit(recorded: Readonly<Record<string, string>>): string {
+  const pinned = Object.entries(recorded).find(([mod]) => !Object.hasOwn(FROZEN_MODS, mod))?.[1]
+  if (!pinned || !FULL_HASH.test(pinned)) {
+    throw new Error('Every recorded mod is frozen or has no commit, so there is no pin.')
+  }
+  return pinned
+}
 
 /**
  * Which mods to extract from which commit, for a bump to `commit`. A frozen mod follows its own

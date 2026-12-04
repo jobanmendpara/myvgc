@@ -1,7 +1,10 @@
-# On a push to main that is a data bump (the @pkmn/dex or @pkmn/mods version changed in
-# packages/core/package.json) or a Balance-corrections change (packages/core/src/
+# On a push to main that is a Data bump (a Showdown commit in packages/core/data/showdown/
+# commits.json changed, ADR 41) or a Balance-corrections change (packages/core/src/
 # balance-corrections.ts changed): tag the next patch version on that commit and release it with
 # release.yml (ADR 34). Any other push does nothing; other releases stay manual.
+#
+# data-bump.yml queues its PR's auto-merge with its GitHub App's token, so that merge is a push that
+# starts this workflow.
 #
 # A tag pushed with GITHUB_TOKEN starts no workflow, so release.yml doesn't run on the tag itself
 # and is called here instead. Its jobs run inside this workflow's run, as `release / …`: there is no
@@ -28,42 +31,12 @@ jobs:
           fetch-depth: 0
 
       # Fails rather than releasing when it can't read either commit.
-      - name: Decide whether this push is a data bump or a Balance-corrections change
+      - name: Decide whether this push is a Data bump or a Balance-corrections change
         id: decide
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-
-          # The @pkmn versions in core's package.json at a commit, as one line.
-          pkmn_versions() {
-            git show "$1:packages/core/package.json" |
-              jq -c '[.dependencies["@pkmn/dex"], .dependencies["@pkmn/mods"]]'
-          }
-
-          before=$(pkmn_versions "$BEFORE")
-          after=$(pkmn_versions "$AFTER")
-          release=false
-          if [[ "$before" != "$after" ]]; then
-            echo "Data bump: @pkmn went from $before to $after."
-            release=true
-          fi
-
-          # git diff --quiet exits 1 when the file changed, and above 1 on an error.
-          status=0
-          git diff --quiet "$BEFORE" "$AFTER" -- packages/core/src/balance-corrections.ts || status=$?
-          if ((status == 1)); then
-            echo "Balance-corrections change: packages/core/src/balance-corrections.ts changed."
-            release=true
-          elif ((status != 0)); then
-            exit "$status"
-          fi
-
-          if ! $release; then
-            echo "Neither a data bump nor a Balance-corrections change, so no release."
-          fi
-          echo "release=$release" >> "$GITHUB_OUTPUT"
+        run: .github/scripts/decide-release.sh
 
   # The tag and release jobs share a group that only releasing pushes join, so an ordinary push
   # never waits for or cancels one. A job waits for the one tagging or releasing before it, so two

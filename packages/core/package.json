@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "showdown:extract": "node scripts/extract-showdown.ts",
+    "showdown:settled": "node scripts/settled-commit.ts",
     "sprites:update": "node scripts/update-sprites.ts",
     "pictures:gaps": "tsx scripts/picture-gaps.ts"
   },
