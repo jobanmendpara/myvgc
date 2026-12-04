@@ -20,13 +20,15 @@ function patched(moves: Record<string, Partial<ExtractedMove>>) {
 
 describe('trueToNumbers', () => {
   it('rewrites Rock Slide’s texts when its flinch chance goes to 20% and its accuracy to 95%', () => {
+    // The new numbers under the old texts, written out here: a Data bump brings both anew.
     const rockSlide = patched({
       rockslide: {
         accuracy: 95,
         secondaries: [{ chance: 20 }],
+        shortDesc: '30% chance to make the foe(s) flinch.',
+        desc: 'Has a 30% chance to make the target flinch.',
       },
     }).moves.get('rockslide')
-    expect(rockSlide.shortDesc).toContain('30% chance')
     const text = moveText('rockslide', rockSlide)
     expect(text).toEqual({
       shortDesc: '20% chance to make the foe(s) flinch.',
@@ -83,7 +85,10 @@ describe('staleNumbers', () => {
 
   it('catches a stated accuracy that isn’t the move’s', () => {
     const thunder = dex.moves.get('thunder')
-    expect(staleNumbers(thunder.desc, [30], 80)).toMatch(/states accuracy 70%/)
+    const accuracy = thunder.accuracy as number
+    expect(staleNumbers(thunder.desc, secondaryChances(thunder), accuracy + 5)).toContain(
+      `states accuracy ${accuracy}%`,
+    )
   })
 })
 

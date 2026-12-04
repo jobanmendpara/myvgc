@@ -1,4 +1,3 @@
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import {
   NAME_KINDS,
@@ -11,9 +10,12 @@ import {
   searchNames,
   typeName,
 } from '../src'
+import { showdownSets } from '../src/champions'
+import { gzippedBytesPerEntry } from './size-budget'
 
-// About 30 KB gzipped with types, power and accuracy (DEV-222); it was about 23 KB without.
-const LIMIT = 32_000
+// About 22 gzipped bytes an entry with types, power and accuracy (DEV-222): about 30 KB on
+// 2026-12-04.
+const MAX_BYTES_PER_ENTRY = 23
 
 describe('championsNames', () => {
   const names = championsNames()
@@ -26,15 +28,22 @@ describe('championsNames', () => {
     expect(names.abilities.flowerveil).toBe('Flower Veil')
   })
 
-  it('holds the counts measured for the pinned Champions data', () => {
-    expect(Object.keys(names.species)).toHaveLength(382)
-    expect(Object.keys(names.moves)).toHaveLength(515)
-    expect(Object.keys(names.items)).toHaveLength(166)
-    expect(Object.keys(names.abilities)).toHaveLength(317)
+  it('lists every entry in any Regulation’s data, each once', () => {
+    for (const kind of NAME_KINDS) {
+      const inData = Object.values(showdownSets).flatMap((set) => Object.keys(set[kind]))
+      expect(Object.keys(names[kind]).sort()).toEqual([...new Set(inData)].sort())
+    }
   })
 
-  it('stays small enough to keep on a phone, about 30 KB gzipped', () => {
-    expect(gzipSync(JSON.stringify(names)).length).toBeLessThan(LIMIT)
+  it('leaves out what Showdown knows and Champions never has', () => {
+    // A Create-A-Pokémon of Showdown's own, a Poké Ball, and a move that needs Terastallization.
+    expect(names.species).not.toHaveProperty('syclant')
+    expect(names.items).not.toHaveProperty('masterball')
+    expect(names.moves).not.toHaveProperty('terablast')
+  })
+
+  it('stays small enough to keep on a phone, about 22 gzipped bytes an entry', () => {
+    expect(gzippedBytesPerEntry(names, names)).toBeLessThan(MAX_BYTES_PER_ENTRY)
   })
 
   it('holds only names the Champions look-ups recognise, under their own IDs', () => {

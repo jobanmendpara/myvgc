@@ -1,22 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { champions, championsNames } from '../src'
-
-const BATTLE_ONLY_FORMS = [
-  'Meloetta-Pirouette',
-  'Minior-Meteor',
-  'Cramorant-Gulping',
-  'Cramorant-Gorging',
-  'Eiscue-Noice',
-  'Ogerpon-Teal-Tera',
-  'Ogerpon-Wellspring-Tera',
-  'Ogerpon-Hearthflame-Tera',
-  'Ogerpon-Cornerstone-Tera',
-  'Terapagos-Terastal',
-]
+import { showdownSets } from '../src/champions'
 
 describe('battle-only forms whose base species is not in Champions', () => {
-  it.each(BATTLE_ONLY_FORMS)('%s is not found as a species', (form) => {
-    expect(champions.species(form)).toBeUndefined()
+  // Checked over every form listed rather than named ones, since a new Regulation may bring the
+  // form any one of them changes from.
+  it('are left out of the names list', () => {
+    const listed = championsNames().species
+    const battleOnly = Object.values(showdownSets)
+      .flatMap((set) => Object.entries(set.species))
+      .filter(([id, species]) => id in listed && species.battleOnly)
+    expect(battleOnly).not.toEqual([])
+    const withoutASource = battleOnly.filter(
+      ([, species]) => ![species.battleOnly!].flat().some((source) => champions.species(source)),
+    )
+    expect(withoutASource.map(([id]) => id)).toEqual([])
   })
 
   it('keeps a form whose base species is in Champions', () => {
@@ -30,11 +28,4 @@ describe('battle-only forms whose base species is not in Champions', () => {
       expect(Object.keys(championsNames().species)).toContain(champions.species(form)!.id)
     },
   )
-
-  it('leaves them out of the names table', () => {
-    const ids = Object.keys(championsNames().species)
-    for (const form of BATTLE_ONLY_FORMS) {
-      expect(ids).not.toContain(form.toLowerCase().replace(/[^a-z0-9]/g, ''))
-    }
-  })
 })

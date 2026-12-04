@@ -12,10 +12,13 @@ import {
   type NewRound,
   type NewTeam,
   type NewTournament,
+  type Regulation,
   type SavedRound,
   type TeamView,
   type TournamentView,
+  championsNames,
   currentRegulation,
+  judgeTeam,
   readPaste,
 } from '@myvgc/core'
 import type { Hono } from 'hono'
@@ -70,51 +73,61 @@ const LONG_NAMES_PASTE = [
   .map((species) => `${species}\n- Protect\n`)
   .join('\n')
 
-// The longest item names in Champions as of 2026-11-25 (DEV-242), from `championsNames().items`:
-// Terrain Extender (16 letters), Charizardite X and Never-Melt Ice (14), Kangaskhanite,
-// Victreebelite and Black Glasses (13). Each on a Pokémon that can use it, legal in Champions.
-const LONG_ITEMS_PASTE = `Rillaboom @ Terrain Extender
+// Who holds the longest item names in Champions (DEV-242). Any species may hold any item.
+const LONG_ITEM_HOLDERS = [
+  `Rillaboom
 Ability: Grassy Surge
 - Fake Out
 - Grassy Glide
 - Wood Hammer
-- U-turn
-
-Charizard @ Charizardite X
+- U-turn`,
+  `Charizard
 Ability: Blaze
 - Flare Blitz
 - Dragon Claw
 - Dragon Dance
-- Protect
-
-Ninetales-Alola @ Never-Melt Ice
+- Protect`,
+  `Ninetales-Alola
 Ability: Snow Warning
 - Blizzard
 - Aurora Veil
 - Moonblast
-- Protect
-
-Kangaskhan @ Kangaskhanite
+- Protect`,
+  `Kangaskhan
 Ability: Scrappy
 - Fake Out
 - Double-Edge
 - Sucker Punch
-- Protect
-
-Victreebel @ Victreebelite
+- Protect`,
+  `Victreebel
 Ability: Chlorophyll
 - Sleep Powder
 - Leaf Storm
 - Sludge Bomb
-- Protect
-
-Kingambit @ Black Glasses
+- Protect`,
+  `Kingambit
 Ability: Defiant
 - Kowtow Cleave
 - Sucker Punch
 - Iron Head
-- Protect
-`
+- Protect`,
+]
+
+/**
+ * A paste of the holders, each with one of the longest item names `regulation` allows. Picked from
+ * the data, so a Data bump that adds a longer name changes the seed rather than breaking it.
+ */
+function longItemsPaste(regulation: Regulation): string {
+  const allowed = (item: string) =>
+    !judgeTeam([{ species: 'rillaboom', item }], regulation).problems.some((problem) =>
+      problem.path.includes('item'),
+    )
+  const longest = Object.entries(championsNames().items)
+    .filter(([id]) => allowed(id))
+    .map(([, name]) => name)
+    .sort((a, b) => b.length - a.length)
+  return LONG_ITEM_HOLDERS.map((build, i) => build.replace('\n', ` @ ${longest[i]}\n`)).join('\n\n')
+}
 
 // An Opponent's Team with an item, ability, Nature and four moves on each Pokémon, so its rows run
 // to several lines (DEV-199). Legal
@@ -237,7 +250,7 @@ export async function seedPreview(
 
   const worlds = await addTeam('Preview Team', WORLDS_PASTE)
   const longNames = await addTeam('Long names Team', LONG_NAMES_PASTE)
-  const longItems = await addTeam('Long items Team', LONG_ITEMS_PASTE)
+  const longItems = await addTeam('Long items Team', longItemsPaste(regulation))
 
   const tournament = await send<TournamentView>('POST', '/api/tournaments', {
     name: 'Preview Regional Championships',

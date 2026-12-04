@@ -35,6 +35,8 @@ As of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`) a bump is by hand, unt
 2. Run `pnpm --filter @myvgc/core showdown:extract <full commit hash>`, then `pnpm test`.
 3. Open a PR with the changed JSON in `packages/core/data/showdown/`. The auto-release workflow still watches the old @pkmn versions until DEV-481, so release it by pushing a tag.
 
+From 2026-12-04 ([DEV-478](https://linear.app/mendpara/issue/DEV-478), `jobanmendpara/myvgc@eb65c51`), tests pick their examples from the extracted data, or from something Champions never has (Syclant, a Master Ball), and the names list's and Pokédex's size budgets are gzipped bytes per entry. Write new ones the same way. With both mods extracted at Showdown `992df22b` (M-D's data, in a scratch copy), the only core tests that failed were ones M-D itself causes: the calendar's M-D mapping guard, the Regulation corrections' expiry test, Special Order's missing ability ([DEV-430](https://linear.app/mendpara/issue/DEV-430)), and the Sprite and Item icon coverage rows ([DEV-482](https://linear.app/mendpara/issue/DEV-482)). With `champions` still frozen, only the expiry test failed. API tests passed both ways.
+
 ## When Showdown takes something out of an older Regulation
 
 From 2026-12-03 (DEV-474, ADR 40). When Showdown's `master` marks a move or ability non-standard in an older Regulation's mod (such as `championsregmb`) and no data bump has brought it yet:

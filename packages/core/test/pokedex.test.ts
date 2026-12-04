@@ -1,4 +1,3 @@
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import {
   championsNames,
@@ -8,10 +7,13 @@ import {
   pokemonWithAbility,
   speciesLearnset,
 } from '../src'
+import { showdownSets } from '../src/champions'
+import { gzippedBytesPerEntry } from './size-budget'
 
-// About 78 KB gzipped: descriptions and move fields about 50 KB, learnsets about 16 KB and the
-// species' fields about 10 KB (DEV-262 estimated about 64 KB, leaving out the species' fields).
-const LIMIT = 80_000
+// About 57 gzipped bytes an entry. On 2026-12-04, about 79 KB: descriptions and move fields about
+// 53 KB, learnsets about 16 KB and the species' fields about 10 KB (DEV-262 estimated about 64 KB,
+// leaving out the species' fields).
+const MAX_BYTES_PER_ENTRY = 60
 
 describe('championsPokedex', () => {
   const pokedex = championsPokedex()
@@ -24,8 +26,8 @@ describe('championsPokedex', () => {
     expect(Object.keys(pokedex.abilities).sort()).toEqual(Object.keys(names.abilities).sort())
   })
 
-  it('stays small enough to keep on a phone, about 78 KB gzipped', () => {
-    expect(gzipSync(JSON.stringify(pokedex)).length).toBeLessThan(LIMIT)
+  it('stays small enough to keep on a phone, about 57 gzipped bytes an entry', () => {
+    expect(gzippedBytesPerEntry(pokedex, names)).toBeLessThan(MAX_BYTES_PER_ENTRY)
   })
 
   describe('a move', () => {
@@ -47,7 +49,11 @@ describe('championsPokedex', () => {
     })
 
     it('carries Champions’ own text where the mod rewrites it', () => {
-      expect(pokedex.moves.ironhead!.shortDesc).toBe('20% chance to make the target flinch.')
+      // Champions lowered Iron Head's flinch chance, and may again.
+      const [flinch] = showdownSets.champions.moves.ironhead!.secondaries!
+      expect(pokedex.moves.ironhead!.shortDesc).toBe(
+        `${flinch!.chance}% chance to make the target flinch.`,
+      )
     })
 
     it('has its accuracy, status moves’ too, and none for a move that never misses', () => {
@@ -57,9 +63,14 @@ describe('championsPokedex', () => {
       expect(pokedex.moves.aerialace!.accuracy).toBeNull()
     })
 
-    it('lists the 44 species and forms that learn Fake Out, in name order', () => {
+    it('lists the species and forms that learn Fake Out, in name order', () => {
       const learners = pokemonThatLearn(pokedex, names.species, 'fakeout')
-      expect(learners).toHaveLength(44)
+      // As the data has it, read from the latest Regulation that has each species.
+      const inData = Object.keys(names.species).filter((id) => {
+        const set = Object.values(showdownSets).find((set) => id in set.species)!
+        return set.learnsets[set.species[id]!.learnsetId]?.includes('fakeout')
+      })
+      expect(learners.map(({ id }) => id).sort()).toEqual(inData.sort())
       expect(learners.map(({ id }) => id)).toEqual(
         expect.arrayContaining(['incineroar', 'kangaskhanmega', 'rillaboom']),
       )
@@ -70,15 +81,19 @@ describe('championsPokedex', () => {
   })
 
   describe('PP, as Champions shows it', () => {
+    // A correction sets each stored PP, since a Balance patch changes the data's.
     it.each([
-      ['protect', 8],
-      ['ironhead', 16],
-      ['flamethrower', 16],
-      ['dragondance', 20],
-      // Stored as 30, but Champions caps every move at 20 first.
-      ['quickattack', 20],
-    ])('%s has %i PP', (move, pp) => {
-      expect(pokedex.moves[move]!.pp).toBe(pp)
+      [5, 8],
+      [10, 12],
+      [15, 16],
+      [20, 20],
+      // Champions caps every move at 20 first.
+      [30, 20],
+    ])('shows a stored %i as %i', (stored, shown) => {
+      const { protect } = championsPokedex([
+        { move: 'protect', field: 'pp', from: 0, to: stored },
+      ]).moves
+      expect(protect!.pp).toBe(shown)
     })
 
     it('is the stored PP for a move that takes no PP boosts', () => {
