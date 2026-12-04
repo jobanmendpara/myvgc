@@ -7,7 +7,8 @@
 #
 # `schedule` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch); with `test` ticked it reports a made-up gap under the real title. Cancel
-# the test issue afterwards, or the next real report comments on it.
+# the issue the test created afterwards, or the next real report comments on it. If a real one was
+# already open, the test only comments on it, so leave it open.
 #
 # Needs the repository secret LINEAR_API_KEY, as report-failure.yml describes it.
 name: Report missing Sprites and Item icons

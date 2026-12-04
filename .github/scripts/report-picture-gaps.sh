@@ -53,7 +53,7 @@ id=$(jq -r '.data.issues.nodes[0].id // empty' <<<"$found")
 if [[ -z $id ]]; then
   create_issue "$title" "The daily check of Sprites and Item icons against Champions found gaps.
 
-$body" "$CHORE_LABEL_ID" issue
+$body" "$CHORE_LABEL_ID" Chore
   exit 0
 fi
 
