@@ -12,6 +12,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
+    "showdown:extract": "node scripts/extract-showdown.ts",
     "sprites:update": "node scripts/update-sprites.ts"
   },
   "dependencies": {

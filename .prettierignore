@@ -7,3 +7,4 @@ pnpm-lock.yaml
 docs/
 .claude/skills/
 skills-lock.json
+packages/core/data/
