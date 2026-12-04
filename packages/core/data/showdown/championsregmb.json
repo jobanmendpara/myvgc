@@ -13437,8 +13437,7 @@
         "baseSpecies": "Heatran",
         "battleOnly": "Heatran",
         "abilities": {
-          "0": "Flash Fire",
-          "H": "Flame Body"
+          "0": "Water Compaction"
         }
       },
       "regigigas": {
@@ -18984,8 +18983,7 @@
         "baseSpecies": "Tatsugiri",
         "battleOnly": "Tatsugiri",
         "abilities": {
-          "0": "Commander",
-          "H": "Storm Drain"
+          "0": "Special Order"
         }
       },
       "tatsugiridroopymega": {
@@ -18994,8 +18992,7 @@
         "baseSpecies": "Tatsugiri",
         "battleOnly": "Tatsugiri-Droopy",
         "abilities": {
-          "0": "Commander",
-          "H": "Storm Drain"
+          "0": "Special Order"
         }
       },
       "tatsugiristretchymega": {
@@ -19004,8 +19001,7 @@
         "baseSpecies": "Tatsugiri",
         "battleOnly": "Tatsugiri-Stretchy",
         "abilities": {
-          "0": "Commander",
-          "H": "Storm Drain"
+          "0": "Special Order"
         }
       },
       "clodsire": {
@@ -20695,6 +20691,75 @@
       }
     },
     "moves": {
+      "conversion": {
+        "name": "Conversion"
+      },
+      "conversion2": {
+        "name": "Conversion 2"
+      },
+      "courtchange": {
+        "name": "Court Change"
+      },
+      "crushgrip": {
+        "name": "Crush Grip"
+      },
+      "doodle": {
+        "name": "Doodle"
+      },
+      "doubleshock": {
+        "name": "Double Shock"
+      },
+      "dragonenergy": {
+        "name": "Dragon Energy"
+      },
+      "drumbeating": {
+        "name": "Drum Beating"
+      },
+      "glaiverush": {
+        "name": "Glaive Rush"
+      },
+      "jawlock": {
+        "name": "Jaw Lock"
+      },
+      "lusterpurge": {
+        "name": "Luster Purge"
+      },
+      "magmastorm": {
+        "name": "Magma Storm"
+      },
+      "milkdrink": {
+        "name": "Milk Drink"
+      },
+      "mistball": {
+        "name": "Mist Ball"
+      },
+      "orderup": {
+        "name": "Order Up"
+      },
+      "overdrive": {
+        "name": "Overdrive"
+      },
+      "pyroball": {
+        "name": "Pyro Ball"
+      },
+      "revivalblessing": {
+        "name": "Revival Blessing"
+      },
+      "shiftgear": {
+        "name": "Shift Gear"
+      },
+      "slash": {
+        "name": "Slash"
+      },
+      "snipeshot": {
+        "name": "Snipe Shot"
+      },
+      "thundercage": {
+        "name": "Thunder Cage"
+      },
+      "zingzap": {
+        "name": "Zing Zap"
+      },
       "absorb": {
         "name": "Absorb"
       },
@@ -20776,15 +20841,6 @@
       "confusion": {
         "name": "Confusion"
       },
-      "conversion": {
-        "name": "Conversion"
-      },
-      "conversion2": {
-        "name": "Conversion 2"
-      },
-      "crushgrip": {
-        "name": "Crush Grip"
-      },
       "cut": {
         "name": "Cut"
       },
@@ -20803,9 +20859,6 @@
       "disarmingvoice": {
         "name": "Disarming Voice"
       },
-      "doodle": {
-        "name": "Doodle"
-      },
       "doomdesire": {
         "name": "Doom Desire"
       },
@@ -20817,9 +20870,6 @@
       },
       "dragonbreath": {
         "name": "Dragon Breath"
-      },
-      "dragonenergy": {
-        "name": "Dragon Energy"
       },
       "dragonhammer": {
         "name": "Dragon Hammer"
@@ -20980,17 +21030,11 @@
       "lunardance": {
         "name": "Lunar Dance"
       },
-      "lusterpurge": {
-        "name": "Luster Purge"
-      },
       "magicalleaf": {
         "name": "Magical Leaf"
       },
       "magicaltorque": {
         "name": "Magical Torque"
-      },
-      "magmastorm": {
-        "name": "Magma Storm"
       },
       "malignantchain": {
         "name": "Malignant Chain"
@@ -21016,9 +21060,6 @@
       "mist": {
         "name": "Mist"
       },
-      "mistball": {
-        "name": "Mist Ball"
-      },
       "moongeistbeam": {
         "name": "Moongeist Beam"
       },
@@ -21033,9 +21074,6 @@
       },
       "obstruct": {
         "name": "Obstruct"
-      },
-      "orderup": {
-        "name": "Order Up"
       },
       "originpulse": {
         "name": "Origin Pulse"
@@ -21231,9 +21269,6 @@
       },
       "terastarstorm": {
         "name": "Tera Starstorm"
-      },
-      "thundercage": {
-        "name": "Thunder Cage"
       },
       "thunderclap": {
         "name": "Thunderclap"
@@ -21966,11 +22001,98 @@
       }
     },
     "items": {
-      "abilityshield": {
-        "name": "Ability Shield"
-      },
       "absolitez": {
         "name": "Absolite Z"
+      },
+      "adrenalineorb": {
+        "name": "Adrenaline Orb"
+      },
+      "airballoon": {
+        "name": "Air Balloon"
+      },
+      "assaultvest": {
+        "name": "Assault Vest"
+      },
+      "baxcalibrite": {
+        "name": "Baxcalibrite"
+      },
+      "bindingband": {
+        "name": "Binding Band"
+      },
+      "choiceband": {
+        "name": "Choice Band"
+      },
+      "choicespecs": {
+        "name": "Choice Specs"
+      },
+      "ejectbutton": {
+        "name": "Eject Button"
+      },
+      "electricseed": {
+        "name": "Electric Seed"
+      },
+      "flameorb": {
+        "name": "Flame Orb"
+      },
+      "garchompitez": {
+        "name": "Garchompite Z"
+      },
+      "golisopite": {
+        "name": "Golisopite"
+      },
+      "grassyseed": {
+        "name": "Grassy Seed"
+      },
+      "heatranite": {
+        "name": "Heatranite"
+      },
+      "latiasite": {
+        "name": "Latiasite"
+      },
+      "latiosite": {
+        "name": "Latiosite"
+      },
+      "leek": {
+        "name": "Leek"
+      },
+      "lucarionitez": {
+        "name": "Lucarionite Z"
+      },
+      "mirrorherb": {
+        "name": "Mirror Herb"
+      },
+      "mistyseed": {
+        "name": "Misty Seed"
+      },
+      "normalgem": {
+        "name": "Normal Gem"
+      },
+      "psychicseed": {
+        "name": "Psychic Seed"
+      },
+      "redcard": {
+        "name": "Red Card"
+      },
+      "rockyhelmet": {
+        "name": "Rocky Helmet"
+      },
+      "salamencite": {
+        "name": "Salamencite"
+      },
+      "tatsugirinite": {
+        "name": "Tatsugirinite"
+      },
+      "terrainextender": {
+        "name": "Terrain Extender"
+      },
+      "toxicorb": {
+        "name": "Toxic Orb"
+      },
+      "weaknesspolicy": {
+        "name": "Weakness Policy"
+      },
+      "abilityshield": {
+        "name": "Ability Shield"
       },
       "absorbbulb": {
         "name": "Absorb Bulb"
@@ -21981,26 +22103,14 @@
       "adamantorb": {
         "name": "Adamant Orb"
       },
-      "adrenalineorb": {
-        "name": "Adrenaline Orb"
-      },
       "aguavberry": {
         "name": "Aguav Berry"
-      },
-      "airballoon": {
-        "name": "Air Balloon"
       },
       "apicotberry": {
         "name": "Apicot Berry"
       },
-      "assaultvest": {
-        "name": "Assault Vest"
-      },
       "auspiciousarmor": {
         "name": "Auspicious Armor"
-      },
-      "baxcalibrite": {
-        "name": "Baxcalibrite"
       },
       "beastball": {
         "name": "Beast Ball"
@@ -22010,9 +22120,6 @@
       },
       "bignugget": {
         "name": "Big Nugget"
-      },
-      "bindingband": {
-        "name": "Binding Band"
       },
       "blacksludge": {
         "name": "Black Sludge"
@@ -22031,12 +22138,6 @@
       },
       "chippedpot": {
         "name": "Chipped Pot"
-      },
-      "choiceband": {
-        "name": "Choice Band"
-      },
-      "choicespecs": {
-        "name": "Choice Specs"
       },
       "clearamulet": {
         "name": "Clear Amulet"
@@ -22089,17 +22190,11 @@
       "earthplate": {
         "name": "Earth Plate"
       },
-      "ejectbutton": {
-        "name": "Eject Button"
-      },
       "ejectpack": {
         "name": "Eject Pack"
       },
       "electirizer": {
         "name": "Electirizer"
-      },
-      "electricseed": {
-        "name": "Electric Seed"
       },
       "enigmaberry": {
         "name": "Enigma Berry"
@@ -22118,9 +22213,6 @@
       },
       "fistplate": {
         "name": "Fist Plate"
-      },
-      "flameorb": {
-        "name": "Flame Orb"
       },
       "flameplate": {
         "name": "Flame Plate"
@@ -22143,17 +22235,8 @@
       "ganlonberry": {
         "name": "Ganlon Berry"
       },
-      "garchompitez": {
-        "name": "Garchompite Z"
-      },
       "goldbottlecap": {
         "name": "Gold Bottle Cap"
-      },
-      "golisopite": {
-        "name": "Golisopite"
-      },
-      "grassyseed": {
-        "name": "Grassy Seed"
       },
       "greatball": {
         "name": "Great Ball"
@@ -22218,9 +22301,6 @@
       "leafstone": {
         "name": "Leaf Stone"
       },
-      "leek": {
-        "name": "Leek"
-      },
       "levelball": {
         "name": "Level Ball"
       },
@@ -22235,9 +22315,6 @@
       },
       "lovesweet": {
         "name": "Love Sweet"
-      },
-      "lucarionitez": {
-        "name": "Lucarionite Z"
       },
       "luminousmoss": {
         "name": "Luminous Moss"
@@ -22284,12 +22361,6 @@
       "mindplate": {
         "name": "Mind Plate"
       },
-      "mirrorherb": {
-        "name": "Mirror Herb"
-      },
-      "mistyseed": {
-        "name": "Misty Seed"
-      },
       "moonball": {
         "name": "Moon Ball"
       },
@@ -22301,9 +22372,6 @@
       },
       "netball": {
         "name": "Net Ball"
-      },
-      "normalgem": {
-        "name": "Normal Gem"
       },
       "ovalstone": {
         "name": "Oval Stone"
@@ -22359,9 +22427,6 @@
       "protector": {
         "name": "Protector"
       },
-      "psychicseed": {
-        "name": "Psychic Seed"
-      },
       "punchingglove": {
         "name": "Punching Glove"
       },
@@ -22383,9 +22448,6 @@
       "reapercloth": {
         "name": "Reaper Cloth"
       },
-      "redcard": {
-        "name": "Red Card"
-      },
       "repeatball": {
         "name": "Repeat Ball"
       },
@@ -22394,9 +22456,6 @@
       },
       "ringtarget": {
         "name": "Ring Target"
-      },
-      "rockyhelmet": {
-        "name": "Rocky Helmet"
       },
       "roomservice": {
         "name": "Room Service"
@@ -22418,9 +22477,6 @@
       },
       "salacberry": {
         "name": "Salac Berry"
-      },
-      "salamencite": {
-        "name": "Salamencite"
       },
       "shinystone": {
         "name": "Shiny Stone"
@@ -22476,9 +22532,6 @@
       "tartapple": {
         "name": "Tart Apple"
       },
-      "terrainextender": {
-        "name": "Terrain Extender"
-      },
       "throatspray": {
         "name": "Throat Spray"
       },
@@ -22487,9 +22540,6 @@
       },
       "timerball": {
         "name": "Timer Ball"
-      },
-      "toxicorb": {
-        "name": "Toxic Orb"
       },
       "toxicplate": {
         "name": "Toxic Plate"
@@ -22508,9 +22558,6 @@
       },
       "waterstone": {
         "name": "Water Stone"
-      },
-      "weaknesspolicy": {
-        "name": "Weakness Policy"
       },
       "wellspringmask": {
         "name": "Wellspring Mask"
@@ -22704,9 +22751,6 @@
       "groundmemory": {
         "name": "Ground Memory"
       },
-      "heatranite": {
-        "name": "Heatranite"
-      },
       "helixfossil": {
         "name": "Helix Fossil"
       },
@@ -22727,12 +22771,6 @@
       },
       "kommoniumz": {
         "name": "Kommonium Z"
-      },
-      "latiasite": {
-        "name": "Latiasite"
-      },
-      "latiosite": {
-        "name": "Latiosite"
       },
       "laxincense": {
         "name": "Lax Incense"
@@ -22901,9 +22939,6 @@
       },
       "tapuniumz": {
         "name": "Tapunium Z"
-      },
-      "tatsugirinite": {
-        "name": "Tatsugirinite"
       },
       "thickclub": {
         "name": "Thick Club"
@@ -23285,6 +23320,12 @@
       }
     },
     "abilities": {
+      "auraguard": {
+        "name": "Aura Guard"
+      },
+      "specialorder": {
+        "name": "Special Order"
+      },
       "noability": {
         "name": "No Ability"
       },
@@ -23300,6 +23341,77 @@
     }
   },
   "moves": {
+    "frostbreath": {
+      "name": "Frost Breath",
+      "type": "Ice",
+      "category": "Special",
+      "basePower": 60,
+      "accuracy": 90,
+      "pp": 10,
+      "priority": 0,
+      "target": "normal",
+      "desc": "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities.",
+      "shortDesc": "Always results in a critical hit."
+    },
+    "metalsound": {
+      "name": "Metal Sound",
+      "type": "Steel",
+      "category": "Status",
+      "basePower": 0,
+      "accuracy": 85,
+      "pp": 20,
+      "priority": 0,
+      "target": "normal",
+      "desc": "Lowers the target's Special Defense by 2 stages.",
+      "shortDesc": "Lowers the target's Sp. Def by 2."
+    },
+    "rockslide": {
+      "name": "Rock Slide",
+      "type": "Rock",
+      "category": "Physical",
+      "basePower": 75,
+      "accuracy": 90,
+      "pp": 10,
+      "priority": 0,
+      "target": "allAdjacentFoes",
+      "secondaries": [
+        {
+          "chance": 30
+        }
+      ],
+      "desc": "Has a 20% chance to make the target flinch.",
+      "shortDesc": "20% chance to make the foe(s) flinch."
+    },
+    "screech": {
+      "name": "Screech",
+      "type": "Normal",
+      "category": "Status",
+      "basePower": 0,
+      "accuracy": 85,
+      "pp": 20,
+      "priority": 0,
+      "target": "normal",
+      "desc": "Lowers the target's Defense by 2 stages.",
+      "shortDesc": "Lowers the target's Defense by 2."
+    },
+    "steelwing": {
+      "name": "Steel Wing",
+      "type": "Steel",
+      "category": "Physical",
+      "basePower": 70,
+      "accuracy": 90,
+      "pp": 20,
+      "priority": 0,
+      "target": "normal",
+      "contact": true,
+      "secondaries": [
+        {
+          "chance": 10
+        }
+      ],
+      "desc": "Has a 10% chance to raise the user's Defense by 1 stage.",
+      "shortDesc": "10% chance to raise the user's Defense by 1."
+    },
     "strengthsap": {
       "name": "Strength Sap",
       "type": "Grass",
@@ -23497,19 +23609,6 @@
       "target": "normal",
       "desc": "For 4 turns, the target's last move used becomes disabled. Fails if one of the target's moves is already disabled, if the target has not made a move, if the target no longer knows the move, or if the move was a Max or G-Max Move.",
       "shortDesc": "For 4 turns, disables the target's last move used."
-    },
-    "doubleshock": {
-      "name": "Double Shock",
-      "type": "Electric",
-      "category": "Physical",
-      "basePower": 120,
-      "accuracy": 100,
-      "pp": 5,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "desc": "Fails unless the user is an Electric type. If this move is successful and the user is not Terastallized, the user's Electric type becomes typeless as long as it remains active.",
-      "shortDesc": "User's Electric type: typeless; must be Electric."
     },
     "dragoncheer": {
       "name": "Dragon Cheer",
@@ -23709,6 +23808,19 @@
       "desc": "The user is protected from most attacks made by other Pokemon during this turn, and Pokemon trying to make contact with the user have their Attack lowered by 1 stage. Non-damaging moves go through this protection. This move has a 1/X chance of being successful, where X starts at 1 and triples each time this move is successfully used. X resets to 1 if this move fails, if the user's last move used is not Baneful Bunker, Burning Bulwark, Detect, Endure, King's Shield, Max Guard, Obstruct, Protect, Quick Guard, Silk Trap, Spiky Shield, or Wide Guard, or if it was one of those moves and the user's protection was broken. Fails if the user moves last this turn.",
       "shortDesc": "Protects from damaging attacks. Contact: -1 Atk."
     },
+    "lastresort": {
+      "name": "Last Resort",
+      "type": "Normal",
+      "category": "Physical",
+      "basePower": 140,
+      "accuracy": 100,
+      "pp": 5,
+      "priority": 0,
+      "target": "normal",
+      "contact": true,
+      "desc": "This move fails unless the user knows this move and at least one other move, and has used all the other moves it knows at least once each since it became active or Transformed.",
+      "shortDesc": "Fails unless each known move has been used."
+    },
     "lightofruin": {
       "name": "Light of Ruin",
       "type": "Fairy",
@@ -23744,18 +23856,6 @@
       "target": "normal",
       "desc": "If this move is successful, the user must recharge on the following turn and cannot select a move.",
       "shortDesc": "User cannot move next turn."
-    },
-    "milkdrink": {
-      "name": "Milk Drink",
-      "type": "Normal",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": true,
-      "pp": 5,
-      "priority": 0,
-      "target": "adjacentAllyOrSelf",
-      "desc": "The user restores 1/2 of its maximum HP, rounded half up.",
-      "shortDesc": "Heals the user by 50% of its max HP."
     },
     "moonblast": {
       "name": "Moonblast",
@@ -23942,19 +24042,6 @@
       "desc": "Has a higher chance for a critical hit.",
       "shortDesc": "High critical hit ratio."
     },
-    "slash": {
-      "name": "Slash",
-      "type": "Normal",
-      "category": "Physical",
-      "basePower": 80,
-      "accuracy": 100,
-      "pp": 20,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "desc": "Has a higher chance for a critical hit.",
-      "shortDesc": "High critical hit ratio."
-    },
     "snaptrap": {
       "name": "Snap Trap",
       "type": "Steel",
@@ -23967,18 +24054,6 @@
       "contact": true,
       "desc": "Prevents the target from switching for four or five turns (seven turns if the user is holding Grip Claw). Causes damage to the target equal to 1/8 of its maximum HP (1/6 if the user is holding Binding Band), rounded down, at the end of each turn during effect. The target can still switch out if it is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Shed Tail, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field, or if the target uses Mortal Spin, Rapid Spin, or Substitute successfully. This effect is not stackable or reset by using this or another binding move.",
       "shortDesc": "Traps and damages the target for 4-5 turns."
-    },
-    "snipeshot": {
-      "name": "Snipe Shot",
-      "type": "Water",
-      "category": "Special",
-      "basePower": 85,
-      "accuracy": 100,
-      "pp": 15,
-      "priority": 0,
-      "target": "normal",
-      "desc": "Has a higher chance for a critical hit. This move cannot be redirected to a different target by any effect.",
-      "shortDesc": "High critical hit ratio. Cannot be redirected."
     },
     "snowscape": {
       "name": "Snowscape",
@@ -25147,18 +25222,6 @@
       "desc": "Deals damage to the last opposing Pokemon to hit the user with a physical attack this turn equal to twice the HP lost by the user from that attack. If the user did not lose HP from the attack, this move deals 1 HP of damage instead. If that opposing Pokemon's position is no longer in use and there is another opposing Pokemon on the field, the damage is done to it instead. Only the last hit of a multi-hit attack is counted. Fails if the user was not hit by an opposing Pokemon's physical attack this turn.",
       "shortDesc": "If hit by physical attack, returns double damage."
     },
-    "courtchange": {
-      "name": "Court Change",
-      "type": "Normal",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": 100,
-      "pp": 10,
-      "priority": 0,
-      "target": "all",
-      "desc": "Switches the Mist, Light Screen, Reflect, Spikes, Safeguard, Tailwind, Toxic Spikes, Stealth Rock, Water Pledge, Fire Pledge, Grass Pledge, Sticky Web, Aurora Veil, G-Max Steelsurge, G-Max Cannonade, G-Max Vine Lash, and G-Max Wildfire effects from the user's side to the opposing side and vice versa.",
-      "shortDesc": "Swaps user's field effects with the opposing side."
-    },
     "covet": {
       "name": "Covet",
       "type": "Normal",
@@ -25522,23 +25585,6 @@
       "contact": true,
       "desc": "Has a higher chance for a critical hit.",
       "shortDesc": "High critical hit ratio."
-    },
-    "drumbeating": {
-      "name": "Drum Beating",
-      "type": "Grass",
-      "category": "Physical",
-      "basePower": 80,
-      "accuracy": 100,
-      "pp": 10,
-      "priority": 0,
-      "target": "normal",
-      "secondaries": [
-        {
-          "chance": 100
-        }
-      ],
-      "desc": "Has a 100% chance to lower the target's Speed by 1 stage.",
-      "shortDesc": "100% chance to lower the target's Speed by 1."
     },
     "dualwingbeat": {
       "name": "Dual Wingbeat",
@@ -26246,18 +26292,6 @@
       "desc": "If this move is successful, the user must recharge on the following turn and cannot select a move.",
       "shortDesc": "User cannot move next turn."
     },
-    "frostbreath": {
-      "name": "Frost Breath",
-      "type": "Ice",
-      "category": "Special",
-      "basePower": 60,
-      "accuracy": 90,
-      "pp": 10,
-      "priority": 0,
-      "target": "normal",
-      "desc": "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities.",
-      "shortDesc": "Always results in a critical hit."
-    },
     "futuresight": {
       "name": "Future Sight",
       "type": "Psychic",
@@ -26318,19 +26352,6 @@
       "target": "normal",
       "desc": "Cannot be selected the turn after it's used.",
       "shortDesc": "Cannot be selected the turn after it's used."
-    },
-    "glaiverush": {
-      "name": "Glaive Rush",
-      "type": "Dragon",
-      "category": "Physical",
-      "basePower": 120,
-      "accuracy": 100,
-      "pp": 5,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "desc": "If this move is successful, moves targeted at the user deal double damage and do not check accuracy until the user's next turn.",
-      "shortDesc": "User takes sure-hit 2× damage until its next turn."
     },
     "glare": {
       "name": "Glare",
@@ -26993,19 +27014,6 @@
       "desc": "Has a 30% chance to lower the target's Defense by 1 stage.",
       "shortDesc": "30% chance to lower the target's Defense by 1."
     },
-    "jawlock": {
-      "name": "Jaw Lock",
-      "type": "Dark",
-      "category": "Physical",
-      "basePower": 80,
-      "accuracy": 100,
-      "pp": 10,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "desc": "Prevents the user and the target from switching out. The user and the target can still switch out if either of them is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field.",
-      "shortDesc": "Prevents both user and target from switching out."
-    },
     "jetpunch": {
       "name": "Jet Punch",
       "type": "Water",
@@ -27057,19 +27065,6 @@
       "contact": true,
       "desc": "Power doubles if the user had a stat stage lowered this turn.",
       "shortDesc": "2× power if the user had a stat lowered this turn."
-    },
-    "lastresort": {
-      "name": "Last Resort",
-      "type": "Normal",
-      "category": "Physical",
-      "basePower": 140,
-      "accuracy": 100,
-      "pp": 5,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "desc": "This move fails unless the user knows this move and at least one other move, and has used all the other moves it knows at least once each since it became active or Transformed.",
-      "shortDesc": "Fails unless each known move has been used."
     },
     "lastrespects": {
       "name": "Last Respects",
@@ -27410,18 +27405,6 @@
       "desc": "Deals damage to the last opposing Pokemon to hit the user with a physical or special attack this turn equal to 1.5 times the HP lost by the user from that attack, rounded down. If the user did not lose HP from that attack, this move deals 1 HP of damage instead. If that opposing Pokemon's position is no longer in use and there is another opposing Pokemon on the field, the damage is done to it instead. Only the last hit of a multi-hit attack is counted. Fails if the user was not hit by an opposing Pokemon's physical or special attack this turn.",
       "shortDesc": "If hit by an attack, returns 1.5× damage."
     },
-    "metalsound": {
-      "name": "Metal Sound",
-      "type": "Steel",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": 85,
-      "pp": 20,
-      "priority": 0,
-      "target": "normal",
-      "desc": "Lowers the target's Special Defense by 2 stages.",
-      "shortDesc": "Lowers the target's Sp. Def by 2."
-    },
     "meteorbeam": {
       "name": "Meteor Beam",
       "type": "Rock",
@@ -27676,18 +27659,6 @@
       "contact": true,
       "desc": "The user spends two or three turns locked into this move and becomes confused immediately after its move on the last turn of the effect if it is not already. This move targets an opposing Pokemon at random on each turn. If the user is prevented from moving, is asleep at the beginning of a turn, or the attack is not successful against the target on the first turn of the effect or the second turn of a three-turn effect, the effect ends without causing confusion. If this move is called by Sleep Talk and the user is asleep, the move is used for one turn and does not confuse the user.",
       "shortDesc": "Lasts 2-3 turns. Confuses the user afterwards."
-    },
-    "overdrive": {
-      "name": "Overdrive",
-      "type": "Electric",
-      "category": "Special",
-      "basePower": 80,
-      "accuracy": 100,
-      "pp": 10,
-      "priority": 0,
-      "target": "allAdjacentFoes",
-      "desc": "No additional effect.",
-      "shortDesc": "No additional effect. Hits foe(s)."
     },
     "overheat": {
       "name": "Overheat",
@@ -28128,23 +28099,6 @@
       "desc": "Deals damage to the target based on its Defense instead of Special Defense.",
       "shortDesc": "Damages target based on Defense, not Sp. Def."
     },
-    "pyroball": {
-      "name": "Pyro Ball",
-      "type": "Fire",
-      "category": "Physical",
-      "basePower": 120,
-      "accuracy": 90,
-      "pp": 5,
-      "priority": 0,
-      "target": "normal",
-      "secondaries": [
-        {
-          "chance": 10
-        }
-      ],
-      "desc": "Has a 10% chance to burn the target.",
-      "shortDesc": "10% chance to burn the target. Thaws user."
-    },
     "quash": {
       "name": "Quash",
       "type": "Dark",
@@ -28352,19 +28306,6 @@
       "desc": "The power of this move is 20 if X is 33 to 48, 40 if X is 17 to 32, 80 if X is 10 to 16, 100 if X is 5 to 9, 150 if X is 2 to 4, and 200 if X is 0 or 1, where X is equal to (user's current HP × 48 / user's maximum HP), rounded down.",
       "shortDesc": "More power the less HP the user has left."
     },
-    "revivalblessing": {
-      "name": "Revival Blessing",
-      "type": "Normal",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": true,
-      "pp": 1,
-      "noPPBoosts": true,
-      "priority": 0,
-      "target": "self",
-      "desc": "A fainted party member is selected and revived with 1/2 its max HP, rounded down. Fails if there are no fainted party members.",
-      "shortDesc": "Revives a fainted Pokemon to 50% HP."
-    },
     "risingvoltage": {
       "name": "Rising Voltage",
       "type": "Electric",
@@ -28412,23 +28353,6 @@
       "target": "self",
       "desc": "Raises the user's Speed by 2 stages.",
       "shortDesc": "Raises the user's Speed by 2."
-    },
-    "rockslide": {
-      "name": "Rock Slide",
-      "type": "Rock",
-      "category": "Physical",
-      "basePower": 75,
-      "accuracy": 90,
-      "pp": 10,
-      "priority": 0,
-      "target": "allAdjacentFoes",
-      "secondaries": [
-        {
-          "chance": 30
-        }
-      ],
-      "desc": "Has a 30% chance to make the target flinch.",
-      "shortDesc": "30% chance to make the foe(s) flinch."
     },
     "rocktomb": {
       "name": "Rock Tomb",
@@ -28590,18 +28514,6 @@
       "desc": "Has a 30% chance to burn the target. The target thaws out if it is frozen.",
       "shortDesc": "30% chance to burn the target. Thaws target."
     },
-    "screech": {
-      "name": "Screech",
-      "type": "Normal",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": 85,
-      "pp": 20,
-      "priority": 0,
-      "target": "normal",
-      "desc": "Lowers the target's Defense by 2 stages.",
-      "shortDesc": "Lowers the target's Defense by 2."
-    },
     "seedbomb": {
       "name": "Seed Bomb",
       "type": "Grass",
@@ -28746,18 +28658,6 @@
       "target": "self",
       "desc": "Raises the user's Defense by 2 stages.",
       "shortDesc": "Raises the user's Defense by 2."
-    },
-    "shiftgear": {
-      "name": "Shift Gear",
-      "type": "Steel",
-      "category": "Status",
-      "basePower": 0,
-      "accuracy": true,
-      "pp": 10,
-      "priority": 0,
-      "target": "self",
-      "desc": "Raises the user's Speed by 2 stages and its Attack by 1 stage.",
-      "shortDesc": "Raises the user's Speed by 2 and Attack by 1."
     },
     "simplebeam": {
       "name": "Simple Beam",
@@ -29151,24 +29051,6 @@
       "contact": true,
       "desc": "Fails if there is no terrain active. Ends the effects of Electric Terrain, Grassy Terrain, Misty Terrain, and Psychic Terrain.",
       "shortDesc": "Fails if there is no terrain active. Ends the terrain."
-    },
-    "steelwing": {
-      "name": "Steel Wing",
-      "type": "Steel",
-      "category": "Physical",
-      "basePower": 70,
-      "accuracy": 90,
-      "pp": 20,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "secondaries": [
-        {
-          "chance": 10
-        }
-      ],
-      "desc": "Has a 10% chance to raise the user's Defense by 1 stage.",
-      "shortDesc": "10% chance to raise the user's Defense by 1."
     },
     "stickyweb": {
       "name": "Sticky Web",
@@ -30257,24 +30139,6 @@
       ],
       "desc": "Has a 20% chance to make the target flinch.",
       "shortDesc": "20% chance to make the target flinch."
-    },
-    "zingzap": {
-      "name": "Zing Zap",
-      "type": "Electric",
-      "category": "Physical",
-      "basePower": 80,
-      "accuracy": 100,
-      "pp": 10,
-      "priority": 0,
-      "target": "normal",
-      "contact": true,
-      "secondaries": [
-        {
-          "chance": 30
-        }
-      ],
-      "desc": "Has a 30% chance to make the target flinch.",
-      "shortDesc": "30% chance to make the target flinch."
     }
   },
   "items": {
@@ -30593,7 +30457,8 @@
     "greninjite": {
       "name": "Greninjite",
       "megaStone": {
-        "Greninja": "Greninja-Mega"
+        "Greninja": "Greninja-Mega",
+        "Greninja-Bond": "Greninja-Mega"
       },
       "desc": "If held by a Greninja, this item allows it to Mega Evolve in battle.",
       "shortDesc": "If held by a Greninja, this item allows it to Mega Evolve in battle."
@@ -31246,15 +31111,20 @@
     }
   },
   "abilities": {
+    "flashfire": {
+      "name": "Flash Fire",
+      "desc": "This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks.",
+      "shortDesc": "This Pokemon's Fire attacks do 1.5× damage if hit by one Fire move; Fire immunity."
+    },
+    "stalwart": {
+      "name": "Stalwart",
+      "desc": "This Pokemon's moves ignore substitutes and cannot be redirected to a different target by any effect.",
+      "shortDesc": "This Pokemon's moves ignore substitutes and cannot be redirected by any effect."
+    },
     "angershell": {
       "name": "Anger Shell",
       "desc": "When this Pokemon has more than 1/2 its maximum HP and takes damage from an attack bringing it to 1/2 or less of its maximum HP, its Attack, Special Attack, and Speed are raised by 1 stage, and its Defense and Special Defense are lowered by 1 stage. This effect applies after all hits from a multi-hit move. This effect is prevented if the move had a secondary effect removed by the Sheer Force Ability.",
       "shortDesc": "At 1/2 or less of this Pokemon's max HP: +1 Atk, Sp. Atk, Spe, and -1 Def, Sp. Def."
-    },
-    "auraguard": {
-      "name": "Aura Guard",
-      "desc": "This Pokemon receives 1/2 damage from contact moves.",
-      "shortDesc": "This Pokemon receives 1/2 damage from contact moves."
     },
     "berserk": {
       "name": "Berserk",
@@ -31315,6 +31185,11 @@
       "name": "Spicy Spray",
       "desc": "If this Pokemon is hit by an attack, the attacker becomes burned.",
       "shortDesc": "If this Pokemon is hit by an attack, the attacker becomes burned."
+    },
+    "toxicboost": {
+      "name": "Toxic Boost",
+      "desc": "While this Pokemon is poisoned, the power of its physical attacks is multiplied by 2.",
+      "shortDesc": "While this Pokemon is poisoned, its physical attacks have 2× power."
     },
     "unseenfist": {
       "name": "Unseen Fist",
@@ -31670,11 +31545,6 @@
       "name": "Flare Boost",
       "desc": "While this Pokemon is burned, the power of its special attacks is multiplied by 1.5.",
       "shortDesc": "While this Pokemon is burned, its special attacks have 1.5× power."
-    },
-    "flashfire": {
-      "name": "Flash Fire",
-      "desc": "This Pokemon is immune to Fire-type moves. The first time it is hit by a Fire-type move, its offensive stat is multiplied by 1.5 while using a Fire-type attack as long as it remains active and has this Ability. If this Pokemon is frozen, it cannot be defrosted by Fire-type attacks.",
-      "shortDesc": "This Pokemon's Fire attacks do 1.5× damage if hit by one Fire move; Fire immunity."
     },
     "flowergift": {
       "name": "Flower Gift",
@@ -32496,11 +32366,6 @@
       "desc": "This Pokemon moves last among Pokemon using the same or greater priority moves.",
       "shortDesc": "This Pokemon moves last among Pokemon using the same or greater priority moves."
     },
-    "stalwart": {
-      "name": "Stalwart",
-      "desc": "This Pokemon's moves cannot be redirected to a different target by any effect.",
-      "shortDesc": "This Pokemon's moves cannot be redirected to a different target by any effect."
-    },
     "stamina": {
       "name": "Stamina",
       "desc": "This Pokemon's Defense is raised by 1 stage after it is damaged by a move.",
@@ -32685,11 +32550,6 @@
       "name": "Tough Claws",
       "desc": "This Pokemon's contact moves have their power multiplied by 1.3.",
       "shortDesc": "This Pokemon's contact moves have their power multiplied by 1.3."
-    },
-    "toxicboost": {
-      "name": "Toxic Boost",
-      "desc": "While this Pokemon is poisoned, the power of its physical attacks is multiplied by 1.5.",
-      "shortDesc": "While this Pokemon is poisoned, its physical attacks have 1.5× power."
     },
     "toxicchain": {
       "name": "Toxic Chain",
@@ -33108,7 +32968,6 @@
     "ghost": {
       "name": "Ghost",
       "damageTaken": {
-        "trapped": 3,
         "Bug": 2,
         "Dark": 1,
         "Dragon": 0,
@@ -39215,6 +39074,7 @@
       "poltergeist",
       "protect",
       "psychic",
+      "psychup",
       "psyshock",
       "raindance",
       "rest",
