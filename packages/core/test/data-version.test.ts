@@ -7,7 +7,7 @@ import { DATA_VERSION } from '../src/schema'
 describe('The data version', () => {
   it('names the Showdown commit the data was extracted from', () => {
     expect(DATA_VERSION.split('+')[0]).toBe(commits.champions.slice(0, 8))
-    expect(dataVersionWith([])).toBe('a78551b0')
+    expect(dataVersionWith([])).toBe(showdownCommits(commits).join('+'))
   })
 
   it('names a frozen mod’s commit and the others’ once they differ', () => {

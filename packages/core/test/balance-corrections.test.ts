@@ -109,7 +109,7 @@ describe('the expiry test', () => {
 
   it('fails when the data has some other number', () => {
     expect(problems(25)).toEqual([
-      'rockslide chance 30 → 20: the Data bump disagrees with this correction: decide which is right. The data has 25.',
+      'rockslide chance 30 → 20: the extracted data disagrees with this correction: decide which is right. It has 25.',
     ])
   })
 

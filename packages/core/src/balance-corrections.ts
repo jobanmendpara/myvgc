@@ -193,7 +193,7 @@ function expiryProblem(correction: BalanceCorrection, upstream: DataValue): stri
   if (upstream === undefined) {
     return `${name}: the extracted data has no such species or move.`
   }
-  return `${name}: the Data bump disagrees with this correction: decide which is right. The data has ${upstream}.`
+  return `${name}: the extracted data disagrees with this correction: decide which is right. It has ${upstream}.`
 }
 
 /** A key for the one number a correction sets, so two entries can't set the same one. */

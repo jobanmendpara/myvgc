@@ -60,8 +60,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isStringRecord = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(isString)
-/** As `isStringRecord`, but a value may be empty. */
-const isRecordOfStrings = (value: unknown): value is Record<string, string> =>
+/** As `isStringRecord`, but a value may be blank. */
+const isStringRecordWithBlanks = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every((text) => typeof text === 'string')
 const isAccuracy = (value: unknown): value is number | true => value === true || isNumber(value)
 const isCategory = (value: unknown): value is ExtractedMove['category'] =>
@@ -240,7 +240,7 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
       cosmeticFormes: read.optional('cosmeticFormes', isStrings),
       battleOnly: read.optional('battleOnly', isStringOrStrings),
       // MissingNo.'s one ability is blank.
-      abilities: read.required('abilities', isRecordOfStrings),
+      abilities: read.required('abilities', isStringRecordWithBlanks),
     })),
     moves: outsideTable('moves', named),
     items: outsideTable('items', named),

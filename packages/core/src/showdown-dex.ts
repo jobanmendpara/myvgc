@@ -57,11 +57,11 @@ const own = <T>(record: Record<string, T>, id: string): T | undefined =>
 /** One kind of entry in one set. */
 interface Source<Entry extends DexEntry> {
   /** What the mod has. */
-  has: Map<string, Entry>
+  inMod: Map<string, Entry>
   /** The IDs of what Showdown knows and the mod lacks. */
   outside: readonly string[]
-  /** An entry for what Showdown knows and the mod lacks. */
-  lacks(id: string): Entry | undefined
+  /** The entry for one of those. */
+  outsideEntry(id: string): Entry | undefined
 }
 
 function source<Raw, Out, Entry extends DexEntry>(
@@ -71,9 +71,9 @@ function source<Raw, Out, Entry extends DexEntry>(
   stub: (id: string, raw: Out) => Entry,
 ): Source<Entry> {
   return {
-    has: new Map(Object.entries(has).map(([id, raw]) => [id, build(id, raw)])),
+    inMod: new Map(Object.entries(has).map(([id, raw]) => [id, build(id, raw)])),
     outside: Object.keys(outside),
-    lacks: (id) => {
+    outsideEntry: (id) => {
       const raw = own(outside, id)
       return raw === undefined ? undefined : stub(id, raw)
     },
@@ -101,11 +101,11 @@ function table<Entry extends DexEntry>(
   blank: (id: string) => Entry,
 ): DexTable<Entry> {
   const elsewhere = (id: string) => {
-    const found = others.map((other) => other.has.get(id)).find((entry) => entry)
+    const found = others.map((other) => other.inMod.get(id)).find((entry) => entry)
     return found && { ...found, isNonstandard: NOT_IN_MOD }
   }
-  const find = (id: string) => mine.has.get(id) ?? elsewhere(id) ?? mine.lacks(id)
-  const list = [...mine.has.values()]
+  const find = (id: string) => mine.inMod.get(id) ?? elsewhere(id) ?? mine.outsideEntry(id)
+  const list = [...mine.inMod.values()]
   return {
     get(name) {
       const { id, entry } = resolve(name, find)
@@ -149,6 +149,13 @@ function formId(
   return undefined
 }
 
+/** A species' fields that only what Champions has comes with. */
+const noDetails = {
+  baseStats: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+  types: [],
+  weightkg: 0,
+}
+
 function speciesSource(set: ExtractedSet): Source<DexSpecies> {
   const learnsets = new Map(
     Object.entries(set.learnsets).map(([id, moves]) => [id, new Set(moves)]),
@@ -162,26 +169,17 @@ function speciesSource(set: ExtractedSet): Source<DexSpecies> {
       tags,
       learnset: learnsets.get(learnsetId),
     }),
-    (id, { tags = [], ...species }) => ({
-      ...species,
-      ...absent(id),
-      tags,
-      baseStats: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-      types: [],
-      weightkg: 0,
-    }),
+    (id, { tags = [], ...species }) => ({ ...noDetails, ...species, ...absent(id), tags }),
   )
 }
 
 const unknownSpecies = (id: string): DexSpecies => ({
+  ...noDetails,
   ...unknown(id),
   num: 0,
   baseSpecies: id,
   tags: [],
   abilities: {},
-  baseStats: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
-  types: [],
-  weightkg: 0,
 })
 
 function speciesTable(
@@ -191,9 +189,10 @@ function speciesTable(
 ): DexTable<DexSpecies> {
   // A cosmetic form, such as a Vivillon pattern, is its species under its own name.
   const cosmetics = new Map<string, { of: string; name: string }>()
-  const owners = [...mine.outside.map((id) => mine.lacks(id)!), ...mine.has.values()].concat(
-    others.flatMap((other) => [...other.has.values()]),
-  )
+  const owners = [
+    ...mine.outside.map((id) => mine.outsideEntry(id)!),
+    ...mine.inMod.values(),
+  ].concat(others.flatMap((other) => [...other.inMod.values()]))
   for (const species of owners) {
     for (const name of species.cosmeticFormes ?? []) {
       cosmetics.set(toId(name), { of: species.id, name })

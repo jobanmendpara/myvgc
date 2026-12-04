@@ -29,7 +29,7 @@ From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before
 
 ## Data bump
 
-As of 2026-12-03 (DEV-480) a bump is by hand, until "Scheduled Showdown data bump" ([DEV-481](https://linear.app/mendpara/issue/DEV-481)) lands:
+As of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`) a bump is by hand, until "Scheduled Showdown data bump" ([DEV-481](https://linear.app/mendpara/issue/DEV-481)) lands:
 
 1. Pick a settled Showdown commit by ADR 41's rule.
 2. Run `pnpm --filter @myvgc/core showdown:extract <full commit hash>`, then `pnpm test`.
