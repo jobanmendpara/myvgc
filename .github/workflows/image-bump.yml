@@ -1,0 +1,139 @@
+# The scheduled image bump (DEV-483, ADR 42): add the Sprites and Item icons PokeAPI now has for
+# species, forms and held items Champions has and MyVGC has no picture for, and open or leave the one
+# bump PR through MyVGC's own GitHub App, with auto-merge queued. A PR opened with GITHUB_TOKEN would
+# start no checks. Merging it releases the next patch version (auto-release.yml). A run with nothing
+# to add does nothing, and a failed run opens a Linear Bug (report-failure.yml). By hand: "Run
+# workflow" in the Actions tab. To stop bumps, disable this workflow there; closing its PR only gets
+# it opened again.
+#
+# `pictures:bump` finds the gaps, derives each row by rule and checks that PokeAPI has the file; a
+# gap it can't fill stays missing for the next run and is named in the PR. It runs repository code
+# and `pnpm install`, so it has a job of its own with a read-only token. The App's private key is
+# only on the publishing job's runner, which gets the changed files as an artifact. That protects
+# the key and this repository, not the Actions cache, which any job on `main` can reach.
+#
+# Needs the repository secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY, as data-bump.yml
+# describes them: one App serves both. Without them, as in a self-hoster's fork, it skips with a
+# notice.
+name: Image bump
+
+on:
+  schedule:
+    # Every six hours, off the hour. PokeAPI adds a Regulation's Sprites some hours to weeks late
+    # (ADR 42), so an hourly look would only repeat itself.
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One bump at a time, so two runs never push the branch or open a PR together.
+concurrency:
+  group: image-bump
+  cancel-in-progress: false
+
+jobs:
+  # A job of its own: a job that names a secret gets it on its runner.
+  configured:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      has_app: ${{ steps.secrets.outputs.has_app }}
+    steps:
+      - name: Look for the App's secrets
+        id: secrets
+        env:
+          HAS_APP: ${{ secrets.DATA_BUMP_APP_CLIENT_ID != '' && secrets.DATA_BUMP_APP_PRIVATE_KEY != '' }}
+        run: |
+          if [[ $HAS_APP != true ]]; then
+            echo "::notice title=Image bump skipped::The secrets DATA_BUMP_APP_CLIENT_ID and DATA_BUMP_APP_PRIVATE_KEY aren't both set."
+          fi
+          echo "has_app=$HAS_APP" >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: configured
+    if: needs.configured.outputs.has_app == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Add the rows and fetch the pictures
+        id: bump
+        env:
+          BUMP: ${{ runner.temp }}/bump
+        run: |
+          set -euo pipefail
+          pnpm --filter @myvgc/core pictures:bump --out "$BUMP"
+          if [[ ! -f $BUMP/title.txt ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pnpm --filter @myvgc/core sprites:update
+
+          # Every file the bump changed, by path from the root, for the publishing job.
+          mkdir -p "$BUMP/files"
+          git ls-files --modified --others --exclude-standard -z |
+            xargs -0 cp --parents --target-directory="$BUMP/files"
+
+          # Moving the pin can change art that was already there: say how much.
+          existing=$(git ls-files --modified apps/web/public | wc -l)
+          {
+            echo
+            echo "Pictures that were already there and changed with the new pin: $existing."
+          } >> "$BUMP/body.md"
+          cat "$BUMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.bump.outputs.changed == 'true'
+        with:
+          name: image-bump
+          path: ${{ runner.temp }}/bump
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Make a token for the App
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.DATA_BUMP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DATA_BUMP_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # With the App's token, so the push starts the PR's checks.
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app.outputs.token }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: image-bump
+          path: ${{ runner.temp }}/bump
+
+      - name: Open the image bump PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          BUMP: ${{ runner.temp }}/bump
+        run: .github/scripts/open-image-bump-pr.sh

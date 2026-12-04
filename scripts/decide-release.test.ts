@@ -60,8 +60,16 @@ describe('decide-release.sh', () => {
     expect(decide(CORRECTIONS, 'export const BALANCE_CORRECTIONS = [1]\n')).toBe('release=true')
   })
 
+  test.each(['apps/web/public/sprites/heatran.webp', 'apps/web/public/item-icons/choiceband.webp'])(
+    'releases an image bump: %s changed',
+    (path) => {
+      expect(decide(path, 'a picture\n')).toBe('release=true')
+    },
+  )
+
   test.each([
     'packages/core/package.json',
+    'apps/web/public/type-icons/fire.webp',
     'packages/core/data/showdown/championsregmb.json',
     'README.md',
   ])('doesn’t release a push that changes only %s', (path) => {

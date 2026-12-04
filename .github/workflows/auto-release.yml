@@ -1,10 +1,11 @@
 # On a push to main that is a Data bump (a Showdown commit in packages/core/data/showdown/
 # commits.json changed, ADR 41) or a Balance-corrections change (packages/core/src/
-# balance-corrections.ts changed): tag the next patch version on that commit and release it with
+# balance-corrections.ts changed) or an image bump (a file under apps/web/public/sprites/ or
+# item-icons/ changed, ADR 42, DEV-483): tag the next patch version on that commit and release it with
 # release.yml (ADR 34). Any other push does nothing; other releases stay manual.
 #
-# data-bump.yml queues its PR's auto-merge with its GitHub App's token, so that merge is a push that
-# starts this workflow.
+# data-bump.yml and image-bump.yml queue their PRs' auto-merge with their GitHub App's token, so
+# that merge is a push that starts this workflow.
 #
 # A tag pushed with GITHUB_TOKEN starts no workflow, so release.yml doesn't run on the tag itself
 # and is called here instead. Its jobs run inside this workflow's run, as `release / …`: there is no
@@ -31,7 +32,7 @@ jobs:
           fetch-depth: 0
 
       # Fails rather than releasing when it can't read either commit.
-      - name: Decide whether this push is a Data bump or a Balance-corrections change
+      - name: Decide whether this push is a Data bump, a Balance-corrections change or an image bump
         id: decide
         env:
           BEFORE: ${{ github.event.before }}
