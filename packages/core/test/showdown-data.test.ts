@@ -43,6 +43,26 @@ describe('Extracting a Champions mod from Showdown', () => {
     })
   })
 
+  it('keeps a species’ only ability, even one Showdown marks as not in the game', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.abilities[0]!.isNonstandard = 'Future'
+    const set = extractSet(showdown.Dex, 'champions')
+    expect(Object.keys(set.abilities)).toEqual(['blaze'])
+    expect(set.outside.abilities).toEqual({})
+  })
+
+  it('leaves out a marked ability that is one of several a species has', () => {
+    const showdown = fakeShowdown()
+    showdown.mods.champions.species[0]!.abilities = { 0: 'blaze', H: 'intimidate' }
+    showdown.mods.champions.abilities.push({
+      ...showdown.mods.champions.abilities[0]!,
+      id: 'intimidate',
+      name: 'intimidate',
+      isNonstandard: 'Future',
+    })
+    expect(Object.keys(extractSet(showdown.Dex, 'champions').abilities)).toEqual(['blaze'])
+  })
+
   it('lists every Champions mod Showdown has', () => {
     expect(championsMods(fakeShowdown().Dex)).toEqual(['champions', 'championsregmb'])
   })
@@ -130,21 +150,22 @@ describe('Extracting a Champions mod from Showdown', () => {
 })
 
 describe('Planning an extraction', () => {
-  const frozen = { champions: 'a'.repeat(40) }
+  const frozen = { championsregmc: { commit: 'a'.repeat(40), showdownMod: 'champions' } }
   const next = 'b'.repeat(40)
-  const mods = ['champions', 'championsregmb']
+  const mods = ['championsregmb', 'championsregmc', 'champions']
+  const asNamed = (mod: string) => ({ mod, showdownMod: mod })
 
   it('never regenerates a frozen mod', () => {
-    expect(planExtraction(mods, next, frozen, { champions: frozen.champions })).toEqual(
-      new Map([[next, ['championsregmb']]]),
-    )
+    expect(
+      planExtraction(mods, next, frozen, { championsregmc: frozen.championsregmc.commit }),
+    ).toEqual(new Map([[next, [asNamed('championsregmb'), asNamed('champions')]]]))
   })
 
-  it('extracts a frozen mod that has no data from its own commit', () => {
+  it('extracts a frozen mod that has no data from the Showdown mod at its own commit', () => {
     expect(planExtraction(mods, next, frozen, {})).toEqual(
       new Map([
-        [next, ['championsregmb']],
-        [frozen.champions, ['champions']],
+        [next, [asNamed('championsregmb'), asNamed('champions')]],
+        [frozen.championsregmc.commit, [{ mod: 'championsregmc', showdownMod: 'champions' }]],
       ]),
     )
   })

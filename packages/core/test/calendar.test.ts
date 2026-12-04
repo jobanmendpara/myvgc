@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { FROZEN_MODS } from '../scripts/showdown-data.ts'
 import { calendar } from './calendar-fixture'
 import { describe, expect, it } from 'vitest'
 import { REGULATION_MODS } from '../src/calendar'
@@ -118,12 +119,22 @@ describe('ageDivisionIn', () => {
 })
 
 describe('ChampionsMod', () => {
+  // The extractor records every mod Showdown has at the commit it was given, extracted or not.
+  const showdownMods = JSON.parse(
+    readFileSync(new URL('../data/showdown/mods.json', import.meta.url), 'utf8'),
+  ) as string[]
+
+  it('keeps no frozen copy under a name Showdown now has', () => {
+    expect(
+      showdownMods.filter((mod) => mod in FROZEN_MODS),
+      'Showdown now has a mod of its own for a Regulation MyVGC holds frozen. Remove its ' +
+        'FROZEN_MODS entry (packages/core/scripts/showdown-data.ts) and its JSON, and extract ' +
+        'again. Follow docs/wiki/adding-a-regulation.md.',
+    ).toEqual([])
+  })
+
   it('lists every Champions mod Showdown has', () => {
-    // The extractor records every mod Showdown has at the commit it was given, extracted or not.
-    const mods = new URL('../data/showdown/mods.json', import.meta.url)
-    const unknown = (JSON.parse(readFileSync(mods, 'utf8')) as string[]).filter(
-      (mod) => !(mod in modDexes),
-    )
+    const unknown = showdownMods.filter((mod) => !(mod in modDexes))
     expect(
       unknown,
       'Showdown has a Champions mod that ChampionsMod (packages/core/src/calendar.ts) ' +

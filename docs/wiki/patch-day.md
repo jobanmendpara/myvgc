@@ -62,6 +62,8 @@ A failed run opens a Linear Bug, "Data bump workflow failed", or comments on the
 
 `GH_TOKEN=$(gh auth token) pnpm --filter @myvgc/core showdown:settled` prints the commit a bump would take, or nothing. `pnpm --filter @myvgc/core showdown:extract <full commit hash>` extracts any commit.
 
+(Superseded for the freeze 2026-12-04, [DEV-430](https://linear.app/mendpara/issue/DEV-430): `champions` follows the pin and holds M-D; M-C is the frozen copy `championsregmc`. See [adding a Regulation](adding-a-regulation.md#the-m-d-change).)
+
 ## When Showdown takes something out of an older Regulation
 
 From 2026-12-03 (DEV-474, ADR 40). When Showdown's `master` marks a move or ability non-standard in an older Regulation's mod (such as `championsregmb`) and no data bump has brought it yet:

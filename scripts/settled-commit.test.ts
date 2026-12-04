@@ -78,7 +78,7 @@ function showdown() {
   /** Runs the script against this repository, with MyVGC's data pinned at `at`. */
   function settled(at = pinned, env: Record<string, string> = {}) {
     const commits = `${folder}-commits.json`
-    writeFileSync(commits, JSON.stringify({ championsregmb: at, champions: FROZEN }))
+    writeFileSync(commits, JSON.stringify({ championsregmc: FROZEN, championsregmb: at }))
     return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
       execFile(
         process.execPath,

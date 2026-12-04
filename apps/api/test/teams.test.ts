@@ -391,9 +391,7 @@ describe('Teams from the Team builder', () => {
     it('saves a Team that is not legal in its Regulation, with the warnings (ADR 18)', async () => {
       const cookie = await asUser()
       const pokemon = [INCINEROAR, INCINEROAR]
-      // M-C, since MyVGC has no rules for M-D until its data arrives (DEV-430).
-      const body = { id: ID, name: 'Sun', regulation: 'M-C', pokemon }
-      const res = await post(t!.app, '/api/teams', body, cookie)
+      const res = await post(t!.app, '/api/teams', { id: ID, name: 'Sun', pokemon }, cookie)
 
       expect(res.status).toBe(201)
       expect((await json(res)).team.legality.status).toBe('illegal')

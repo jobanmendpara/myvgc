@@ -48,7 +48,7 @@ describe('an Admin editing Regulations', () => {
       ['M-A', false],
       ['M-B', true],
       ['M-C', true],
-      ['M-D', false],
+      ['M-D', true],
       ['M-E', false],
     ])
   })

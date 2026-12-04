@@ -12,6 +12,8 @@ As of 2026-12-02 (`jobanmendpara/myvgc@67698bf`, plus DEV-444):
 
 ## Why the mod is still a human PR
 
+- (Added 2026-12-04, [DEV-430](https://linear.app/mendpara/issue/DEV-430): M-D is mapped to `champions`, and M-C, which Showdown gave no mod of its own, to `championsregmc`, a frozen copy under a name of MyVGC's. See [The M-D change](#the-m-d-change) for the steps it took.)
+
 - (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: the data is no longer @pkmn's. It is extracted from Showdown into `packages/core/data/showdown/` (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so a Regulation no longer waits for a third party's release, and the @pkmn claims below are history. The test is now "lists every Champions mod Showdown has", which reads `data/showdown/mods.json`: every `champions*` mod Showdown had at the commit last extracted.)
 - (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: `champions` is frozen at M-C's commit (`FROZEN_MODS` in `packages/core/scripts/extract-showdown.ts`), so a data bump doesn't change its data. "Holds the data of the Regulation REGULATION_MODS maps to champions" therefore can't notice a Regulation that Showdown adds inside `champions`, as it did M-D, while the freeze lasts.)
   - (Superseded in part 2026-12-04, DEV-481, `jobanmendpara/myvgc@32a36ae`: `FROZEN_MODS` is now in `packages/core/scripts/showdown-data.ts`.)
@@ -25,6 +27,15 @@ As of 2026-12-02 (`jobanmendpara/myvgc@67698bf`, plus DEV-444):
 
 - MyVGC has not been through a Regulation change with a new mod yet. Both mods it uses, `champions` (M-C) and `championsregmb` (M-B), were already in `@pkmn/mods` 0.10.13 when legality was added on 2026-11-05: DEV-53 (`jobanmendpara/myvgc@4ca3782`) added `REGULATION_MODS`, `modDexes` and the `championsregmb` import, and DEV-54 (`jobanmendpara/myvgc@13bcf87`) added learnsets, with M-B's mod inheriting M-C's. Those two commits, among those `git log -S championsregmb` lists, are the closest thing to a worked example: they show every place a second mod had to be wired in.
 - M-D's dates arrived before its mod: migration `0019_regulation_m_d.sql` and then the seed in `0020_calendar.sql` give it 2026-12-02 to 2027-03-02, and `REGULATION_MODS` maps it to `null` until @pkmn ships its data ([DEV-430](https://linear.app/mendpara/issue/DEV-430)). Per DEV-363, `@pkmn/mods` 0.11.0 (published 2026-11-09) still ships only `champions` and `championsregmb`.
+
+## The M-D change
+
+From 2026-12-04 ([DEV-430](https://linear.app/mendpara/issue/DEV-430)), the first Regulation change with a mod of its own to find. It replaces what the entries above say is current.
+
+- **The outgoing Regulation stays checked.** `FROZEN_MODS` (`packages/core/scripts/showdown-data.ts`) holds a mod under MyVGC's name for it, with the commit and the Showdown mod its data is read from: `championsregmc` is Showdown's `champions` at `a78551b0`. The next time Showdown folds a Regulation into `champions`, do the same: rename `champions.json` to the outgoing mod's name (`git mv`, and its key in `commits.json`), add the `FROZEN_MODS` entry, then extract at the pinned commit.
+- **When Showdown gives a frozen Regulation its own mod**, and it has the name we used, the test "keeps no frozen copy under a name Showdown now has" fails the Data bump: remove the `FROZEN_MODS` entry and the JSON, and extract again. Under another name, "lists every Champions mod Showdown has" fails instead.
+- **A species' only ability is always in the data**, whatever Showdown marks. Showdown marks Special Order, the Tatsugiri Megas' ability, `Future`; its validator never looks, since it judges a Mega by its base form.
+- **Legality rules did not change for M-D.** At Showdown `992df22b`, VGC 2026 Reg M-D uses Flat Rules with no extra bans: Mythical and Restricted Legendary stay banned, with Species Clause and Item Clause.
 
 ## Dates
 
@@ -41,6 +52,7 @@ Do these in one PR with the data bump that brings the new mod. A Regulation's na
 A Regulation's mod is wired in by these steps, as of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`). The @pkmn steps they replace are under [Steps that no longer apply](#steps-that-no-longer-apply).
 
 - [ ] Find the new mod in `packages/core/data/showdown/mods.json`. Mapping the new Regulation to `champions` means removing its entry from `FROZEN_MODS` and giving the outgoing Regulation's data another home: a mod of its own that Showdown has, frozen if need be.
+  - (Superseded 2026-12-04, DEV-430: `champions` isn't frozen now, and a frozen copy needs no mod of Showdown's own. See [The M-D change](#the-m-d-change).)
 - [ ] `packages/core/src/calendar.ts`: add the outgoing Regulation's mod to the `ChampionsMod` union, and in `REGULATION_MODS` point the outgoing Regulation at it and the new Regulation at `champions`. `champions` always holds the latest Regulation. An install whose Admin already added the new Regulation starts checking its Teams on upgrade.
   - (Added 2026-12-02, [DEV-464](https://linear.app/mendpara/issue/DEV-464): if the bump brings no mod for the outgoing Regulation, map the outgoing Regulation to `null` (its Teams show "Not checked") until @pkmn ships one. Never leave it on `champions`, which then holds the new Regulation's rules.)
   - (Superseded in part 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: there is no @pkmn release to wait for. Keep the outgoing Regulation on `null` until Showdown gives it a mod, or its data is frozen from a commit where it was right (ADR 41).)

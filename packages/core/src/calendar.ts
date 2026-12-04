@@ -53,8 +53,11 @@ export const calendarRegulation = (period: RegulationPeriod): CalendarRegulation
   checked: modOf(period.regulation) !== null,
 })
 
-/** A Showdown mod holding one Regulation's rules. */
-export type ChampionsMod = 'champions' | 'championsregmb'
+/**
+ * A mod holding one Regulation's rules: one of Showdown's, or MyVGC's frozen copy of one
+ * (`FROZEN_MODS` in `scripts/showdown-data.ts`), as `championsregmc` is.
+ */
+export type ChampionsMod = 'champions' | 'championsregmc' | 'championsregmb'
 
 /**
  * The mod that holds each Regulation's rules, by name, or null for one MyVGC has no rules for
@@ -65,12 +68,9 @@ export type ChampionsMod = 'champions' | 'championsregmb'
 export const REGULATION_MODS: Readonly<Record<string, ChampionsMod | null>> = {
   'M-A': null,
   'M-B': 'championsregmb',
-  'M-C': 'champions',
-  // No rules until M-D's data takes `champions` (DEV-430). Showdown gave M-C no mod of its own
-  // (2026-12-02), so M-C then maps to null until one ships (DEV-464); the test "holds the data of
-  // the Regulation REGULATION_MODS maps to champions" fails if `champions` takes M-D's data
-  // without both moving. While `champions` is frozen at M-C's commit, a Data bump can't do that.
-  'M-D': null,
+  // Showdown gave M-C no mod of its own, so this is a frozen copy of the data (ADR 41).
+  'M-C': 'championsregmc',
+  'M-D': 'champions',
 }
 
 /** The mod holding a Regulation's rules, or null when MyVGC has none for it. */
