@@ -26,6 +26,7 @@ export { judgeTeam } from './legality'
 export { POKEAPI_SPRITES, SPRITE_FILES } from './sprites'
 export { ITEM_ICON_FILES, POKEAPI_ICONS, TYPE_ICON_NUMBERS } from './icons'
 export { pictureGaps, pictureGapsReport, type PictureGaps } from './picture-gaps'
+export { addRows, derivePictureRows, itemIconFile, withPin } from './picture-rows'
 export { nameBuild } from './names'
 export { readTeamsheet, type ReadTeamsheetResult } from './teamsheet'
 export {

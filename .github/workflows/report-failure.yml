@@ -1,4 +1,4 @@
-# When Release, Auto-release, Deploy, Data bump or the daily report of missing Sprites and Item icons
+# When Release, Auto-release, Deploy, Data bump, Image bump or the daily report of missing Sprites and Item icons
 # fails, open a Bug in Linear, or comment on the one already open (DEV-379, as the research in
 # DEV-368 suggests; DEV-487). Auto-release calls release.yml, and that run belongs to Auto-release,
 # so both are listed; a new workflow to watch goes in `workflows:` and the dispatch `options:`. The
@@ -16,14 +16,23 @@ name: Report a failed release
 
 on:
   workflow_run:
-    workflows: [Release, Auto-release, Deploy, Data bump, Report missing Sprites and Item icons]
+    workflows:
+      [Release, Auto-release, Deploy, Data bump, Image bump, Report missing Sprites and Item icons]
     types: [completed]
   workflow_dispatch:
     inputs:
       workflow:
         description: The workflow to report a test failure for
         type: choice
-        options: [Release, Auto-release, Deploy, Data bump, Report missing Sprites and Item icons]
+        options:
+          [
+            Release,
+            Auto-release,
+            Deploy,
+            Data bump,
+            Image bump,
+            Report missing Sprites and Item icons,
+          ]
         required: true
 
 permissions:
