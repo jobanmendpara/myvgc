@@ -66,9 +66,10 @@ export const REGULATION_MODS: Readonly<Record<string, ChampionsMod | null>> = {
   'M-A': null,
   'M-B': 'championsregmb',
   'M-C': 'champions',
-  // No rules until @pkmn ships M-D's data, when it takes `champions` (DEV-430). Showdown gave M-C
-  // no mod of its own (2026-12-02), so M-C then maps to null until one ships (DEV-464); the test
-  // "holds the data of the Regulation REGULATION_MODS maps to champions" fails until both move.
+  // No rules until M-D's data takes `champions` (DEV-430). Showdown gave M-C no mod of its own
+  // (2026-12-02), so M-C then maps to null until one ships (DEV-464); the test "holds the data of
+  // the Regulation REGULATION_MODS maps to champions" fails if `champions` takes M-D's data
+  // without both moving. While `champions` is frozen at M-C's commit, a Data bump can't do that.
   'M-D': null,
 }
 

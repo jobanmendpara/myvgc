@@ -12,6 +12,8 @@ As of 2026-12-02 (`jobanmendpara/myvgc@67698bf`, plus DEV-444):
 
 ## Why the mod is still a human PR
 
+- (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: the data is no longer @pkmn's. It is extracted from Showdown into `packages/core/data/showdown/` (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so a Regulation no longer waits for a third party's release, and the @pkmn claims below are history. The test is now "lists every Champions mod Showdown has", which reads `data/showdown/mods.json`: every `champions*` mod Showdown had at the commit last extracted.)
+- (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: `champions` is frozen at M-C's commit (`FROZEN_MODS` in `packages/core/scripts/extract-showdown.ts`), so a data bump doesn't change its data. "Holds the data of the Regulation REGULATION_MODS maps to champions" therefore can't notice a Regulation that Showdown adds inside `champions`, as it did M-D, while the freeze lasts.)
 - When @pkmn ships a new Regulation, the `champions` mod silently moves to it and the previous Regulation gets its own mod (ADR 18, `docs/adr/0018-warn-about-illegal-teams.md`: "Context" and "Consequences"). A data bump that brings a new mod therefore can't merge on its own: the mapping below must change in the same PR, or every Team in the old Regulation would be judged against the new rules.
 - The notice: the test "lists every Champions mod @pkmn/mods ships" in `packages/core/test/calendar.test.ts` fails when `@pkmn/mods` ships a Champions mod (`champions*`) that `ChampionsMod` doesn't list, and its message points at this page. It arrived with [DEV-374](https://linear.app/mendpara/issue/DEV-374) in PR #609 (`jobanmendpara/myvgc@f438333`).
   - (Added 2026-12-02, [DEV-464](https://linear.app/mendpara/issue/DEV-464): that test misses a new Regulation that arrives in `champions` without a new mod for the outgoing one, which is what Showdown did for M-D on 2026-12-02 ("Implement Champions v1.3.0 data": M-C's formats run on `champions` too, marked `// TODO: Change to old mod`). A second test, "holds the data of the Regulation REGULATION_MODS maps to champions", in the same file, looks for markers each Regulation brought into `champions` (for M-D: Heatran, Assault Vest and Magma Storm, all `Past` in M-C's data) and fails when the data holds a different Regulation from the one `REGULATION_MODS` maps to `champions`. Its `BROUGHT_IN` table gains a row for each new Regulation, picked from what it adds.)
@@ -32,14 +34,16 @@ As of 2026-12-02 (`jobanmendpara/myvgc@67698bf`, plus DEV-444):
 
 ## The mod
 
-Do these in one PR on top of the data bump that brings the new mod (the Renovate branch, or a branch that includes the bump). A Regulation's name is its key, so the name in code must match the one on the calendar exactly; an Admin can rename a Regulation to match (DEV-433).
+Do these in one PR with the data bump that brings the new mod. A Regulation's name is its key, so the name in code must match the one on the calendar exactly; an Admin can rename a Regulation to match (DEV-433).
 
-- [ ] Find the new mod: read the `exports` of `node_modules/@pkmn/mods/package.json` (it can't be `require`d; read the file) for a new `./champions*` entry, and `build/<mod>/index.d.ts` for what it exports. Showdown names older Regulations' mods `championsreg<letters>`, as `championsregmb` for M-B, so expect the outgoing Regulation's mod to be something like `championsregmc`.
+A Regulation's mod is wired in by these steps, as of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`). The @pkmn steps they replace are under [Steps that no longer apply](#steps-that-no-longer-apply).
+
+- [ ] Find the new mod in `packages/core/data/showdown/mods.json`. Mapping the new Regulation to `champions` means removing its entry from `FROZEN_MODS` and giving the outgoing Regulation's data another home: a mod of its own that Showdown has, frozen if need be.
 - [ ] `packages/core/src/calendar.ts`: add the outgoing Regulation's mod to the `ChampionsMod` union, and in `REGULATION_MODS` point the outgoing Regulation at it and the new Regulation at `champions`. `champions` always holds the latest Regulation. An install whose Admin already added the new Regulation starts checking its Teams on upgrade.
   - (Added 2026-12-02, [DEV-464](https://linear.app/mendpara/issue/DEV-464): if the bump brings no mod for the outgoing Regulation, map the outgoing Regulation to `null` (its Teams show "Not checked") until @pkmn ships one. Never leave it on `champions`, which then holds the new Regulation's rules.)
-- [ ] `packages/core/src/champions.ts`: import the new mod (`import * as championsRegMcMod from '@pkmn/mods/championsregmc'`, say) and add it to `modDexes` after `champions`. Name look-ups search `modDexes` in order, latest first, so the order matters.
-- [ ] `packages/core/src/champions.ts`: add it to `modLearnsets` as `[itsOwnMod.Learnsets, latestLearnsets]`. An older mod holds only the learnsets it changes. Check its `Scripts.inherit`: as of 0.10.13 `championsregmb` inherits from `champions`. If @pkmn chains them (an older mod inheriting from the next older one), the older entries need the whole chain, not just `latestLearnsets`.
-- [ ] `packages/core/src/pkmn-mods.d.ts`: add a `declare module '@pkmn/mods/<mod>'` block listing the exports in its `build/<mod>/index.d.ts`. `@pkmn/mods`'s `exports` doesn't point at its own types, so TypeScript can't find them otherwise.
+  - (Superseded in part 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: there is no @pkmn release to wait for. Keep the outgoing Regulation on `null` until Showdown gives it a mod, or its data is frozen from a commit where it was right (ADR 41).)
+- [ ] Run `pnpm --filter @myvgc/core showdown:extract <full commit hash>`. It extracts each mod in `REGULATION_MODS`, so change `calendar.ts` first.
+- [ ] `packages/core/src/champions.ts`: import the new mod's JSON and add it to `showdownSets` after `champions`. Name look-ups search in that order, latest first. Learnsets need no wiring: each set holds its own.
 - [ ] The Pokédex reads `modDexes.champions` only (`packages/core/src/pokedex-data.ts`), so it shows the new Regulation's data with no change. The Teamsheet writer looks species up across all of `modDexes` (`teamsheet-writer.ts`), so it picks the new mod up too.
 
 ### Legality rules
@@ -74,7 +78,8 @@ Tests build their own `Calendar` (`packages/core/test/calendar-fixture.ts`) or u
 
 ### Ship it
 
-- [ ] Ship per [shipping flow](shipping-flow.md). A PR that is also a data bump (it moves the @pkmn pins, as when it brings the new mod) releases the next patch version by itself when it merges (ADR 34, from DEV-378 on 2026-11-30).
+- [ ] Ship per [shipping flow](shipping-flow.md). A PR that is also a data bump releases the next patch version by itself when it merges (ADR 34, from DEV-378 on 2026-11-30).
+  - (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: the release workflow still watches the removed @pkmn pins, so until [DEV-481](https://linear.app/mendpara/issue/DEV-481) a data bump is released by pushing a tag.)
 
 ## Steps that no longer apply
 
@@ -95,5 +100,10 @@ The 2026-11-30 checklist's steps for the calendar and the database, kept as hist
   - (Superseded 2026-12-02, DEV-442 and DEV-443: tests build their own `Calendar` or read `/api/calendar`.)
 - **By hand: the pickers, Tournament defaults, Grouped style and dashboard filter** list and follow the new Regulation.
   - (Superseded 2026-12-02, DEV-444: they read the fetched calendar, so an Admin's entry shows there with no release.)
+- **The @pkmn mod steps.** (Superseded 2026-12-03, DEV-480: the data is extracted from Showdown.)
+  - Find the new mod: read the `exports` of `node_modules/@pkmn/mods/package.json` (it can't be `require`d; read the file) for a new `./champions*` entry, and `build/<mod>/index.d.ts` for what it exports. Showdown names older Regulations' mods `championsreg<letters>`, as `championsregmb` for M-B, so expect the outgoing Regulation's mod to be something like `championsregmc`.
+  - `packages/core/src/champions.ts`: import the new mod (`import * as championsRegMcMod from '@pkmn/mods/championsregmc'`, say) and add it to `modDexes` after `champions`. Name look-ups search `modDexes` in order, latest first, so the order matters.
+  - `packages/core/src/champions.ts`: add it to `modLearnsets` as `[itsOwnMod.Learnsets, latestLearnsets]`. An older mod holds only the learnsets it changes. Check its `Scripts.inherit`: as of 0.10.13 `championsregmb` inherits from `champions`. If @pkmn chains them (an older mod inheriting from the next older one), the older entries need the whole chain, not just `latestLearnsets`.
+  - `packages/core/src/pkmn-mods.d.ts`: add a `declare module '@pkmn/mods/<mod>'` block listing the exports in its `build/<mod>/index.d.ts`. `@pkmn/mods`'s `exports` doesn't point at its own types, so TypeScript can't find them otherwise.
 
 Related: [shipping flow](shipping-flow.md), [preview](preview.md).

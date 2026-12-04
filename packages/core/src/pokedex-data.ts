@@ -9,7 +9,7 @@ import {
   correctedMoveText,
   replacing,
 } from './balance-corrections'
-import { championsNames, learnsetOf, modDexes } from './champions'
+import { championsNames, modDexes } from './champions'
 import { trueToNumbers } from './move-numbers'
 import {
   type Described,
@@ -19,6 +19,7 @@ import {
   type PokedexSpecies,
   championsPp,
 } from './pokedex'
+import type { DexMove } from './showdown-dex'
 
 const dex = modDexes.champions
 
@@ -91,8 +92,6 @@ function described(text: Described, correct?: (entry: Described) => Correction):
 
 const speciesId = (name: string) => dex.species.get(name).id
 
-type DexMove = ReturnType<typeof dex.moves.get>
-
 /**
  * A move's text: its Balance corrections' replacement sentences first, then the numbers it states
  * rewritten from the corrected data (so the text follows a Balance patch whose numbers land
@@ -121,7 +120,7 @@ function moveEntry(id: string, corrections: readonly BalanceCorrection[]): Poked
     accuracy: numbers.accuracy === true ? null : numbers.accuracy,
     priority: numbers.priority,
     target: move.target,
-    contact: !!move.flags.contact,
+    contact: !!move.contact,
     ...moveText(id, move, corrections),
   }
 }
@@ -139,18 +138,16 @@ function learnsetPacker(moves: Record<string, string>) {
   const moveIds = Object.keys(moves)
   const moveIndex = new Map(moveIds.map((id, index) => [id, index]))
   const lists: number[][] = []
-  const listIndex = new Map<Record<string, unknown>, number>()
+  const listIndex = new Map<ReadonlySet<string>, number>()
   return {
     learnsets: { moves: moveIds, lists },
-    add(learnset: Record<string, unknown> | undefined): number | undefined {
+    add(learnset: ReadonlySet<string> | undefined): number | undefined {
       if (!learnset) return undefined
       let index = listIndex.get(learnset)
       if (index === undefined) {
         index = lists.length
         lists.push(
-          Object.keys(learnset)
-            .map((move) => moveIndex.get(move))
-            .filter((move) => move !== undefined),
+          [...learnset].map((move) => moveIndex.get(move)).filter((move) => move !== undefined),
         )
         listIndex.set(learnset, index)
       }
@@ -170,8 +167,8 @@ function speciesEntry(
     (form) => form in names,
   )
   const { H: hidden, ...slots } = species.abilities
-  const megaStone = species.requiredItem && dex.items.get(species.requiredItem)
-  const learnset = pack.add(learnsetOf('champions', species))
+  const megaStone = species.requiredItem ? dex.items.get(species.requiredItem) : undefined
+  const learnset = pack.add(species.learnset)
   return {
     weightkg: species.weightkg,
     abilities: Object.values(slots)

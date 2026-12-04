@@ -64,7 +64,7 @@ export default tseslint.config(
     rules: { 'vue/multi-word-component-names': 'off' },
   },
   {
-    // `@myvgc/core` loads Showdown's data (about 900 KB gzipped). The web app gets display
+    // `@myvgc/core` loads Showdown's data (about 350 KB gzipped). The web app gets display
     // names from the API and imports only the light entry point.
     files: ['apps/web/**/*.{ts,vue}'],
     rules: {

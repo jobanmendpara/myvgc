@@ -1,33 +1,29 @@
-import { Dex, type ID, type ModData } from '@pkmn/dex'
-import * as championsMod from '@pkmn/mods/champions'
 import { describe, expect, it } from 'vitest'
 import { BALANCE_CORRECTIONS, championsPokedex } from '../src'
 import { correctedMoveNumbers } from '../src/balance-corrections'
-import { modDexes } from '../src/champions'
+import { modDexes, showdownSets } from '../src/champions'
 import { secondaryChances, staleNumbers, trueToNumbers } from '../src/move-numbers'
 import { moveText } from '../src/pokedex-data'
+import { modDexesOf } from '../src/showdown-dex'
+import type { ExtractedMove } from '../src/showdown-set'
 
 const dex = modDexes.champions
 
 /** The Champions data with some moves overridden, the way an upstream patch arrives. */
-function patched(moves: Record<string, object>) {
-  const mod = championsMod as unknown as ModData
-  return Dex.mod(
-    'champions' as ID,
-    {
-      ...mod,
-      Moves: { ...(mod.Moves as object), ...moves },
-    } as ModData,
+function patched(moves: Record<string, Partial<ExtractedMove>>) {
+  const set = showdownSets.champions
+  const changed = Object.fromEntries(
+    Object.entries(moves).map(([id, change]) => [id, { ...set.moves[id]!, ...change }]),
   )
+  return modDexesOf({ champions: { ...set, moves: { ...set.moves, ...changed } } }).champions
 }
 
 describe('trueToNumbers', () => {
   it('rewrites Rock Slide’s texts when its flinch chance goes to 20% and its accuracy to 95%', () => {
     const rockSlide = patched({
       rockslide: {
-        inherit: true,
         accuracy: 95,
-        secondary: { chance: 20, volatileStatus: 'flinch' },
+        secondaries: [{ chance: 20 }],
       },
     }).moves.get('rockslide')
     expect(rockSlide.shortDesc).toContain('30% chance')

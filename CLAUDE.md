@@ -25,7 +25,7 @@
 
 - `apps/api`: Hono API. `src/app.ts` builds the app (tests call it directly); `src/server.ts` runs migrations and starts the Node server. Migrations live in `apps/api/drizzle` (generate with `pnpm --filter @myvgc/api db:generate`) and run on start-up.
 - `apps/web`: Nuxt (`ssr: false`), shadcn-vue components in `app/components/ui`, TanStack Query for server state.
-- `packages/core`: domain logic. `@myvgc/core` loads Showdown's data (about 900 KB gzipped), so the web app imports only `@myvgc/core/schema` and gets display names from the API.
+- `packages/core`: domain logic. `@myvgc/core` loads Showdown's data, extracted into `data/showdown` by `pnpm --filter @myvgc/core showdown:extract <commit>` (ADR 41; about 350 KB gzipped), so the web app imports only `@myvgc/core/schema` and gets display names from the API.
 - `e2e`: the Playwright smoke test, run against the built image in Compose.
 
 ## Commands

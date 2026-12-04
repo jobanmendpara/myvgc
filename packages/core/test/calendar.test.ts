@@ -118,17 +118,15 @@ describe('ageDivisionIn', () => {
 })
 
 describe('ChampionsMod', () => {
-  it('lists every Champions mod @pkmn/mods ships', () => {
-    const packageJson = new URL('../node_modules/@pkmn/mods/package.json', import.meta.url)
-    const { exports } = JSON.parse(readFileSync(packageJson, 'utf8')) as {
-      exports: Record<string, unknown>
-    }
-    const unknown = Object.keys(exports)
-      .map((path) => path.replace(/^\.\//, ''))
-      .filter((mod) => mod.startsWith('champions') && !(mod in modDexes))
+  it('lists every Champions mod Showdown has', () => {
+    // The extractor records every mod Showdown has at the commit it was given, extracted or not.
+    const mods = new URL('../data/showdown/mods.json', import.meta.url)
+    const unknown = (JSON.parse(readFileSync(mods, 'utf8')) as string[]).filter(
+      (mod) => !(mod in modDexes),
+    )
     expect(
       unknown,
-      '@pkmn/mods ships a Champions mod that ChampionsMod (packages/core/src/calendar.ts) ' +
+      'Showdown has a Champions mod that ChampionsMod (packages/core/src/calendar.ts) ' +
         'doesn’t list, so a new Regulation has probably arrived. Follow ' +
         'docs/wiki/adding-a-regulation.md.',
     ).toEqual([])
@@ -161,10 +159,10 @@ describe('ChampionsMod', () => {
     const holds = held ? `Reg ${held}’s data` : 'data from before every Regulation listed here'
     expect(
       held,
-      `The champions mod in @pkmn/mods holds ${holds}, but REGULATION_MODS ` +
+      `The extracted champions mod holds ${holds}, but REGULATION_MODS ` +
         `(packages/core/src/calendar.ts) maps ${mapped ?? 'no Regulation'} to champions, so ` +
         'its Teams would be judged against the wrong rules. Map the new Regulation to ' +
-        'champions, and the outgoing one to its own mod, or to null until @pkmn ships one. ' +
+        'champions, and the outgoing one to its own mod, or to null until Showdown gives it one. ' +
         'Follow docs/wiki/adding-a-regulation.md.',
     ).toBe(mapped !== undefined && mapped in BROUGHT_IN ? mapped : undefined)
   })

@@ -1,7 +1,7 @@
 // Balance corrections (ADR 36): a Balance patch's numbers, set by hand over Showdown's data until
-// @pkmn publishes them. Each one records what @pkmn has now (`from`) and the patched number
-// (`to`), and a test checks it against @pkmn's data, so it fails once @pkmn catches up and the
-// correction is removed in the bump that brings the patch. `docs/wiki/patch-day.md` says how to
+// the Data bump that brings them (ADR 41). Each one records what the extracted data has now
+// (`from`) and the patched number (`to`), and a test checks it against that data, so it fails once
+// the data catches up and the correction is removed in the bump that brings the patch. `docs/wiki/patch-day.md` says how to
 // write one. Keep this file's path: the auto-release planned in map DEV-363 watches it.
 import type { StatId } from './build'
 import { secondaryChances } from './move-numbers'
@@ -10,7 +10,7 @@ import type { BaseStats } from './stat-values'
 /** The move fields a Balance correction can set, in Showdown's numbers. */
 type CorrectedMoveField = 'power' | 'accuracy' | 'pp' | 'priority' | 'chance'
 
-/** Sentences to swap in a move's text: [what @pkmn's text says, what it should say]. */
+/** Sentences to swap in a move's text: [what the data's text says, what it should say]. */
 type TextSwap = [stale: string, fresh: string]
 
 /** A species' or form's base stat, by its Showdown ID. */
@@ -23,8 +23,8 @@ export interface SpeciesBalanceCorrection {
 
 /**
  * One of a move's numbers, by its Showdown ID. `power` is Showdown's base power, `pp` the stored
- * PP (the Pokédex shows Champions' PP worked out from it), and `chance` a secondary effect's
- * chance. Accuracy is a percentage: a move that never misses can't be corrected.
+ * PP, which Champions caps at 20 (the Pokédex shows Champions' PP worked out from it), and
+ * `chance` a secondary effect's chance. Accuracy is a percentage: a move that never misses can't be corrected.
  */
 export interface MoveBalanceCorrection {
   move: string
@@ -38,7 +38,7 @@ export interface MoveBalanceCorrection {
   to: number
   /**
    * Text the one-percentage rule can't rewrite (two chances, an effect with no number). Each
-   * throws when @pkmn's text no longer says the stale sentence.
+   * throws when the data's text no longer says the stale sentence.
    */
   shortDesc?: TextSwap
   desc?: TextSwap
@@ -46,10 +46,10 @@ export interface MoveBalanceCorrection {
 
 export type BalanceCorrection = SpeciesBalanceCorrection | MoveBalanceCorrection
 
-/** Empty until a Balance patch arrives before @pkmn publishes it. */
+/** Empty until a Balance patch arrives before the Data bump that brings it. */
 export const BALANCE_CORRECTIONS: readonly BalanceCorrection[] = []
 
-/** What @pkmn's data has for a correction's field: a number, `true` for never misses, or nothing. */
+/** What the extracted data has for a correction's field: a number, `true` for never misses, or nothing. */
 type DataValue = number | true | undefined
 
 const isSpecies = (correction: BalanceCorrection): correction is SpeciesBalanceCorrection =>
@@ -181,19 +181,19 @@ function correctionName(correction: BalanceCorrection): string {
 }
 
 /**
- * Whether a correction still has work to do, given @pkmn's value: undefined when @pkmn still has
- * `from`, or the reason the test fails.
+ * Whether a correction still has work to do, given the extracted data's value: undefined when it
+ * still has `from`, or the reason the test fails.
  */
 function expiryProblem(correction: BalanceCorrection, upstream: DataValue): string | undefined {
   const name = correctionName(correction)
   if (upstream === correction.from) return undefined
   if (upstream === correction.to) {
-    return `${name}: @pkmn has this now: remove the correction.`
+    return `${name}: the Data bump has this now: remove the correction.`
   }
   if (upstream === undefined) {
-    return `${name}: @pkmn's data has no such species or move.`
+    return `${name}: the extracted data has no such species or move.`
   }
-  return `${name}: @pkmn disagrees with this correction: decide which is right. @pkmn has ${upstream}.`
+  return `${name}: the extracted data disagrees with this correction: decide which is right. It has ${upstream}.`
 }
 
 /** A key for the one number a correction sets, so two entries can't set the same one. */
@@ -204,8 +204,8 @@ function target(correction: BalanceCorrection): string {
 }
 
 /**
- * Every correction that no longer has work to do, each with its reason, given what @pkmn's data
- * has for a correction's field. Two corrections to the same number are a problem too.
+ * Every correction that no longer has work to do, each with its reason, given what the extracted
+ * data has for a correction's field. Two corrections to the same number are a problem too.
  */
 export function balanceCorrectionProblems(
   corrections: readonly BalanceCorrection[],

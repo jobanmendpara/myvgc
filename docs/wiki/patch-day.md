@@ -1,12 +1,12 @@
 # Patch day
 
-From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before @pkmn publishes it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections.
+From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before MyVGC's data has it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections. Rewritten on 2026-12-03 for DEV-480: the data is now extracted from Showdown (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so there is no third party to ask for a release. (Superseded: until then step 1 asked @pkmn for one.)
 
 ## Patch day
 
-1. **Ask @pkmn for a release.** Open an issue on [pkmn/ps](https://github.com/pkmn/ps/issues) asking for a release with the Champions patch, or ask on @pkmn's Discord (linked from the [pkmn/ps README](https://github.com/pkmn/ps)). DEV-364 found the FAQ invites requests for a one-off release.
-2. **Decide whether to correct**, by ADR 36's rule: base stats always, other numbers when the wait would cause faults.
-3. **Write a Balance correction** in `packages/core/src/balance-corrections.ts`, one entry per number, with Showdown IDs and Showdown's numbers (`pp` is the stored PP):
+1. **Look for it on Showdown.** If Showdown's `master` has the patch, make a [data bump](#data-bump) instead of correcting by hand.
+2. **Otherwise decide whether to correct**, by ADR 36's rule: base stats always, other numbers when the wait would cause faults.
+3. **Write a Balance correction** in `packages/core/src/balance-corrections.ts`, one entry per number, with Showdown IDs and Showdown's numbers (`pp` is the stored PP, which Champions caps at 20):
 
    ```ts
    export const BALANCE_CORRECTIONS: readonly BalanceCorrection[] = [
@@ -24,13 +24,21 @@ From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before
    ]
    ```
 
-4. **Run `pnpm test`.** The expiry test in `packages/core/test/balance-corrections.test.ts` passes while @pkmn still has `from`.
+4. **Run `pnpm test`.** The expiry test in `packages/core/test/balance-corrections.test.ts` passes while the extracted data still has `from`.
 5. **When the data bump that brings the patch arrives**, that test fails it on purpose (ADR 36, "Expiry"). Remove the entry in the bump's PR, or decide which number is right.
+
+## Data bump
+
+As of 2026-12-03 (DEV-480, `jobanmendpara/myvgc@c143cee`) a bump is by hand, until "Scheduled Showdown data bump" ([DEV-481](https://linear.app/mendpara/issue/DEV-481)) lands:
+
+1. Pick a settled Showdown commit by ADR 41's rule.
+2. Run `pnpm --filter @myvgc/core showdown:extract <full commit hash>`, then `pnpm test`.
+3. Open a PR with the changed JSON in `packages/core/data/showdown/`. The auto-release workflow still watches the old @pkmn versions until DEV-481, so release it by pushing a tag.
 
 ## When Showdown takes something out of an older Regulation
 
-From 2026-12-03 (DEV-474, ADR 40). When Showdown's `master` marks a move or ability non-standard in an older Regulation's mod (such as `championsregmb`) and @pkmn hasn't published it yet:
+From 2026-12-03 (DEV-474, ADR 40). When Showdown's `master` marks a move or ability non-standard in an older Regulation's mod (such as `championsregmb`) and no data bump has brought it yet:
 
 1. **Check it against the game** on Serebii or Bulbapedia. If Showdown is wrong, report it rather than copying it.
 2. **Write a Regulation correction** in `packages/core/src/regulation-corrections.ts`: the mod, `move` or `ability`, and the Showdown ID.
-3. **Run `pnpm test`.** The expiry test in `packages/core/test/regulation-corrections.test.ts` passes while @pkmn still allows the entry, and fails the data bump that brings Showdown's change, so the entry is removed in that PR.
+3. **Run `pnpm test`.** The expiry test in `packages/core/test/regulation-corrections.test.ts` passes while the extracted data still allows the entry, and fails the data bump that brings Showdown's change, so the entry is removed in that PR.

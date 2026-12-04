@@ -26,7 +26,7 @@ describe('REGULATION_MODS', () => {
     })
   })
 
-  it('reads M-C from the latest mod, M-B from its own, and has no rules for M-A or, until @pkmn ships them, M-D', () => {
+  it('reads M-C from the latest mod, M-B from its own, and has no rules for M-A or, until its data arrives, M-D', () => {
     expect(REGULATION_MODS).toEqual({
       'M-A': null,
       'M-B': 'championsregmb',
