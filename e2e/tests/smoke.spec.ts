@@ -297,7 +297,10 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     .getByTestId('build-slot')
     .getByRole('button', { name: /Incineroar/ })
     .click()
-  await page.getByTestId('build-move-1-choice').getByRole('button', { name: 'Change' }).click()
+  await page
+    .getByTestId('build-move-1-choice')
+    .getByRole('button', { name: 'Change Move 1' })
+    .click()
   await pick('Move 1', 'Flare Blitz')
   if (wide) {
     // The Editor layout, a Device setting from Teams' Display options, relays out the open
@@ -1604,7 +1607,10 @@ test('a Team built with no signal that the server refuses comes back, to fix in 
     .getByTestId('build-slot')
     .getByRole('button', { name: /MissingNo/ })
     .click()
-  await page.getByTestId('build-species-choice').getByRole('button', { name: 'Change' }).click()
+  await page
+    .getByTestId('build-species-choice')
+    .getByRole('button', { name: 'Change Species' })
+    .click()
   await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
   await page.getByRole('option', { name: 'Incineroar', exact: true }).click()
   await page.getByRole('button', { name: 'Done' }).click()
