@@ -1,12 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ITEM_ICON_FILES, TYPE_ICON_NUMBERS, championsNames } from '../src'
+import { ITEM_ICON_FILES, TYPE_ICON_NUMBERS } from '../src'
 
 // The icon files the web app serves, written by `pnpm sprites:update` (ADR 32).
 const ITEM_ICONS = new URL('../../../apps/web/public/item-icons/', import.meta.url)
 const TYPE_ICONS = new URL('../../../apps/web/public/type-icons/', import.meta.url)
-
-const itemIds = Object.keys(championsNames().items)
 
 // The 18 types, in PokeAPI's order. Stellar is a type in the data, but only for
 // Terastallization, which Champions doesn't have, so it needs no icon (DEV-216).
@@ -40,18 +38,9 @@ function isWebp(file: URL) {
   return head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP'
 }
 
+// That every Champions held item has a row, and no other, is not tested here: a Data bump may
+// merge with gaps, which a scheduled check reports (ADR 42, `pictureGaps`).
 describe('ITEM_ICON_FILES', () => {
-  it('has a row for every held item in Champions', () => {
-    const missing = itemIds.filter((id) => !ITEM_ICON_FILES[id])
-    // A Data bump added an item: add its row and run `pnpm sprites:update`.
-    expect(missing).toEqual([])
-  })
-
-  it('has no row for anything that is not a held item in Champions', () => {
-    const extra = Object.keys(ITEM_ICON_FILES).filter((id) => !itemIds.includes(id))
-    expect(extra).toEqual([])
-  })
-
   it('names a PokeAPI item file for each row', () => {
     for (const file of Object.values(ITEM_ICON_FILES)) expect(file).toMatch(/^[a-z0-9-]+\.png$/)
   })

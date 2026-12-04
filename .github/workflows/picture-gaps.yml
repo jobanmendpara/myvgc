@@ -1,0 +1,83 @@
+# Once a day, list the Sprites and Item icons that are out of step with Champions, and report them
+# to Linear: a new Chore, or a comment on the one already open when the list has changed (DEV-482,
+# ADR 42). A Data bump may merge with gaps, so this is not a required check. The list comes from
+# `pictureGaps` in packages/core; the Linear side is .github/scripts/report-picture-gaps.sh, kept
+# under .github/ so that the code holding the key stays behind the risky-path gate. The key is only
+# in the second job, which installs nothing and runs no code from outside .github/scripts.
+#
+# `schedule` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
+# hand (workflow_dispatch); with `test` ticked it reports a made-up gap under the real title. Cancel
+# the test issue afterwards, or the next real report comments on it.
+#
+# Needs the repository secret LINEAR_API_KEY, as report-failure.yml describes it.
+name: Report missing Sprites and Item icons
+
+on:
+  schedule:
+    # Daily, off the hour, when GitHub's schedule is less busy.
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Report a made-up gap, to try the Linear side
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run at a time, so two can't both create the issue.
+concurrency:
+  group: picture-gaps
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      report: ${{ steps.list.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: List the gaps
+        id: list
+        working-directory: packages/core
+        run: |
+          set -euo pipefail
+          report=$(pnpm --silent pictures:gaps)
+          delimiter=$(openssl rand -hex 16)
+          printf 'report<<%s\n%s\n%s\n' "$delimiter" "$report" "$delimiter" >> "$GITHUB_OUTPUT"
+          echo "${report:-No gaps.}" >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    needs: check
+    if: needs.check.outputs.report != '' || inputs.test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Open or update the issue in Linear
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          REPORT: ${{ inputs.test && '- A made-up gap.' || needs.check.outputs.report }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          TEST_RUN: ${{ inputs.test && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          url=$(.github/scripts/report-picture-gaps.sh)
+          echo "Linear issue: $url" >> "$GITHUB_STEP_SUMMARY"
