@@ -158,7 +158,15 @@ function onKeydown(event: KeyboardEvent) {
         >
         <span v-else class="min-w-0 break-words">{{ chosenName }}</span>
       </span>
-      <Button type="button" variant="ghost" size="sm" @click="choice = null">Change</Button>
+      <!-- The accessible name says the field; the visible text stays "Change" (DEV-237). -->
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        :aria-label="`Change ${props.label}`"
+        @click="choice = null"
+        >Change</Button
+      >
     </div>
     <p v-else-if="unavailable" class="text-muted-foreground text-sm">
       Couldn't load the list of names. Connect to the internet once and it will be kept on this
