@@ -33,6 +33,7 @@ const remove = useCalendarEdit(
   () => $fetch<unknown>(path(), { method: 'DELETE' }),
   close,
 )
+const confirming = ref(false)
 const pending = computed(() => save.edit.isPending.value || remove.edit.isPending.value)
 
 watch(
@@ -42,6 +43,7 @@ watch(
     form.name = props.regulation?.regulation ?? ''
     form.start = props.regulation?.start ?? ''
     form.end = props.regulation?.end ?? ''
+    confirming.value = false
     save.edit.reset()
     remove.edit.reset()
   },
@@ -135,7 +137,7 @@ watch(
           variant="destructive"
           class="sm:mr-auto"
           :disabled="!online || pending"
-          @click="remove.edit.mutate()"
+          @click="confirming = true"
         >
           {{ remove.edit.isPending.value ? 'Deleting…' : 'Delete' }}
         </Button>
@@ -145,4 +147,10 @@ watch(
       </DialogFooter>
     </DialogContent>
   </Dialog>
+  <ConfirmDeleteDialog
+    v-if="regulation"
+    v-model:open="confirming"
+    :title="`Delete ${regulation.regulation}?`"
+    @confirm="remove.edit.mutate()"
+  />
 </template>
