@@ -314,8 +314,8 @@ const moveRows = computed(() =>
 
     <!-- A Type icon before each move's name, which stays on one line; in Badges it sits in a
          shaded block on the row's left edge. One column shows power/accuracy at the right; Two
-         columns hides it and cuts a name that doesn't fit with "…", the whole name in its
-         Short card (DEV-226, DEV-303). Each name, the item, the ability and the Type icons show
+         columns shows it under the name, which is cut with "…" when it doesn't fit, the whole
+         name in its Short card (DEV-226, DEV-303, DEV-421). Each name, the item, the ability and the Type icons show
          their details in the page's Details style (DEV-306). -->
     <ul
       v-if="moveRows.length"
@@ -339,20 +339,30 @@ const moveRows = computed(() =>
           </span>
           <TypeIcon v-else class="self-center" :type="move.type" :size="moveTypeIconSize" />
           <span class="flex min-w-0 flex-1 items-center gap-1.5" :class="{ 'py-1 pr-2': badges }">
-            <span class="flex min-w-0 flex-1 whitespace-nowrap"
-              ><ShortCardTrigger
-                :id="move.id"
-                in-build-card
-                kind="moves"
-                :label="`${move.name} details`"
-                trigger-class="min-w-0 truncate"
-                >{{ move.name }}</ShortCardTrigger
-              ></span
-            >
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="flex min-w-0 whitespace-nowrap"
+                ><ShortCardTrigger
+                  :id="move.id"
+                  in-build-card
+                  kind="moves"
+                  :label="`${move.name} details`"
+                  trigger-class="min-w-0 truncate"
+                  >{{ move.name }}</ShortCardTrigger
+                ></span
+              >
+              <span
+                v-if="moveLayout === 'two-columns' && move.powerAccuracy"
+                class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
+                :aria-label="move.powerAccuracy.label"
+                data-testid="move-power-accuracy"
+                >{{ move.powerAccuracy.short }}</span
+              >
+            </span>
             <span
               v-if="moveLayout === 'one-column' && move.powerAccuracy"
               class="text-muted-foreground shrink-0 text-xs tabular-nums"
               :aria-label="move.powerAccuracy.label"
+              data-testid="move-power-accuracy"
               >{{ move.powerAccuracy.short }}</span
             >
           </span>

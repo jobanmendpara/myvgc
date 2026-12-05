@@ -159,7 +159,8 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
     await expect(sprite).toHaveAttribute('width', '48')
     const kowtowCleave = kingambitMoves.filter({ hasText: 'Kowtow Cleave' })
     await expect(kowtowCleave.getByTestId('move-type-badge')).toBeVisible()
-    await expect(kowtowCleave).not.toContainText('85/—')
+    // Two columns shows power/accuracy under the name too (DEV-421).
+    await expect(kowtowCleave.getByTestId('move-power-accuracy')).toHaveText('85/—')
   }
   await showsChoices()
   await page.reload()
