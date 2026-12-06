@@ -44,9 +44,8 @@ def sh(cmd: str, cwd: Path, timeout: int = 1800) -> subprocess.CompletedProcess:
 
 
 def prompt(task: str) -> str:
-    return (HERE / "tasks" / task / "prompt.md").read_text() + (
-        HERE / "tasks" / "OFFLINE.md"
-    ).read_text()
+    issue = (HERE / "tasks" / task / "prompt.md").read_text().strip()
+    return f"{issue}\n\n{(HERE / 'tasks' / 'OFFLINE.md').read_text().strip()}\n"
 
 
 # ---------------------------------------------------------------------------------------- run
