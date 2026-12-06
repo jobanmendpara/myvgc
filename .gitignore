@@ -38,3 +38,4 @@ playwright-report/
 # The app run by pnpm preview (DEV-184): state, logs and screenshots
 /.preview/
 
+__pycache__/
