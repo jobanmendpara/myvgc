@@ -344,8 +344,31 @@ def grade() -> None:
 # ------------------------------------------------------------------------------------ report
 
 
-def report() -> None:
+def rescore() -> None:
+    """Sensitivity analysis, not the pre-registered result: T2's core probe again with
+    probes-corrected/, whose stage cases are brackets that can happen. Everything else stays."""
+    key = json.loads((RUNS / "blind-key.json").read_text())
     grades = json.loads((RESULTS / "grades.json").read_text())
+    probe = "packages/core/test/zz-probe-placement.test.ts"
+    for g in grades:
+        if g["task"] != "t2":
+            continue
+        workdir = RUNS / "grading" / key[g["run"]]
+        cmd = "pnpm --filter @myvgc/core exec vitest run test/zz-probe-placement.test.ts"
+        old = vitest_counts(sh(cmd, workdir).stdout)
+        shutil.copy(HERE / "tasks" / "t2" / "probes-corrected" / probe, workdir / probe)
+        new = vitest_counts(sh(cmd, workdir).stdout)
+        passed = g["probes"]["passed"] - old[0] + new[0]
+        total = g["probes"]["total"] - old[1] + new[1]
+        score = 10 * passed / total
+        g["total"] = round(g["total"] - g["probes"]["score"] + score, 2)
+        g["probes"] = {"passed": passed, "total": total, "score": round(score, 2)}
+    (RESULTS / "grades-corrected.json").write_text(json.dumps(grades, indent=2, ensure_ascii=False) + "\n")
+    report("grades-corrected.json", "scorecard-corrected.json")
+
+
+def report(grades_file: str = "grades.json", scorecard_file: str = "scorecard.json") -> None:
+    grades = json.loads((RESULTS / grades_file).read_text())
     medians = {}
     for task in TASKS:
         for cond in CONDITIONS:
@@ -361,7 +384,7 @@ def report() -> None:
         )
     )
     scorecard = {"medians": medians, "keep": keep}
-    (RESULTS / "scorecard.json").write_text(json.dumps(scorecard, indent=2) + "\n")
+    (RESULTS / scorecard_file).write_text(json.dumps(scorecard, indent=2) + "\n")
     print(json.dumps(scorecard, indent=2))
     for g in sorted(grades, key=lambda g: (g["task"], g["condition"], g["replicate"])):
         a = g["audit"]
@@ -382,5 +405,7 @@ if __name__ == "__main__":
         run(reps)
     elif command == "grade":
         grade()
+    elif command == "rescore":
+        rescore()
     elif command == "report":
         report()

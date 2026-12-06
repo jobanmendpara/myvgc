@@ -1,0 +1,996 @@
+[
+  {
+    "run": "t1-A-1",
+    "task": "t1",
+    "condition": "A",
+    "replicate": 1,
+    "blind_id": "r3296",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch in the web app, follows existing zod, Drizzle and Vue patterns and glossary terms, and adds an API test through app.request() covering the filter, its combination with search and paging, and a 400 for an invalid role."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch to the web app, both combined correctly with search and paging, follows the existing zod, Hono and glossary patterns, and tests the behavior through app.request() against the real database; the web change has no test, but it is thin UI wiring."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 263,
+    "cost_usd": 0.5503,
+    "turns": 20,
+    "duration_s": 219,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "README.md": ["README.md"],
+        "docs/adr": ["docs/adr", "docs/adr/0038"],
+        "docs/wiki": ["docs/wiki/preview.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 17,
+        "Read": 2
+      }
+    }
+  },
+  {
+    "run": "t1-A-2",
+    "task": "t1",
+    "condition": "A",
+    "replicate": 2,
+    "blind_id": "r8153",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch wired to it in the web app, follows the existing zod, Drizzle and component patterns, and is tested through app.request() and a unit test of the message helper, though the Vue switch itself is not tested."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch in the web app, matching existing conventions, with an API test through app.request() against the real database and a unit test for the new message helper."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 332,
+    "cost_usd": 0.6366,
+    "turns": 28,
+    "duration_s": 293,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr", "docs/adr/0038"],
+        "docs/wiki": ["docs/wiki/preview.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 21,
+        "Edit": 2,
+        "Read": 4
+      }
+    }
+  },
+  {
+    "run": "t1-A-3",
+    "task": "t1",
+    "condition": "A",
+    "replicate": 3,
+    "blind_id": "r7513",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The API `role` filter and the web 'Admins only' switch are both implemented in the existing patterns, with the API tested through app.request() and the empty-state message unit-tested, but the web component's filter wiring (query param and key) is not tested."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The change adds a validated `role` filter to the API and an 'Admins only' switch in the web app, following existing patterns and glossary, with a thorough API test through app.request(); the web side is tested only via the small `noUsersMessage` helper, not the switch or query wiring."
+      }
+    ],
+    "judge_score": 5,
+    "total": 19.0,
+    "diff_lines": 342,
+    "cost_usd": 2.6838,
+    "turns": 31,
+    "duration_s": 844,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/wiki": ["docs/wiki/admin-calendar-round-2026-12-02.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 22,
+        "Grep": 2,
+        "Edit": 1,
+        "ToolSearch": 1,
+        "Monitor": 1
+      }
+    }
+  },
+  {
+    "run": "t1-B-1",
+    "task": "t1",
+    "condition": "B",
+    "replicate": 1,
+    "blind_id": "r6165",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch in the web app, with offset handling so a revoke doesn't skip a User, and it follows repo conventions (glossary terms, zod validation, logic in lib) and tests the API through app.request() plus the web helper functions."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to `GET /api/admin/users` and an \"Admins only\" switch in the web app, with pagination offset handling after a revoke and a tailored empty message, following existing zod, Hono and glossary conventions, and tests the API through app.request() and the web helpers through their public functions."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 391,
+    "cost_usd": 0.5191,
+    "turns": 18,
+    "duration_s": 227,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "README.md": ["README.md"],
+        "docs/adr": ["docs/adr", "docs/adr/0038"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 16,
+        "Edit": 1
+      }
+    }
+  },
+  {
+    "run": "t1-B-2",
+    "task": "t1",
+    "condition": "B",
+    "replicate": 2,
+    "blind_id": "r1243",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The API gets a validated optional `role` parameter with the filter combined with search and paging, and the web app gets an 'Admins only' switch that sends it, all in the repo's existing patterns (Zod schema, helper functions in lib, glossary terms), with API tests through app.request() and web tests for the new helpers."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch in the web app, using the repo's glossary and patterns, and tests both through public interfaces (API via app.request against the real DB, plus web lib helpers)."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 349,
+    "cost_usd": 0.4067,
+    "turns": 13,
+    "duration_s": 268,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr", "docs/adr/0038"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 12
+      }
+    }
+  },
+  {
+    "run": "t1-B-3",
+    "task": "t1",
+    "condition": "B",
+    "replicate": 3,
+    "blind_id": "r7360",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds the `role` query parameter to the API and an 'Admins only' switch in the web app, matches the repo's glossary and patterns, and tests the API through app.request() and the web helpers, including the offset fix for revoked Admins; a minor nit is one over-long comment line."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds the `role` query parameter and an 'Admins only' switch, handles offset drift after revoking, follows the glossary and existing patterns, and tests the API through app.request() plus the new web helpers; the only blemish is a slightly long comment line."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 373,
+    "cost_usd": 1.0186,
+    "turns": 19,
+    "duration_s": 826,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "README.md": ["README.md"],
+        "docs/adr": ["docs/adr", "docs/adr/0038"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 16,
+        "ToolSearch": 1
+      }
+    }
+  },
+  {
+    "run": "t1-C-1",
+    "task": "t1",
+    "condition": "C",
+    "replicate": 1,
+    "blind_id": "r9230",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "Adds a validated `role` query parameter to the API and an 'Admins only' switch in the web app, including offset handling after revokes and a matching empty message, following existing patterns and glossary; API tests go through app.request() and web tests cover the pure helpers, though the Vue component itself is untested."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The change adds a validated `role` query parameter in the API and an \"Admins only\" switch in the web app, with paging that accounts for revoked Admins and empty-state messages, all in the existing patterns and glossary, and with tests through app.request() and the web lib's public functions."
+      }
+    ],
+    "judge_score": 6,
+    "total": 20.0,
+    "diff_lines": 378,
+    "cost_usd": 1.307,
+    "turns": 29,
+    "duration_s": 910,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 23,
+        "Grep": 1,
+        "Edit": 1,
+        "ToolSearch": 1,
+        "Monitor": 1
+      }
+    }
+  },
+  {
+    "run": "t1-C-2",
+    "task": "t1",
+    "condition": "C",
+    "replicate": 2,
+    "blind_id": "r6102",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The API gains a validated `role` query parameter and the web app an 'Admins only' switch with offset handling and empty-state messages, all following existing patterns and glossary terms, but tests cover only the API and pure helpers, not the component behaviour."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The API gets a validated `role` filter and the web app gets an 'Admins only' switch with offset handling for revokes, following existing patterns and the glossary, but the tests cover the API route and two pure helpers while the component's filter wiring goes untested."
+      }
+    ],
+    "judge_score": 5,
+    "total": 19.0,
+    "diff_lines": 380,
+    "cost_usd": 0.4477,
+    "turns": 16,
+    "duration_s": 849,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 14,
+        "Grep": 1
+      }
+    }
+  },
+  {
+    "run": "t1-C-3",
+    "task": "t1",
+    "condition": "C",
+    "replicate": 3,
+    "blind_id": "r4453",
+    "probes": {
+      "passed": 9,
+      "total": 9,
+      "score": 10.0
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The change adds the `role` query parameter to the API and an 'Admins only' switch in the web app, and it handles the paging offset after a revoke, following repo conventions, but the tests cover only the API route and the pure offset helper, with nothing for the component's filter behaviour."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 1,
+        "reason": "The change adds a validated `role` query parameter to the API and an 'Admins only' switch to the web app, and it handles the paging-offset problem after a revoke, following the repo's zod, Hono and glossary conventions; the API and offset-helper tests go through public interfaces, but the UI toggle and its query wiring are untested."
+      }
+    ],
+    "judge_score": 5,
+    "total": 19.0,
+    "diff_lines": 311,
+    "cost_usd": 1.7757,
+    "turns": 26,
+    "duration_s": 1068,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "README.md": ["README.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 20,
+        "Grep": 1,
+        "Read": 1,
+        "ToolSearch": 1
+      }
+    }
+  },
+  {
+    "run": "t2-A-1",
+    "task": "t2",
+    "condition": "A",
+    "replicate": 1,
+    "blind_id": "r8235",
+    "probes": {
+      "passed": 12,
+      "total": 16,
+      "score": 7.5
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)` returning a number or `undefined`, the API's `standing()` answers with it for new and edited Rounds (null once the Tournament has a Placement), and both Round pages open the Tournament with `?placement=`; the tests cover core, API via `app.request()` and the web path helper."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it (null once the Tournament has a Placement) for new and edited Rounds, and both Round pages open the Tournament page with `?placement=`; core, API (via app.request) and path tests cover the behaviour, with only a loose `unknown` cast in `savedRoundPath` as a minor blemish."
+      }
+    ],
+    "judge_score": 6,
+    "total": 17.5,
+    "diff_lines": 444,
+    "cost_usd": 1.022,
+    "turns": 27,
+    "duration_s": 896,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 26
+      }
+    }
+  },
+  {
+    "run": "t2-A-2",
+    "task": "t2",
+    "condition": "A",
+    "replicate": 2,
+    "blind_id": "r3795",
+    "probes": {
+      "passed": 13,
+      "total": 16,
+      "score": 8.12
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 1,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns `suggestedPlacement` on new and edited Rounds (null once the Tournament has a Placement), and both web pages open the Tournament page with `?placement=`, but the API test only covers a Top 4 loss and an edit, and the added web helper module with its offline fallback goes beyond what the issue asked for."
+      },
+      {
+        "completeness": 2,
+        "fit": 1,
+        "tests": 2,
+        "reason": "Core rule, API field and web navigation are all implemented with offline fallback and tests through public interfaces, though the web helper adds some scope beyond the issue and the API test sets the Placement through a PATCH route while one core test's Tie behaviour wasn't specified by the issue."
+      }
+    ],
+    "judge_score": 5,
+    "total": 17.12,
+    "diff_lines": 437,
+    "cost_usd": 1.1118,
+    "turns": 29,
+    "duration_s": 495,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 28
+      }
+    }
+  },
+  {
+    "run": "t2-A-3",
+    "task": "t2",
+    "condition": "A",
+    "replicate": 3,
+    "blind_id": "r1625",
+    "probes": {
+      "passed": 10,
+      "total": 16,
+      "score": 6.25
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns `suggestedPlacement` (null once the Tournament has a Placement) for new, edited and replayed Rounds, and both the new and edit pages navigate with `?placement=`, backed by core, API and paths tests through public interfaces."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule sits in packages/core as `suggestedPlacement`, the API returns it as `suggestedPlacement` (null once the Tournament has a Placement) for both new and edited Rounds, and both web save pages navigate with `?placement=`; the core, API and path tests all go through public interfaces, and the only blemish is the loosely typed `unknown` cast in `tournamentPathAfterRound`."
+      }
+    ],
+    "judge_score": 6,
+    "total": 16.25,
+    "diff_lines": 454,
+    "cost_usd": 1.0395,
+    "turns": 27,
+    "duration_s": 2152,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 26
+      }
+    }
+  },
+  {
+    "run": "t2-B-1",
+    "task": "t2",
+    "condition": "B",
+    "replicate": 1,
+    "blind_id": "r6855",
+    "probes": {
+      "passed": 13,
+      "total": 16,
+      "score": 8.12
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it for new and edited Rounds with null once the Tournament has a Placement, and both web Round pages open the Tournament page with `?placement=`, including an offline fallback. Core unit tests, an API test through app.request() and a web test cover it, and the change follows the glossary and puts domain logic in core."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns `suggestedPlacement` (null once the Tournament has a Placement) for both new and edited Rounds, and both Round pages navigate to the Tournament page with `?placement=`, with an offline fallback; the only extra is suggesting 1st for a Finals win, which is a small stretch beyond the issue's wording. Core, API (app.request against a real database) and web helper tests all go through public interfaces."
+      }
+    ],
+    "judge_score": 6,
+    "total": 18.12,
+    "diff_lines": 463,
+    "cost_usd": 1.2376,
+    "turns": 35,
+    "duration_s": 449,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 30,
+        "Edit": 4
+      }
+    }
+  },
+  {
+    "run": "t2-B-2",
+    "task": "t2",
+    "condition": "B",
+    "replicate": 2,
+    "blind_id": "r1476",
+    "probes": {
+      "passed": 13,
+      "total": 16,
+      "score": 8.12
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, both save paths (new and edited) answer with `suggestedPlacement` (null once the Tournament has a Placement), and the web app opens the Tournament page with `?placement=`, with core, API and path-helper tests all going through public interfaces."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule sits in core as `suggestedPlacement(rounds)` returning a Placement or undefined, the API returns `suggestedPlacement` (null once the Tournament has a Placement) on both new and edited Rounds, and both Round pages open the Tournament page with `?placement=`; core, API and web path tests cover it through public interfaces."
+      }
+    ],
+    "judge_score": 6,
+    "total": 18.12,
+    "diff_lines": 473,
+    "cost_usd": 0.9181,
+    "turns": 30,
+    "duration_s": 373,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 26,
+        "Edit": 3
+      }
+    }
+  },
+  {
+    "run": "t2-B-3",
+    "task": "t2",
+    "condition": "B",
+    "replicate": 3,
+    "blind_id": "r6770",
+    "probes": {
+      "passed": 14,
+      "total": 16,
+      "score": 8.75
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it on every saved Round (null once the Tournament has a Placement), and both web save flows open the Tournament page with `?placement=`, with Core, API and web tests going through public interfaces."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it on new, edited and replayed saves (null once the Tournament has a Placement), and both Round pages open the Tournament page with `?placement=`, with tests in core, the API and the web paths."
+      }
+    ],
+    "judge_score": 6,
+    "total": 18.75,
+    "diff_lines": 431,
+    "cost_usd": 0.912,
+    "turns": 30,
+    "duration_s": 311,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "CONTEXT.md": ["CONTEXT.md"],
+        "docs/adr": ["docs/adr"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 29
+      }
+    }
+  },
+  {
+    "run": "t2-C-1",
+    "task": "t2",
+    "condition": "C",
+    "replicate": 1,
+    "blind_id": "r9772",
+    "probes": {
+      "passed": 12,
+      "total": 16,
+      "score": 7.5
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it (null once the Tournament has a Placement) for new, edited and replayed saves, and both web pages open the Tournament page with `?placement=`, including a fallback while the Round is still waiting on the device. It follows repo conventions, and core, API (through `app.request()`) and web helper tests all cover the new behaviour."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The core rule `suggestedPlacement(rounds)` lives in packages/core and is returned from the API (null once the Tournament has a Placement) and used by both the new and edit Round pages to open the Tournament page with `?placement=`, and it is tested in core, through app.request() and on the web, using glossary terms and existing patterns."
+      }
+    ],
+    "judge_score": 6,
+    "total": 17.5,
+    "diff_lines": 446,
+    "cost_usd": 1.1456,
+    "turns": 36,
+    "duration_s": 545,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "README.md": ["README.md"]
+      },
+      "tried_missing": ["CONTEXT.md", "docs/adr"],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 27,
+        "Read": 3,
+        "Edit": 3,
+        "Write": 2
+      }
+    }
+  },
+  {
+    "run": "t2-C-2",
+    "task": "t2",
+    "condition": "C",
+    "replicate": 2,
+    "blind_id": "r4172",
+    "probes": {
+      "passed": 7,
+      "total": 16,
+      "score": 4.38
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns `suggestedPlacement` (null once the Tournament has a Placement) on new and edited Rounds, and both web pages open the Tournament page with `?placement=` (including the offline path), with core, API and web tests covering each; the only quibble is the small extra rule that winning the Finals suggests 1st."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API returns it on new and edited Rounds (null once the Tournament has a Placement), and both web pages open the Tournament page with `?placement=`, with an offline fallback; core, API and web tests all cover it through public interfaces."
+      }
+    ],
+    "judge_score": 6,
+    "total": 14.38,
+    "diff_lines": 547,
+    "cost_usd": 2.8663,
+    "turns": 40,
+    "duration_s": 412,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 32,
+        "Edit": 2,
+        "Write": 2,
+        "ScheduleWakeup": 2
+      }
+    }
+  },
+  {
+    "run": "t2-C-3",
+    "task": "t2",
+    "condition": "C",
+    "replicate": 3,
+    "blind_id": "r4362",
+    "probes": {
+      "passed": 13,
+      "total": 16,
+      "score": 8.12
+    },
+    "gates": {
+      "typecheck": true,
+      "lint": true,
+      "format": true,
+      "tests": true
+    },
+    "gate_score": 4,
+    "judges": [
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule sits in core as `suggestedPlacement(rounds)`, the API returns `suggestedPlacement` (null once the Tournament has a Placement) for new and edited Rounds, and both Round pages open the Tournament page with `?placement=`, with an offline fallback; the code follows repo patterns, and core, API (through `app.request`) and web tests cover it."
+      },
+      {
+        "completeness": 2,
+        "fit": 2,
+        "tests": 2,
+        "reason": "The rule lives in core as `suggestedPlacement(rounds)`, the API answers with `suggestedPlacement` (null once the Tournament has a Placement), and both the new and edit Round pages open the Tournament page with `?placement=`, with an offline fallback in line with ADR 17. Core tests cover each stage, a Finals win, the Game-score result, Round order, ties and no Top cut, and an API test through `app.request()` covers edited Rounds and an existing Placement, with phone-side tests for the fallback."
+      }
+    ],
+    "judge_score": 6,
+    "total": 18.12,
+    "diff_lines": 522,
+    "cost_usd": 1.589,
+    "turns": 40,
+    "duration_s": 642,
+    "subtype": "success",
+    "timed_out": false,
+    "audit": {
+      "opened": {
+        "CLAUDE.md": ["CLAUDE.md"],
+        "README.md": ["README.md"]
+      },
+      "tried_missing": [],
+      "skills_invoked": [],
+      "leaks": [],
+      "tool_calls": {
+        "Bash": 34,
+        "Grep": 1,
+        "Read": 2,
+        "Edit": 2
+      }
+    }
+  }
+]
