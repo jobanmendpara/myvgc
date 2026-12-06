@@ -42,6 +42,7 @@ const shownBar = computed(() => (onRoundForm.value ? undefined : bar.value))
           >
             <CloudOffIcon class="size-3.5" aria-hidden="true" /> Offline
           </span>
+          <span class="text-muted-foreground px-1 text-xs" data-test-build>Build 7</span>
           <SpriteStyleButton />
           <AccountMenu />
         </div>
