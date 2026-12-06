@@ -71,6 +71,13 @@ describe('the glossary', () => {
 
 describe('CLAUDE.md', () => {
   const text = read('CLAUDE.md')
+
+  // The agent-text ablation (evals/agent-text/REPORT.md) found no text beyond this earned its place.
+  // Raise the budget, or add skills, only with an eval that shows the new text helps.
+  it('stays within its budget, with no skills', () => {
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(1400)
+    expect(tracked('.claude/skills')).toEqual([])
+  })
   const scripts = Object.keys(JSON.parse(read('package.json')).scripts)
   const topLevel = new Set(tracked('.').map((file) => file.split('/')[0]))
 
