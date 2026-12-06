@@ -29,6 +29,23 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
 
+  pr-text:
+    # The PR rules CLAUDE.md used to state in prose: the Linear issue in the branch or title, closing
+    # words only before that issue, and `pnpm accuracy` summaries when the image reader changes.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-pr.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   smoke:
     # Only on pull requests into main, so a branch shows it passing before it's merged. The
     # release workflow runs it again before publishing.
