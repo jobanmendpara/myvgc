@@ -1,0 +1,205 @@
+path	bytes	class
+.claude/skills/ask-matt/PHASE-BOUNDARIES.md	4249	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/ask-matt/SKILL.md	12594	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/ask-matt/agents/openai.yaml	137	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/chief-of-staff/SKILL.md	4729	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/chief-of-staff/agents/openai.yaml	184	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/claude-handoff/SKILL.md	1424	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/claude-handoff/agents/openai.yaml	141	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/code-review/SKILL.md	6721	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/code-review/agents/openai.yaml	100	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/codebase-design/DEEPENING.md	2553	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/codebase-design/DESIGN-IT-TWICE.md	2699	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/codebase-design/SKILL.md	6446	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/codebase-design/agents/openai.yaml	102	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/diagnosing-bugs/SKILL.md	8664	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/diagnosing-bugs/agents/openai.yaml	103	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/diagnosing-bugs/scripts/hitl-loop.template.sh	1316	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/domain-modeling/ADR-FORMAT.md	2733	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/domain-modeling/GLOSSARY-FORMAT.md	2300	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/domain-modeling/SKILL.md	3346	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/domain-modeling/agents/openai.yaml	101	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/git-guardrails-claude-code/SKILL.md	2313	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/git-guardrails-claude-code/agents/openai.yaml	112	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/git-guardrails-claude-code/scripts/block-dangerous-git.sh	507	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grill-me/SKILL.md	157	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grill-me/agents/openai.yaml	137	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grill-with-docs/SKILL.md	247	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grill-with-docs/agents/openai.yaml	145	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grilling/SKILL.md	2077	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/grilling/agents/openai.yaml	113	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/handoff/SKILL.md	940	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/handoff/agents/openai.yaml	141	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/implement-spec/SKILL.md	2835	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/implement-spec/agents/openai.yaml	168	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/implement/SKILL.md	622	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/implement/agents/openai.yaml	139	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/improve-codebase-architecture/HTML-REPORT.md	6641	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/improve-codebase-architecture/SKILL.md	6028	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/improve-codebase-architecture/agents/openai.yaml	166	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/loop-me/SKILL.md	2522	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/loop-me/agents/openai.yaml	140	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/migrate-to-shoehorn/SKILL.md	2795	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/migrate-to-shoehorn/agents/openai.yaml	110	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/pr/CREDITS.md	604	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/pr/SKILL.md	4588	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/pr/agents/openai.yaml	93	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/prototype/LOGIC.md	6036	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/prototype/SKILL.md	2931	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/prototype/UI.md	6913	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/prototype/agents/openai.yaml	100	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/research/SKILL.md	832	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/research/agents/openai.yaml	94	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/retro/SKILL.md	4369	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/retro/agents/openai.yaml	146	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/scaffold-exercises/SKILL.md	3589	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/scaffold-exercises/agents/openai.yaml	108	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/setup-matt-pocock-skills/SKILL.md	7526	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/agents/openai.yaml	152	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/domain.md	2042	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/issue-tracker-github.md	5082	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/issue-tracker-gitlab.md	3979	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/issue-tracker-local.md	1810	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-matt-pocock-skills/triage-labels.md	1057	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/setup-pre-commit/SKILL.md	2258	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/setup-pre-commit/agents/openai.yaml	99	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/setup-ts-deep-modules/SKILL.md	7546	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/setup-ts-deep-modules/agents/openai.yaml	149	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/setup-ts-deep-modules/dependency-cruiser.config.cjs	3712	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/tdd/SKILL.md	3629	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/tdd/agents/openai.yaml	87	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/tdd/mocking.md	1481	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/tdd/tests.md	2214	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/GLOSSARY-FORMAT.md	2122	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/LEARNING-RECORD-FORMAT.md	2747	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/MISSION-FORMAT.md	1540	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/RESOURCES-FORMAT.md	1924	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/SKILL.md	9733	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/teach/agents/openai.yaml	139	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/to-questionnaire/SKILL.md	2904	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/to-questionnaire/agents/openai.yaml	166	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/to-spec/SKILL.md	4886	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/to-spec/agents/openai.yaml	135	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/to-tickets/SKILL.md	7215	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/to-tickets/agents/openai.yaml	146	generic workflow skill, vendored from mattpocock/skills (locally edited): judgment
+.claude/skills/triage/AGENT-BRIEF.md	7942	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/triage/OUT-OF-SCOPE.md	4667	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/triage/SKILL.md	6558	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/triage/agents/openai.yaml	135	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wait-what/SKILL.md	396	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wait-what/agents/openai.yaml	158	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wayfinder/SKILL.md	12408	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wayfinder/agents/openai.yaml	144	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wizard/SKILL.md	4123	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wizard/agents/openai.yaml	96	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/wizard/template.sh	9498	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-beats/SKILL.md	4855	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-beats/agents/openai.yaml	142	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-for-agents/SKILL-MECHANICS.md	2629	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-for-agents/SKILL.md	10886	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-for-agents/agents/openai.yaml	102	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-fragments/SKILL.md	3558	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-fragments/agents/openai.yaml	140	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-shape/SKILL.md	5922	generic workflow skill, vendored from mattpocock/skills: judgment
+.claude/skills/writing-shape/agents/openai.yaml	144	generic workflow skill, vendored from mattpocock/skills: judgment
+.scratch/teams/issues/01-skeleton.md	1714	stale spec: restates shipped code
+.scratch/teams/issues/02-paste-reader.md	2200	stale spec: restates shipped code
+.scratch/teams/issues/03-accounts.md	2237	stale spec: restates shipped code
+.scratch/teams/issues/04-import-team.md	2119	stale spec: restates shipped code
+.scratch/teams/issues/05-list-view-delete.md	2010	stale spec: restates shipped code
+.scratch/teams/issues/06-smoke-test-and-publish.md	2127	stale spec: restates shipped code
+.scratch/teams/spec.md	6532	stale spec: restates shipped code
+.scratch/tournaments/issues/01-shared-route-helpers-and-navigation.md	850	stale spec: restates shipped code
+.scratch/tournaments/issues/02-calendar-and-basic-tournament.md	1228	stale spec: restates shipped code
+.scratch/tournaments/issues/03-tournament-details-edit-delete.md	1166	stale spec: restates shipped code
+.scratch/tournaments/issues/04-link-team-snapshot.md	956	stale spec: restates shipped code
+.scratch/tournaments/issues/05-swiss-rounds-and-opponents-on-the-spot.md	1262	stale spec: restates shipped code
+.scratch/tournaments/issues/06-top-cut-game-scores-placement.md	806	stale spec: restates shipped code
+.scratch/tournaments/issues/07-opponents-list-and-pages.md	810	stale spec: restates shipped code
+.scratch/tournaments/issues/08-dashboard-headline-and-filters.md	891	stale spec: restates shipped code
+.scratch/tournaments/issues/09-dashboard-breakdowns.md	683	stale spec: restates shipped code
+.scratch/tournaments/spec.md	27325	stale spec: restates shipped code
+CLAUDE.md	8305	mixed: see the claim tables
+CONTEXT.md	21410	mixed: see the claim tables
+README.md	11282	human onboarding; constant across conditions
+docs/adr/0001-agpl-open-source-with-paid-hosting.md	685	decision record: judgment (why) plus history; parts restate code
+docs/adr/0002-self-hosted-first.md	628	decision record: judgment (why) plus history; parts restate code
+docs/adr/0003-typescript-hono-drizzle.md	603	decision record: judgment (why) plus history; parts restate code
+docs/adr/0004-postgres.md	548	decision record: judgment (why) plus history; parts restate code
+docs/adr/0005-accounts-everywhere.md	728	decision record: judgment (why) plus history; parts restate code
+docs/adr/0006-teamsheets-generated-uploads-deferred.md	984	decision record: judgment (why) plus history; parts restate code
+docs/adr/0007-better-auth-optional-smtp.md	624	decision record: judgment (why) plus history; parts restate code
+docs/adr/0008-pnpm-monorepo-single-image.md	623	decision record: judgment (why) plus history; parts restate code
+docs/adr/0009-snapshot-teams.md	793	decision record: judgment (why) plus history; parts restate code
+docs/adr/0010-first-vertical-slice.md	909	decision record: judgment (why) plus history; parts restate code
+docs/adr/0011-standalone-hono-serves-nuxt-spa.md	873	decision record: judgment (why) plus history; parts restate code
+docs/adr/0012-champions-only.md	836	decision record: judgment (why) plus history; parts restate code
+docs/adr/0013-testing-strategy.md	862	decision record: judgment (why) plus history; parts restate code
+docs/adr/0014-showdown-ids-and-paste-validation.md	1702	decision record: judgment (why) plus history; parts restate code
+docs/adr/0015-image-distribution-and-config.md	747	decision record: judgment (why) plus history; parts restate code
+docs/adr/0016-season-and-regulation-calendar-in-core.md	1260	decision record: judgment (why) plus history; parts restate code
+docs/adr/0017-offline-tolerant-web-app.md	15726	decision record: judgment (why) plus history; parts restate code
+docs/adr/0018-bundle-official-team-list-pdf.md	3071	decision record: judgment (why) plus history; parts restate code
+docs/adr/0018-warn-about-illegal-teams.md	4519	decision record: judgment (why) plus history; parts restate code
+docs/adr/0019-teamsheet-stat-boxes-hold-stat-values.md	1787	decision record: judgment (why) plus history; parts restate code
+docs/adr/0020-teamsheet-export-player-details.md	2575	decision record: judgment (why) plus history; parts restate code
+docs/adr/0021-games-are-part-of-the-round.md	2572	decision record: judgment (why) plus history; parts restate code
+docs/adr/0022-opponents-teams-belong-to-a-tournament.md	4610	decision record: judgment (why) plus history; parts restate code
+docs/adr/0023-export-and-import-a-users-data-as-json.md	3817	decision record: judgment (why) plus history; parts restate code
+docs/adr/0024-reading-teams-from-files.md	10974	decision record: judgment (why) plus history; parts restate code
+docs/adr/0025-teamsheet-export-fills-form-fields.md	2433	decision record: judgment (why) plus history; parts restate code
+docs/adr/0026-date-of-birth-is-a-player-detail.md	1781	decision record: judgment (why) plus history; parts restate code
+docs/adr/0027-storing-uploaded-teamsheets.md	5412	decision record: judgment (why) plus history; parts restate code
+docs/adr/0028-teamsheet-font-is-dejavu-sans.md	1348	decision record: judgment (why) plus history; parts restate code
+docs/adr/0029-sprites-from-pokeapi-champions-icons.md	4873	decision record: judgment (why) plus history; parts restate code
+docs/adr/0030-opponents-age-division-belongs-to-a-tournament.md	2804	decision record: judgment (why) plus history; parts restate code
+docs/adr/0031-team-snapshot-takes-its-teams-name.md	1681	decision record: judgment (why) plus history; parts restate code
+docs/adr/0032-item-icons-and-type-icons-from-pokeapi.md	4900	decision record: judgment (why) plus history; parts restate code
+docs/adr/0034-pokemon-data-updates-and-releases-itself.md	4918	decision record: judgment (why) plus history; parts restate code
+docs/adr/0035-migrations-keep-the-previous-release-working.md	2697	decision record: judgment (why) plus history; parts restate code
+docs/adr/0036-balance-corrections-over-showdowns-data.md	4563	decision record: judgment (why) plus history; parts restate code
+docs/adr/0037-mains-required-checks-apply-to-admins.md	2039	decision record: judgment (why) plus history; parts restate code
+docs/adr/0038-admins-edit-the-calendar-superadmin-grants-admin.md	3028	decision record: judgment (why) plus history; parts restate code
+docs/adr/0039-the-calendar-lives-in-the-database.md	4271	decision record: judgment (why) plus history; parts restate code
+docs/adr/0040-regulation-corrections-over-showdowns-data.md	3406	decision record: judgment (why) plus history; parts restate code
+docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md	5783	decision record: judgment (why) plus history; parts restate code
+docs/adr/0042-sprites-and-item-icons-follow-the-data.md	4768	decision record: judgment (why) plus history; parts restate code
+docs/research/champions-data-sourcing.md	32908	research report: history
+docs/research/fuzzy-matching.md	15408	research report: history
+docs/research/image-reading-sizes-and-models.md	19060	research report: history
+docs/research/ios-offline-web-apps.md	27018	research report: history
+docs/research/local-first.md	39239	research report: history
+docs/research/pokemon-champions-data.md	21858	research report: history
+docs/research/sprite-sources.md	19572	research report: history
+docs/research/vg-team-list-pdf.md	9380	research report: history
+docs/risks.md	1538	planning notes for the maintainer
+docs/roadmap.md	1468	planning notes for the maintainer
+docs/wiki/adding-a-regulation.md	20534	runbook: partly restates scripts
+docs/wiki/admin-calendar-round-2026-12-02.md	8884	dated history log
+docs/wiki/balance-patches-round-2026-11-30.md	7397	dated history log
+docs/wiki/conventions.md	1537	runbook: partly restates scripts
+docs/wiki/factory-build-rollout.md	18228	dated history log
+docs/wiki/factory-pilot.md	9034	dated history log
+docs/wiki/factory-teardown.md	8722	dated history log
+docs/wiki/factory.md	8638	dated history log
+docs/wiki/flaky-tests.md	5704	dated history log
+docs/wiki/followups-round-2026-11-25.md	17809	dated history log
+docs/wiki/icons-rollout.md	6317	dated history log
+docs/wiki/index.md	11882	dated history log
+docs/wiki/list-detail-rollout.md	9375	dated history log
+docs/wiki/parallel-agents.md	26193	dated history log
+docs/wiki/patch-day.md	9017	runbook: partly restates scripts
+docs/wiki/pokedex-round-2026-11-29.md	5977	dated history log
+docs/wiki/preview.md	21103	runbook: partly restates scripts
+docs/wiki/refactor-round-2026-11-15.md	6867	dated history log
+docs/wiki/refactor-round-2026-11-17.md	4957	dated history log
+docs/wiki/refactor-round-2026-11-18.md	5121	dated history log
+docs/wiki/screenshots-round-2026-12-03.md	5506	dated history log
+docs/wiki/shipping-flow.md	26870	dated history log
+docs/wiki/sprites-rollout.md	10983	dated history log
+docs/wiki/statistics-rollout.md	3178	dated history log
+docs/wiki/team-reading-rollout.md	29319	dated history log
+docs/wiki/todo-round-2026-11-12.md	3239	dated history log
+docs/wiki/todo-round-2026-11-30.md	8217	dated history log
+docs/wiki/up-local-shares-dev-db.md	1231	dated history log
+skills-lock.json	10568	skill install record: restates the skills folder

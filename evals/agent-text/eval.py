@@ -111,6 +111,7 @@ def run(replicates: list[int]) -> None:
 # ------------------------------------------------------------------------------- leak audit
 
 DOCS = {
+    "CLAUDE.md": r"CLAUDE\.md",
     "CONTEXT.md": r"CONTEXT\.md",
     "README.md": r"README\.md",
     "docs/adr": r"docs/adr",

@@ -1,0 +1,26 @@
+section	claim	bytes	class	now
+Working rules	Use the glossary in CONTEXT.md (Team, Pokémon build, Round, never Match) in code, tests, UI text, commits	190	enforceable (part) + judgment	ruled-out words checked by scripts/repo-rules.test.ts; using the glossary at all is judgment, tested by B vs C
+Working rules	All API code lives in Hono; Nuxt is a SPA; never add code to Nuxt's server/ folder	130	enforceable	scripts/repo-rules.test.ts (no apps/web/server, ssr: false)
+Working rules	Domain logic lives in packages/core: builds, Teams, pastes, Zod schemas	100	judgment	where new logic goes; tested by B vs C
+Working rules	packages/core does no I/O, testable without HTTP, browser or database	90	enforceable	already ESLint (no-restricted-imports, no-restricted-globals) in eslint.config.js
+Working rules	Decisions are in docs/adr; follow them; record a new ADR instead of drifting	130	judgment	tested by B vs C
+Working rules	Test behaviour through public interfaces (ADR 13): Vitest in core; API through app.request() against PGlite with migrations	170	restates code + judgment	apps/api/test/app.ts shows the pattern; the principle is judgment, tested by B vs C
+Working rules	Judge reading changes with pnpm accuracy before and after; paste both summaries	330	enforceable	scripts/check-pr.ts (CI pr-text): two "Reading accuracy" summaries when READER_PATHS change
+Working rules	A change that makes any case worse needs the maintainer's sign-off	60	enforceable	risky-change-gate.yml already needs the maintainer's approved label on reader paths
+Tracking	Issues live in Linear (team DEV, project MyVGC), with six labels; GitHub Issues are mirrors	250	enforceable (part) + process	agent-guard refuses gh issue create/edit; where to file is unmeasured process
+Tracking	Put the Linear identifier in the branch name or PR title	200	enforceable	scripts/check-pr.ts
+Tracking	"Closes DEV-N" only for the finished issue; never a closing word before another identifier	420	enforceable	scripts/check-pr.ts (body and commit messages)
+Tracking	ADRs are mirrored as Linear documents "ADR N: title"; a pending decision is a Decision issue	300	process	needs Linear; unmeasured, kept short
+Shipping	Branch off origin/main; compare files with newer main commits; rebase only if they overlap	260	process + enforceable (part)	wait-for-checks.sh exits 4 on a conflict; the rest is unmeasured process
+Shipping	Queue the merge with --auto --merge --delete-branch; never plain merge, --admin, or turning off enforce_admins	330	enforceable	scripts/agent-guard.ts refuses all three, and its message carries the right command
+Shipping	Run wait-for-checks.sh until it exits 0 or 1; exit codes 2 to 5 and what each wants	560	restates code	scripts/wait-for-checks.sh's header lists every exit code
+Shipping	History of the flow is in docs/wiki/shipping-flow.md	60	pointer	tested by A vs B
+Layout	apps/api: app.ts builds the app, server.ts runs migrations; migrations in apps/api/drizzle, db:generate	330	restates code	file names and package.json
+Layout	apps/web: Nuxt ssr:false, shadcn-vue in components/ui, TanStack Query	120	restates code	nuxt.config.ts, package.json
+Layout	packages/core loads Showdown data extracted by showdown:extract (ADR 41); the web app imports only @myvgc/core/schema	330	restates code + enforceable	package.json, ESLint rule on @myvgc/core in apps/web
+Layout	e2e: the Playwright smoke test against the built image	70	restates code	e2e/package.json
+Commands	db:up, db:studio, dev (ports), dev:lan	720	restates code	package.json and .env.example
+Commands	pnpm preview and pnpm screenshots, every option	2300	restates code	pnpm screenshots --help, docs/wiki/preview.md
+Commands	typecheck, lint, format:check, test are what CI runs	180	restates code + judgment	ci.yml; "check your work with these" kept in B and C
+Commands	up:local, accuracy (costs money, never in CI), smoke	560	restates code	package.json; check-pr's message says when accuracy is needed
+Commands	Releases, data bumps, image bumps, report-failure	900	restates code	.github/workflows/*.yml and ADRs 34, 42
