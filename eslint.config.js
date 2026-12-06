@@ -13,7 +13,6 @@ export default tseslint.config(
       '**/.output/',
       '**/.data/',
       '.scratch/',
-      '.claude/skills/',
     ],
   },
   js.configs.recommended,
