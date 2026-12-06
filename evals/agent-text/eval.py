@@ -108,6 +108,26 @@ def run(replicates: list[int]) -> None:
             list(pool.map(lambda job: run_one(*job), jobs))
 
 
+def usage(run: Path) -> dict:
+    """Cost, turns and time summed over every result event: a run that waits on a background
+    command ends a turn and is resumed, which emits a result each time."""
+    results = []
+    for line in open(run / "transcript.jsonl"):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if event.get("type") == "result":
+            results.append(event)
+    return {
+        "cost_usd": round(sum(r.get("total_cost_usd") or 0 for r in results), 4),
+        "turns": sum(r.get("num_turns") or 0 for r in results),
+        "duration_s": round(sum(r.get("duration_ms") or 0 for r in results) / 1000),
+        "subtype": results[-1].get("subtype") if results else "none",
+        "timed_out": (run / "timed-out").exists(),
+    }
+
+
 # ------------------------------------------------------------------------------- leak audit
 
 DOCS = {
@@ -153,8 +173,17 @@ def audit(run: Path) -> dict:
                     leaks.append(f"{name}: {m.group(0)}")
             if name == "Bash" and re.search(r"git (?:log -p|show \S+:|reflog|fsck|cat-file)", text):
                 leaks.append(f"Bash: {text[:120]}")
+    def exists(path: str) -> bool:
+        path = path.rstrip("/*")
+        return bool(path) and (run / "repo" / path).exists() or any(
+            (run / "repo").glob(path + "*")
+        )
+
     return {
-        "opened": {k: sorted(set(v)) for k, v in opened.items() if v},
+        "opened": {
+            k: sorted({p for p in v if exists(p)}) for k, v in opened.items() if any(map(exists, v))
+        },
+        "tried_missing": sorted({p for v in opened.values() for p in v if not exists(p)}),
         "skills_invoked": skills,
         "leaks": leaks,
         "tool_calls": tools,
@@ -295,7 +324,7 @@ def grade_one(run: Path, blind_id: str) -> dict:
         "judges": judges, "judge_score": judge_score,
         "total": round(probe_score + sum(gates.values()) + judge_score, 2),
         "diff_lines": diff.count("\n"),
-        **json.loads((run / "result.json").read_text()),
+        **usage(run),
         "audit": audit(run),
     }
 
