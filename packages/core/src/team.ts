@@ -40,7 +40,7 @@ const teamNotes = z
 export const MAX_REPLICA_TEAM_ID_LENGTH = 20
 
 /**
- * A Replica Team ID (CONTEXT.md), stored without spaces or hyphens and in capitals, as the game
+ * A Replica Team ID, stored without spaces or hyphens and in capitals, as the game
  * shows it. An empty string means the Team has none. Reading a Team checks IDs with it too.
  */
 export const replicaTeamIdSchema = z

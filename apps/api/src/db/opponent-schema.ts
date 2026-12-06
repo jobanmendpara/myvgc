@@ -1,7 +1,7 @@
 import { date, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { user } from './auth-schema'
 
-/** Someone a User played. A private record, not a User (see CONTEXT.md). */
+/** Someone a User played. A private record, not a User. */
 export const opponent = pgTable(
   'opponent',
   {
@@ -33,7 +33,7 @@ export const opponentAlias = pgTable(
   (table) => [index('opponent_alias_opponent_idx').on(table.opponentId)],
 )
 
-/** A dated note on an Opponent (see CONTEXT.md). It belongs to whoever owns the Opponent. */
+/** A dated note on an Opponent. It belongs to whoever owns the Opponent. */
 export const opponentNoteEntry = pgTable(
   'opponent_note_entry',
   {

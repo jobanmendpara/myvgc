@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({ title: 'Settings · MyVGC' })
 
-// Account settings are kept on the User; Device settings in this browser (see CONTEXT.md).
+// Account settings are kept on the User; Device settings in this browser.
 const user = useCurrentUser()
 const logOut = useLogOut()
 

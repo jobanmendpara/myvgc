@@ -20,7 +20,7 @@ const detail = z
   .default('')
 
 /**
- * A User's Player details (see CONTEXT.md), as they send and see them. All optional: an empty
+ * A User's Player details, as they send and see them. All optional: an empty
  * field is `''`, and no Age Division or Date of Birth is `null`. With a Date of Birth, Age
  * Division is worked out for each Season (`ageDivisionIn`, ADR 26) and the stored one is only the
  * fallback.

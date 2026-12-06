@@ -26,7 +26,7 @@ describe('architecture', () => {
   })
 })
 
-/** Words CONTEXT.md's glossary rules out, in code a User reads or a domain type is named by. */
+/** Words the domain's glossary rules out, in code a User reads or a domain type is named by. */
 const GLOSSARY: { use: string; pattern: RegExp; files: string[] }[] = [
   {
     use: 'Round (never "Match")',

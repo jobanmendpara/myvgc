@@ -12,7 +12,6 @@ export default tseslint.config(
       '**/.nuxt/',
       '**/.output/',
       '**/.data/',
-      '.scratch/',
     ],
   },
   js.configs.recommended,

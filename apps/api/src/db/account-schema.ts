@@ -3,7 +3,7 @@ import { date, integer, pgTable, primaryKey, text, timestamp } from 'drizzle-orm
 import { user } from './auth-schema'
 
 /**
- * A User's Player details (see CONTEXT.md), one row per User. The row is made on the first
+ * A User's Player details, one row per User. The row is made on the first
  * save; until then the User's Player details are blank. Date of Birth is personal data (ADR 26).
  */
 export const playerDetails = pgTable('player_details', {
@@ -24,7 +24,7 @@ export const playerDetails = pgTable('player_details', {
 })
 
 /**
- * A User's List style for each list (see CONTEXT.md), one row per User. The row is made on the
+ * A User's List style for each list, one row per User. The row is made on the
  * first save; until then the User gets the defaults (`DEFAULT_LIST_STYLES`). Not part of the
  * Data export.
  */

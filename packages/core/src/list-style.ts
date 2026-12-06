@@ -16,7 +16,7 @@ const style = (fallback: ListStyle) =>
   z.enum(LIST_STYLES, 'Choose Compact, Detailed or Grouped.').default(fallback)
 
 /**
- * A User's List style for each of the three lists (see CONTEXT.md), an Account setting. A list
+ * A User's List style for each of the three lists, an Account setting. A list
  * left out gets its default.
  */
 export const listStylesSchema = z.object({

@@ -3,6 +3,5 @@ pnpm-lock.yaml
 **/.nuxt/
 **/.output/
 **/dist/
-.scratch/
 docs/
 packages/core/data/
