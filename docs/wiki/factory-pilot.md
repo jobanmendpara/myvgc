@@ -6,9 +6,9 @@ The record of the Factory's pilot: the pilot spec [DEV-314](https://linear.app/m
 
 ## The spec
 
-- On 2026-11-28 the chief-of-staff wrote the pilot spec with `/to-spec` and published it as DEV-314, labelled `spec` only, related to DEV-307 and DEV-255. It waits on the maintainer's `signed-off`; `/to-tickets` hasn't run.
+- On 2026-11-28 the chief-of-staff wrote the pilot spec with `/to-spec` and published it as DEV-314, labelled `spec` only, related to DEV-307 and DEV-255. It waits on the maintainer's `signed-off`; `/to-tickets` hasn't run. (Superseded 2026-11-28: the spec was turned into tickets later that day, DEV-323 and DEV-331 are its sub-issues, see the cut-down pilot claim below.)
 - The same day the maintainer settled DEV-115's product question: a species the Opponent Brought at a Tournament counts as on their Opponent's Team for every counted Game against that Team there, in the bring-rate table only.
-- The spec found one gap in the plan: as built, the Factory can't run a ticket without shipping it, so the paired Opus run on DEV-115 has no way to stay unmerged. It is the spec's human work H-2, and DEV-115 waits on it.
+- The spec found one gap in the plan: as built, the Factory can't run a ticket without shipping it, so the paired Opus run on DEV-115 has no way to stay unmerged. It is the spec's human work H-2, and DEV-115 waits on it. (Superseded 2026-11-28: the paired run was dropped, see the cut-down pilot claim below.)
 
 **Spec cost** (the maintainer's minutes for grilling, writing and signing off the spec, shared by both sides): not recorded yet.
 
