@@ -55,17 +55,19 @@ Waves are chosen so sessions running together share few files.
 - DEV-415 (Decision, Backlog): should the Slot rail and Slot strip reorder and remove Pokémon? Proposed by DEV-304.
 - Comment on DEV-355 (existing): cover the Slot strip's offset when replacing the 9 rem.
 - DEV-416 (Chore, Backlog, low): unit-test the device copy freshness rule. Proposed by DEV-386.
-- DEV-417 (Improvement, Backlog): Calculator keeps the whole chart open after a reload. Proposed by DEV-305.
+- DEV-417 (Improvement, Backlog): Calculator keeps the whole chart open after a reload. Proposed by DEV-305. (Superseded 2026-12-07: merged on 2026-12-05 in PR #778, `jobanmendpara/myvgc@fbb69a2`, see below.)
 - DEV-418 (Chore, Backlog): the smoke test's offline steps fail against `pnpm preview`. Proposed by DEV-305; DEV-303 hit it too.
-- DEV-419 (Chore, Backlog): build `pnpm preview`'s screenshot hint from `PAGE_SETTINGS`. Proposed by DEV-305.
+- DEV-419 (Chore, Backlog): build `pnpm preview`'s screenshot hint from `PAGE_SETTINGS`. Proposed by DEV-305. (Superseded 2026-12-07: merged on 2026-12-03 in `jobanmendpara/myvgc@afebfee`, see [preview](preview.md).)
 - DEV-420 (Feature, Backlog): link type entries from Type icons. Proposed by DEV-305.
-- DEV-421 (Improvement, Backlog): power and accuracy in the Two columns Move layout. Proposed by DEV-354.
+- DEV-421 (Improvement, Backlog): power and accuracy in the Two columns Move layout. Proposed by DEV-354. (Superseded 2026-12-07: merged on 2026-12-05 in PR #775, `jobanmendpara/myvgc@d189286`, see below.)
 - DEV-422 (Refactor, Backlog, low): Display options sample moves from `movePowerAccuracy`. Proposed by DEV-354.
 - DEV-423 (Chore, Backlog): define "names list" and "device copy" in the glossary. Proposed by DEV-395.
 - DEV-424 (Improvement, Backlog): Full card picker falls back to the bottom pane in a narrow window. Proposed by DEV-306.
 - DEV-425 (Decision, Backlog): should the Pokédex entry beside the build editor follow Teams' Details style? Proposed by DEV-306.
 - DEV-426 (Improvement, Backlog): screen-reader audit of the ⓘ in picker options. Proposed by DEV-306.
 - Comment on DEV-413 (filed this round): add `--details-style` too.
+
+(Added 2026-12-07: by `jobanmendpara/myvgc@d189286`, DEV-417 (PR #778), DEV-419 and DEV-421 (PR #775) from this list had merged. DEV-409 and DEV-413 merged on 2026-12-03, see the [screenshots round](screenshots-round-2026-12-03.md).)
 
 ## Decisions asked of the maintainer
 
