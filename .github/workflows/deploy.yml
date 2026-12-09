@@ -1,6 +1,6 @@
 # After a release publishes :latest, ask Coolify to redeploy the maintainer's hosted MyVGC and wait
 # for the deployment to finish (DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails,
-# cancels or skips fails this run, and the reporter opens a Linear Bug, "Deploy workflow failed".
+# cancels or skips fails this run, and the reporter opens a Bug in GitHub Issues, "Deploy workflow failed".
 #
 # It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
 # well, so a failed deploy is reported as the deploy's, not the release's. Auto-release also ends

@@ -1,17 +1,16 @@
 # When Release, Auto-release, Deploy, Data bump, Image bump or the daily report of missing Sprites and Item icons
-# fails, open a Bug in Linear, or comment on the one already open (DEV-379, as the research in
-# DEV-368 suggests; DEV-487). Auto-release calls release.yml, and that run belongs to Auto-release,
-# so both are listed; a new workflow to watch goes in `workflows:` and the dispatch `options:`. The
-# work is in .github/scripts/report-failed-run.sh, kept under .github/ so that the code holding the
-# key stays behind the risky-path gate.
+# fails, open a Bug in GitHub Issues, or comment on the one already open (DEV-379, as the research
+# in DEV-368 suggests; DEV-487; moved from Linear by DEV-405). Auto-release calls release.yml, and
+# that run belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:`
+# and the dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under
+# .github/ so that the code that writes issues stays behind the risky-path gate.
 #
 # `workflow_run` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch) and pick a workflow: it reports this run as a test failure of that
-# workflow, under the same title a real failure gets. Cancel the test Bug afterwards, or the next
+# workflow, under the same title a real failure gets. Close the test Bug afterwards, or the next
 # real failure comments on it.
 #
-# Needs the repository secret LINEAR_API_KEY: a personal Linear API key restricted to Read, Create
-# issues and Create comments, limited to team DEV.
+# Uses the workflow's own GITHUB_TOKEN, with `issues: write` on the job; no secret is needed.
 name: Report a failed release
 
 on:
@@ -50,6 +49,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     env:
       REPO: ${{ github.repository }}
       WORKFLOW: ${{ github.event.workflow_run.name || inputs.workflow }}
@@ -84,10 +86,10 @@ jobs:
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
 
-      - name: Open or update the Bug in Linear
+      - name: Open or update the Bug in GitHub Issues
         env:
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           url=$(.github/scripts/report-failed-run.sh)
-          echo "Linear Bug: $url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Bug: $url" >> "$GITHUB_STEP_SUMMARY"

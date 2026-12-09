@@ -1,6 +1,6 @@
 // `pnpm --filter @myvgc/core pictures:gaps`: prints which Sprites and Item icons are out of step
 // with Champions, as Markdown, and nothing when none are (ADR 42). Run daily by
-// .github/workflows/picture-gaps.yml, which reports what it prints to Linear.
+// .github/workflows/picture-gaps.yml, which reports what it prints to GitHub Issues.
 import { pictureGaps, pictureGapsReport } from '../src'
 
 const report = pictureGapsReport(pictureGaps())

@@ -2,7 +2,7 @@
 # species, forms and held items Champions has and MyVGC has no picture for, and open or leave the one
 # bump PR through MyVGC's own GitHub App, with auto-merge queued. A PR opened with GITHUB_TOKEN would
 # start no checks. Merging it releases the next patch version (auto-release.yml). A run with nothing
-# to add does nothing, and a failed run opens a Linear Bug (report-failure.yml). By hand: "Run
+# to add does nothing, and a failed run opens a Bug in GitHub Issues (report-failure.yml). By hand: "Run
 # workflow" in the Actions tab. To stop bumps, disable this workflow there; closing its PR only gets
 # it opened again.
 #
