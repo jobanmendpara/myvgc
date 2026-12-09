@@ -72,3 +72,15 @@ Only offer to create an ADR when all three are true:
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
 
 If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+
+### After an ADR is added or changed
+
+A decision recorded in one place leaves stale text in others. Before you finish:
+
+1. Mirror it, if the repo's rules ask for that (MyVGC: a document in the MyVGC project titled "ADR N: <title>", starting with a line naming the repo file).
+2. Sweep for text the decision made wrong: the glossary, open issues and specs that mention what it changed, other ADRs it supersedes (mark the old one superseded, don't rewrite it), and docs that state the old rule as current. Search by the names the decision touches, not just its title.
+3. List each contradiction with where it is and the smallest edit that fixes it. Apply only the ones the maintainer approves. Skip finished work, unless it would mislead something still open.
+
+## This repo
+
+MyVGC's glossary file is `CONTEXT.md`, where this skill says `GLOSSARY.md`.

@@ -69,15 +69,33 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. When the spec has acceptance criteria (`AC-n.m`), mark each PASS, FAIL or UNVERIFIED with file:line evidence; UNVERIFIED is not a pass, so say what would verify it. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
-### 5. Aggregate
+Both sub-agents are **read-only**: they edit, stage, commit and push nothing, and post nothing to the tracker. Don't summarize the change or argue for it in their prompts; pass pointers only.
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+### 5. Run the checks
+
+Run the checks for what the diff touches, yourself or in a third sub-agent: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`, or the narrower package commands when the diff is small. Report real results, failures included, and "not run" with the reason if you skip one.
+
+### 6. Aggregate
+
+Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned, then `## Checks`. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+Then give a **verdict**, kept apart from the two axes:
+
+- `APPROVE`: no hard violation, no missing or wrong requirement, no FAIL criterion, checks pass.
+- `CHANGES_REQUESTED`: any hard violation, missing or wrong requirement, FAIL criterion, or failing check. List them as the blocking findings; judgement-call smells and scope-creep notes are non-blocking.
+- `BLOCKED`: the review couldn't be done (bad ref, no diff, unreadable spec). Say why.
+
+Findings are the maintainer's to admit or dismiss. Offer the "fix-review" skill for the admitted ones; don't fix anything here.
+
+## Re-review
+
+After fixes, run the skill again with a fresh pair of sub-agents, never reused ones. Add one line to each prompt listing the earlier admitted findings verbatim, and ask them to confirm each is fixed and then do a full independent pass, not only the listed items. If the maintainer dismissed findings, list those as accepted: they aren't reported again as blocking, and only get a non-blocking mention if the code made them worse.
 
 ## Why two axes
 
