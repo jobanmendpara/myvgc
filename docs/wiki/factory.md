@@ -47,6 +47,8 @@ The skills in `.claude/skills` were installed from `mattpocock/skills` in `joban
 
 - 2026-11-29, teardown (DEV-351): `retro` is back to the upstream version from `jobanmendpara/myvgc@d4956ef`. `to-spec` and `to-tickets` keep their acceptance criteria and Covers lines, reworded so they no longer mention the Factory.
 
+- 2026-12-09, skill gaps ([DEV-491](https://linear.app/mendpara/issue/DEV-491)): after an audit against an outside set of ticket-pipeline commands, these local edits were made. `implement` branches off `origin/main` and runs the checks. `code-review` gives a verdict, runs the checks and has a re-review mode. `implement-spec` step 7 uses the new `fix-review`. `domain-modeling` sweeps for text an ADR made wrong and names `CONTEXT.md`. `pr` carries the issue line. Three skills are new and local only: `fix-review`, `plan-critic` and `cleanup`. Why: the Factory's removal left no checked review loop, plan check or branch cleanup. No orchestration was added.
+
 ## Lessons
 
 Dated lessons from each spec's retro, appended, never rewritten.

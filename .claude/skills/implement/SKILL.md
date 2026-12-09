@@ -8,10 +8,24 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
+## Branch
+
+Work on a branch off `origin/main` (run `git fetch` first), named with the issue's identifier, such as the tracker's suggested branch name. If you are already on a branch for this issue, stay on it. Never commit to `main`. In a fresh worktree, run `pnpm install --frozen-lockfile` first.
+
+## Build
+
 Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Use the repo's glossary (`CONTEXT.md`) for names in code, tests and UI text, and follow the ADRs in the area. If the plan turns out to be wrong or incomplete, or conflicts with a rule or an ADR, stop and ask. Don't improvise around it.
 
-Once done, call the Skill tool with "code-review" to review the work.
+## Check
 
-Commit your work to the current branch.
+Run `pnpm typecheck` regularly and single test files regularly. Output can be long: pipe it through `tail -40` or filter it, and re-run only the failing test for detail.
+
+Once done, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`, and report real results, failures included. If the work changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking, also run `pnpm accuracy` before and after, as CLAUDE.md says.
+
+## Review and commit
+
+Call the Skill tool with "code-review" to review the work. Fix what it finds with "fix-review" when the maintainer admits findings.
+
+Commit your work to the branch.

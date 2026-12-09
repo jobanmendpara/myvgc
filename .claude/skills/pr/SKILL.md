@@ -12,6 +12,8 @@ metadata:
 Use this template for writing the PR body:
 
 ```markdown
+<Closes DEV-N | Related to DEV-N | Part of DEV-N>
+
 ## Summary
 
 <diagram, diff-sketch, or tree>
@@ -35,7 +37,11 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+Skip all preambles and keep prose brief. Use the user's domain language from the glossary (`CONTEXT.md`).
+
+### Issue line
+
+Name the issue the PR finishes as "Closes DEV-N", so the tracker closes it on merge. For any issue the PR doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form: the tracker reads those words right before an identifier as a closing keyword, even after "doesn't". Put the identifier in the branch name or the PR title too, so the integration links it.
 
 ### Summary
 
