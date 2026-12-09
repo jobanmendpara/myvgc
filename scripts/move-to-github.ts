@@ -2,13 +2,18 @@
 // the maintainer's `gh` login), then applies the plan.
 //
 // Planning has two kinds of output. `findings` are read-only reports: a Linear issue with no GitHub
-// copy, or a copy whose title, description, labels or parent differ (DEV-337). `actions` are changes
+// copy, or a copy whose title, labels or parent differ (DEV-337). `warnings` are read-only too but
+// never block `--apply`: a copy whose description differs (the GitHub copy is already the record, and
+// Linear's markup renders differently there, so the text is noise). `actions` are changes
 // the apply step makes (DEV-338): each copy's GitHub status, the Agent labels, the blocked-by and
 // "Relates to" links, and the tidy-up of the repo's labels. Running the script a second time plans
-// no actions. It never edits titles, descriptions or parents, so a difference in those stays a finding.
+// no actions. It never edits titles, descriptions or parents, so a difference in title or parent stays
+// a finding.
 //
 //   node scripts/move-to-github.ts --check-only --linear <linear-snapshot.json>   (changes nothing)
 //   node scripts/move-to-github.ts --apply --linear <linear-snapshot.json>        (cutover day)
+//
+// Make the snapshot with `LINEAR_API_KEY=... node scripts/export-linear-snapshot.ts > linear.json`.
 //
 // The Linear snapshot is a JSON array of LinearIssue (below), for example the open issues of the
 // MyVGC project as the Linear MCP lists them, each with its status, its blocked-by and related
@@ -63,10 +68,19 @@ export type Finding =
       kind: 'differs'
       issue: string
       copy: number
-      field: 'title' | 'description' | 'labels' | 'parent'
+      field: 'title' | 'labels' | 'parent'
       linear: string | string[] | number | null
       github: string | string[] | number | null
     }
+
+/** A report that never blocks `--apply`. */
+export interface Warning {
+  kind: 'description-differs'
+  issue: string
+  copy: number
+  linear: string
+  github: string
+}
 
 /** A change to make. */
 export type Action =
@@ -79,8 +93,10 @@ export type Action =
   | { kind: 'add-relates-to'; copy: number; relatesTo: number }
 
 export interface Plan {
-  /** Read-only reports. */
+  /** Read-only reports that block `--apply`. */
   findings: Finding[]
+  /** Read-only reports that don't. */
+  warnings: Warning[]
   /** Changes for the apply step. */
   actions: Action[]
 }
@@ -131,6 +147,7 @@ export function planMove(linear: LinearIssue[], github: GithubIssue[], repoLabel
   const copies = new Map(github.map((g) => [g.number, g]))
   const numberOf = new Map(linear.map((l) => [l.id, l.githubNumber]))
   const findings: Finding[] = []
+  const warnings: Warning[] = []
   const labelActions = planRepoLabels(repoLabels)
   const issueActions: Action[] = []
   /** Open, non-Puffin issues with a copy: the only ones that links join. */
@@ -154,7 +171,7 @@ export function planMove(linear: LinearIssue[], github: GithubIssue[], repoLabel
     }
     linkable.set(issue.id, copy)
     const differs = (
-      field: 'title' | 'description' | 'labels' | 'parent',
+      field: 'title' | 'labels' | 'parent',
       linearValue: string | string[] | number | null,
       githubValue: string | string[] | number | null,
     ) =>
@@ -169,7 +186,13 @@ export function planMove(linear: LinearIssue[], github: GithubIssue[], repoLabel
 
     if (text(issue.title) !== text(copy.title)) differs('title', issue.title, copy.title)
     if (text(issue.description) !== text(copy.body)) {
-      differs('description', text(issue.description), text(copy.body))
+      warnings.push({
+        kind: 'description-differs',
+        issue: issue.id,
+        copy: copy.number,
+        linear: text(issue.description),
+        github: text(copy.body),
+      })
     }
     if (labelSet(issue.labels).join('\n') !== labelSet(copy.labels).join('\n')) {
       differs('labels', issue.labels, copy.labels)
@@ -194,7 +217,11 @@ export function planMove(linear: LinearIssue[], github: GithubIssue[], repoLabel
       issueActions.push({ kind: 'add-label', copy: copy.number, label: lower })
     }
   }
-  return { findings, actions: [...labelActions, ...issueActions, ...planLinks(linear, linkable)] }
+  return {
+    findings,
+    warnings,
+    actions: [...labelActions, ...issueActions, ...planLinks(linear, linkable)],
+  }
 }
 
 function planRepoLabels(repoLabels: string[]): Action[] {
@@ -268,6 +295,15 @@ export function formatPlan(plan: Plan): string {
         : `${f.issue} (#${f.copy}): ${f.field} differs\n    Linear: ${JSON.stringify(f.linear)}\n    GitHub: ${JSON.stringify(f.github)}`,
     )
     parts.push(`${plan.findings.length} finding(s):\n${lines.join('\n')}`)
+  }
+  if (plan.warnings.length > 0) {
+    const lines = plan.warnings.map(
+      (w) =>
+        `${w.issue} (#${w.copy}): description differs\n    Linear: ${JSON.stringify(w.linear)}\n    GitHub: ${JSON.stringify(w.github)}`,
+    )
+    parts.push(
+      `${plan.warnings.length} warning(s), which don't block --apply:\n${lines.join('\n')}`,
+    )
   }
   parts.push(
     plan.actions.length === 0
