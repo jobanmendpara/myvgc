@@ -26,7 +26,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "c2745e2be960b82b9fddd82cf45265f42431e7b045c403f297b25f0f311e9210",
+      "computedHash": "f7a8b713af3826751610ff784d549b2760cf67cb828688edff0c7387253ace30",
       "installMode": "copy"
     },
     "codebase-design": {
@@ -47,7 +47,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "b3eb40152b81f0c98fd2095a023c019452dbdce56f7540cc67fece2972db8369",
+      "computedHash": "2ee5891e546ab20833d208078570f8e10c6448ce3df92945102a779297ec56e8",
       "installMode": "copy"
     },
     "git-guardrails-claude-code": {
@@ -89,14 +89,14 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "b6371a0a6723bad551f3adc721e3729a6a97acfc3670dc2bdea198bbe78408c0",
+      "computedHash": "b32bafe6666d75d21137b7749875663242d26d782a6d40017c1d75b5deeebc66",
       "installMode": "copy"
     },
     "implement-spec": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
-      "computedHash": "0ccc13c6766b0e5f55229c8f1252d004090da70e6610b4c324cd245970fcb3f1",
+      "computedHash": "e51f1261db284eb2891b1e3ea3763949b30c47479c13c3f5adf75950665ed3eb",
       "installMode": "copy"
     },
     "improve-codebase-architecture": {
@@ -124,7 +124,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/pr/SKILL.md",
-      "computedHash": "22a15d4d469344b38e03eb0e95772478393975836289393b1bad3c0febcdc679",
+      "computedHash": "a1e059124aea6b6ba90a0ab09a009d27f28932482919bc69a5571010c8e910d6",
       "installMode": "copy"
     },
     "prototype": {
@@ -201,14 +201,14 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
-      "computedHash": "3fa1a0695d4ea242fae9e569e4d22aa1788623197abb33bfadafae7315789bbf",
+      "computedHash": "9e99b7ac32e6cbdb671bb7035468d2390b9dc332e5ca37f12c1596716375a7eb",
       "installMode": "copy"
     },
     "to-tickets": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "5f871bdc46a9212222214ba399be4965374208af1bd7f48f1271bef72841dd31",
+      "computedHash": "52e9939e9da1d79077f9cb7f55efd0f685e07083b425a307a61ac83c5d42721e",
       "installMode": "copy"
     },
     "triage": {
