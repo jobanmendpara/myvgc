@@ -77,11 +77,11 @@ describe('planMove', () => {
     expect(plan.findings).toEqual([])
   })
 
-  test('AC-12.2: each difference in title, description, labels or parent is reported by field', () => {
+  test('AC-12.2: each difference in title, labels or parent is reported by field', () => {
     const a = pair(1)
     const parent = pair(2)
     const l = { ...a.l, parentId: 'DEV-2', labels: ['Feature', 'ready-for-agent'] }
-    const g = { ...a.g, title: 'Another title', body: 'Another body', parentNumber: 999 }
+    const g = { ...a.g, title: 'Another title', parentNumber: 999 }
     const plan = planMove([l, parent.l], [g, parent.g])
     expect(plan.findings).toEqual([
       {
@@ -96,19 +96,26 @@ describe('planMove', () => {
         kind: 'differs',
         issue: 'DEV-1',
         copy: 101,
-        field: 'description',
-        linear: 'D1',
-        github: 'Another body',
-      },
-      {
-        kind: 'differs',
-        issue: 'DEV-1',
-        copy: 101,
         field: 'labels',
         linear: ['Feature', 'ready-for-agent'],
         github: ['Feature'],
       },
       { kind: 'differs', issue: 'DEV-1', copy: 101, field: 'parent', linear: 102, github: 999 },
+    ])
+  })
+
+  test('AC-12.2: a description difference is a warning, not a finding', () => {
+    const a = pair(1)
+    const plan = planMove([a.l], [{ ...a.g, body: 'Another body' }])
+    expect(plan.findings).toEqual([])
+    expect(plan.warnings).toEqual([
+      {
+        kind: 'description-differs',
+        issue: 'DEV-1',
+        copy: 101,
+        linear: 'D1',
+        github: 'Another body',
+      },
     ])
   })
 
@@ -191,7 +198,7 @@ describe('planMove: statuses (AC-13.1)', () => {
 
   test('a Canceled issue without an open copy plans nothing and is not reported', () => {
     const plan = planMove([linear({ id: 'DEV-1', status: 'Canceled', statusType: 'canceled' })], [])
-    expect(plan).toEqual({ findings: [], actions: [] })
+    expect(plan).toEqual({ findings: [], warnings: [], actions: [] })
   })
 
   test('a Puffin issue gets no status', () => {
@@ -329,7 +336,7 @@ describe('planMove: running it twice (AC-13.4)', () => {
       },
     }
     await applyPlan(first, client, { checkOnly: false })
-    expect(planMove(l, gh, labels)).toEqual({ findings: [], actions: [] })
+    expect(planMove(l, gh, labels)).toEqual({ findings: [], warnings: [], actions: [] })
   })
 })
 
@@ -337,6 +344,7 @@ describe('formatPlan', () => {
   test('lists each action under the findings', () => {
     const text = formatPlan({
       findings: [],
+      warnings: [],
       actions: [
         { kind: 'set-status', copy: 7, status: 'Todo' },
         { kind: 'add-blocked-by', copy: 7, blockedBy: 8 },
@@ -348,9 +356,18 @@ describe('formatPlan', () => {
   })
 
   test('says all copies match when there are no findings', () => {
-    expect(formatPlan({ findings: [], actions: [] })).toMatch(
+    expect(formatPlan({ findings: [], warnings: [], actions: [] })).toMatch(
       /every open MyVGC issue has a matching copy/i,
     )
+  })
+
+  test('lists warnings apart from findings, and a check with only warnings still passes', () => {
+    const a = pair(1)
+    const plan = planMove([a.l], [{ ...a.g, body: 'Another body' }])
+    const text = formatPlan(plan)
+    expect(text).toMatch(/Check passed/)
+    expect(text).toMatch(/1 warning\(s\)/)
+    expect(text).toMatch(/DEV-1 \(#101\): description differs/)
   })
 
   test('names each missing issue and each differing field', () => {
@@ -385,6 +402,7 @@ describe('applyPlan', () => {
     const { client, calls } = fake()
     const plan: Plan = {
       findings: planMove([linear({ id: 'DEV-1' })], []).findings,
+      warnings: [],
       actions: [
         { kind: 'create-label', name: 'needs-info' },
         { kind: 'set-status', copy: 1, status: 'Todo' },
@@ -397,9 +415,13 @@ describe('applyPlan', () => {
 
   test("check-only skips even the plan's actions", async () => {
     const { client, calls } = fake()
-    await applyPlan({ findings: [], actions: [{ kind: 'create-label', name: 'x' }] }, client, {
-      checkOnly: true,
-    })
+    await applyPlan(
+      { findings: [], warnings: [], actions: [{ kind: 'create-label', name: 'x' }] },
+      client,
+      {
+        checkOnly: true,
+      },
+    )
     expect(calls).toEqual([])
   })
 })
