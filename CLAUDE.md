@@ -9,10 +9,10 @@
 
 ## Tracking
 
-- **Issues live in Linear**: team DEV, project MyVGC. Use the labels Feature, Bug, Improvement, Refactor, Chore and Decision. GitHub Issues are mirrors synced from Linear: create and edit issues in Linear, never in GitHub.
-- **Link work to its issue.** Put the Linear identifier (such as `DEV-31`) in the branch name (Linear's suggested `gitBranchName` works) or the PR title, so the Linear–GitHub integration links them.
-- **Close the finished issue, and only that one.** In the PR body, write "Closes DEV-N" for the issue the PR finishes, so Linear closes it on merge. Before any issue the work doesn't finish, in a PR body or commit message, write "Related to" or "Part of", never close, fix or resolve in any form: Linear's GitHub integration reads those words right before an identifier as a closing keyword, even after "doesn't".
-- **Decisions**: the ADR in `docs/adr/` is the source of truth. When you add or change one, mirror it as a document in the MyVGC project titled "ADR N: <title>", starting with a line naming the repo file. A decision still to be made is an issue labelled Decision.
+- **Issues live in GitHub Issues** on this repo. The labels are Feature, Bug, Improvement, Refactor, Chore and Decision; `spec` and `signed-off`; and one Agent label at a time (`ready-for-agent`, `needs-human`, `ready-for-human`, `needs-info`, `needs-triage`). Statuses are GitHub's own (Backlog, Todo, In progress, In review, Done, Not planned, Duplicate). `docs/agents/issue-tracker.md` has the commands.
+- **Link work to its issue.** Write "Closes #N" in the PR body for the issue the PR finishes: that links it and closes it on merge. Name the branch `<n>-<slug>` and end the PR title with `(#N)`.
+- **Close the finished issue, and only that one.** Before any issue the work doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form, before `#N`, `owner/repo#N` or an issue URL. GitHub reads those words as closing, even after "doesn't".
+- **Decisions**: the ADR in `docs/adr/` is the only copy. A decision still to be made is an issue labelled Decision.
 
 ## Shipping
 

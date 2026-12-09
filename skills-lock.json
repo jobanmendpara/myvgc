@@ -124,7 +124,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/pr/SKILL.md",
-      "computedHash": "a1e059124aea6b6ba90a0ab09a009d27f28932482919bc69a5571010c8e910d6",
+      "computedHash": "655929a807b8722eeb8d267c3339ec4e5036cd7fb5a7947a27ca3ef9fb498dc3",
       "installMode": "copy"
     },
     "prototype": {
@@ -201,7 +201,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
-      "computedHash": "9e99b7ac32e6cbdb671bb7035468d2390b9dc332e5ca37f12c1596716375a7eb",
+      "computedHash": "8eac793340b8f6983e1e19c8560eac61523f8da76cdd1eb347173fae15715262",
       "installMode": "copy"
     },
     "to-tickets": {

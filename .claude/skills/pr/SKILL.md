@@ -12,7 +12,7 @@ metadata:
 Use this template for writing the PR body:
 
 ```markdown
-<Closes DEV-N | Related to DEV-N | Part of DEV-N>
+<Closes #N | Related to #N | Part of #N>
 
 ## Summary
 
@@ -41,7 +41,7 @@ Skip all preambles and keep prose brief. Use the user's domain language from the
 
 ### Issue line
 
-Name the issue the PR finishes as "Closes DEV-N", so the tracker closes it on merge. For any issue the PR doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form: the tracker reads those words right before an identifier as a closing keyword, even after "doesn't". Put the identifier in the branch name or the PR title too, so the integration links it.
+Name the issue the PR finishes as "Closes #N", so GitHub links it and closes it on merge. For any issue the PR doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form, before `#N`, `owner/repo#N` or an issue URL: GitHub reads those words as closing, even after "doesn't". Name the branch `<n>-<slug>` and end the PR title with `(#N)`.
 
 ### Summary
 
@@ -166,7 +166,7 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 Concrete evidence that the change works. Show a before and after.
 
-For a visual change, take screenshots with `pnpm screenshots`, look at them yourself, and write what you checked: the widths, themes, Sprite styles and edge cases. The PR body carries text only; host no images on a branch. When the maintainer may want to see the shots, attach them to the Linear issue. Why: PRs auto-merge with no reviewer, the maintainer reads Linear, and images hosted on a branch break once that branch is deleted.
+For a visual change, take screenshots with `pnpm screenshots`, look at them yourself, and write what you checked: the widths, themes, Sprite styles and edge cases. The PR body carries text only; host no images on a branch. When the maintainer may want to see the shots, attach them to the GitHub issue with `gh issue comment <n> --attach <file>...`. Why: PRs auto-merge with no reviewer, the maintainer reads the issue, and images hosted on a branch break once that branch is deleted.
 
 Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
 
