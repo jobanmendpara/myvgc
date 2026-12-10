@@ -384,6 +384,9 @@ try {
         const page = await context.newPage()
         // The first visit to a page compiles it under `nuxt dev`, which can take a while.
         await page.goto(path, { waitUntil: 'networkidle', timeout: 120_000 })
+        // The Splash screen covers the page until the first page is ready and a full wave has run
+        // (DEV-495); a shot never shows it.
+        await page.locator('[data-splash]').waitFor({ state: 'detached', timeout: 15_000 })
         // The element the mouse is over, when the last step was a hover.
         let hovered: Locator | undefined
         for (const step of stepsAt(shot, width)) hovered = await take(page, step)
