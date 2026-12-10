@@ -208,7 +208,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "52e9939e9da1d79077f9cb7f55efd0f685e07083b425a307a61ac83c5d42721e",
+      "computedHash": "879455807dcdb7eadf5a6819647ff6b981bdf4311f469c3f2c9dd83ab7083d29",
       "installMode": "copy"
     },
     "triage": {
