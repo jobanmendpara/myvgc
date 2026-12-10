@@ -85,7 +85,7 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
 </script>
 
 <template>
-  <section id="users" aria-labelledby="users-heading" class="flex scroll-mt-4 flex-col gap-4">
+  <section aria-labelledby="users-heading" class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
       <h2 id="users-heading" class="text-lg font-semibold">Users</h2>
       <p class="text-muted-foreground text-sm">
@@ -135,7 +135,7 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
       class="text-muted-foreground text-sm"
       role="status"
     >
-      {{ usersEmptyText(adminsOnly, q) }}
+      {{ usersEmptyText({ adminsOnly, search: q }) }}
     </p>
     <ul
       v-else-if="users.length > 0"

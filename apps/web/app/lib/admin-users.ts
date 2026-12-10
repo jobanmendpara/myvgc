@@ -24,7 +24,7 @@ export function nextUsersOffset(pages: readonly { users: readonly AdminUser[] }[
 }
 
 /** What the Users list says when nothing matches, with the "Admins only" filter on or off. */
-export function usersEmptyText(adminsOnly: boolean, search: string) {
+export function usersEmptyText({ adminsOnly, search }: { adminsOnly: boolean; search: string }) {
   const who = adminsOnly ? 'Admin' : 'User'
   return search ? `No ${who}'s email contains “${search}”.` : `No other ${who}s yet.`
 }

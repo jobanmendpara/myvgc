@@ -8,7 +8,10 @@ export const ADMIN_SECTIONS = [
 ] as const
 export type AdminSectionKey = (typeof ADMIN_SECTIONS)[number]['key']
 
-/** The sections `superadmin` may open. */
+/**
+ * The sections to offer a viewer. `superadmin` says whether the viewer is the Superadmin; for
+ * everyone else the Superadmin-only sections are left out.
+ */
 export const availableAdminSections = (superadmin: boolean) =>
   ADMIN_SECTIONS.filter((section) => superadmin || !('superadminOnly' in section))
 

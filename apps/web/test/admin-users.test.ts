@@ -51,12 +51,16 @@ describe("the Superadmin's list of Users", () => {
 
 describe('the empty list of Users', () => {
   it('says there are no other Users, or none whose email contains the search', () => {
-    expect(usersEmptyText(false, '')).toBe('No other Users yet.')
-    expect(usersEmptyText(false, 'ash')).toBe("No User's email contains “ash”.")
+    expect(usersEmptyText({ adminsOnly: false, search: '' })).toBe('No other Users yet.')
+    expect(usersEmptyText({ adminsOnly: false, search: 'ash' })).toBe(
+      "No User's email contains “ash”.",
+    )
   })
 
   it('names Admins while the filter is on', () => {
-    expect(usersEmptyText(true, '')).toBe('No other Admins yet.')
-    expect(usersEmptyText(true, 'ash')).toBe("No Admin's email contains “ash”.")
+    expect(usersEmptyText({ adminsOnly: true, search: '' })).toBe('No other Admins yet.')
+    expect(usersEmptyText({ adminsOnly: true, search: 'ash' })).toBe(
+      "No Admin's email contains “ash”.",
+    )
   })
 })

@@ -6,7 +6,8 @@ import { type AdminSectionKey, adminSection, availableAdminSections } from '@/li
 import { formatDates } from '@/lib/format'
 
 // The Admin page (ADR 38): an Admin or the Superadmin edits the install's Regulations and Seasons
-// (ADR 39, DEV-433), and the Superadmin also grants and revokes Admin. Online only; edits go
+// (ADR 39, DEV-433). It shows one section at a time, chosen from a side menu through `?section=`;
+// Users, where Admin is granted and revoked, is for the Superadmin only. Online only; edits go
 // straight to the API, never through the outbox.
 definePageMeta({ middleware: 'admin' })
 useHead({ title: 'Admin · MyVGC' })
