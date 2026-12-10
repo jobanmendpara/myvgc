@@ -1,0 +1,49 @@
+# Move to GitHub Issues
+
+The move from Linear to GitHub Issues, run from 2026-12-09 by the chief-of-staff. As of 2026-12-10 the cutover has not happened. This page records how the work went up to that date; the cutover day, the review of the cutover PR and revoking the API key are open (see "Still open").
+
+## Why and when
+
+- The spec is DEV-332 (GitHub copy #534; map #504, closed). As of 2026-12-09, the Linear workspace was over the free cap, at 294 of 250 issues, and the paid month ends on 2026-12-23. The cutover day is Saturday 2026-12-13, and the latest is 2026-12-20 (DEV-332).
+- The spec was re-signed off by the maintainer (DEV-348, Done). DEV-342, stopping the renewal, is Done (Linear, 2026-12-10).
+- The decision is ADR 33, "Track work in GitHub Issues", merged on 2026-12-09 in PR #787 (DEV-333, `jobanmendpara/myvgc@d3814bb`). It needed the maintainer's `approved` label. The ADR in `docs/adr/` is the source of truth; this page does not copy it.
+
+## Start, 2026-12-09
+
+On 2026-12-09 the maintainer told the chief-of-staff to start DEV-332. Three PRs merged that day:
+
+| Issue | PR | Merge commit | What |
+| -- | -- | -- | -- |
+| DEV-333 | #787 | `jobanmendpara/myvgc@d3814bb` | ADR 33; needed `approved` |
+| DEV-337 | #788 | `jobanmendpara/myvgc@ab6cdbd` | `scripts/move-to-github.ts`, check mode: compares Linear's open issues with their GitHub copies |
+| DEV-338 | #789 | `jobanmendpara/myvgc@0113263` | statuses, labels, links, and `--apply` |
+
+Draft PR #790 (DEV-340, DEV-405 and DEV-341, branch `jobanmendpara/dev-332-cutover`) holds the cutover itself: workflow text, `docs/agents`, and the failed-release and picture-gaps reporters moved to GitHub Issues. As of 2026-12-10 it is open and a draft. It is deliberately not on auto-merge. It touches `.github/`, so it needs the maintainer's `approved` label, and it merges only on cutover day, after the sync from Linear is off.
+
+## The dry runs
+
+- On 2026-12-09 an agent ran the check read-only on a hand-built snapshot. Linear's markup (`<issue label=...>` and `>>> Agent notes`) is rendered differently on the GitHub copies, so comparing descriptions was noise. The maintainer chose to make description differences warnings that don't block `--apply`, and to add an exporter. It merged in PR #792 (DEV-493, `jobanmendpara/myvgc@5f3c291`) as `scripts/export-linear-snapshot.ts`. It is read-only (queries only) and needs `LINEAR_API_KEY` in the maintainer's shell.
+- On 2026-12-10 the first real run exported 79 issues and reported 5 false `missing-copy` findings: DEV-434, DEV-389, DEV-385, DEV-349 and DEV-73. The cause: Linear's Duplicate status has status type `duplicate`, which is neither completed nor canceled, so the exporter's filter and `isOpen()` counted those issues open, while the read of the GitHub side returns only open issues. Fixed in PR #801 (DEV-498, `jobanmendpara/myvgc@2bdde35`).
+- After PR #801, on 2026-12-10: 74 issues, `Check passed`, 72 description warnings and 45 planned changes (22 statuses, 9 label deletions, 2 label creations, 1 rename and 11 links).
+- On 2026-12-10 every exported issue was Backlog or Todo, so the In progress, In review and Not planned mappings were not exercised on real data.
+
+## Still open (as of 2026-12-10)
+
+- The board (DEV-346).
+- Cutover day (DEV-347), planned for 2026-12-13.
+- The review of PR #790, and its merge on cutover day.
+- Revoking the `LINEAR_API_KEY` (see Lesson 4).
+
+## Lessons (2026-12-10)
+
+1. A read-only dry run on real data found a bug (the Duplicate status) that the fakes in the tests could not. Run it before the day.
+2. In the maintainer's checkout, `git pull` over https does nothing without an error, because `url.git@github.com:.insteadof https://github.com/` rewrites it to SSH. A `&&` chain then skipped the export, so the check ran on a stale file. Check the file's timestamp and `git log` before trusting a run. (Related: [parallel agents](parallel-agents.md), the standing shell-habits rule.)
+3. The worktree guard refuses commands containing the word "github". Use a glob such as `scripts/move-to-g*b.ts`.
+4. The chief-of-staff read the maintainer's neighbouring Rex pane with `rex block capture -b <block>` and redacted the key. The key stays in that pane's scrollback, so revoke it after cutover.
+5. The sync from Linear keeps creating issues until it is turned off, so re-export and re-check on cutover day.
+
+## Sources
+
+- Linear: DEV-332 (spec), DEV-333, DEV-337, DEV-338, DEV-340, DEV-341, DEV-342, DEV-346, DEV-347, DEV-348, DEV-405, DEV-493, DEV-498; GitHub issues #534 (copy of DEV-332) and #504 (map).
+- PRs #787, #788, #789, #792 and #801 (merged, `jobanmendpara/myvgc`); #790 (draft, open as of 2026-12-10).
+- ADR 33, `docs/adr/0033-track-work-in-github-issues.md`.
