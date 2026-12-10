@@ -119,6 +119,14 @@ describe('toLinearIssues', () => {
     expect(issues.map((i) => i.id)).toEqual(['DEV-1'])
   })
 
+  test('Duplicate issues are left out', () => {
+    const issues = toLinearIssues([
+      node({ identifier: 'DEV-1' }),
+      node({ identifier: 'DEV-2', state: { name: 'Duplicate', type: 'duplicate' } }),
+    ])
+    expect(issues.map((i) => i.id)).toEqual(['DEV-1'])
+  })
+
   test('an issue with no project gets an empty project name', () => {
     const [issue] = toLinearIssues([node({ identifier: 'DEV-1', project: null })])
     expect(issue!.project).toBe('')
@@ -166,7 +174,7 @@ describe('exportLinearSnapshot', () => {
     expect(req!.body.variables.filter).toEqual({
       team: { key: { eq: 'DEV' } },
       project: { name: { eq: 'MyVGC' } },
-      state: { type: { nin: ['completed', 'canceled'] } },
+      state: { type: { nin: ['completed', 'canceled', 'duplicate'] } },
     })
     // The query asks for the parent's identifier, the fix for the dry run's null parents.
     expect(req!.body.query).toMatch(/parent\s*{\s*identifier/)
