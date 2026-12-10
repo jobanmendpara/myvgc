@@ -10,6 +10,4 @@ The skills speak in five roles. This file maps each role to the label this repo 
 | `ready-for-human`  | `ready-for-human`  | Needs a person to do it                   |
 | `wontfix`          | none               | Close it as Not planned, with a comment   |
 
-`needs-human` is a separate label: an agent that can't go on without the maintainer puts it on the issue and says why in a comment. It is not the same as `ready-for-human`, which marks work only a person can do.
-
 When a skill names a role, use the label in the second column.
