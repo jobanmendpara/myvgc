@@ -1,13 +1,18 @@
-// Tests .github/scripts/report-failed-run.sh (DEV-379) through its command line, with a stub `curl`
-// first on PATH that answers Linear's GraphQL API. Each case checks the exit code, what was printed
-// and the requests the script sent. Run with `pnpm test:scripts`.
+// Tests .github/scripts/report-failed-run.sh (DEV-379, DEV-405) through its command line, with a
+// stub `gh` first on PATH that answers the GitHub Issues commands. Each case checks the exit code,
+// what was printed and the `gh` calls the script made. Run with `pnpm test:scripts`.
 import { describe, expect, test } from 'vitest'
-import { linearScript } from './linear-stub.ts'
+import { flag, ghScript } from './gh-stub.ts'
 
-const OPEN_BUG = '{"id":"bug-1","url":"https://linear.app/mendpara/issue/DEV-800"}'
+const issue = (title: string, number = 800) => ({
+  number,
+  title,
+  url: `https://github.com/jobanmendpara/myvgc/issues/${number}`,
+})
+const OPEN_BUG = JSON.stringify([issue('Release workflow failed')])
 
-const run = linearScript('report-failed-run.sh', {
-  LINEAR_API_KEY: 'lin_api_test',
+const run = ghScript('report-failed-run.sh', {
+  GH_TOKEN: 'ghs_test',
   WORKFLOW: 'Release',
   RUN_URL: 'https://github.com/jobanmendpara/myvgc/actions/runs/42',
   REPO: 'jobanmendpara/myvgc',
@@ -17,113 +22,104 @@ const run = linearScript('report-failed-run.sh', {
 })
 
 describe.concurrent('report-failed-run.sh', () => {
-  test('creates a Bug in DEV, project MyVGC, with the run, tag and commit, when none is open', async () => {
+  test('creates a Bug with the run, tag and commit when none is open', async () => {
     const result = await run()
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://linear.app/mendpara/issue/DEV-900')
-    expect(result.requests).toHaveLength(2)
+    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/900')
+    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
 
-    const [search, create] = result.requests
-    expect(search!.auth).toBe('lin_api_test')
-    expect(search!.variables).toEqual({ title: 'Release workflow failed' })
-    expect(search!.query).toContain('key: { eq: "DEV" }')
-    expect(search!.query).toContain('name: { eq: "Bug" }')
-    expect(search!.query).toContain('nin: ["completed", "canceled"]')
+    const [search, create] = result.calls
+    expect(search!.token).toBe('ghs_test')
+    expect(flag(search!, '--repo')).toBe('jobanmendpara/myvgc')
+    expect(flag(search!, '--label')).toBe('Bug')
+    expect(flag(search!, '--state')).toBe('open')
+    expect(flag(search!, '--search')).toBe('"Release workflow failed" in:title')
 
-    expect(create!.query).toContain('issueCreate')
-    expect(create!.variables).toEqual({
-      input: {
-        title: 'Release workflow failed',
-        description: [
-          'Release failed.',
-          '',
-          '- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42',
-          '- Tag: `v0.3.1`',
-          '- Commit: [`abcdef1`](https://github.com/jobanmendpara/myvgc/commit/abcdef1234567890abcdef1234567890abcdef12)',
-        ].join('\n'),
-        teamId: '18131534-78d0-4eb6-958b-891cf9589e24',
-        projectId: '2ba54eca-9380-4b28-aa8d-017452d66ad0',
-        labelIds: ['4c48d465-0e50-4727-8a7e-19e6736def26'],
-      },
-    })
+    expect(flag(create!, '--repo')).toBe('jobanmendpara/myvgc')
+    expect(flag(create!, '--title')).toBe('Release workflow failed')
+    expect(flag(create!, '--label')).toBe('Bug')
+    expect(flag(create!, '--body')).toBe(
+      [
+        'Release failed.',
+        '',
+        '- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42',
+        '- Tag: `v0.3.1`',
+        '- Commit: [`abcdef1`](https://github.com/jobanmendpara/myvgc/commit/abcdef1234567890abcdef1234567890abcdef12)',
+      ].join('\n'),
+    )
   })
 
   test('comments on the open Bug instead of creating another', async () => {
-    const result = await run({ OPEN_ISSUE: OPEN_BUG })
+    const result = await run({ OPEN_ISSUES: OPEN_BUG })
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://linear.app/mendpara/issue/DEV-800')
-    expect(result.requests).toHaveLength(2)
-    const comment = result.requests[1]!
-    expect(comment.query).toContain('commentCreate')
-    expect(comment.variables.id).toBe('bug-1')
-    expect(comment.variables.body).toMatch(
+    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/800')
+    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'comment'])
+    const comment = result.calls[1]!
+    expect(comment.args.slice(0, 3)).toEqual(['issue', 'comment', '800'])
+    expect(flag(comment, '--repo')).toBe('jobanmendpara/myvgc')
+    expect(flag(comment, '--body')).toMatch(
       /^Release failed again\.\n\n- Run: https:\/\/github\.com\/.*\/runs\/42\n/,
     )
   })
 
+  test('ignores an open Bug whose title only resembles the one it looks for', async () => {
+    const similar = JSON.stringify([
+      issue('Release workflow failed again', 801),
+      issue('Auto-release workflow failed', 802),
+    ])
+    const result = await run({ OPEN_ISSUES: similar })
+    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
+  })
+
+  test('comments on the one whose title matches exactly, among several', async () => {
+    const several = JSON.stringify([
+      issue('Release workflow failed again', 801),
+      issue('Release workflow failed', 802),
+    ])
+    const result = await run({ OPEN_ISSUES: several })
+    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/802')
+    expect(result.calls[1]!.args.slice(0, 3)).toEqual(['issue', 'comment', '802'])
+  })
+
   test('titles the Bug after the workflow that failed', async () => {
     const result = await run({ WORKFLOW: 'Auto-release' })
-    expect(result.requests[0]!.variables).toEqual({ title: 'Auto-release workflow failed' })
-    expect((result.requests[1]!.variables.input as { title: string }).title).toBe(
-      'Auto-release workflow failed',
-    )
+    expect(flag(result.calls[0]!, '--search')).toBe('"Auto-release workflow failed" in:title')
+    expect(flag(result.calls[1]!, '--title')).toBe('Auto-release workflow failed')
   })
 
   test('says "none" when the run has no tag', async () => {
     const result = await run({ TAG: '' })
-    const input = result.requests[1]!.variables.input as { description: string }
-    expect(input.description).toContain('- Tag: none\n')
+    expect(flag(result.calls[1]!, '--body')).toContain('- Tag: none\n')
   })
 
   test('marks a run started by hand as a test', async () => {
     const result = await run({ TEST_RUN: 'true' })
-    const input = result.requests[1]!.variables.input as { description: string }
-    expect(input.description).toMatch(
+    expect(flag(result.calls[1]!, '--body')).toMatch(
       /\n\nThis is a test of the reporter, started by hand, not a real failure\.$/,
     )
   })
 
-  test.each(['search', 'create', 'comment'])(
-    'exits 1 when Linear fails the %s with an HTTP error',
-    async (kind) => {
-      const result = await run({ OPEN_ISSUE: kind === 'comment' ? OPEN_BUG : '', CURL_FAIL: kind })
-      expect(result.code).toBe(1)
-      expect(result.stdout).toBe('')
-      expect(result.stderr).toContain("Linear's API failed")
-    },
-  )
-
-  test.each(['search', 'create'])(
-    'exits 1 when Linear answers the %s with GraphQL errors',
-    async (kind) => {
-      const result = await run({ GRAPHQL_ERROR: kind })
-      expect(result.code).toBe(1)
-      expect(result.stdout).toBe('')
-      expect(result.stderr).toContain('Linear refused the request')
-      expect(result.stderr).toContain('Forbidden')
-    },
-  )
-
-  test('exits 1 when Linear refuses the comment', async () => {
-    const result = await run({ OPEN_ISSUE: OPEN_BUG, GRAPHQL_ERROR: 'comment' })
+  test.each(['list', 'create', 'comment'])('exits 1 when gh fails the %s', async (kind) => {
+    const result = await run({
+      OPEN_ISSUES: kind === 'comment' ? OPEN_BUG : '[]',
+      GH_FAIL: kind,
+    })
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
+    expect(result.stderr).toContain('gh: Something went wrong')
   })
 
-  test.each([
-    ['comment', "Linear didn't add the comment"],
-    ['create', "Linear didn't create the Bug"],
-  ])('exits 1 when the %s answers without success', async (kind, message) => {
-    const result = await run({ OPEN_ISSUE: kind === 'comment' ? OPEN_BUG : '', NOT_DONE: kind })
-    expect(result.code).toBe(1)
-    expect(result.stdout).toBe('')
-    expect(result.stderr).toContain(message)
-  })
-
-  test('exits without calling Linear when the key is missing', async () => {
-    const result = await run({ LINEAR_API_KEY: '' })
+  test('exits without calling gh when the token is missing', async () => {
+    const result = await run({ GH_TOKEN: '' })
     expect(result.code).not.toBe(0)
-    expect(result.stderr).toContain('LINEAR_API_KEY is not set')
-    expect(result.requests).toHaveLength(0)
+    expect(result.stderr).toContain('GH_TOKEN is not set')
+    expect(result.calls).toHaveLength(0)
+  })
+
+  test('calls nothing at Linear', async () => {
+    const result = await run({ LINEAR_API_KEY: 'lin_api_test' })
+    expect(result.code).toBe(0)
+    expect(result.stderr).not.toMatch(/linear/i)
+    expect(result.calls.every((call) => call.kind !== 'other')).toBe(true)
   })
 })

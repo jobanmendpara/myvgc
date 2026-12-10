@@ -55,7 +55,7 @@ Under each story, list its acceptance criteria:
 
 <criteria-example>
 3. As the maintainer, I want `--dry-run`, so that I can see what a Run would do before it costs anything.
-   - **AC-3.1** Given a signed-off spec, when run with `--dry-run`, then it prints the frontier in order, and it writes nothing to Linear or GitHub.
+   - **AC-3.1** Given a signed-off spec, when run with `--dry-run`, then it prints the frontier in order, and it writes nothing to GitHub.
    - **AC-3.2** (Seen) Given a Team with six Pokémon builds, when the page loads at phone width, then every Sprite sits beside its species name.
 </criteria-example>
 

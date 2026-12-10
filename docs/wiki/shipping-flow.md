@@ -133,6 +133,12 @@ From the claude-code-guide agent's report, 2026-11-25, citing code.claude.com/do
 - A failed `check` or `smoke / smoke` still exits 1 first, and a conflict (exit 4) comes before exit 5, since adding the label can't merge a `DIRTY` PR. A pending or cancelled gate run is waited for like a pending check, because a label event starts a new run, and a skipped one counts as passed. A PR on which the gate isn't reported, as on every PR before the workflow exists, behaves as before.
 - `gh pr checks` shows each check's latest run on the commit, so after a label event only the newest gate run counts.
 
+## Tracking moves to GitHub Issues (2026-12-10)
+
+- On cutover day, 2026-12-10, the move off Linear (DEV-332, ADR 33) landed in one PR. From then on the PR body says "Closes #N" for the issue the PR finishes, branches are `<n>-<slug>`, and the PR title ends with `(#N)`. The closing-word rule, "Related to" or "Part of" and never close, fix or resolve, now covers `#N`, `owner/repo#N` and issue URLs. `CLAUDE.md`'s Tracking section and `docs/agents/` say the rest. The ADR is the only copy of a decision: nothing is mirrored in Linear.
+- Screenshots go to the GitHub issue with `gh issue comment <n> --attach <file>...` (see [preview](preview.md)). The entries above that say Linear, `DEV-N` or the Linear sync describe the flow as it was and stay as written.
+- "Report a failed release" and "Report missing Sprites and Item icons" file GitHub Issues with the workflow's own `GITHUB_TOKEN` instead of Linear Bugs.
+
 ## Releases
 
 - On 2026-11-19 v0.2.0 was released from `jobanmendpara/myvgc@8e8a992` (tag `v0.2.0`, published 16:25 UTC, [release notes](https://github.com/jobanmendpara/myvgc/releases/tag/v0.2.0)). The "Release" workflow on the tag passed, so the smoke test ran on code that has both DEV-148 and DEV-149. This closes, for that combination, the 2026-11-18 gap noted above. The notes carried DEV-151's `S3_REGION` note (see the [2026-11-17 Refactor round](refactor-round-2026-11-17.md)). The only earlier release was v0.1.0, a pre-release, on 2026-11-03.
