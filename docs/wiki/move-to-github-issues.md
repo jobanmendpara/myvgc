@@ -1,6 +1,6 @@
 # Move to GitHub Issues
 
-The move from Linear to GitHub Issues, run from 2026-12-09 by the chief-of-staff. As of 2026-12-10 the cutover has not happened. This page records how the work went up to that date; the cutover day, the review of the cutover PR and revoking the API key are open (see "Still open").
+The move from Linear to GitHub Issues, run from 2026-12-09 by the chief-of-staff. As of 2026-12-10 the cutover has not happened. This page records how the work went up to that date; the cutover day, the review of the cutover PR and revoking the API key are open (see "Still open"). (Superseded 2026-12-10: the maintainer cut over later that day, see "Cutover, 2026-12-10"; revoking the API key and the follow-ups stay open.)
 
 ## Why and when
 
@@ -27,12 +27,39 @@ Draft PR #790 (DEV-340, DEV-405 and DEV-341, branch `jobanmendpara/dev-332-cutov
 - After PR #801, on 2026-12-10: 74 issues, `Check passed`, 72 description warnings and 45 planned changes (22 statuses, 9 label deletions, 2 label creations, 1 rename and 11 links).
 - On 2026-12-10 every exported issue was Backlog or Todo, so the In progress, In review and Not planned mappings were not exercised on real data.
 
-## Still open (as of 2026-12-10)
+## Still open (as of 2026-12-10, before the cutover)
 
-- The board (DEV-346).
-- Cutover day (DEV-347), planned for 2026-12-13.
-- The review of PR #790, and its merge on cutover day.
-- Revoking the `LINEAR_API_KEY` (see Lesson 4).
+(Superseded 2026-12-10: the first three items were done that day, see "Cutover, 2026-12-10" below; the list after it is what stayed open.)
+
+- The board (DEV-346). (Superseded 2026-12-10: done.)
+- Cutover day (DEV-347), planned for 2026-12-13. (Superseded 2026-12-10: the maintainer cut over that day, three days early.)
+- The review of PR #790, and its merge on cutover day. (Superseded 2026-12-10: merged that day.)
+- Revoking the `LINEAR_API_KEY` (see Lesson 4). (Still open, see below.)
+
+## Cutover, 2026-12-10
+
+On 2026-12-10 the maintainer cut over, in this order:
+
+1. The board: the existing Project number 4 was reused. Its Status options were renamed to Backlog, To Do, In progress, In review, Done and Not planned, and the maintainer set the project's workflows in the UI.
+2. The Linear-GitHub sync was turned off.
+3. `scripts/move-to-github.ts --apply` ran with 45 changes (22 statuses, 9 label deletions, 2 label creations, 1 rename and 11 links), as the dry run of the same day had planned. The second check said "No changes to make".
+4. PR #790 was rebased onto `main` for an overlap in `skills-lock.json`, and merged as `jobanmendpara/myvgc@7920e9d` with the maintainer's `approved` label. Its auto-merge had deliberately been held until the sync was off.
+
+## Reporters tried by hand (2026-12-10)
+
+(Added to this page by the same PR as the cutover entry, once the reporters were on `main`.) The PR's notes said `workflow_run` and `schedule` workflows could not be tried before merge, so after the merge `report-failure.yml` and `picture-gaps.yml` were run by hand (`workflow_dispatch`) from `main`. Each created a GitHub issue, and nothing called Linear.
+
+- `picture-gaps.yml` with `test` ticked: run 48569823797 succeeded and created #806, "Missing or leftover Sprites and Item icons", labelled Chore.
+- `report-failure.yml` with "Image bump" picked: run 48569829691 succeeded and created #804, "Image bump workflow failed", labelled Bug. The `Bug` label exists after the move script's rename of `bug`.
+- Both are test artifacts. Each was closed as not planned with a comment saying it was a cutover test, so the next real report doesn't comment on it.
+- Not tried: a real failure through `workflow_run`, and the daily `schedule` trigger. Both stay unproven until one happens.
+
+## Still open (as of 2026-12-10, after the cutover)
+
+- Revoking the `LINEAR_API_KEY` (Lesson 4).
+- A follow-up PR that removes Linear from the assembly-line and chief-of-staff skills.
+- Whether #526 and #453 were closed (not checked on 2026-12-10).
+- The two reporter triggers above that were not tried.
 
 ## Lessons (2026-12-10)
 
@@ -42,8 +69,15 @@ Draft PR #790 (DEV-340, DEV-405 and DEV-341, branch `jobanmendpara/dev-332-cutov
 4. The chief-of-staff read the maintainer's neighbouring Rex pane with `rex block capture -b <block>` and redacted the key. The key stays in that pane's scrollback, so revoke it after cutover.
 5. The sync from Linear keeps creating issues until it is turned off, so re-export and re-check on cutover day.
 
+Lessons from the cutover (2026-12-10):
+
+6. A push to a PR can drop the `approved` label, so rebase first and push once, then ask for the label.
+7. Draft PRs queue their checks late, so allow for the wait when a draft PR is held until a set day.
+8. The Project's auto-add filter defaults to `is:issue,pr is:open`, which differs from the spec's `is:issue`. Check it when setting up the workflow.
+
 ## Sources
 
 - Linear: DEV-332 (spec), DEV-333, DEV-337, DEV-338, DEV-340, DEV-341, DEV-342, DEV-346, DEV-347, DEV-348, DEV-405, DEV-493, DEV-498; GitHub issues #534 (copy of DEV-332) and #504 (map).
-- PRs #787, #788, #789, #792 and #801 (merged, `jobanmendpara/myvgc`); #790 (draft, open as of 2026-12-10).
+- PRs #787, #788, #789, #792 and #801 (merged, `jobanmendpara/myvgc`); #790 (merged 2026-12-10 as `jobanmendpara/myvgc@7920e9d`; it was a draft until then).
+- Reporter test runs 48569823797 and 48569829691, and the test issues #806 and #804 (closed as not planned).
 - ADR 33, `docs/adr/0033-track-work-in-github-issues.md`.
