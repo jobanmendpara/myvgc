@@ -8,3 +8,5 @@ docs/
 .claude/skills/
 skills-lock.json
 packages/core/data/
+# Written by Impeccable in its own format
+**/.impeccable/

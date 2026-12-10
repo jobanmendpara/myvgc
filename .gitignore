@@ -38,3 +38,9 @@ playwright-report/
 # The app run by pnpm preview (DEV-184): state, logs and screenshots
 /.preview/
 
+
+# Impeccable: local-only files (the rest of .impeccable/ is committed)
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
