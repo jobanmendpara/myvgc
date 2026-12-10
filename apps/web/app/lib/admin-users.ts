@@ -23,6 +23,12 @@ export function nextUsersOffset(pages: readonly { users: readonly AdminUser[] }[
   return pages.length * USERS_PAGE_SIZE
 }
 
+/** What the Users list says when nothing matches, with the "Admins only" filter on or off. */
+export function usersEmptyText({ adminsOnly, search }: { adminsOnly: boolean; search: string }) {
+  const who = adminsOnly ? 'Admin' : 'User'
+  return search ? `No ${who}'s email contains “${search}”.` : `No other ${who}s yet.`
+}
+
 /** Why granting or revoking Admin for `email` failed. */
 export function roleChangeFailureMessage(error: unknown, email: string, granting: boolean) {
   const change = granting ? `make ${email} an Admin` : `take Admin from ${email}`

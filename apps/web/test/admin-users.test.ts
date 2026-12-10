@@ -5,6 +5,7 @@ import {
   USERS_PAGE_SIZE,
   nextUsersOffset,
   roleChangeFailureMessage,
+  usersEmptyText,
 } from '../app/lib/admin-users'
 
 const users = (count: number): { users: AdminUser[] } => ({
@@ -44,6 +45,22 @@ describe("the Superadmin's list of Users", () => {
     )
     expect(roleChangeFailureMessage(new TypeError('Failed to fetch'), email, true)).toBe(
       "Couldn't make misty@example.com an Admin. Check your connection and try again.",
+    )
+  })
+})
+
+describe('the empty list of Users', () => {
+  it('says there are no other Users, or none whose email contains the search', () => {
+    expect(usersEmptyText({ adminsOnly: false, search: '' })).toBe('No other Users yet.')
+    expect(usersEmptyText({ adminsOnly: false, search: 'ash' })).toBe(
+      "No User's email contains “ash”.",
+    )
+  })
+
+  it('names Admins while the filter is on', () => {
+    expect(usersEmptyText({ adminsOnly: true, search: '' })).toBe('No other Admins yet.')
+    expect(usersEmptyText({ adminsOnly: true, search: 'ash' })).toBe(
+      "No Admin's email contains “ash”.",
     )
   })
 })

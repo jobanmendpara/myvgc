@@ -155,6 +155,60 @@ describe('granting and revoking Admin', () => {
     expect((await get(app, '/api/admin/users?offset=-1', superadmin)).status).toBe(400)
   })
 
+  it('lists only the Admins when asked for role=admin, never the Superadmin', async () => {
+    const { app, superadmin } = await install()
+
+    const admins = await json(await get(app, '/api/admin/users?role=admin', superadmin))
+    expect(admins.users).toEqual([
+      { id: expect.any(String), email: 'ash@example.com', role: 'admin' },
+    ])
+  })
+
+  it('combines role=admin with the search and pages the filtered list', async () => {
+    const { app, superadmin, mistyId } = await install()
+    await put(app, `/api/admin/users/${mistyId}/role`, { role: 'admin' }, superadmin)
+    const emails = (body: { users: { email: string }[] }) => body.users.map((u) => u.email)
+
+    const both = await json(await get(app, '/api/admin/users?role=admin', superadmin))
+    expect(emails(both)).toEqual(['ash@example.com', 'misty@example.com'])
+
+    const found = await json(await get(app, '/api/admin/users?role=admin&q=MIST', superadmin))
+    expect(emails(found)).toEqual(['misty@example.com'])
+    // The search narrows the Admins; a User who matches but isn't an Admin stays out.
+    await put(app, `/api/admin/users/${mistyId}/role`, { role: 'user' }, superadmin)
+    const none = await json(await get(app, '/api/admin/users?role=admin&q=MIST', superadmin))
+    expect(none.users).toEqual([])
+    await put(app, `/api/admin/users/${mistyId}/role`, { role: 'admin' }, superadmin)
+
+    const first = await json(await get(app, '/api/admin/users?role=admin&limit=1', superadmin))
+    expect(emails(first)).toEqual(['ash@example.com'])
+    const next = await json(
+      await get(app, '/api/admin/users?role=admin&limit=1&offset=1', superadmin),
+    )
+    expect(emails(next)).toEqual(['misty@example.com'])
+    const past = await json(
+      await get(app, '/api/admin/users?role=admin&limit=1&offset=2', superadmin),
+    )
+    expect(past.users).toEqual([])
+  })
+
+  it('refuses a role other than admin', async () => {
+    const { app, superadmin } = await install()
+
+    for (const role of ['user', 'owner', '']) {
+      const res = await get(app, `/api/admin/users?role=${role}`, superadmin)
+      expect(res.status).toBe(400)
+    }
+  })
+
+  it('keeps the role filter closed to everyone but the Superadmin', async () => {
+    const { app, admin, user } = await install()
+
+    expect((await get(app, '/api/admin/users?role=admin', admin)).status).toBe(403)
+    expect((await get(app, '/api/admin/users?role=admin', user)).status).toBe(403)
+    expect((await app.request('/api/admin/users?role=admin')).status).toBe(401)
+  })
+
   it('tells the Superadmin apart on /api/me by its username', async () => {
     const { app, superadmin, user } = await install()
 
