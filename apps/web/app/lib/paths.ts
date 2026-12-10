@@ -1,5 +1,6 @@
-// The paths to the web app's Tournament, Round, Team, Opponent and Pokédex pages, built in one
-// place.
+// The paths to the web app's Tournament, Round, Team, Opponent, Pokédex and Settings pages, built in
+// one place.
+import type { SettingsSectionKey } from './settings-sections'
 
 /** The path to a Tournament's page, such as "/tournaments/abc". */
 export const tournamentPath = (tournamentId: string) => `/tournaments/${tournamentId}`
@@ -40,3 +41,6 @@ export const pokedexItemPath = (item: string) => `/pokedex/items/${item}`
 
 /** The path to an ability's Pokédex entry, such as "/pokedex/abilities/intimidate". */
 export const pokedexAbilityPath = (ability: string) => `/pokedex/abilities/${ability}`
+
+/** The path to a section of the Settings page, such as "/settings?section=player-details". */
+export const settingsPath = (section: SettingsSectionKey) => `/settings?section=${section}`

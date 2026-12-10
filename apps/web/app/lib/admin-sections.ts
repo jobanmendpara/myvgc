@@ -1,4 +1,5 @@
 // The sections of the Admin page (ADR 38), picked by `?section=` in the address.
+import { pickSection } from './sections'
 
 /** The sections of the Admin page, in menu order. Users is the Superadmin's only. */
 export const ADMIN_SECTIONS = [
@@ -17,6 +18,5 @@ export const availableAdminSections = (superadmin: boolean) =>
 
 /** The section to show for `?section=`: the first available one when it is missing, unknown or unavailable. */
 export function adminSection(asked: string | undefined, superadmin: boolean): AdminSectionKey {
-  const sections = availableAdminSections(superadmin)
-  return (sections.find((section) => section.key === asked) ?? sections[0]!).key
+  return pickSection(availableAdminSections(superadmin), asked)
 }

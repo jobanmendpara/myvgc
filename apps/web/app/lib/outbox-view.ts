@@ -17,6 +17,7 @@ import {
   isTournamentWrite,
   withWrite,
 } from './outbox-apply'
+import { editTeamPath, editTournamentPath, opponentPath, roundPath, settingsPath } from './paths'
 import { discardedWith, inOrder, type OutboxState, type OutboxWrite } from './outbox-rules'
 
 // What the page shows of the outbox (ADR 17, DEV-167): the bar at the bottom of the screen, the
@@ -415,6 +416,26 @@ export function changeDetail(write: OutboxWrite): string {
   ])
 }
 
+/**
+ * Where a rejected change opens to be fixed: a Round in the Round form, a new or changed
+ * Tournament in the Tournament form, a new or changed Opponent in the form on their page, a new
+ * or changed Team in the Team builder, and the Player details in Settings. Any other change is
+ * sent again as it is.
+ */
+export function fixPath(write: OutboxWrite) {
+  const { tournamentId, roundId, opponentId, teamId } = write.subject
+  if ((write.kind === 'add-opponent' || write.kind === 'edit-opponent') && opponentId)
+    return `${opponentPath(opponentId)}?fix`
+  if ((write.kind === 'add-team' || write.kind === 'edit-team') && teamId)
+    return editTeamPath(teamId)
+  if (write.kind === 'save-player-details') return settingsPath('player-details')
+  if (!tournamentId) return undefined
+  if ((write.kind === 'log-round' || write.kind === 'edit-round') && roundId)
+    return roundPath(tournamentId, roundId)
+  if (write.kind === 'add-tournament' || write.kind === 'edit-tournament')
+    return editTournamentPath(tournamentId)
+  return undefined
+}
 export interface ChangeItem {
   write: OutboxWrite
   status: MarkStatus

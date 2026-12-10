@@ -1623,6 +1623,43 @@ test('a Team built with no signal that the server refuses comes back, to fix in 
   await expect(page.getByTestId('sync-mark')).toHaveCount(0)
 })
 
+test('the Settings page shows one section at a time, picked from its menu or the address', async ({
+  page,
+}) => {
+  await signUp(page, 'settings')
+  await page.goto('/settings')
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+  const menu = page.getByRole('navigation', { name: 'Settings sections' })
+  await expect(menu.getByRole('link')).toHaveText([
+    'Account',
+    'Player details',
+    'Your data',
+    'Appearance',
+  ])
+
+  // Plain /settings shows Account only, and its address stays as it is.
+  await expect(menu.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { name: 'Account', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeHidden()
+  await expect(page).toHaveURL(/\/settings$/)
+
+  // The address picks the section too, and the footer stays under it.
+  await page.goto('/settings?section=player-details')
+  await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Account', level: 2 })).toBeHidden()
+  await expect(menu.getByRole('link', { name: 'Player details' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.getByText('Sprites and icons from')).toBeVisible()
+
+  // The menu swaps the section and puts it in the address.
+  await menu.getByRole('link', { name: 'Appearance' }).click()
+  await expect(page).toHaveURL(/\/settings\?section=appearance$/)
+  await expect(page.getByRole('heading', { name: 'Appearance', level: 2 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeHidden()
+})
+
 test('an Admin adds a Regulation on the Admin page, and a Team can be in it with no release; a plain User has no Admin page', async ({
   page,
 }) => {
