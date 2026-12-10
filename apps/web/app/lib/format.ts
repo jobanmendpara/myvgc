@@ -89,3 +89,7 @@ const FRACTIONS: Record<number, string> = { 0.5: '½', 0.25: '¼' }
 
 /** A damage multiplier as the glossary writes Type matchups, such as "4×", "½×" or "0×". */
 export const multiplierLabel = (multiplier: number) => `${FRACTIONS[multiplier] ?? multiplier}×`
+
+/** Below this many Rounds, Games or Tournaments a rate is an early read, and the page says so. */
+export const SMALL_SAMPLE = { played: 10, tournaments: 3 } as const
+export const isSmallSample = (played: number) => played > 0 && played < SMALL_SAMPLE.played
