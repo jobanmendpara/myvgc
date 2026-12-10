@@ -4,7 +4,7 @@ On 2026-11-11 the user asked for each implementation agent to work this way: com
 
 - The CI checks on PRs, as of PR #113 (2026-11-11), are `check` and `smoke / smoke`.
 - PRs are merged with a merge commit (see the history at `jobanmendpara/myvgc@91d1ca8`).
-- The branch name or PR title carries the Linear identifier (CLAUDE.md).
+- The branch name or PR title carries the Linear identifier (CLAUDE.md). (Superseded 2026-12-10: since the move to GitHub Issues, the branch is `<n>-<slug>` and the PR title ends with `(#N)`, see "Tracking moves to GitHub Issues (2026-12-10)" below.)
 - Agents follow `.claude/skills/implement/SKILL.md`, which ends with the `code-review` skill, and write the PR body with the `pr` skill.
 - On 2026-11-11 the DEV-97 agent skipped `code-review` because its diff was small. From then on the chief-of-staff tells agents that the code-review step is required, however small the diff.
 
@@ -80,7 +80,7 @@ From the implementers' reports and the chief-of-staff, 2026-11-24. See [sprites 
 - Agents wrote "Related to" in PR bodies for the issue the PR finished, following the 2026-11-18 rule above too widely, so Linear didn't close those issues on merge. DEV-184, DEV-187, DEV-193, DEV-194 and DEV-198 were moved to Done by hand.
 - From 2026-11-24 the chief-of-staff's briefs say "Closes DEV-N" for the issue the PR finishes, and "Related to" only for issues it doesn't. DEV-199's PR #323 (`jobanmendpara/myvgc@a49030d`) used it, and DEV-199 closed on merge.
 - On 2026-11-24 a change to CLAUDE.md's wording, to say this outright, was proposed to the maintainer. As of 2026-11-24 it is not decided. (Superseded 2026-11-24, see the next line.)
-- On 2026-11-24 the maintainer approved the change. CLAUDE.md's "Tracking" bullet now says both halves: write "Closes DEV-N" in the PR body for the issue the PR finishes, and "Related to" or "Part of" before any issue it doesn't. It landed in PR #334. The `pr` skill and the repo (no PR template) had no rule of their own to align.
+- On 2026-11-24 the maintainer approved the change. CLAUDE.md's "Tracking" bullet now says both halves: write "Closes DEV-N" in the PR body for the issue the PR finishes, and "Related to" or "Part of" before any issue it doesn't. It landed in PR #334. The `pr` skill and the repo (no PR template) had no rule of their own to align. (Superseded 2026-12-10: the bullet now says "Closes #N", see "Tracking moves to GitHub Issues (2026-12-10)" below.)
 - `scripts/wait-for-checks.sh` returns after about 125 seconds, while CI's `check` takes 7 to 8 minutes, so each PR needed 3 to 4 calls (2026-11-24), as on 2026-11-18 above.
 - Now and then `gh pr merge --auto` and `scripts/wait-for-checks.sh` (exit 3) failed with a GitHub GraphQL error (2026-11-24). Running the command again fixed it.
 - As of 2026-11-24 [DEV-181](https://linear.app/mendpara/issue/DEV-181) (report a `DIRTY` PR, see "Sprites round" above) is still in Backlog. (Superseded 2026-11-25, see "Conflicts exit 4" below.)
@@ -108,7 +108,7 @@ From the DEV-223 agent's report, 2026-11-25.
 
 ## Screenshots stay out of PRs (2026-11-25)
 
-- On 2026-11-25 the maintainer decided that PR bodies carry no screenshots and no GitHub branch hosts PR images: the agent looks at its own `pnpm screenshots` shots, writes what it checked in the PR's Evidence section, and attaches shots to the Linear issue when the maintainer may want them. One reason is the auto-merge above: no one reviews the PR. See [preview](preview.md), "Screenshots in PRs (2026-11-25)".
+- On 2026-11-25 the maintainer decided that PR bodies carry no screenshots and no GitHub branch hosts PR images: the agent looks at its own `pnpm screenshots` shots, writes what it checked in the PR's Evidence section, and attaches shots to the Linear issue when the maintainer may want them (superseded 2026-12-10: shots go to the GitHub issue with `gh issue comment <n> --attach`, see "Tracking moves to GitHub Issues (2026-12-10)" below). One reason is the auto-merge above: no one reviews the PR. See [preview](preview.md), "Screenshots in PRs (2026-11-25)".
 - On 2026-11-28 the maintainer exempted Factory PRs: the Factory pushes its shots to the orphan branch `factory-screenshots` and embeds them in a PR comment (DEV-269, AC-33.1). See [Factory build rollout](factory-build-rollout.md). (Superseded 2026-11-29: the Factory was removed in DEV-351, so no PR is exempt.)
 
 ## Two issues in one PR (2026-11-25)
