@@ -12,7 +12,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "computedHash": "3c0d74d14f6cd9be12d0fa54e11862a5486184c3da579cae1299f08e8c1e7ddd",
+      "computedHash": "28f1178c7f0d69f01dda5ebe765e25c4e9f76bea0b07caea73447c54080349c2",
       "installMode": "copy"
     },
     "claude-handoff": {
