@@ -2,7 +2,7 @@
 import type { CalendarRegulation, Season } from '@myvgc/core/schema'
 import { useOnline } from '@vueuse/core'
 import { ChevronRightIcon, PlusIcon } from '@lucide/vue'
-import { type AdminSectionKey, adminSection, availableAdminSections } from '@/lib/admin-sections'
+import { adminSection, availableAdminSections } from '@/lib/admin-sections'
 import { formatDates } from '@/lib/format'
 
 // The Admin page (ADR 38): an Admin or the Superadmin edits the install's Regulations and Seasons
@@ -54,7 +54,6 @@ const section = computed(() =>
     superadmin.value,
   ),
 )
-const sectionTo = (key: AdminSectionKey) => ({ query: { ...route.query, section: key } })
 
 const ROW =
   'hover:bg-muted focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset'
@@ -73,23 +72,8 @@ const ROW =
       >
     </Alert>
 
-    <!-- A side menu from `md` up; on a phone the same links become a row along the top,
-         like the app's own navigation, so the content keeps the full width. -->
     <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
-      <nav aria-label="Admin sections" class="shrink-0 md:sticky md:top-4 md:w-48">
-        <ul class="flex border-b md:flex-col md:gap-1 md:border-b-0">
-          <li v-for="item in sections" :key="item.key" class="flex-1 md:flex-none">
-            <NuxtLink
-              :to="sectionTo(item.key)"
-              replace
-              :aria-current="section === item.key ? 'page' : undefined"
-              class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 md:aria-[current=page]:bg-muted flex min-h-11 items-center justify-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 md:min-h-9 md:justify-start md:rounded-md md:border-b-0"
-            >
-              {{ item.label }}
-            </NuxtLink>
-          </li>
-        </ul>
-      </nav>
+      <SectionMenu label="Admin sections" :sections="sections" :picked="section" />
 
       <div class="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-8">
         <section

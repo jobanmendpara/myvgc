@@ -46,7 +46,7 @@ function fixPath(write: OutboxWrite) {
     return `${opponentPath(opponentId)}?fix`
   if ((write.kind === 'add-team' || write.kind === 'edit-team') && teamId)
     return editTeamPath(teamId)
-  if (write.kind === 'save-player-details') return '/settings#player-details'
+  if (write.kind === 'save-player-details') return '/settings?section=player-details'
   if (!tournamentId) return undefined
   if ((write.kind === 'log-round' || write.kind === 'edit-round') && roundId)
     return roundPath(tournamentId, roundId)

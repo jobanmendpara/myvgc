@@ -245,7 +245,9 @@ const failure = computed(() =>
 
           <p class="text-muted-foreground text-xs">
             Changes here are for this export only.
-            <NuxtLink to="/settings" class="text-primary underline">Save Player details</NuxtLink>
+            <NuxtLink to="/settings?section=player-details" class="text-primary underline"
+              >Save Player details</NuxtLink
+            >
             in Settings to use them every time.
           </p>
         </fieldset>
