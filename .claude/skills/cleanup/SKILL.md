@@ -9,7 +9,7 @@ Tidy what finished work leaves behind. It deletes worktrees and branches, so it 
 ## Find
 
 1. `git fetch --prune origin`.
-2. `git worktree list`, and `git branch --list`. A work item's worktree and branch are named after its issue identifier (such as `dev-491`).
+2. `git worktree list`, and `git branch --list`. A work item's worktree and branch are named after its issue number (such as `491-short-title`).
 3. For each candidate, check it is finished: its PR is merged (`gh pr list --head <branch> --state merged --json number`) or the user named it. Skip any branch with an open PR. Skip the current branch and `main`.
 4. Look for leftovers from `pnpm preview`: run `pnpm preview:stop` for a worktree about to be removed.
 

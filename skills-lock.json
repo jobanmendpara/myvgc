@@ -47,7 +47,7 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "2ee5891e546ab20833d208078570f8e10c6448ce3df92945102a779297ec56e8",
+      "computedHash": "db034f87a6e643c915ac8c383cdccbe41d035558a9db711c7eded28b5ba66f01",
       "installMode": "copy"
     },
     "git-guardrails-claude-code": {
