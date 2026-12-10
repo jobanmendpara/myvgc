@@ -201,6 +201,17 @@ describe('planMove: statuses (AC-13.1)', () => {
     expect(plan).toEqual({ findings: [], warnings: [], actions: [] })
   })
 
+  test('a Duplicate issue is not open: no finding without a copy, and no action with one', () => {
+    const none = planMove(
+      [linear({ id: 'DEV-1', status: 'Duplicate', statusType: 'duplicate' })],
+      [],
+    )
+    expect(none).toEqual({ findings: [], warnings: [], actions: [] })
+    const a = pair(1, { status: 'Duplicate', statusType: 'duplicate' })
+    const withCopy = planMove([a.l], [{ ...a.g, title: 'Other', status: 'Backlog' }])
+    expect(withCopy).toEqual({ findings: [], warnings: [], actions: [] })
+  })
+
   test('a Puffin issue gets no status', () => {
     const a = pair(1, { project: 'Puffin', status: 'Todo', statusType: 'unstarted' })
     expect(planMove([a.l], [a.g]).actions).toEqual([])

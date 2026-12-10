@@ -38,7 +38,7 @@ export const QUERY = `query Snapshot($filter: IssueFilter, $after: String) {
 const FILTER = {
   team: { key: { eq: 'DEV' } },
   project: { name: { eq: 'MyVGC' } },
-  state: { type: { nin: ['completed', 'canceled'] } },
+  state: { type: { nin: ['completed', 'canceled', 'duplicate'] } },
 }
 
 export interface LinearNode {
@@ -56,10 +56,10 @@ export interface LinearNode {
 
 const GITHUB_ISSUE_URL = /^https:\/\/github\.com\/[^/]+\/[^/]+\/issues\/(\d+)(?:[/?#]|$)/
 
-/** Pure: Linear's GraphQL nodes in, the move script's snapshot out. Puffin issues are left out. */
+/** Pure: Linear's GraphQL nodes in, the move script's snapshot out. Puffin and Duplicate issues are left out. */
 export function toLinearIssues(nodes: LinearNode[]): LinearIssue[] {
   return nodes
-    .filter((n) => n.project?.name !== SKIPPED_PROJECT)
+    .filter((n) => n.project?.name !== SKIPPED_PROJECT && n.state.type !== 'duplicate')
     .map((n) => {
       const copy = n.attachments.nodes
         .map((a) => GITHUB_ISSUE_URL.exec(a.url))

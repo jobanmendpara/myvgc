@@ -38,7 +38,7 @@ export interface LinearIssue {
   project: string
   /** Linear's status name, such as `In Review`. */
   status: string
-  /** Linear's status type: backlog, unstarted, started, completed or canceled. */
+  /** Linear's status type: backlog, unstarted, started, completed, canceled or duplicate. */
   statusType: string
   /** The Linear identifiers of the issues that block this one. */
   blockedBy: string[]
@@ -109,7 +109,9 @@ export interface GithubClient {
 const text = (s: string | null) => (s ?? '').replace(/\r\n/g, '\n').trim()
 const labelSet = (labels: string[]) => [...new Set(labels.map((l) => l.toLowerCase()))].sort()
 const isOpen = (issue: LinearIssue) =>
-  issue.statusType !== 'completed' && issue.statusType !== 'canceled'
+  issue.statusType !== 'completed' &&
+  issue.statusType !== 'canceled' &&
+  issue.statusType !== 'duplicate'
 
 const AGENT_LABELS = ['ready-for-agent', 'ready-for-human', 'needs-info', 'needs-triage']
 /** Created when the repo lacks them, even if no issue carries them yet. */
