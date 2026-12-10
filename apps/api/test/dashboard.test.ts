@@ -107,4 +107,64 @@ describe('GET /api/dashboard', () => {
     const body = await json(await get(t.app, '/api/dashboard?regulation=all', misty))
     expect(body.summary.tournamentsPlayed).toBe(0)
   })
+
+  describe('latestTournament', () => {
+    it('is null when no Tournament has started', async () => {
+      t = await createTestApp()
+      ash = (await signUp(t.app, 'ash@example.com')).cookie
+      expect((await dashboard()).latestTournament).toBeNull()
+      await post(
+        t.app,
+        '/api/tournaments',
+        { name: 'Later', eventTier: 'regional', startDate: '2099-01-01', regulation: 'M-C' },
+        ash,
+      )
+      expect((await dashboard()).latestTournament).toBeNull()
+    })
+
+    it('is the newest started Tournament, whatever the filters, and skips Upcoming ones', async () => {
+      await setUp()
+      await post(
+        t.app,
+        '/api/tournaments',
+        { name: 'Later', eventTier: 'regional', startDate: '2099-01-01', regulation: 'M-C' },
+        ash,
+      )
+      // Filters that match only the oldest Tournament leave the latest one as it was.
+      const body = await dashboard('?regulation=M-A')
+      expect(body.summary.tournamentsPlayed).toBe(1)
+      expect(body.latestTournament).toMatchObject({
+        name: 'M-C locals',
+        startDate: '2026-10-10',
+        eventTier: 'local',
+        rounds: 1,
+        record: { swiss: { wins: 1, losses: 0, ties: 0 }, topCut: { wins: 0, losses: 0, ties: 0 } },
+        lastRound: { phase: 'swiss', result: 'win', opponent: { displayName: 'X' } },
+        placement: null,
+        dropped: false,
+      })
+    })
+
+    it('has no last Round before the first one is played', async () => {
+      t = await createTestApp()
+      ash = (await signUp(t.app, 'ash@example.com')).cookie
+      await post(
+        t.app,
+        '/api/tournaments',
+        { name: 'Fresh', eventTier: 'local', startDate: '2026-01-02', regulation: 'M-A' },
+        ash,
+      )
+      expect((await dashboard()).latestTournament).toMatchObject({
+        name: 'Fresh',
+        rounds: 0,
+        lastRound: null,
+      })
+    })
+
+    it('only looks at the User’s own Tournaments', async () => {
+      await setUp()
+      const misty = (await signUp(t.app, 'misty@example.com')).cookie
+      expect((await json(await get(t.app, '/api/dashboard', misty))).latestTournament).toBeNull()
+    })
+  })
 })

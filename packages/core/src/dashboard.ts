@@ -6,9 +6,9 @@ import {
   currentRegulation,
   seasonOf,
 } from './calendar'
-import { type RoundView, type Tally, tallyResult } from './round'
+import { type RoundView, type Tally, type TournamentRecord, tallyResult } from './round'
 import { regulationSchema } from './team'
-import { EVENT_TIERS, type EntryFee } from './tournament'
+import { EVENT_TIERS, type EntryFee, type EventTier } from './tournament'
 
 /** A Round as the dashboard needs it. */
 export type SummaryRound = Pick<
@@ -262,10 +262,33 @@ export function applyDashboardFilters(
   }
 }
 
-/** What the dashboard endpoint answers: the summary and the filters it applied. */
+/**
+ * The User's most recent Tournament that has started, whatever the filters say, so a player
+ * between Rounds sees how it is going. Upcoming Tournaments are skipped.
+ */
+export interface LatestTournament {
+  id: string
+  name: string
+  startDate: CalendarDate
+  eventTier: EventTier
+  record: TournamentRecord
+  /** The Rounds played so far, Byes included. */
+  rounds: number
+  /** The Round played last, or none yet. */
+  lastRound: Pick<
+    RoundView,
+    'phase' | 'roundNumber' | 'stage' | 'bye' | 'result' | 'gameScore' | 'opponent'
+  > | null
+  placement: number | null
+  dropped: boolean
+}
+
+/** What the dashboard endpoint answers: the summary, the filters it applied, and the latest Tournament. */
 export interface DashboardView {
   filters: AppliedFilters
   summary: DashboardSummary
+  /** Not filtered. Null when no Tournament has started. */
+  latestTournament: LatestTournament | null
 }
 
 /** Statistics filters: the dashboard's, and optionally one Team (ADR 9). */
