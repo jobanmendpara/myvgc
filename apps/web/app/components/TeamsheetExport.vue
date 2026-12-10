@@ -13,6 +13,7 @@ import {
 } from '@myvgc/core/schema'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useOnline } from '@vueuse/core'
+import { settingsPath } from '@/lib/paths'
 
 /**
  * "Export Teamsheet" and its dialog (ADR 20, ADR 25), for a Team or a Tournament's Team snapshot.
@@ -245,7 +246,7 @@ const failure = computed(() =>
 
           <p class="text-muted-foreground text-xs">
             Changes here are for this export only.
-            <NuxtLink to="/settings?section=player-details" class="text-primary underline"
+            <NuxtLink :to="settingsPath('player-details')" class="text-primary underline"
               >Save Player details</NuxtLink
             >
             in Settings to use them every time.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SETTINGS_SECTIONS, pickSection, settingsSection } from '../app/lib/sections'
+import { pickSection } from '../app/lib/sections'
+import { SETTINGS_SECTIONS, settingsSection } from '../app/lib/settings-sections'
 
 describe('the section picker', () => {
   const sections = [{ key: 'a' }, { key: 'b' }] as const
@@ -21,12 +22,21 @@ describe("the Settings page's sections", () => {
     ])
   })
 
-  it('shows the section in `?section=`, and Account when it is missing, unknown or repeated', () => {
+  it('shows the section in `?section=`, and Account when it is missing or unknown', () => {
     expect(settingsSection('appearance', '')).toBe('appearance')
     expect(settingsSection('player-details', '')).toBe('player-details')
     expect(settingsSection('your-data', '')).toBe('your-data')
     expect(settingsSection(undefined, '')).toBe('account')
     expect(settingsSection('nonsense', '')).toBe('account')
+  })
+
+  it('shows Account for a repeated or bare `?section=`, even with a hash', () => {
+    expect(settingsSection(['appearance', 'your-data'], '')).toBe('account')
+    expect(settingsSection(['appearance', 'appearance'], '')).toBe('account')
+    expect(settingsSection(['appearance', 'your-data'], '#player-details')).toBe('account')
+    expect(settingsSection('', '')).toBe('account')
+    expect(settingsSection('', '#player-details')).toBe('account')
+    expect(settingsSection(null, '#player-details')).toBe('account')
   })
 
   it('opens an old `#section` link, and lets `?section=` win over it', () => {

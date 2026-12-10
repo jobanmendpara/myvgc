@@ -10,6 +10,7 @@ import {
   pokedexSpeciesPath,
   pokedexTypePath,
   roundPath,
+  settingsPath,
   teamPath,
   tournamentPath,
 } from '../app/lib/paths'
@@ -53,5 +54,12 @@ describe('Pokédex links', () => {
 
   it("links to a type's entry", () => {
     expect(pokedexTypePath('fire')).toBe('/pokedex/types/fire')
+  })
+})
+
+describe('Settings links', () => {
+  it('links to a section of the Settings page', () => {
+    expect(settingsPath('player-details')).toBe('/settings?section=player-details')
+    expect(settingsPath('appearance')).toBe('/settings?section=appearance')
   })
 })

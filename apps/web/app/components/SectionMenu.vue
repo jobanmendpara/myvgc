@@ -1,20 +1,20 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="Key extends string">
 // The side menu of the Admin and Settings pages: one link per section, `?section=<key>` in the
 // address, with the picked one marked as the current page. A side menu from `md` up; on a phone
 // the same links become a row along the top, like the app's own navigation, so the content keeps
-// the full width.
+// the full width. A label wraps onto a second line when the row is too narrow for them all.
 defineProps<{
   /** The menu's accessible name, such as "Admin sections". */
   label: string
-  sections: readonly { key: string; label: string }[]
+  sections: readonly { key: Key; label: string }[]
   /** The key of the section being shown. */
-  picked: string
+  picked: Key
 }>()
 
 const route = useRoute()
 // Switching sections replaces the history entry, and drops any hash: the link opens the section
 // itself, not the one the hash named.
-const sectionTo = (key: string) => ({ query: { ...route.query, section: key } })
+const sectionTo = (key: Key) => ({ query: { ...route.query, section: key } })
 </script>
 
 <template>
@@ -25,7 +25,7 @@ const sectionTo = (key: string) => ({ query: { ...route.query, section: key } })
           :to="sectionTo(item.key)"
           replace
           :aria-current="picked === item.key ? 'page' : undefined"
-          class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 md:aria-[current=page]:bg-muted flex min-h-11 items-center justify-center border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3 md:min-h-9 md:justify-start md:rounded-md md:border-b-0"
+          class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 md:aria-[current=page]:bg-muted flex min-h-11 items-center justify-center border-b-2 border-transparent h-full px-3 text-center text-sm font-medium outline-none focus-visible:ring-3 md:min-h-9 md:justify-start md:rounded-md md:border-b-0 md:text-left md:whitespace-nowrap"
         >
           {{ item.label }}
         </NuxtLink>

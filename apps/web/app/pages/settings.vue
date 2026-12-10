@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SETTINGS_SECTIONS, settingsSection } from '@/lib/sections'
+import { SETTINGS_SECTIONS, settingsSection } from '@/lib/settings-sections'
 
 useHead({ title: 'Settings · MyVGC' })
 
@@ -14,12 +14,7 @@ const logOut = useLogOut()
 // All four sections stay mounted and the unpicked ones are hidden, so an edit in progress survives
 // a switch.
 const route = useRoute()
-const section = computed(() =>
-  settingsSection(
-    typeof route.query.section === 'string' ? route.query.section : undefined,
-    route.hash,
-  ),
-)
+const section = computed(() => settingsSection(route.query.section, route.hash))
 </script>
 
 <template>

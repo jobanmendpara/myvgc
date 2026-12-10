@@ -7,6 +7,7 @@ import {
   changeList,
   changeTitle,
   discardText,
+  fixPath,
   noteEntryRows,
   opponentMarks,
   rejectedRound,
@@ -23,6 +24,7 @@ import {
   editRound,
   logRound,
   reviseRound,
+  savePlayerDetails,
 } from '../app/lib/outbox-writes'
 
 let order = 0
@@ -347,5 +349,25 @@ describe('Fixing a rejected Round', () => {
       },
     })
     expect(fix.subject?.roundId).toBe(original.id)
+  })
+})
+
+describe('Where a rejected change opens to be fixed', () => {
+  it('opens the Player details in the Settings page’s Player details section', () => {
+    const details = {
+      playerName: 'Ash',
+      trainerName: '',
+      switchProfileName: '',
+      playerId: '',
+      supportId: '',
+      ageDivision: null,
+      dateOfBirth: null,
+    }
+    const write = kept(savePlayerDetails(details), refused('Date of Birth is in the future.'))
+    expect(fixPath(write)).toBe('/settings?section=player-details')
+  })
+
+  it('has no place to fix a change that is sent again as it is', () => {
+    expect(fixPath(kept(deleteRound(portland, r3)))).toBeUndefined()
   })
 })
