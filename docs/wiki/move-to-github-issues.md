@@ -4,7 +4,7 @@ The move from Linear to GitHub Issues, run from 2026-12-09 by the chief-of-staff
 
 ## Why and when
 
-- The spec is DEV-332 (GitHub copy #534; map #504, closed). As of 2026-12-09, the Linear workspace was over the free cap, at 294 of 250 issues, and the paid month ends on 2026-12-23. The cutover day is Saturday 2026-12-13, and the latest is 2026-12-20 (DEV-332).
+- The spec is DEV-332 (GitHub copy #534; map #504, closed). As of 2026-12-09, the Linear workspace was over the free cap, at 294 of 250 issues, and the paid month ends on 2026-12-23. (Superseded 2026-12-10: Linear's plan switches to the free plan on 2026-12-27, see "Close-out, 2026-12-10".) The cutover day is Saturday 2026-12-13, and the latest is 2026-12-20 (DEV-332).
 - The spec was re-signed off by the maintainer (DEV-348, Done). DEV-342, stopping the renewal, is Done (Linear, 2026-12-10).
 - The decision is ADR 33, "Track work in GitHub Issues", merged on 2026-12-09 in PR #787 (DEV-333, `jobanmendpara/myvgc@d3814bb`). It needed the maintainer's `approved` label. The ADR in `docs/adr/` is the source of truth; this page does not copy it.
 
@@ -56,10 +56,28 @@ On 2026-12-10 the maintainer cut over, in this order:
 
 ## Still open (as of 2026-12-10, after the cutover)
 
-- Revoking the `LINEAR_API_KEY` (Lesson 4).
-- A follow-up PR that removes Linear from the assembly-line and chief-of-staff skills.
-- Whether #526 and #453 were closed (not checked on 2026-12-10).
-- The two reporter triggers above that were not tried.
+(Superseded 2026-12-10: all but the last item were resolved later that day, see "Close-out, 2026-12-10" below.)
+
+- Revoking the `LINEAR_API_KEY` (Lesson 4). (Superseded 2026-12-10: done.)
+- A follow-up PR that removes Linear from the assembly-line and chief-of-staff skills. (Superseded 2026-12-10: merged as PR #805.)
+- Whether #526 and #453 were closed (not checked on 2026-12-10). (Superseded 2026-12-10: both are closed as Not planned.)
+- The two reporter triggers above that were not tried. (Still open, see below.)
+
+## Close-out, 2026-12-10
+
+Later on 2026-12-10, after the cutover:
+
+- #453 ("Write the docs/agents tracker docs and shrink CLAUDE.md's Tracking section") had already been closed as Not planned on 2026-11-29, when the Factory was removed (DEV-351). The cutover PR #790 (`jobanmendpara/myvgc@7920e9d`) wrote the tracker docs, and #453 was left closed.
+- The maintainer closed #526 ("Mirror the ADR 24 and ADR 20 amendments in Linear") as Not planned, with a comment that there is no Linear copy left to mirror.
+- PR #805 (`jobanmendpara/myvgc@3d71010`, issue #803) pointed the assembly-line and chief-of-staff skills at GitHub Issues.
+- PR #810 (`jobanmendpara/myvgc@ae3ead6`, issue #809) fixed CLAUDE.md's Releases bullet, which the cutover PR had missed.
+- The maintainer revoked the Linear API key. This supersedes the 2026-12-10 "Revoking the `LINEAR_API_KEY`" open item and Lesson 4's "revoke it after cutover".
+- The maintainer confirmed that Linear's plan switches to the free plan on 2026-12-27, so no billing is expected. This supersedes the claim under "Why and when" that the paid month ends on 2026-12-23.
+
+## Still open (as of 2026-12-10, after the close-out)
+
+- The reporters' real `workflow_run` and `schedule` triggers have not been seen on a real failure; only the `workflow_dispatch` runs above are proven.
+- Issue #781 ("Report a failed release" workflow failed twice on Dec 4) is open and unlabelled. It is unrelated to the move.
 
 ## Lessons (2026-12-10)
 
@@ -68,6 +86,10 @@ On 2026-12-10 the maintainer cut over, in this order:
 3. The worktree guard refuses commands containing the word "github". Use a glob such as `scripts/move-to-g*b.ts`.
 4. The chief-of-staff read the maintainer's neighbouring Rex pane with `rex block capture -b <block>` and redacted the key. The key stays in that pane's scrollback, so revoke it after cutover.
 5. The sync from Linear keeps creating issues until it is turned off, so re-export and re-check on cutover day.
+
+Lesson from the close-out (2026-12-10):
+
+9. The cutover PR missed CLAUDE.md's Releases bullet, which still named the old tracker, and PR #810 fixed it. After a tracker move, grep CLAUDE.md for the old tracker's name.
 
 Lessons from the cutover (2026-12-10):
 
@@ -78,6 +100,7 @@ Lessons from the cutover (2026-12-10):
 ## Sources
 
 - Linear: DEV-332 (spec), DEV-333, DEV-337, DEV-338, DEV-340, DEV-341, DEV-342, DEV-346, DEV-347, DEV-348, DEV-405, DEV-493, DEV-498; GitHub issues #534 (copy of DEV-332) and #504 (map).
+- GitHub issues #526, #453, #803, #809 and #781; PRs #805 (`jobanmendpara/myvgc@3d71010`) and #810 (`jobanmendpara/myvgc@ae3ead6`).
 - PRs #787, #788, #789, #792 and #801 (merged, `jobanmendpara/myvgc`); #790 (merged 2026-12-10 as `jobanmendpara/myvgc@7920e9d`; it was a draft until then).
 - Reporter test runs 48569823797 and 48569829691, and the test issues #806 and #804 (closed as not planned).
 - ADR 33, `docs/adr/0033-track-work-in-github-issues.md`.
