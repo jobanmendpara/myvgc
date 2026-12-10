@@ -93,9 +93,8 @@ const ROW =
       <div class="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-8">
         <section
           v-if="section === 'regulations'"
-          id="regulations"
           aria-labelledby="regulations-heading"
-          class="flex scroll-mt-4 flex-col gap-4"
+          class="flex flex-col gap-4"
         >
           <div class="flex flex-col gap-1">
             <h2 id="regulations-heading" class="text-lg font-semibold">Regulations</h2>
@@ -130,9 +129,8 @@ const ROW =
 
         <section
           v-if="section === 'seasons'"
-          id="seasons"
           aria-labelledby="seasons-heading"
-          class="flex scroll-mt-4 flex-col gap-4"
+          class="flex flex-col gap-4"
         >
           <div class="flex flex-col gap-1">
             <h2 id="seasons-heading" class="text-lg font-semibold">Seasons</h2>
@@ -164,7 +162,7 @@ const ROW =
           </div>
         </section>
 
-        <AdminUsers v-if="superadmin && section === 'users'" />
+        <AdminUsers v-if="section === 'users'" />
       </div>
     </div>
 
