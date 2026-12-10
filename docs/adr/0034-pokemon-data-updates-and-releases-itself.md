@@ -16,12 +16,12 @@ The research in `docs/research/renovate-smoke-gate.md` (on the branch `research/
 - **A human is needed only when:**
   - a bump PR fails a check (stale text the rules can't fix, an unknown Champions mod, a breaking change in @pkmn's API). The PR stays open and GitHub's notification is the signal;
   - a new Regulation appears. Its dates are announced well ahead (ADR 16), and adding it stays a human PR; the automation only notices it, through the failing test for an unknown Champions mod;
-  - a release or deploy fails. That also opens a Linear Bug, or comments on the open one with the same title (DEV-368).
+  - a release or deploy fails. That also opens a Linear Bug, or comments on the open one with the same title (DEV-368). Amended 2026-12-10 (ADR 33): the Bug is now a GitHub issue, opened or commented on by `report-failure.yml`.
 - **Scope.** "Automatic" covers the maintainer's hosted install only. Other self-hosters get each release as `:latest` and can choose an auto-updater; the README is to document one as optional. The maintainer's tailnet dev server keeps updating by hand.
 
 ## Consequences
 - The @pkmn version on `main` changes without a person opening the PR. A bad @pkmn release that passes every check reaches `:latest` within about a day; the guard is the tests in `packages/core` and the smoke test, not a review.
-- Renovate's branches (`renovate/…`) and PRs carry no Linear identifier, so they don't link to an issue. That is accepted for automated bumps; CLAUDE.md's "Link work to its issue" covers work people and agents do.
+- Renovate's branches (`renovate/…`) and PRs carry no Linear identifier, so they don't link to an issue. That is accepted for automated bumps; CLAUDE.md's "Link work to its issue" covers work people and agents do. Amended 2026-12-10 (ADR 33): issues are now GitHub issues, so read "Linear identifier" as an issue number; automated bumps still link to no issue.
 - Renovate regenerates `pnpm-lock.yaml` itself. If the repo's strict engines (`engineStrict`, Node `^24.11.0`) trip it, the bump PR shows an artifacts error and the config gains a `constraints` entry.
 - The Renovate App is installed only after the 0.11.0 catch-up bump (DEV-371) has merged, so Renovate's first PR is a real Balance patch, not the catch-up.
 - Release numbers move faster: each Balance patch is a patch release, so patch versions say little about the size of a change.
