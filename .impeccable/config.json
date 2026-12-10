@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/app/components/SectionMenu.vue"
+        ],
+        "createdAt": "2026-12-10T15:54:59.889Z",
+        "reason": "Claude, user asked: false positive. On SectionMenu.vue L28 the 2px primary border (border-b-2) applies below md only, where the link is square; at md the border is off (md:border-b-0) and rounded-md applies, so border and rounding never combine."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/app/pages/admin.vue"
+        ],
+        "createdAt": "2026-12-10T15:59:54.914Z",
+        "reason": "Claude, user asked: false positive. admin.vue Regulations and Seasons lists use 'divide-y rounded-md border': a 1px neutral border and hairline dividers, not a thick accent border."
+      }
+    ]
+  }
+}

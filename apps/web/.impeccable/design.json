@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T21:33:50+00:00",
+  "title": "Design System: MyVGC",
+  "extensions": {
+    "colorMeta": {
+      "neutral-light-primary": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-dark-primary": {
+        "role": "primary",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-light-background": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-dark-background": {
+        "role": "neutral",
+        "displayName": "Paper (dark)",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-light-muted": {
+        "role": "neutral",
+        "displayName": "Quiet fill",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-light-muted-foreground": {
+        "role": "neutral",
+        "displayName": "Quiet text",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "neutral-light-border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.28 0.000 0)",
+          "oklch(0.42 0.000 0)",
+          "oklch(0.56 0.000 0)",
+          "oklch(0.68 0.000 0)",
+          "oklch(0.80 0.000 0)",
+          "oklch(0.90 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "destructive-light": {
+        "role": "status",
+        "displayName": "Destructive red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.15 0.122 27)",
+          "oklch(0.28 0.157 27)",
+          "oklch(0.42 0.193 27)",
+          "oklch(0.56 0.228 27)",
+          "oklch(0.68 0.228 27)",
+          "oklch(0.80 0.193 27)",
+          "oklch(0.90 0.157 27)",
+          "oklch(0.95 0.122 27)"
+        ]
+      },
+      "pikachu-light-primary": {
+        "role": "primary",
+        "displayName": "Pikachu yellow",
+        "canonical": "oklch(0.85 0.17 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.085 90)",
+          "oklch(0.28 0.109 90)",
+          "oklch(0.42 0.134 90)",
+          "oklch(0.56 0.158 90)",
+          "oklch(0.68 0.158 90)",
+          "oklch(0.80 0.134 90)",
+          "oklch(0.90 0.109 90)",
+          "oklch(0.95 0.085 90)"
+        ]
+      },
+      "lapras-light-primary": {
+        "role": "primary",
+        "displayName": "Lapras blue",
+        "canonical": "oklch(0.5 0.12 225)",
+        "tonalRamp": [
+          "oklch(0.15 0.060 225)",
+          "oklch(0.28 0.077 225)",
+          "oklch(0.42 0.094 225)",
+          "oklch(0.56 0.111 225)",
+          "oklch(0.68 0.111 225)",
+          "oklch(0.80 0.094 225)",
+          "oklch(0.90 0.077 225)",
+          "oklch(0.95 0.060 225)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "splash": {
+        "displayName": "Splash",
+        "purpose": "The MyVGC name on the Splash screen only."
+      },
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "MyVGC in the header."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Most text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, navigation links and form labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Counts and secondary lines."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Small uppercase section headings such as Stats."
+      }
+    },
+    "shadows": [
+      {
+        "name": "xs",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Outline buttons and inputs."
+      },
+      {
+        "name": "sm",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Selected row in the Detailed List style."
+      },
+      {
+        "name": "lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Dialogs, sheets and the unsent-changes bar."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dialog-in",
+        "value": "200ms, tw-animate-css fade and zoom-95",
+        "purpose": "Dialogs open."
+      },
+      {
+        "name": "sheet",
+        "value": "300ms out, 500ms in, ease-in-out",
+        "purpose": "Sheets slide."
+      },
+      {
+        "name": "splash-hop",
+        "value": "translateY(-0.3em) hop per letter, staggered; none under prefers-reduced-motion",
+        "purpose": "The Splash screen."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default action; 36px tall, 8px radius.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Save Team</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;border-radius:8px;font:500 14px system-ui,sans-serif;border:1px solid transparent;cursor:pointer;transition:all .15s}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.708 0 0 / 50%)}.ds-btn-primary{background:oklch(0.205 0 0);color:oklch(0.985 0 0)}.ds-btn-primary:hover{background:oklch(0.205 0 0 / 90%)}.ds-btn-primary:active{background:oklch(0.205 0 0 / 80%)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action with a hairline border and shadow-xs.",
+      "html": "<button class=\"ds-btn ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;border-radius:8px;font:500 14px system-ui,sans-serif;border:1px solid transparent;cursor:pointer;transition:all .15s}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.708 0 0 / 50%)}.ds-btn-outline{background:oklch(1 0 0);color:oklch(0.145 0 0);border-color:oklch(0.922 0 0);box-shadow:0 1px 2px 0 rgb(0 0 0 / .05)}.ds-btn-outline:hover{background:oklch(0.97 0 0)}.ds-btn-outline:active{background:oklch(0.94 0 0)}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Delete and other irreversible actions.",
+      "html": "<button class=\"ds-btn ds-btn-destructive\">Delete Team</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:8px 16px;border-radius:8px;font:500 14px system-ui,sans-serif;border:1px solid transparent;cursor:pointer;transition:all .15s}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.708 0 0 / 50%)}.ds-btn-destructive{background:oklch(0.577 0.245 27.325);color:#fff}.ds-btn-destructive:hover{background:oklch(0.577 0.245 27.325 / 90%)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "36px text field with a hairline border; a 3px ring on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Team name\" />",
+      "css": ".ds-input{height:36px;width:220px;box-sizing:border-box;padding:4px 12px;border:1px solid oklch(0.922 0 0);border-radius:8px;background:transparent;color:oklch(0.145 0 0);font:400 14px system-ui,sans-serif;box-shadow:0 1px 2px 0 rgb(0 0 0 / .05);outline:none}.ds-input::placeholder{color:oklch(0.556 0 0)}.ds-input:focus-visible{border-color:oklch(0.708 0 0);box-shadow:0 0 0 3px oklch(0.708 0 0 / 50%)}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "description": "Quiet links with a 2px primary underline under the current page.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-a ds-current\" href=\"#\">Dashboard</a><a class=\"ds-nav-a\" href=\"#\">Tournaments</a><a class=\"ds-nav-a\" href=\"#\">Teams</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px}.ds-nav-a{display:block;padding:8px 12px;border-bottom:2px solid transparent;color:oklch(0.556 0 0);font:500 14px system-ui,sans-serif;text-decoration:none;white-space:nowrap}.ds-nav-a:hover{color:oklch(0.145 0 0)}.ds-nav-a:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.708 0 0 / 50%)}.ds-current{color:oklch(0.145 0 0);border-bottom-color:oklch(0.205 0 0)}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Fully round pill, 12px medium text.",
+      "html": "<span class=\"ds-badge\">Reg M-C</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;background:oklch(0.205 0 0);color:oklch(0.985 0 0);font:500 12px system-ui,sans-serif;white-space:nowrap}"
+    },
+    {
+      "name": "Move category badge",
+      "kind": "chip",
+      "description": "Fixed colours for Physical, Special and Status.",
+      "html": "<span class=\"ds-cat ds-phys\">Physical</span> <span class=\"ds-cat ds-spec\">Special</span> <span class=\"ds-cat ds-stat\">Status</span>",
+      "css": ".ds-cat{border-radius:9999px;padding:2px 8px;font:500 12px system-ui,sans-serif;white-space:nowrap}.ds-phys{background:#ffedd5;color:#7c2d12}.ds-spec{background:#e0f2fe;color:#0c4a6e}.ds-stat{background:#e4e4e7;color:#27272a}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Bordered, flat container; 10px radius, 16px padding.",
+      "html": "<div class=\"ds-card\"><strong>Regionals Seattle</strong><span class=\"ds-muted\">6-2-0 · 9th of 128</span></div>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:12px;width:260px;box-sizing:border-box;padding:16px;border:1px solid oklch(0.922 0 0);border-radius:10px;background:oklch(1 0 0);color:oklch(0.145 0 0);font:400 14px system-ui,sans-serif}.ds-card strong{font-weight:600}.ds-muted{color:oklch(0.556 0 0);font-size:12px;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Pokémon build card (move rows)",
+      "kind": "custom",
+      "description": "The signature component: species, definition list, move chips and stat boxes.",
+      "html": "<article class=\"ds-build\"><div class=\"ds-name\">Incineroar</div><dl class=\"ds-dl\"><div><dt>Ability</dt><dd>Intimidate</dd></div><div><dt>Stat Alignment</dt><dd>Adamant</dd></div></dl><div class=\"ds-move\"><span>Fake Out</span><span class=\"ds-pa\">40/100</span></div><div class=\"ds-move\"><span>Flare Blitz</span><span class=\"ds-pa\">120/100</span></div><div class=\"ds-stats\"><div><small>HP</small><b>202</b></div><div><small>Atk</small><b>156</b></div><div><small>Def</small><b>110</b></div></div></article>",
+      "css": ".ds-build{display:flex;flex-direction:column;gap:12px;width:260px;box-sizing:border-box;padding:16px;border:1px solid oklch(0.922 0 0);border-radius:10px;background:oklch(1 0 0);color:oklch(0.145 0 0);font:400 14px system-ui,sans-serif}.ds-name{font-weight:600}.ds-dl{display:flex;flex-direction:column;gap:4px;margin:0}.ds-dl div{display:flex;justify-content:space-between}.ds-dl dt{color:oklch(0.556 0 0)}.ds-dl dd{margin:0}.ds-move{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;background:oklch(0.97 0 0)}.ds-pa{color:oklch(0.556 0 0);font-size:12px;font-variant-numeric:tabular-nums}.ds-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}.ds-stats div{border:1px solid oklch(0.922 0 0);border-radius:4px;padding:4px 0}.ds-stats small{display:block;color:oklch(0.556 0 0);font-size:12px}.ds-stats b{font-weight:500;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Event Notebook",
+    "overview": "**Creative North Star: \"The Event Notebook\"**\n\nMyVGC looks like a quiet, ruled notebook that a player opens between Rounds. Surfaces are flat and bordered, text is the system sans-serif at small sizes, and colour does little more than mark the current page, the primary action and the state of a change. The data leads: Pokémon build cards, Records and Round lists carry the page, and the chrome stays out of the way. It is the stock shadcn-vue \"new-york\" system on Tailwind CSS 4, themed through CSS variables, with no custom font and no bespoke component library.\n\nThe voice is utilitarian and calm. Playfulness is kept to a few deliberate places: the Sprites and Type icons, the Pikachu and Lapras palettes, and the hopping letters of the Splash screen. Nothing else in the interface is decorative.\n\nIt is not a game UI: there is no Pokémon-branded chrome, no gradient and no glossy surface. The Sprites and Type icons are the only illustrative elements. It is not a marketing site either: there is no hero section, large illustration or decorative motion outside the Splash screen.",
+    "keyCharacteristics": [
+      "Flat surfaces separated by 1px borders; shadows are rare and small.",
+      "System sans-serif throughout, mostly `0.875rem`, with `0.75rem` for secondary text.",
+      "Three palettes (Neutral, Pikachu, Lapras), each in light and dark, switched by two attributes on `<html>`.",
+      "Every page can be restyled by the User through Display options, so layouts hold up in each option.",
+      "Phone first: a single column with a bottom bar and sheets on a phone; a list and detail split from 1024px."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Rule",
+        "body": "Colour marks one of three things: the current page, the primary action, or the state of a change. Do not use a palette colour as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Palette Rule",
+        "body": "Use the theme variables for surfaces, text, borders and the primary action, so all three palettes and both modes work. Fixed Tailwind colours are only for a meaning that must not change with the palette (the list above), and each one needs a dark-mode pair. The other exceptions are `text-white` on a destructive fill and the black overlay and chip tints (`bg-black/80`, `bg-black/50`, `bg-black/10`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Numbers that line up (records, stat values, power and accuracy, percentages) use `tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rule",
+        "body": "A resting surface has a border and no shadow. Only something that floats above the page gets one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the theme variables (`bg-background`, `text-muted-foreground`, `border-border`, `bg-primary`) so all three palettes and both modes work.",
+      "**Do** keep resting surfaces flat: a 1px hairline border and no shadow. Reserve `shadow-lg` for dialogs, sheets and the unsent-changes bar.",
+      "**Do** use `0.875rem` for body text and `0.75rem` for secondary text, with `tabular-nums` on aligned numbers.",
+      "**Do** give every control a visible `focus-visible` 3px ring at 50% of the ring colour.",
+      "**Do** leave a gap of the same size when a Sprite, Item icon or Type icon is missing, so rows stay aligned, and keep the type's name on a Type icon for screen readers.",
+      "**Do** check a changed page in every option of the Display options it offers, on a phone and at `lg`.",
+      "**Do** honour `prefers-reduced-motion`: spinners use `motion-reduce:animate-none`, and the Splash screen holds still."
+    ],
+    "donts": [
+      "**Don't** hard-code a colour for a surface, text or border, or add a font file; the system stack is deliberate.",
+      "**Don't** use a gradient, a glossy surface or Pokémon-branded chrome. The Sprites and Type icons are the only illustrations.",
+      "**Don't** use a palette colour as decoration. It marks the current page, the primary action or a state.",
+      "**Don't** put a thick coloured border on a rounded box. The 2px current-page underline sits under square navigation links, and the 4px edge belongs to the Compact list row.",
+      "**Don't** add a hero section, a large illustration or decorative motion outside the Splash screen.",
+      "**Don't** call a Round a \"Match\", or write UI text outside the glossary in `CONTEXT.md`."
+    ]
+  }
+}
