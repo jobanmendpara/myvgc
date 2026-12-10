@@ -2,7 +2,7 @@
 import type { CalendarRegulation, Season } from '@myvgc/core/schema'
 import { useOnline } from '@vueuse/core'
 import { ChevronRightIcon, PlusIcon } from '@lucide/vue'
-import { adminSection, availableAdminSections } from '@/lib/admin-users'
+import { type AdminSectionKey, adminSection, availableAdminSections } from '@/lib/admin-sections'
 import { formatDates } from '@/lib/format'
 
 // The Admin page (ADR 38): an Admin or the Superadmin edits the install's Regulations and Seasons
@@ -53,7 +53,7 @@ const section = computed(() =>
     superadmin.value,
   ),
 )
-const sectionTo = (key: string) => ({ query: { ...route.query, section: key } })
+const sectionTo = (key: AdminSectionKey) => ({ query: { ...route.query, section: key } })
 
 const ROW =
   'hover:bg-muted focus-visible:ring-ring flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset'

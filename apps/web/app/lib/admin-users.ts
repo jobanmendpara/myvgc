@@ -23,24 +23,6 @@ export function nextUsersOffset(pages: readonly { users: readonly AdminUser[] }[
   return pages.length * USERS_PAGE_SIZE
 }
 
-/** The sections of the Admin page, in menu order. Users is the Superadmin's only. */
-export const ADMIN_SECTIONS = [
-  { key: 'regulations', label: 'Regulations' },
-  { key: 'seasons', label: 'Seasons' },
-  { key: 'users', label: 'Users', superadminOnly: true },
-] as const
-export type AdminSectionKey = (typeof ADMIN_SECTIONS)[number]['key']
-
-/** The sections `superadmin` may open. */
-export const availableAdminSections = (superadmin: boolean) =>
-  ADMIN_SECTIONS.filter((section) => superadmin || !('superadminOnly' in section))
-
-/** The section to show for `?section=`: the first available one when it is missing, unknown or unavailable. */
-export function adminSection(asked: string | undefined, superadmin: boolean): AdminSectionKey {
-  const sections = availableAdminSections(superadmin)
-  return (sections.find((section) => section.key === asked) ?? sections[0]!).key
-}
-
 /** What the Users list says when nothing matches, with the "Admins only" filter on or off. */
 export function usersEmptyText(adminsOnly: boolean, search: string) {
   const who = adminsOnly ? 'Admin' : 'User'
