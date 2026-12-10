@@ -52,6 +52,7 @@ Some procedures you run live in other skills, installed beside this one. To run 
 
 - **Retro** (`../retro/SKILL.md`): run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. In place of retro's last step, decide yourself which candidates are worth pursuing, then pursue them.
 - **Large chunks of work**: write a spec with `../to-spec/SKILL.md`, break it into tickets with `../to-tickets/SKILL.md`, publish both to the issue tracker, then implement them with `../implement-spec/SKILL.md`.
+- **One ticket** (`../assembly-line/SKILL.md`): run each Linear ticket through it, one ticket per run. Read it and follow it in your own conversation, not inside a subagent: it starts its own subagents for the work, and its gates (the maintainer approves each UI prototype and admits or dismisses review findings) need to ask the maintainer, which a subagent can't. Pass the ticket ID as the pointer, then read its return value (`STATUS`, the branch and the criteria table). On `NEEDS_HUMAN`, put the waiting gate to the maintainer. On `BLOCKED`, name the blocker and move to another ticket. A finished run stops at its walkthrough: opening the PR is yours to do when the maintainer asks.
 
 ## Strategic View
 
