@@ -1,6 +1,6 @@
 ---
 name: assembly-line
-description: Take one GitHub issue from its number to reviewed, committed code on a branch, then walk the maintainer through the result. UI work is prototyped with impeccable and prototype and approved by the maintainer first; everything else is built with implement; the whole change is tested and reviewed against the ticket's acceptance criteria.
+description: Take one GitHub issue from its number to reviewed, committed code on a branch, then walk the maintainer through the result. UI work is prototyped with impeccable and prototype and approved by the maintainer first; everything else is built with implement; the whole change is tested and reviewed against the ticket's acceptance criteria, and UI work gets an impeccable polish pass after acceptance, which is re-checked.
 disable-model-invocation: true
 ---
 
@@ -88,10 +88,12 @@ Done when the branch holds the committed work, and the subagent has reported rea
 1. Run the "code-review" skill on the branch against `origin/main`, with the ticket as the spec source. It grades each `AC-n.m` as PASS, FAIL or UNVERIFIED with file:line evidence.
 2. For every UI criterion marked `(Seen)`, look at the page yourself: save screenshots with `pnpm screenshots`, and read them. A Seen criterion is not verified by a passing test. A page that needs the Superadmin's login uses the same throwaway Playwright method as the UI gate. Screenshots don't show the address bar, so grade a criterion about the address from the code and its test, and say so in the table. When a criterion has a clause no screenshot can show (a state that needs more data than a test install has), grade it UNVERIFIED and say what would show it.
 3. Put the findings to the maintainer and wait for them to admit or dismiss each. Have a subagent read `.claude/skills/fix-review/SKILL.md` and follow it for the admitted ones, on the same footing as "implement" (the Skill tool refuses it too, and the maintainer approved reading the file). It re-reviews and caps at two cycles.
+4. **Polish (UI work only).** Once the verdict is `APPROVE`, or the maintainer has accepted each remaining finding in words, start a **polish subagent** that calls the Skill tool with "impeccable" and the `polish` command, on the pages and components the branch changed. Polish runs after acceptance so it refines code that has already been graded, and it must not change behaviour, glossary terms in UI text, or anything an `AC-n.m` pins down. It commits its work as its own commit, so the re-check below can look at the polish alone and the maintainer can drop it.
+5. **Re-check the polish.** Polish touched graded code, so the earlier verdict doesn't cover it. Re-run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test` (with the nested-worktree guard note below), save fresh `pnpm screenshots` for every `(Seen)` criterion and read them, and run "code-review" on the polish commit alone against the ticket. If any criterion drops from PASS, or a check fails for a real cause, have a subagent follow `.claude/skills/fix-review/SKILL.md` on it (same footing as step 3, one cycle); if it's still failing, revert the polish commit and say so under "Decisions and open items". Skip steps 4 and 5 when the ticket has no UI work.
 
 A check that fails only because of the environment doesn't block `APPROVE`: the nested-worktree typecheck guard, or a git-excluded local file such as `.impeccable/hook.cache.json` tripping `pnpm format:check`. Show that the real check passes another way (the `vue-tsc` command above, or `prettier --check` on the changed files), and list the failure under "Checks" with its cause. A failure with any other cause blocks.
 
-Done when the verdict is `APPROVE`, or the maintainer has accepted each remaining finding in words. A cap reached with blocking findings left ends the run as `NEEDS_HUMAN`.
+Done when the verdict is `APPROVE`, or the maintainer has accepted each remaining finding in words, and, for UI work, the polish commit has passed its re-check or been reverted. A cap reached with blocking findings left ends the run as `NEEDS_HUMAN`.
 
 ## 5. Walkthrough
 
