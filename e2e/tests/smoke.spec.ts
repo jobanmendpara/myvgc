@@ -1699,3 +1699,265 @@ test('an Admin adds a Regulation on the Admin page, and a Team can be in it with
   await expect(edit).toHaveCount(0)
   await expect(row).toHaveCount(0)
 })
+
+// The Splash screen (DEV-495): the name "MyVGC" on its own while the app opens, in the static HTML.
+test.describe('Splash screen', () => {
+  // One full wave: 4 letters' staggers of 55 ms, then the last hop's 0.4 of the 0.80 s period.
+  const FULL_WAVE_MS = 540
+  const splash = (page: Page) => page.locator('[data-splash]')
+  // The app's own code, held back so nothing can start the app or remove the Splash screen. Its
+  // stylesheet still loads, as in a real page load, so the theme's colours apply.
+  const APP_SCRIPTS = /\/_nuxt\/.*\.js$/
+
+  // Notes, from before any script of the page runs: whether the Splash screen was in the page when
+  // it was parsed, when it was removed, and whether one was ever added again.
+  async function watchSplash(page: Page) {
+    await page.addInitScript(() => {
+      const seen = { atParse: false, removedAt: 0, addedAgain: false }
+      ;(window as unknown as { __splashSeen: typeof seen }).__splashSeen = seen
+      document.addEventListener('DOMContentLoaded', () => {
+        seen.atParse = !!document.querySelector('[data-splash]')
+      })
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of Array.from(record.removedNodes)) {
+            if (node instanceof Element && node.matches('[data-splash]')) {
+              seen.removedAt = performance.now()
+            }
+          }
+          for (const node of Array.from(record.addedNodes)) {
+            if (node instanceof Element && node.matches('[data-splash]') && seen.removedAt > 0) {
+              seen.addedAgain = true
+            }
+          }
+        }
+      }).observe(document, { childList: true, subtree: true })
+    })
+  }
+  const seenSplash = (page: Page) =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __splashSeen: { atParse: boolean; removedAt: number; addedAgain: boolean }
+          }
+        ).__splashSeen,
+    )
+
+  // The colours of the five letters, and of the theme's text and primary colours, as red, green,
+  // blue and alpha. The browser writes the same colour differently while it animates (oklch, then
+  // oklab), so each is drawn on a canvas and read back.
+  const letterColours = (page: Page) =>
+    page.evaluate(() => {
+      const canvas = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true })!
+      const rgba = (colour: string) => {
+        canvas.clearRect(0, 0, 1, 1)
+        canvas.fillStyle = colour
+        canvas.fillRect(0, 0, 1, 1)
+        return canvas.getImageData(0, 0, 1, 1).data.join(',')
+      }
+      const probe = (name: string) => {
+        const el = document.createElement('i')
+        el.style.color = `var(${name})`
+        document.body.append(el)
+        const colour = rgba(getComputedStyle(el).color)
+        el.remove()
+        return colour
+      }
+      return {
+        text: probe('--foreground'),
+        primary: probe('--primary'),
+        letters: Array.from(document.querySelectorAll('[data-splash] .splash-name span')).map(
+          (span) => rgba(getComputedStyle(span).color),
+        ),
+      }
+    })
+
+  test('shows "MyVGC" on its own in the HTML, before any JavaScript, to a logged-out visitor', async ({
+    page,
+  }) => {
+    // The page as the server sends it, with no script run at all.
+    const html = await (await page.request.get('/')).text()
+    expect(html).toContain('data-splash')
+    expect(html).toContain('aria-label="MyVGC"')
+
+    // And on screen with the app's own code held back, so nothing can have removed it.
+    await page.route(APP_SCRIPTS, (route) => route.abort())
+    await page.goto('/')
+    const status = page.getByRole('status', { name: 'MyVGC' })
+    await expect(status).toBeVisible()
+    await expect(splash(page)).toHaveCount(1)
+    // No text of its own: a locator for the app's "MyVGC" never finds the Splash screen first.
+    await expect(page.getByText('MyVGC', { exact: true })).toHaveCount(0)
+    // It never blocks a click.
+    expect(await splash(page).evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none')
+  })
+
+  test('shows while a logged-in User opens the app, and ends when the first page is ready', async ({
+    page,
+  }) => {
+    await signUp(page, 'smoke-splash')
+    await watchSplash(page)
+    // A slow session check, so the Splash screen can be seen waiting for it.
+    await page.route('**/api/auth/get-session', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      await route.continue()
+    })
+    await page.goto('/dashboard')
+    await expect(splash(page)).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    await expect(splash(page)).toHaveCount(0)
+    expect((await seenSplash(page)).atParse).toBe(true)
+  })
+
+  test('stays for one full wave even when the first page is ready sooner', async ({ page }) => {
+    await watchSplash(page)
+    await page.goto('/login')
+    await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
+    await expect(splash(page)).toHaveCount(0)
+    const removedAt = (await seenSplash(page)).removedAt
+    const shownAt = await page.evaluate(
+      () => performance.getEntriesByName('splash-shown')[0]?.startTime ?? Infinity,
+    )
+    expect(removedAt - shownAt).toBeGreaterThanOrEqual(FULL_WAVE_MS)
+  })
+
+  test("is gone once the 'Can't reach the server' page takes over", async ({ page }) => {
+    // A new device with no last known User, and a server that does not answer the session check.
+    await page.route('**/api/auth/get-session', (route) => route.abort('connectionrefused'))
+    await page.goto('/dashboard')
+    await expect(page.getByRole('heading', { name: "Can't reach the server" })).toBeVisible()
+    await expect(splash(page)).toHaveCount(0)
+  })
+
+  test('never shows again when the User moves between pages inside the app, only on a reload', async ({
+    page,
+  }) => {
+    await signUp(page, 'smoke-splash-pages')
+    await watchSplash(page)
+    await page.goto('/dashboard')
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    await expect(splash(page)).toHaveCount(0)
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Teams' })
+      .click()
+    await expect(page).toHaveURL(/\/teams$/)
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Dashboard' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    await expect(splash(page)).toHaveCount(0)
+    expect((await seenSplash(page)).addedAgain).toBe(false)
+
+    // A reload is a new page load: it shows once more, then ends.
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    expect((await seenSplash(page)).atParse).toBe(true)
+    await expect(splash(page)).toHaveCount(0)
+  })
+
+  test('shows on a cold start with no signal, from the files the device kept', async ({
+    context,
+    page,
+  }) => {
+    await page.goto('/login')
+    await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
+    await serviceWorkerReady(page)
+    await page.close()
+
+    await context.setOffline(true)
+    const offline = await context.newPage()
+    await watchSplash(offline)
+    const res = await offline.goto('/tournaments')
+    expect(res?.fromServiceWorker()).toBe(true)
+    expect((await seenSplash(offline)).atParse).toBe(true)
+    // The first page opens, as the app does with no signal, and the Splash screen leaves.
+    await expect(offline.getByText('MyVGC', { exact: true }).first()).toBeVisible()
+    await expect(splash(offline)).toHaveCount(0)
+    await context.setOffline(false)
+  })
+
+  test.describe('when the device prefers reduced motion', () => {
+    test.use({ reducedMotion: 'reduce' })
+
+    test('the name stays still, with no accent letter: whole name in primary on neutral', async ({
+      page,
+    }) => {
+      await page.route(APP_SCRIPTS, (route) => route.abort())
+      await page.goto('/')
+      await expect(splash(page)).toBeVisible()
+      const names = await page
+        .locator('[data-splash] .splash-name span')
+        .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).animationName))
+      expect(names).toEqual(['none', 'none', 'none', 'none', 'none'])
+      const { primary, letters } = await letterColours(page)
+      expect(letters).toEqual(Array(5).fill(primary))
+    })
+
+    test('on Pikachu and Lapras the whole name is in the text colour', async ({ page }) => {
+      for (const palette of ['pikachu', 'lapras']) {
+        await page.addInitScript((value) => localStorage.setItem('myvgc-palette', value), palette)
+        await page.route(APP_SCRIPTS, (route) => route.abort())
+        await page.goto('/')
+        await expect(splash(page)).toBeVisible()
+        await expect(page.locator('html')).toHaveAttribute('data-palette', palette)
+        const { text, primary, letters } = await letterColours(page)
+        expect(primary).not.toBe(text)
+        expect(letters).toEqual(Array(5).fill(text))
+        await page.unroute(APP_SCRIPTS)
+        await page.evaluate(() => localStorage.clear())
+      }
+    })
+  })
+
+  test('with motion, one letter at a time is in the accent colour on Pikachu, and all of them on neutral', async ({
+    page,
+  }) => {
+    const accentCounts = () =>
+      page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const counts: number[] = []
+            const canvas = document
+              .createElement('canvas')
+              .getContext('2d', { willReadFrequently: true })!
+            const rgba = (colour: string) => {
+              canvas.clearRect(0, 0, 1, 1)
+              canvas.fillStyle = colour
+              canvas.fillRect(0, 0, 1, 1)
+              return canvas.getImageData(0, 0, 1, 1).data.join(',')
+            }
+            const probe = document.createElement('i')
+            probe.style.color = 'var(--primary)'
+            document.body.append(probe)
+            const primary = rgba(getComputedStyle(probe).color)
+            probe.remove()
+            const start = performance.now()
+            const sample = () => {
+              const letters = Array.from(
+                document.querySelectorAll('[data-splash] .splash-name span'),
+              )
+              counts.push(letters.filter((l) => rgba(getComputedStyle(l).color) === primary).length)
+              if (performance.now() - start < 1800) requestAnimationFrame(sample)
+              else resolve(counts)
+            }
+            requestAnimationFrame(sample)
+          }),
+      )
+
+    await page.route(APP_SCRIPTS, (route) => route.abort())
+    await page.goto('/')
+    await expect(splash(page)).toBeVisible()
+    expect(new Set(await accentCounts())).toEqual(new Set([5]))
+
+    await page.evaluate(() => (document.documentElement.dataset.palette = 'pikachu'))
+    const counts = await accentCounts()
+    expect(Math.max(...counts)).toBe(1)
+    expect(counts).toContain(0)
+  })
+})
