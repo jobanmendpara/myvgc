@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest'
 import {
   type AdminUser,
   USERS_PAGE_SIZE,
+  adminSection,
   nextUsersOffset,
   roleChangeFailureMessage,
+  usersEmptyText,
 } from '../app/lib/admin-users'
 
 const users = (count: number): { users: AdminUser[] } => ({
@@ -45,5 +47,27 @@ describe("the Superadmin's list of Users", () => {
     expect(roleChangeFailureMessage(new TypeError('Failed to fetch'), email, true)).toBe(
       "Couldn't make misty@example.com an Admin. Check your connection and try again.",
     )
+  })
+})
+
+describe("the Admin page's sections", () => {
+  it('shows the asked section, and the first one when it is missing, unknown or unavailable', () => {
+    expect(adminSection('seasons', false)).toBe('seasons')
+    expect(adminSection('users', true)).toBe('users')
+    expect(adminSection(undefined, true)).toBe('regulations')
+    expect(adminSection('nonsense', true)).toBe('regulations')
+    expect(adminSection('users', false)).toBe('regulations')
+  })
+})
+
+describe('the empty list of Users', () => {
+  it('says there are no other Users, or none whose email contains the search', () => {
+    expect(usersEmptyText(false, '')).toBe('No other Users yet.')
+    expect(usersEmptyText(false, 'ash')).toBe("No User's email contains “ash”.")
+  })
+
+  it('names Admins while the filter is on', () => {
+    expect(usersEmptyText(true, '')).toBe('No other Admins yet.')
+    expect(usersEmptyText(true, 'ash')).toBe("No Admin's email contains “ash”.")
   })
 })

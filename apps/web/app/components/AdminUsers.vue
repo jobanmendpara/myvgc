@@ -8,10 +8,13 @@ import {
   type AdminUser,
   nextUsersOffset,
   roleChangeFailureMessage,
+  usersEmptyText,
 } from '@/lib/admin-users'
 
 // The Users section of the Admin page, for the Superadmin only (ADR 38): a search by email over
-// the Users, 50 at a time, each with an Admin switch that saves at once, with no confirmation.
+// the Users, 50 at a time, each with an Admin switch that saves at once, with no confirmation, and
+// an "Admins only" filter (DEV-461) that the API applies, so paging and search work on the Admins.
+// A revoked Admin's row stays on screen, switch off, until the filter or the search changes.
 // Online only, like the rest of the page; changes never go through the outbox.
 type Page = { users: AdminUser[] }
 
@@ -24,10 +27,15 @@ const q = refDebounced(
   300,
 )
 
+// Like the search, the filter is local to the page, not in the address.
+const adminsOnly = ref(false)
+
 const list = useInfiniteQuery({
-  queryKey: computed(() => [ADMIN_USERS_KEY, q.value]),
+  queryKey: computed(() => [ADMIN_USERS_KEY, q.value, adminsOnly.value]),
   queryFn: ({ pageParam }) =>
-    $fetch<Page>('/api/admin/users', { query: { q: q.value, offset: pageParam } }),
+    $fetch<Page>('/api/admin/users', {
+      query: { q: q.value, role: adminsOnly.value ? 'admin' : undefined, offset: pageParam },
+    }),
   initialPageParam: 0,
   getNextPageParam: (_last, pages) => nextUsersOffset(pages),
   staleTime: 0,
@@ -100,6 +108,15 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
         class="pl-9"
       />
     </div>
+    <!-- The chip DashboardFilters uses, on its own row under the search. A disabled chip dims whole. -->
+    <div class="-mt-1">
+      <label
+        class="has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-ring/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 relative inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm has-[:focus-visible]:ring-3 sm:min-h-9 sm:px-3"
+      >
+        <input v-model="adminsOnly" type="checkbox" class="sr-only" :disabled="!online" />
+        Admins only
+      </label>
+    </div>
 
     <Alert v-if="failure" variant="destructive" role="alert">
       <AlertDescription>{{ failure }}</AlertDescription>
@@ -118,7 +135,7 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
       class="text-muted-foreground text-sm"
       role="status"
     >
-      {{ q ? `No User's email contains “${q}”.` : 'No other Users yet.' }}
+      {{ usersEmptyText(adminsOnly, q) }}
     </p>
     <ul
       v-else-if="users.length > 0"
@@ -129,8 +146,8 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
         <span :id="`user-${user.id}`" class="min-w-0 flex-1 text-sm font-medium break-all">{{
           user.email
         }}</span>
-        <Label class="text-muted-foreground shrink-0 py-2 font-normal">
-          Admin
+        <Label class="group text-muted-foreground shrink-0 py-2 font-normal">
+          <span class="group-has-[:disabled]:opacity-50">Admin</span>
           <Switch
             :model-value="isAdmin(user)"
             :disabled="!online || saving.has(user.id)"
