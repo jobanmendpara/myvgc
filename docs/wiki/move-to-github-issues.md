@@ -15,7 +15,7 @@ On 2026-12-09 the maintainer told the chief-of-staff to start DEV-332. Three PRs
 | Issue | PR | Merge commit | What |
 | -- | -- | -- | -- |
 | DEV-333 | #787 | `jobanmendpara/myvgc@d3814bb` | ADR 33; needed `approved` |
-| DEV-337 | #788 | `jobanmendpara/myvgc@ab6cdbd` | `scripts/move-to-github.ts`, check mode: compares Linear's open issues with their GitHub copies |
+| DEV-337 | #788 | `jobanmendpara/myvgc@ab6cdbd` | `scripts/move-to-github.ts`, check mode: compares Linear's open issues with their GitHub copies (Superseded 2026-12-10: the script was deleted, see "Cutover tooling deleted, 2026-12-10") |
 | DEV-338 | #789 | `jobanmendpara/myvgc@0113263` | statuses, labels, links, and `--apply` |
 
 Draft PR #790 (DEV-340, DEV-405 and DEV-341, branch `jobanmendpara/dev-332-cutover`) holds the cutover itself: workflow text, `docs/agents`, and the failed-release and picture-gaps reporters moved to GitHub Issues. As of 2026-12-10 it is open and a draft. It is deliberately not on auto-merge. It touches `.github/`, so it needs the maintainer's `approved` label, and it merges only on cutover day, after the sync from Linear is off.
@@ -42,7 +42,7 @@ On 2026-12-10 the maintainer cut over, in this order:
 
 1. The board: the existing Project number 4 was reused. Its Status options were renamed to Backlog, To Do, In progress, In review, Done and Not planned, and the maintainer set the project's workflows in the UI.
 2. The Linear-GitHub sync was turned off.
-3. `scripts/move-to-github.ts --apply` ran with 45 changes (22 statuses, 9 label deletions, 2 label creations, 1 rename and 11 links), as the dry run of the same day had planned. The second check said "No changes to make".
+3. `scripts/move-to-github.ts --apply` ran with 45 changes (22 statuses, 9 label deletions, 2 label creations, 1 rename and 11 links), as the dry run of the same day had planned. The second check said "No changes to make". (Superseded 2026-12-10: the script is gone from `main`, see "Cutover tooling deleted, 2026-12-10".)
 4. PR #790 was rebased onto `main` for an overlap in `skills-lock.json`, and merged as `jobanmendpara/myvgc@7920e9d` with the maintainer's `approved` label. Its auto-merge had deliberately been held until the sync was off.
 
 ## Reporters tried by hand (2026-12-10)
@@ -83,7 +83,7 @@ Later on 2026-12-10, after the cutover:
 
 1. A read-only dry run on real data found a bug (the Duplicate status) that the fakes in the tests could not. Run it before the day.
 2. In the maintainer's checkout, `git pull` over https does nothing without an error, because `url.git@github.com:.insteadof https://github.com/` rewrites it to SSH. A `&&` chain then skipped the export, so the check ran on a stale file. Check the file's timestamp and `git log` before trusting a run. (Related: [parallel agents](parallel-agents.md), the standing shell-habits rule.)
-3. The worktree guard refuses commands containing the word "github". Use a glob such as `scripts/move-to-g*b.ts`.
+3. The worktree guard refuses commands containing the word "github". Use a glob such as `scripts/move-to-g*b.ts`. (Superseded 2026-12-10: that file no longer exists, see "Cutover tooling deleted, 2026-12-10"; the lesson about the guard still holds.)
 4. The chief-of-staff read the maintainer's neighbouring Rex pane with `rex block capture -b <block>` and redacted the key. The key stays in that pane's scrollback, so revoke it after cutover.
 5. The sync from Linear keeps creating issues until it is turned off, so re-export and re-check on cutover day.
 
@@ -96,6 +96,10 @@ Lessons from the cutover (2026-12-10):
 6. A push to a PR can drop the `approved` label, so rebase first and push once, then ask for the label.
 7. Draft PRs queue their checks late, so allow for the wait when a draft PR is held until a set day.
 8. The Project's auto-add filter defaults to `is:issue,pr is:open`, which differs from the spec's `is:issue`. Check it when setting up the workflow.
+
+## Cutover tooling deleted, 2026-12-10
+
+After the cutover, the maintainer decided to delete the one-off tooling. On 2026-12-10 `scripts/export-linear-snapshot.ts`, `scripts/move-to-github.ts` and their tests (`scripts/export-linear-snapshot.test.ts`, `scripts/move-to-github.test.ts`) were deleted in the PR that closes #818. They remain in git history at the last commit before the deletion, `jobanmendpara/myvgc@cffbc6a`. They were built in PRs #788, #789, #792 and #801. Every instruction on this page to run them (the check mode, `--apply`, the exporter and the `scripts/move-to-g*b.ts` glob) is superseded by this note; the old text stays as the record of what ran.
 
 ## Sources
 
