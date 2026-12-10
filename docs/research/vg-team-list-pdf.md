@@ -90,7 +90,7 @@ For example, box 2's Move 3 is `f47` on the staff page and `f61` on the opponent
 
 ## Questions for Teamsheet export (DEV-31)
 
-These are not settled here. They belong to DEV-31. Any that need a decision become Linear issues labelled Decision, and the outcome is recorded as an ADR.
+These are not settled here. They belong to DEV-31. Any that need a decision become GitHub issues labelled Decision, and the outcome is recorded as an ADR.
 
 1. **Player details.** Player Name, Trainer Name in Game, Switch Profile Name, Age Division, Player ID, Date of Birth and Support ID are not stored anywhere in MyVGC. The export could leave them blank for the User to fill by hand, ask for them at export time, or store them on the User. Date of birth is personal data, which argues against storing it. Settled by ADR 20: Player details are stored on the User; Date of Birth never is (DEV-31).
 2. **Battle Team Number / Name.** This refers to the in-game Battle Team. A Team has a name, but no Battle Team number. Settled by ADR 20: the Team name by default, editable at export (DEV-31).

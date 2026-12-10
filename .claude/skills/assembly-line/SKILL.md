@@ -4,7 +4,7 @@ description: Take one GitHub issue from its number to reviewed, committed code o
 disable-model-invocation: true
 ---
 
-Run one ticket through five stations: **intake, UI gate, build, verify, walkthrough**. The ticket arrives as an ID (such as `DEV-31`) from a wayfinder or to-tickets session. The maintainer is the gate at two stations: they approve every UI prototype, and they admit or dismiss review findings.
+Run one ticket through five stations: **intake, UI gate, build, verify, walkthrough**. The ticket arrives as an issue number (such as `#31`) from a wayfinder or to-tickets session. The maintainer is the gate at two stations: they approve every UI prototype, and they admit or dismiss review findings.
 
 One run handles one ticket. It never picks the next ticket, so a frontier walker can call it once per ticket, and a person can call it by hand. It stops at the walkthrough: opening the PR and merging follow CLAUDE.md's Shipping section, when the maintainer asks.
 
@@ -52,7 +52,7 @@ Done when the maintainer has said, in words, which variant is approved, or that 
 
 ## 3. Build
 
-Branch off `origin/main` (or the integration branch the caller named), named with the ticket's `gitBranchName`. Stay on that branch if it already exists.
+Branch off `origin/main` (or the integration branch the caller named), named `<n>-<slug>` after the ticket's issue number (such as `31-short-title`). Stay on that branch if it already exists.
 
 - **Non-UI work**: start an **implementer subagent** that reads `.claude/skills/implement/SKILL.md` and follows it for the ticket. It reads the file because the Skill tool refuses "implement" for a subagent (the skill is marked for the maintainer to type), and the maintainer chose on 2026-12-09 to have subagents follow it this way. Tell it to stop after its Check step and its commit, because station 4 runs the review from outside, where the reviewers have no stake in the code.
 - **UI work**: start a **UI builder subagent** that calls the Skill tool with "impeccable" and turns the approved variant into real components, using "tdd" for behaviour and the glossary for every name in UI text. Delete the variant switcher and the other variants.
@@ -77,7 +77,7 @@ Done when the verdict is `APPROVE`, or the maintainer has accepted each remainin
 Write the walkthrough for a reader who hasn't followed the session. Lead with what a User can now do, then follow the order a person would read the change in: data and rules first, API next, UI last. Use the repo's glossary terms.
 
 ```markdown
-# <ticket title> (<DEV-N>)
+# <ticket title> (#<n>)
 
 STATUS: DONE | NEEDS_HUMAN | BLOCKED
 BRANCH: <branch>  ·  BASE: <origin/main or integration branch>
