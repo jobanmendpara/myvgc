@@ -6,19 +6,20 @@
 // The timings come from app/lib/splash-timing.ts, which also holds the Splash screen for one full
 // wave before it leaves.
 //
-// Colour: on the neutral palette the whole name is in the primary colour. On the Pikachu and
-// Lapras palettes the name is in the text colour and one letter at a time, the one hopping, is in
-// the primary colour. The windows are computed from the same timings as the hop, in a second
-// animation on the same span with the same duration and delay, so colour and hop cannot drift
-// apart and it is pure CSS. Reduced motion stops both animations: the name stays still in its
-// resting colour (primary on neutral, text colour on the others), with no accent letter.
+// Colour: on the Neutral palette the whole name is in the accent colour (the theme's `--primary`).
+// On the Pikachu and Lapras palettes the name is in the text colour and one letter at a time, the
+// one hopping, is in the accent colour. The windows are computed from the same timings as the hop,
+// in a second animation on the same span with the same duration and delay, so colour and hop
+// cannot drift apart and it is pure CSS. Reduced motion stops both animations: the name stays
+// still in its resting colour (the accent colour on Neutral, the text colour on the others), with
+// no accent letter.
 //
 // The letters are drawn from `data-letter` by CSS, so the page has no text "MyVGC" in it besides
 // the app's own: a locator that looks for that text, such as the smoke test's, never finds the
 // Splash screen first. The container's aria-label gives it its accessible name.
 //
 // The fallback colours after each `var()` are for a built page whose main.css is not linked in the
-// static HTML; they match the neutral palette.
+// static HTML; they match the Neutral palette.
 import { defineNitroPlugin } from 'nitropack/runtime'
 import {
   FADE_MS,

@@ -1744,7 +1744,7 @@ test.describe('Splash screen', () => {
         ).__splashSeen,
     )
 
-  // The colours of the five letters, and of the theme's text and primary colours, as red, green,
+  // The colours of the five letters, and of the theme's text and accent colours, as red, green,
   // blue and alpha. The browser writes the same colour differently while it animates (oklch, then
   // oklab), so each is drawn on a canvas and read back.
   const letterColours = (page: Page) =>
@@ -1768,7 +1768,7 @@ test.describe('Splash screen', () => {
       }
       return {
         text: probe('--foreground'),
-        primary: probe('--primary'),
+        accent: probe('--primary'),
         letters: Array.from(document.querySelectorAll('[data-splash] .splash-name span')).map(
           (span) => rgba(getComputedStyle(span).color),
         ),
@@ -1885,7 +1885,7 @@ test.describe('Splash screen', () => {
   test.describe('when the device prefers reduced motion', () => {
     test.use({ reducedMotion: 'reduce' })
 
-    test('the name stays still, with no accent letter: whole name in primary on neutral', async ({
+    test('the name stays still, with no accent letter: whole name in the accent colour on Neutral', async ({
       page,
     }) => {
       await page.route(APP_SCRIPTS, (route) => route.abort())
@@ -1895,8 +1895,8 @@ test.describe('Splash screen', () => {
         .locator('[data-splash] .splash-name span')
         .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).animationName))
       expect(names).toEqual(['none', 'none', 'none', 'none', 'none'])
-      const { primary, letters } = await letterColours(page)
-      expect(letters).toEqual(Array(5).fill(primary))
+      const { accent, letters } = await letterColours(page)
+      expect(letters).toEqual(Array(5).fill(accent))
     })
 
     test('on Pikachu and Lapras the whole name is in the text colour', async ({ page }) => {
@@ -1906,8 +1906,8 @@ test.describe('Splash screen', () => {
         await page.goto('/')
         await expect(splash(page)).toBeVisible()
         await expect(page.locator('html')).toHaveAttribute('data-palette', palette)
-        const { text, primary, letters } = await letterColours(page)
-        expect(primary).not.toBe(text)
+        const { text, accent, letters } = await letterColours(page)
+        expect(accent).not.toBe(text)
         expect(letters).toEqual(Array(5).fill(text))
         await page.unroute(APP_SCRIPTS)
         await page.evaluate(() => localStorage.clear())
@@ -1915,7 +1915,7 @@ test.describe('Splash screen', () => {
     })
   })
 
-  test('with motion, one letter at a time is in the accent colour on Pikachu, and all of them on neutral', async ({
+  test('with motion, one letter at a time is in the accent colour on Pikachu, and all of them on Neutral', async ({
     page,
   }) => {
     const accentCounts = () =>
@@ -1935,14 +1935,14 @@ test.describe('Splash screen', () => {
             const probe = document.createElement('i')
             probe.style.color = 'var(--primary)'
             document.body.append(probe)
-            const primary = rgba(getComputedStyle(probe).color)
+            const accent = rgba(getComputedStyle(probe).color)
             probe.remove()
             const start = performance.now()
             const sample = () => {
               const letters = Array.from(
                 document.querySelectorAll('[data-splash] .splash-name span'),
               )
-              counts.push(letters.filter((l) => rgba(getComputedStyle(l).color) === primary).length)
+              counts.push(letters.filter((l) => rgba(getComputedStyle(l).color) === accent).length)
               if (performance.now() - start < 1800) requestAnimationFrame(sample)
               else resolve(counts)
             }

@@ -39,3 +39,14 @@ export function planSplashDismissal(shownForMs: number, reducedMotion: boolean):
     fadeMs: reducedMotion ? 0 : FADE_MS,
   }
 }
+
+/**
+ * The longest the Splash screen stays, in ms, when the first page never becomes ready (a stuck
+ * start). Without it the full-screen Splash screen would hide the page for good.
+ */
+export const SPLASH_MAX_HOLD_MS = 10_000
+
+/** How long from now until the Splash screen leaves anyway, given how long it has been shown. */
+export function splashMaxHoldLeftMs(shownForMs: number): number {
+  return Math.max(0, SPLASH_MAX_HOLD_MS - shownForMs)
+}
