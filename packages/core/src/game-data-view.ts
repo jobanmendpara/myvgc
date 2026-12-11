@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { STAT_IDS } from './build'
 
-// What `GET /api/admin/game-data` answers (DEV-749): the Game data section of the Admin page. Here
+// What `GET /api/admin/game-data` answers (#749): the Game data section of the Admin page. Here
 // with no Pokémon data, so the web app can import it from `@myvgc/core/schema`; the builder that
 // fills it in is `gameDataView` in `game-data.ts`.
 
@@ -41,7 +42,7 @@ export const gameDataCorrectionSchema = z.object({
   /** The species' or move's display name, such as `Incineroar` or `Rock Slide`. */
   name: z.string(),
   /** The base stat (`hp`, `atk`, `def`, `spa`, `spd`, `spe`) or move field (`power`, `accuracy`, `pp`, `priority`, `chance`). */
-  field: z.string(),
+  field: z.enum([...STAT_IDS, 'power', 'accuracy', 'pp', 'priority', 'chance']),
   /** For `chance` on a move with several secondary effects: which one, from 0. Otherwise null. */
   secondary: z.number().int().nullable(),
   from: z.number(),

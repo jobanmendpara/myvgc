@@ -1,4 +1,9 @@
-import type { GameDataCommit, GameDataCorrection, GameDataView } from '@myvgc/core/schema'
+import {
+  type GameDataCommit,
+  type GameDataCorrection,
+  type GameDataView,
+  STAT_NAMES,
+} from '@myvgc/core/schema'
 import { formatDates } from './format'
 
 // The Game data section of the Admin page: what the data behind MyVGC is, read only. The API's
@@ -45,13 +50,10 @@ export function gameDataRows(view: Pick<GameDataView, 'regulations' | 'commits'>
   }
 }
 
-const FIELD_LABELS: Record<string, string> = {
-  hp: 'HP',
-  atk: 'Attack',
-  def: 'Defense',
-  spa: 'Sp. Atk',
-  spd: 'Sp. Def',
-  spe: 'Speed',
+type CorrectionField = GameDataCorrection['field']
+
+const FIELD_LABELS: Record<CorrectionField, string> = {
+  ...STAT_NAMES,
   power: 'Power',
   accuracy: 'Accuracy',
   pp: 'PP',
@@ -60,8 +62,8 @@ const FIELD_LABELS: Record<string, string> = {
 }
 
 /** A correction's field in words. `secondary` says which effect a chance is for, from 0. */
-export function correctionFieldLabel(field: string, secondary: number | null) {
-  const label = FIELD_LABELS[field] ?? field
+export function correctionFieldLabel(field: CorrectionField, secondary: number | null) {
+  const label = FIELD_LABELS[field]
   return secondary === null ? label : `${label} (effect ${secondary + 1})`
 }
 

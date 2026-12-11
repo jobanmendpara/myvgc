@@ -55,7 +55,7 @@ export const calendarRegulation = (period: RegulationPeriod): CalendarRegulation
 
 /**
  * A mod holding one Regulation's rules: one of Showdown's, or MyVGC's frozen copy of one
- * (`FROZEN_MODS` in `scripts/showdown-data.ts`), as `championsregmc` is.
+ * (`FROZEN_MODS` in `showdown-commits.ts`), as `championsregmc` is.
  */
 export type ChampionsMod = 'champions' | 'championsregmc' | 'championsregmb'
 

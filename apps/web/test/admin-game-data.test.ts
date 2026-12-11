@@ -91,6 +91,5 @@ describe('the Balance corrections', () => {
     expect(correctionFieldLabel('pp', null)).toBe('PP')
     expect(correctionFieldLabel('chance', null)).toBe('Effect chance')
     expect(correctionFieldLabel('chance', 1)).toBe('Effect chance (effect 2)')
-    expect(correctionFieldLabel('mystery', null)).toBe('mystery')
   })
 })

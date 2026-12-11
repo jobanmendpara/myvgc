@@ -165,4 +165,13 @@ describe('The Game data view', () => {
     })
     expect(gameDataViewSchema.parse(view)).toEqual(view)
   })
+
+  it('takes only a base stat or a correctable move field as a correction’s field', () => {
+    const view = gameDataView(base)
+    const correction = { kind: 'move', name: 'Protect', secondary: null, from: 10, to: 8 }
+    const parse = (field: string) =>
+      gameDataViewSchema.safeParse({ ...view, balanceCorrections: [{ ...correction, field }] })
+    expect(parse('pp').success).toBe(true)
+    expect(parse('type').success).toBe(false)
+  })
 })

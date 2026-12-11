@@ -1,5 +1,7 @@
 import { DATA_VERSION } from '@myvgc/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { loadConfig } from '../src/config'
+import { gameDataSettings } from '../src/routes/game-data'
 import { setUpSuperadmin } from '../src/superadmin-account'
 import { type TestApp, cookieFrom, createTestApp, get, json, post, signUp } from './app'
 
@@ -52,9 +54,10 @@ describe('GET /api/admin/game-data', () => {
       expect(commit.url).toBe(`https://github.com/smogon/pokemon-showdown/commit/${commit.sha}`)
       expect(commit.shortSha).toBe(commit.sha.slice(0, 8))
     }
-    // The commits account for the Data version.
-    expect(DATA_VERSION.split('+').slice(0, view.commits.length)).toEqual(
-      expect.arrayContaining(view.commits.map((c: { shortSha: string }) => c.shortSha)),
+    // The commits are the Data version's, no more and no fewer (with no corrections, it names
+    // only commits).
+    expect(view.commits.map((c: { shortSha: string }) => c.shortSha).sort()).toEqual(
+      view.dataVersion.split('+').sort(),
     )
     expect(view.commits.flatMap((c: { regulations: string[] }) => c.regulations).sort()).toEqual([
       'M-B',
@@ -62,6 +65,24 @@ describe('GET /api/admin/game-data', () => {
       'M-D',
     ])
   })
+
+  it.each([
+    ['0.3.1', '0.3.1'],
+    [' ', null],
+    [undefined, null],
+  ])(
+    'names the release version the server is configured with (%j)',
+    async (MYVGC_RELEASE_VERSION, myvgcVersion) => {
+      const config = loadConfig({
+        DATABASE_URL: 'postgres://myvgc:pw@db:5432/myvgc',
+        BETTER_AUTH_SECRET: 'a'.repeat(32),
+        APP_URL: 'http://localhost:3000',
+        MYVGC_RELEASE_VERSION,
+      })
+      const { app, admin } = await install({ gameData: gameDataSettings(config) })
+      expect((await json(await get(app, PATH, admin))).myvgcVersion).toBe(myvgcVersion)
+    },
+  )
 
   it('answers the Superadmin too', async () => {
     const { app } = await install()

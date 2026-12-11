@@ -16,9 +16,9 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { REGULATION_MODS } from '../src/calendar.ts'
+import { FROZEN_MODS } from '../src/showdown-commits.ts'
 import type { ExtractedSet } from '../src/showdown-set.ts'
 import {
-  FROZEN_MODS,
   type ShowdownDex,
   championsMods,
   commitDate,

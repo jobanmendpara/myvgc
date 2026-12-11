@@ -11,8 +11,9 @@ import type {
   GameDataSource,
   GameDataView,
 } from './game-data-view'
+import { pinnedCommit, shortCommit } from './showdown-commits'
 
-// The Game data section of the Admin page (DEV-749): which Pokémon data this install serves and
+// The Game data section of the Admin page (#749): which Pokémon data this install serves and
 // where it came from. A pure view-builder, so it is tested with no HTTP; the API route only feeds
 // it the release version, the calendar and the Balance corrections.
 
@@ -44,15 +45,14 @@ export function gameDataView({
     if (!committed) throw new Error(`No date is recorded for Showdown commit ${sha}.`)
     return {
       sha,
-      shortSha: sha.slice(0, 8),
+      shortSha: shortCommit(sha),
       date: committed.slice(0, 10),
       url: `${SHOWDOWN_COMMITS_URL}/${sha}`,
     }
   }
 
-  // `champions` holds the latest Regulation, which follows the pinned commit. A Regulation whose
-  // mod is at any other commit has its data frozen there (ADR 41).
-  const pinned = commits['champions']
+  // A Regulation whose mod is at any commit but the pinned one has its data frozen there (ADR 41).
+  const pinned = pinnedCommit(commits)
   const isFrozen = (sha: string) => sha !== pinned
 
   const newestFirst = [...regulations].reverse()

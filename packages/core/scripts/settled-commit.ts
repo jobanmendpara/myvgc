@@ -10,7 +10,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { pinnedCommit } from './showdown-data.ts'
+import { pinnedCommit } from '../src/showdown-commits.ts'
 
 const SHOWDOWN = 'smogon/pokemon-showdown'
 const QUIET_HOURS = 6

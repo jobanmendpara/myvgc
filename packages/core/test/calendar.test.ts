@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { FROZEN_MODS } from '../scripts/showdown-data.ts'
+import { FROZEN_MODS } from '../src/showdown-commits'
 import { calendar } from './calendar-fixture'
 import { describe, expect, it } from 'vitest'
 import { REGULATION_MODS } from '../src/calendar'
@@ -128,7 +128,7 @@ describe('ChampionsMod', () => {
     expect(
       showdownMods.filter((mod) => mod in FROZEN_MODS),
       'Showdown now has a mod of its own for a Regulation MyVGC holds frozen. Remove its ' +
-        'FROZEN_MODS entry (packages/core/scripts/showdown-data.ts) and its JSON, and extract ' +
+        'FROZEN_MODS entry (packages/core/src/showdown-commits.ts) and its JSON, and extract ' +
         'again. Follow docs/wiki/adding-a-regulation.md.',
     ).toEqual([])
   })
