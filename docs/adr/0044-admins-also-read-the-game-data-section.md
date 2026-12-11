@@ -1,4 +1,4 @@
-# 43. Admins also read the Game data section
+# 44. Admins also read the Game data section
 
 Date: 2026-12-11
 Status: Accepted (#749). Amends ADR 38.
