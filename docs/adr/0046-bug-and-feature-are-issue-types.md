@@ -10,7 +10,7 @@ ADR 33 kept the kind of an issue in labels (Feature, Bug, Improvement, Refactor,
 - **Every issue has a Type**: Bug, Feature, or Task for everything else, including wayfinder maps and tickets, specs and the Renovate dashboard.
 - **The `Bug` and `Feature` labels are retired.** The Type says it, so a Bug or Feature carries no kind label.
 - **`Improvement`, `Refactor`, `Chore` and `Decision` stay** as labels on issues of Type Task, because the Types can't tell them apart.
-- **`wayfinder:*`, `spec`, `signed-off` and the Agent labels stay.** They are not kinds.
+- **`wayfinder:*` and the Agent labels stay.** They are not kinds. (`spec` and `signed-off` were kept here too, and ADR 47 retires them.)
 - **Scripts that file or find an issue use the Type**: the failure reporter files a Bug and finds its open report with `type:Bug`; the picture-gaps reporter files a Task labelled Chore.
 
 ## Consequences

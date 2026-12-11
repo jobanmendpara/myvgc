@@ -9,7 +9,7 @@
 
 ## Tracking
 
-- **Issues live in GitHub Issues** on this repo. Every issue has a Type (Task, Bug or Feature; ADR 46). The kind labels are Improvement, Refactor, Chore and Decision, all of Type Task; `spec` and `signed-off`; and one Agent label at a time (`ready-for-agent`, `ready-for-human`, `needs-info`, `needs-triage`). Status is the MyVGC Project's Status field (Backlog, To Do, In progress, In review, Done, Not planned), not the issue's own badge (ADR 45). `docs/agents/issue-tracker.md` has the commands.
+- **Issues live in GitHub Issues** on this repo. Every issue has a Type (Task, Bug or Feature; ADR 46). The kind labels are Improvement, Refactor, Chore and Decision, all of Type Task; and one Agent label at a time (`ready-for-agent`, `ready-for-human`, `needs-info`, `needs-triage`). Status is the MyVGC Project's Status field (Backlog, To Do, In progress, In review, Done, Not planned), not the issue's own badge (ADR 45). `docs/agents/issue-tracker.md` has the commands.
 - **Link work to its issue.** Write "Closes #N" in the PR body for the issue the PR finishes: that links it and closes it on merge. Name the branch `<n>-<slug>` and end the PR title with `(#N)`.
 - **Close the finished issue, and only that one.** Before any issue the work doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form, before `#N`, `owner/repo#N` or an issue URL. GitHub reads those words as closing, even after "doesn't".
 - **Decisions**: the ADR in `docs/adr/` is the only copy. A decision still to be made is an issue labelled Decision.
