@@ -1,7 +1,7 @@
 # 34. Pokémon data updates and releases itself
 
 Date: 2026-11-30
-Status: Accepted (DEV-377). Amends ADR 12 and ADR 15. Amended by ADR 41: a Data bump is a change to the Showdown pin, opened by a scheduled workflow through our own GitHub App, not by Renovate. Amended by ADR 42: an automated image bump also merges by itself, and a change to the committed Sprites or Item icons releases the next patch version.
+Status: Accepted (DEV-377). Amends ADR 12 and ADR 15. Amended by ADR 41: a Data bump is a change to the Showdown pin, opened by a scheduled workflow through our own GitHub App, not by Renovate. Amended by ADR 42: an automated image bump also merges by itself, and a change to the committed Sprites or Item icons releases the next patch version. Amended by ADR 43: every merge into `main` releases the next patch version, not only a Data bump, a Balance-corrections change or an image bump.
 
 ## Context
 Pokémon data comes from Showdown's Champions data through `@pkmn/dex` and `@pkmn/mods`, pinned to an exact version (ADR 12). Until now a Balance patch reached Users only when the maintainer noticed a new @pkmn version, bumped the pin by hand, tagged a release and redeployed. @pkmn publishes by hand whenever its maintainer next imports Showdown, anywhere from 10 hours to 49 days after a change (DEV-364). The map DEV-363 sets the goal: Users have the data within about a day of @pkmn publishing it, and the maintainer hears about it only when something needs a human.
