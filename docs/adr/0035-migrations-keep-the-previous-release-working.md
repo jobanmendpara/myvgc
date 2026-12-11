@@ -17,7 +17,7 @@ So the previous release always runs for a while on the new schema, and indefinit
   - **Drop** a column or table: the first release stops reading and writing it; a later release drops it.
   - **Rename** a column, table or enum value: the first release adds the new name, writes it and reads either; a later release moves what is left under the old name and drops it. Or keep the old name in the database and rename only in code.
   - **Tighten** (make a column `NOT NULL` without a default, add a unique, check or foreign-key constraint that old writes could break, narrow a type): the first release writes values that pass it and backfills the rest; a later release adds the constraint.
-- **Review generated migrations.** `drizzle-kit generate` writes `DROP` and `RENAME` statements without asking. A PR whose migration has one says which earlier release stopped using the old shape.
+- **Review generated migrations.** `drizzle-kit generate` writes `DROP` and `RENAME` statements without asking. A PR whose migration has one says which earlier release stopped using the old shape. `apps/api/test/migrations-keep-previous-release.test.ts` fails when a migration after `0017` has a breaking statement (a drop, a rename, `SET NOT NULL`, `DROP DEFAULT`, a type change, or a constraint other than a foreign key on a new table) and no SQL comment naming ADR 35, such as `-- ADR 35: v0.4.0 stopped using tournament.old_column`.
 
 ## Consequences
 - Removing a column or table takes two releases instead of one. The leftover stays in the schema, unused, until the second.
