@@ -11,7 +11,12 @@ Issues and specs for this repo live as GitHub Issues on `jobanmendpara/myvgc` (A
 
 ## Statuses
 
-GitHub's own: Backlog, Todo, In progress, In review, Done, Not planned and Duplicate. GitHub moves an issue to In review when its PR opens and to Done when "Closes #N" merges. Close an issue as not planned with `gh issue close <n> --reason "not planned"`.
+There are two status fields, and nothing syncs them (ADR 45):
+
+- **The MyVGC Project's Status** (Backlog, To Do, In progress, In review, Done, Not planned) is the source of truth. Read and set it on the board, or with `gh project item-edit`.
+- **The issue's own status** (the badge by the title) is set by GitHub: In review when a PR opens, Done when "Closes #N" merges. Don't rely on it for an open issue; it may read Backlog while the board says To Do. The maintainer may set it to match.
+
+Close an issue as not planned with `gh issue close <n> --reason "not planned"`.
 
 ## Conventions
 
