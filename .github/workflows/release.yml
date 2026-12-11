@@ -139,7 +139,9 @@ jobs:
         run: |
           mapfile -t tags < <(jq -r '.tags[] | "--tag=" + .' <<< "$DOCKER_METADATA_OUTPUT_JSON")
           mapfile -t annotations < <(jq -r '.annotations[] | "--annotation=" + .' <<< "$DOCKER_METADATA_OUTPUT_JSON")
-          docker buildx imagetools create "${tags[@]}" "${annotations[@]}" $(printf "$IMAGE@sha256:%s " *)
+          sources=()
+          for digest in *; do sources+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create "${tags[@]}" "${annotations[@]}" "${sources[@]}"
 
       - name: Inspect the image
         run: docker buildx imagetools inspect "$IMAGE:${{ steps.meta.outputs.version }}"
