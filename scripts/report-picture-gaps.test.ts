@@ -48,12 +48,13 @@ describe.concurrent('report-picture-gaps.sh', () => {
     const [search] = result.calls
     expect(search!.token).toBe('ghs_test')
     expect(flag(search!, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(search!, '--label')).toBe('Chore')
+    expect(flag(search!, '--label')).toBeUndefined()
     expect(flag(search!, '--state')).toBe('open')
-    expect(flag(search!, '--search')).toBe(`"${TITLE}" in:title`)
+    expect(flag(search!, '--search')).toBe(`"${TITLE}" in:title type:Task`)
 
     expect(flag(created(result), '--repo')).toBe('jobanmendpara/myvgc')
     expect(flag(created(result), '--title')).toBe(TITLE)
+    expect(flag(created(result), '--type')).toBe('Task')
     expect(flag(created(result), '--label')).toBe('Chore')
     const body = flag(created(result), '--body')!
     expect(body).toContain(`\n\n${REPORT}\n\n`)

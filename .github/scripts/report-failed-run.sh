@@ -3,7 +3,7 @@
 # (DEV-379, moved from Linear by DEV-405). Run by .github/workflows/report-failure.yml; tested by
 # scripts/report-failed-run.test.ts with a stub `gh`.
 #
-# Each workflow has one fixed title, "<workflow> workflow failed". When an open issue labelled Bug
+# Each workflow has one fixed title, "<workflow> workflow failed". When an open issue of Type Bug
 # has exactly that title, the run is added to it as a comment; otherwise a new Bug is created. This
 # exits 1 when gh fails, and the reporter's run goes red.
 #

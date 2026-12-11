@@ -31,13 +31,14 @@ describe.concurrent('report-failed-run.sh', () => {
     const [search, create] = result.calls
     expect(search!.token).toBe('ghs_test')
     expect(flag(search!, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(search!, '--label')).toBe('Bug')
+    expect(flag(search!, '--label')).toBeUndefined()
     expect(flag(search!, '--state')).toBe('open')
-    expect(flag(search!, '--search')).toBe('"Release workflow failed" in:title')
+    expect(flag(search!, '--search')).toBe('"Release workflow failed" in:title type:Bug')
 
     expect(flag(create!, '--repo')).toBe('jobanmendpara/myvgc')
     expect(flag(create!, '--title')).toBe('Release workflow failed')
-    expect(flag(create!, '--label')).toBe('Bug')
+    expect(flag(create!, '--type')).toBe('Bug')
+    expect(flag(create!, '--label')).toBeUndefined()
     expect(flag(create!, '--body')).toBe(
       [
         'Release failed.',
@@ -83,7 +84,9 @@ describe.concurrent('report-failed-run.sh', () => {
 
   test('titles the Bug after the workflow that failed', async () => {
     const result = await run({ WORKFLOW: 'Auto-release' })
-    expect(flag(result.calls[0]!, '--search')).toBe('"Auto-release workflow failed" in:title')
+    expect(flag(result.calls[0]!, '--search')).toBe(
+      '"Auto-release workflow failed" in:title type:Bug',
+    )
     expect(flag(result.calls[1]!, '--title')).toBe('Auto-release workflow failed')
   })
 

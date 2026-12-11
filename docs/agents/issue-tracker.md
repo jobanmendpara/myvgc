@@ -4,7 +4,8 @@ Issues and specs for this repo live as GitHub Issues on `jobanmendpara/myvgc` (A
 
 ## Labels
 
-- Kind, one per issue: `Feature`, `Bug`, `Improvement`, `Refactor`, `Chore`, `Decision`.
+- Type, one per issue (ADR 46): `Feature`, `Bug` or `Task`. Bugs and Features carry no kind label.
+- Kind label, for a Task only, one per issue: `Improvement`, `Refactor`, `Chore`, `Decision`.
 - Spec state: `spec` for a spec, `signed-off` once the maintainer has signed it off.
 - Agent role, one at a time: see `triage-labels.md`.
 - `approved`: the maintainer's approval of a PR that changes a risky path (`risky-change-gate`).
@@ -20,7 +21,7 @@ Close an issue as not planned with `gh issue close <n> --reason "not planned"`.
 
 ## Conventions
 
-- **Create an issue**: `gh issue create --title "..." --body-file <file> --label Chore,ready-for-agent`.
+- **Create an issue**: `gh issue create --title "..." --body-file <file> --type Task --label Chore,ready-for-agent`; a Bug is `--type Bug` and a Feature `--type Feature`, with no kind label.
 - **Read an issue**: `gh issue view <n> --comments`, or `gh issue view <n> --json number,title,body,labels,comments`.
 - **List issues**: `gh issue list --state open --label <label>`; add `--search '<words> in:title'` to look for one by title.
 - **Make an issue a sub-issue**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>`.
