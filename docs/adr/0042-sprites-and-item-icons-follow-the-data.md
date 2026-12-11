@@ -1,7 +1,7 @@
 # 42. Sprites and Item icons follow the data
 
 Date: 2026-12-03
-Status: Accepted (DEV-463, DEV-477). Amends the "Upkeep" decisions of ADR 29 and ADR 32, and ADR 34 (what releases by itself).
+Status: Accepted (DEV-463, DEV-477). Amends the "Upkeep" decisions of ADR 29 and ADR 32, and ADR 34 (what releases by itself). Amended by ADR 43: every merge releases, so the widened `auto-release.yml` path list is gone.
 
 ## Context
 Under ADR 41 a Data bump can reach a PR within about a day of Showdown and merge by itself. Images are a second gate. `packages/core`'s tests require a row and a committed file for every Champions species, form and held item (ADRs 29 and 32), so a Data bump that adds one fails the required checks until a person adds rows and runs `pnpm sprites:update`, which needs the files upstream.
