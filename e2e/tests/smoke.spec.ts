@@ -616,6 +616,51 @@ test('find a Pokémon in the Pokédex by name or by type, and follow its forms, 
   await page.context().setOffline(false)
 })
 
+test('a Type icon on a species or move entry opens the Types page with that type picked, also in a new tab', async ({
+  page,
+}) => {
+  await signUp(page, 'pokedex-type-link')
+  const wide = test.info().project.name === 'desktop'
+  const filter = () => page.getByRole('group', { name: 'Filter by type, up to two' })
+  // The list sits beside the entry on a wide screen; on a phone, go back to it.
+  const showList = async () => {
+    if (!wide) await page.getByRole('link', { name: 'Pokédex', exact: true }).click()
+  }
+
+  // From a species entry: Incineroar's Fire icon picks Fire for the chart and the Pokémon list.
+  await page.goto('/pokedex/species/incineroar')
+  await page.getByRole('main').getByRole('link', { name: 'Fire', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/pokedex\/types$/)
+  await expect(page.getByRole('heading', { name: 'Fire', level: 2 })).toBeVisible()
+  await showList()
+  await expect(filter().getByRole('button', { name: 'Fire' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  const list = page.getByTestId('pokedex-species-list')
+  await expect(list.getByRole('link', { name: /^Arcanine Fire$/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /Vaporeon/ })).toHaveCount(0)
+
+  // From a move entry, replacing the earlier pick.
+  await page.goto('/pokedex/moves/fakeout')
+  await page.getByRole('main').getByRole('link', { name: 'Normal', exact: true }).first().click()
+  await expect(page.getByRole('heading', { name: 'Normal', level: 2 })).toBeVisible()
+  await showList()
+  await expect(filter().getByRole('button', { name: 'Normal' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(filter().getByRole('button', { name: 'Fire' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+
+  // The type is in the address, so the link opens the same way in a new tab.
+  await page.goto('/pokedex/types?type=water')
+  await expect(page.getByRole('heading', { name: 'Water', level: 2 })).toBeVisible()
+  await expect(page).toHaveURL(/\/pokedex\/types$/)
+})
+
 test("pick two types on the Pokédex's Types page and see their Type matchups, also with no signal", async ({
   page,
 }) => {

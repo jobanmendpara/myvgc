@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { typeName } from '@myvgc/core/schema'
+import { pickedTypeFromQuery } from '@/lib/paths'
 import { readSessionStored, writeSessionStored } from '@/lib/storage'
 
 // The Pokédex's Types page, in the User's Types layout (DEV-301, DEV-305), chosen from Display
@@ -14,6 +15,27 @@ const { layout } = useTypesLayout()
 // The picks last for the browser tab's session, a reload included, like the Pokémon tab's type
 // filter, and carry over between layouts.
 const picked = usePickedTypes(PICKED_TYPES_KEYS.typesPage)
+
+// A Type icon elsewhere in the Pokédex opens this page as /pokedex/types?type=fire: pick that type
+// here and for the Pokémon tab's filter, show that tab, then drop the query so the same icon
+// works again and a reload keeps the picks, not the address.
+const route = useRoute()
+const speciesFilter = usePickedTypes(PICKED_TYPES_KEYS.speciesFilter)
+const tab = usePokedexTab()
+watch(
+  () => route.query.type,
+  (asked) => {
+    if (asked === undefined) return
+    const type = pickedTypeFromQuery(asked)
+    if (type) {
+      picked.value = [type]
+      speciesFilter.value = [type]
+      tab.value = 'species'
+    }
+    void navigateTo({ path: route.path, query: {} }, { replace: true })
+  },
+  { immediate: true },
+)
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 

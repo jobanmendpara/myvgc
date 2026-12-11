@@ -1,5 +1,6 @@
 // The paths to the web app's Tournament, Round, Team, Opponent, Pokédex and Settings pages, built in
 // one place.
+import { type TypeId, typeName } from '@myvgc/core/schema'
 import type { SettingsSectionKey } from './settings-sections'
 
 /** The path to a Tournament's page, such as "/tournaments/abc". */
@@ -32,6 +33,19 @@ export const pokedexTypesPath = '/pokedex/types'
 
 /** The path to a type's Pokédex entry, such as "/pokedex/types/fire". */
 export const pokedexTypePath = (type: string) => `${pokedexTypesPath}/${type}`
+
+/**
+ * The path a Type icon opens, such as "/pokedex/types?type=fire": the Types page, which picks that
+ * type for the chart and for the Pokémon tab's filter. The type is in the address so the link
+ * works in a new tab.
+ */
+export const pokedexTypesPickPath = (type: TypeId) => `${pokedexTypesPath}?type=${type}`
+
+/** The type a Types page address asks to pick, or undefined for no type or one that isn't one of the 18. */
+export function pickedTypeFromQuery(value: unknown): TypeId | undefined {
+  const id = Array.isArray(value) ? value[0] : value
+  return typeof id === 'string' && typeName(id) ? (id as TypeId) : undefined
+}
 
 /** The path to a move's Pokédex entry, such as "/pokedex/moves/fakeout". */
 export const pokedexMovePath = (move: string) => `/pokedex/moves/${move}`
