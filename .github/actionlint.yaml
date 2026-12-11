@@ -1,0 +1,7 @@
+# actionlint's bundled inputs for actions/create-github-app-token@v3 are out of date: v3 takes
+# `client-id` and no longer requires `app-id`. Drop these when actionlint catches up.
+paths:
+  .github/workflows/{data-bump,image-bump}.yml:
+    ignore:
+      - 'missing input "app-id" which is required by action "actions/create-github-app-token@v3".*'
+      - 'input "client-id" is not defined in action "actions/create-github-app-token@v3".*'
