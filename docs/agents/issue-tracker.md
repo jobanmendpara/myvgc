@@ -6,7 +6,6 @@ Issues and specs for this repo live as GitHub Issues on `jobanmendpara/myvgc` (A
 
 - Type, one per issue (ADR 46): `Feature`, `Bug` or `Task`. Bugs and Features carry no kind label.
 - Kind label, for a Task only, one per issue: `Improvement`, `Refactor`, `Chore`, `Decision`.
-- Spec state: `spec` for a spec, `signed-off` once the maintainer has signed it off.
 - Agent role, one at a time: see `triage-labels.md`.
 - `approved`: the maintainer's approval of a PR that changes a risky path (`risky-change-gate`).
 

@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
 
-**A spec must be signed off.** When the source is an issue labelled `spec`, check it carries `signed-off`. If it doesn't, stop: tell the user the spec waits on the maintainer's sign-off, since its acceptance criteria are part of what they sign. Break nothing down until it is signed off.
+**A spec must be approved.** When the source is a spec (an issue written by `/to-spec`, with user stories and acceptance criteria), ask the user to confirm that its criteria are final, since they are part of what the maintainer approves. If they don't confirm, stop and break nothing down until they do.
 
 ### 2. Explore the codebase (optional)
 
@@ -69,7 +69,7 @@ Publish the approved tickets. **How** depends on the tracker `/setup-matt-pocock
 - **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (here, GitHub Issues)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real issue numbers (`#N`). Use GitHub's native blocked-by relationship (`docs/agents/issue-tracker.md` has the commands); where it can't be set, set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction. A ticket for the spec's Human work gets `ready-for-human` instead.
 
-From a spec, each ticket is a sub-issue of the spec, published in dependency order, so the tracker's manual order is the order to build them in. Its "Parent" section links the spec, and its criteria appear only as a bold `**Covers:** AC-x.y, AC-x.z` line, read against the signed-off spec, so the ticket never restates them and the spec stays their single source.
+From a spec, each ticket is a sub-issue of the spec, published in dependency order, so the tracker's manual order is the order to build them in. Its "Parent" section links the spec, and its criteria appear only as a bold `**Covers:** AC-x.y, AC-x.z` line, read against the spec, so the ticket never restates them and the spec stays their single source.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
 

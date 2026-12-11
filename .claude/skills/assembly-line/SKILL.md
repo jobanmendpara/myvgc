@@ -53,7 +53,7 @@ If the run ends `NEEDS_HUMAN`, the ticket stays In progress, since the work is s
 
 Run intake in one Sonnet subagent that returns its questions and drafts to you. You put them to the maintainer, since a subagent can't ask them anything, and send the answers back as pointers.
 
-1. Fetch the ticket with `gh issue view <n> --comments` and state its title. Read its parent spec and the comments. A ticket's criteria appear as a `**Covers:** AC-x.y` line: read those criteria in the signed-off spec, which is their single source.
+1. Fetch the ticket with `gh issue view <n> --comments` and state its title. Read its parent spec and the comments. A ticket's criteria appear as a `**Covers:** AC-x.y` line: read those criteria in the spec, which is their single source.
 2. If a ticket that blocks this one is still open, stop with `BLOCKED` and name it.
 3. Claim it: assign it to the maintainer (`gh issue edit <n> --add-assignee @me`) before any work, then move it to **In progress** (see "Status moves" below) so the board shows that someone has it.
 4. Run the "plan-critic" skill on the ticket. A plan the repo contradicts is cheaper to correct now than after the build. Keep its `fix` findings as they are. Put each `ask` finding to the maintainer with its recommendation, and wait for the answers: the criteria depend on them.

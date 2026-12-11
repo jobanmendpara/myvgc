@@ -18,7 +18,7 @@ Check with the user that these seams match their expectations.
 
 3. Write the spec using the template below. Give every user story its acceptance criteria (see **Acceptance criteria** below), and put work only a person can do under **Human work**.
 
-4. Publish it to the project issue tracker, labelled `spec` and with no triage label. The maintainer signs it off by adding `signed-off`, and only the maintainer adds it: the criteria are part of what they sign, so publish without it and tell the user the spec waits on their sign-off.
+4. Publish it to the project issue tracker as a Feature issue, with no kind label and no triage label. The criteria are part of what the maintainer approves, so tell the user the spec waits on their approval, and that `/to-tickets` asks for it again before it breaks the spec down.
 
 ## Acceptance criteria
 
@@ -27,7 +27,7 @@ Each criterion is one Given/When/Then statement under its user story, with a sta
 - **Tested** is the default: behaviour a test can check, at the highest seam the Testing Decisions name.
 - **Seen** is only visible on screen, proven by a `pnpm screenshots` shot judged against the criterion. Write `(Seen)` right after the ID.
 - Make each criterion narrow enough that one small, compiling change to the code could break it and a test would fail on an assertion. A criterion no change could break proves nothing.
-- Criteria are fixed once the spec is signed off. Changing one means the maintainer removes `signed-off` and signs it off again.
+- Criteria are fixed once the maintainer approves the spec. Changing one means the maintainer approves the change, and the tickets that cover it are updated to match.
 
 <spec-template>
 
@@ -55,7 +55,7 @@ Under each story, list its acceptance criteria:
 
 <criteria-example>
 3. As the maintainer, I want `--dry-run`, so that I can see what a Run would do before it costs anything.
-   - **AC-3.1** Given a signed-off spec, when run with `--dry-run`, then it prints the frontier in order, and it writes nothing to GitHub.
+   - **AC-3.1** Given a spec with tickets, when run with `--dry-run`, then it prints the frontier in order, and it writes nothing to GitHub.
    - **AC-3.2** (Seen) Given a Team with six Pokémon builds, when the page loads at phone width, then every Sprite sits beside its species name.
 </criteria-example>
 
