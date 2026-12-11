@@ -1,0 +1,107 @@
+# The upgrade smoke test (#637, ADR 35): a migration that fails on existing rows, or breaks the
+# previous release, passes every test that starts from an empty database. For a PR that changes
+# apps/api/drizzle, this runs the published `:latest` image on a database it fills with data, runs
+# this PR's image on the same database, then runs `:latest` again and has it read and write.
+#
+# One job with no `paths` filter and no job-level `if:`, so it can be a required check on `main`:
+# a path-skipped required workflow stays pending, and a job whose steps are all skipped counts as
+# passing. The first step looks at the PR's files and every later step runs only when one is a
+# migration. Its own workflow, so ordinary PRs don't wait for it and ci.yml's concurrency group is
+# untouched.
+name: Upgrade smoke test
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  upgrade-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: upgrade-smoke
+    steps:
+      - name: Look for changed migrations
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' | grep -q '^apps/api/drizzle/'; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The PR changes no migration, so there is nothing to upgrade."
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.changes.outputs.migrations == 'true'
+        uses: actions/checkout@v7
+      - if: steps.changes.outputs.migrations == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.changes.outputs.migrations == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.changes.outputs.migrations == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Write .env from the example, with a fresh secret
+        if: steps.changes.outputs.migrations == 'true'
+        run: |
+          cp .env.example .env
+          sed -i "s#^BETTER_AUTH_SECRET=.*#BETTER_AUTH_SECRET=$(openssl rand -base64 32)#" .env
+
+      - if: steps.changes.outputs.migrations == 'true'
+        uses: docker/setup-buildx-action@v4
+      - name: Build this PR's image
+        if: steps.changes.outputs.migrations == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: myvgc:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # An explicit tag, so the previous release and this PR's image are the same Compose service
+      # on the same `db` volume.
+      - name: Start the previous release and fill its database
+        if: steps.changes.outputs.migrations == 'true'
+        env:
+          MYVGC_VERSION: latest
+        run: |
+          docker compose -f compose.yaml pull app
+          docker compose -f compose.yaml up -d --wait --wait-timeout 120
+          pnpm --filter @myvgc/e2e upgrade-check seed
+
+      - name: Start this PR's image on that database
+        if: steps.changes.outputs.migrations == 'true'
+        run: docker compose -f compose.yaml -f compose.build.yaml up -d --no-build --wait --wait-timeout 120
+
+      - name: Start the previous release again and check it
+        if: steps.changes.outputs.migrations == 'true'
+        env:
+          MYVGC_VERSION: latest
+        run: |
+          docker compose -f compose.yaml up -d --wait --wait-timeout 120
+          pnpm --filter @myvgc/e2e upgrade-check check
+
+      - name: Show app logs
+        if: failure() && steps.changes.outputs.migrations == 'true'
+        run: docker compose -f compose.yaml -f compose.build.yaml logs
+
+      - name: Stop the app
+        if: always() && steps.changes.outputs.migrations == 'true'
+        run: docker compose -f compose.yaml -f compose.build.yaml down -v
