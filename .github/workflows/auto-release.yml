@@ -4,6 +4,12 @@
 # item-icons/ changed, ADR 42, DEV-483): tag the next patch version on that commit and release it with
 # release.yml (ADR 34). Any other push does nothing; other releases stay manual.
 #
+# It waits for CI's `check` job to pass on that commit first (#636): main doesn't require a PR to be
+# up to date, so two PRs that each passed can still break main together. A `check` that fails ends
+# this run red before anything is tagged, so nothing is released or deployed, and the failure
+# reporter opens a Bug. The wait is a job here rather than a `workflow_run` on CI so that Deploy and
+# the reporter keep following "Auto-release" itself.
+#
 # data-bump.yml and image-bump.yml queue their PRs' auto-merge with their GitHub App's token, so
 # that merge is a push that starts this workflow.
 #
@@ -39,6 +45,27 @@ jobs:
           AFTER: ${{ github.sha }}
         run: .github/scripts/decide-release.sh
 
+  # Waits for CI's `check` on this commit, which starts a few seconds after the push. Fails when it
+  # fails or doesn't finish in time, and the jobs after it are skipped.
+  wait-for-ci:
+    needs: decide
+    if: needs.decide.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Wait for check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: .github/scripts/wait-for-check.sh
+
   # The tag and release jobs share a group that only releasing pushes join, so an ordinary push
   # never waits for or cancels one. A job waits for the one tagging or releasing before it, so two
   # merges can't pick the same tag. GitHub keeps only the newest waiting job in a group: a cancelled
@@ -46,7 +73,7 @@ jobs:
   # one's. When that cancels a release job, its tag stays without an image, and :latest still ends
   # on the newer commit.
   tag:
-    needs: decide
+    needs: [decide, wait-for-ci]
     if: needs.decide.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
