@@ -1,5 +1,6 @@
 import commits from '../data/showdown/commits.json' with { type: 'json' }
 import { BALANCE_CORRECTIONS, type BalanceCorrection } from './balance-corrections'
+import { shortCommit } from './showdown-commits'
 
 // Which Pokémon data this build serves: the Showdown commit it was extracted from (ADR 41) and
 // the Balance corrections applied on top. Devices key their copies of the names list and the
@@ -34,7 +35,7 @@ export function correctionsHash(corrections: readonly BalanceCorrection[]): stri
 export function showdownCommits(byMod: Readonly<Record<string, string>>): string[] {
   const inModOrder = Object.keys(byMod)
     .sort()
-    .map((mod) => byMod[mod]!.slice(0, 8))
+    .map((mod) => shortCommit(byMod[mod]!))
   return [...new Set(inModOrder)]
 }
 

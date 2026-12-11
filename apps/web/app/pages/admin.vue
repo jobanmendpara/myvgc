@@ -43,7 +43,7 @@ function openSeason(season?: Season) {
   seasonOpen.value = true
 }
 
-// The side menu picks which section shows, `?section=regulations|seasons|users`, kept in the
+// The side menu picks which section shows, `?section=regulations|seasons|game-data|users`, kept in the
 // address like the dashboard's filters so it survives a reload. Plain `/admin` stays `/admin`: with
 // no (or an unknown, or unavailable) section, the first one shows without rewriting the address.
 const route = useRoute()
@@ -147,6 +147,7 @@ const ROW =
           </div>
         </section>
 
+        <AdminGameData v-if="section === 'game-data'" />
         <AdminUsers v-if="section === 'users'" />
       </div>
     </div>

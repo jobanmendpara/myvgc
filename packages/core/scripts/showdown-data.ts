@@ -3,7 +3,6 @@
 // or retypes one stops the extraction instead of shipping wrong data. Showdown's `Dex` does the
 // mod layering and form learnsets; none of its rules are copied.
 import type { StatId } from '../src/build.ts'
-import type { ChampionsMod } from '../src/calendar.ts'
 import type {
   Described,
   ExtractedAbility,
@@ -14,6 +13,7 @@ import type {
   ExtractedType,
   OutsideSpecies,
 } from '../src/showdown-set.ts'
+import { FULL_HASH, type FrozenMod } from '../src/showdown-commits.ts'
 
 const STATS: readonly StatId[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
 const CATEGORIES: readonly ExtractedMove['category'][] = ['Physical', 'Special', 'Status']
@@ -345,31 +345,16 @@ export function championsMods(Dex: ShowdownDex): string[] {
   return mods
 }
 
-const FULL_HASH = /^[0-9a-f]{40}$/
-
-/** A mod held at a commit of its own (ADR 41). */
-export interface FrozenMod {
-  commit: string
-  /** Showdown's mod that held the Regulation at that commit. */
-  showdownMod: string
-}
-
-export const FROZEN_MODS: Readonly<Partial<Record<ChampionsMod, FrozenMod>>> = {
-  // M-C, which Showdown gave no mod of its own: `champions` at the commit @pkmn 0.11.0 imported.
-  // Once Showdown has a mod for M-C, remove this entry so M-C follows it.
-  championsregmc: { commit: 'a78551b070769eb22e5261bb220d21153bf5788c', showdownMod: 'champions' },
-}
-
 /**
- * The Showdown commit the data is pinned at: the one every mod that isn't frozen came from, given
- * `recorded`, the commits in `data/showdown/commits.json`.
+ * The commit's time as an ISO timestamp in UTC, such as `2026-12-10T09:05:06Z`, from the Unix
+ * seconds `git show --format=%ct` prints. Written to `commit-dates.json` for the Admin page.
  */
-export function pinnedCommit(recorded: Readonly<Record<string, string>>): string {
-  const pinned = Object.entries(recorded).find(([mod]) => !Object.hasOwn(FROZEN_MODS, mod))?.[1]
-  if (!pinned || !FULL_HASH.test(pinned)) {
-    throw new Error('Every recorded mod is frozen or has no commit, so there is no pin.')
+export function commitDate(unixSeconds: string): string {
+  const seconds = Number(unixSeconds.trim())
+  if (!Number.isInteger(seconds) || seconds <= 0) {
+    throw new Error(`"${unixSeconds.trim()}" is not a commit time in Unix seconds.`)
   }
-  return pinned
+  return new Date(seconds * 1000).toISOString().replace('.000Z', 'Z')
 }
 
 /** One mod to extract: the name MyVGC gives it, and the Showdown mod its data is read from. */

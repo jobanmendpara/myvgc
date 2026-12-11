@@ -2,9 +2,10 @@ import { createMiddleware } from 'hono/factory'
 import type { AppEnv } from './app'
 
 /**
- * Who may do what beyond their own data (ADR 38). A User's `role` is `admin` or `user`, and an
- * Admin may change the install's calendar and nothing more. The Superadmin is the one account
- * with the username `superadmin`; it may do whatever an Admin may, and grant and revoke Admin.
+ * Who may do what beyond their own data (ADRs 38 and 43). A User's `role` is `admin` or `user`, and
+ * an Admin may change the install's calendar and read the Game data section, and nothing more. The
+ * Superadmin is the one account with the username `superadmin`; it may do whatever an Admin may,
+ * and grant and revoke Admin.
  *
  * Better Auth's admin plugin only stores the role and checks for banned Users: its endpoints are
  * closed (see `auth.ts`), so these are the only checks on the role.
@@ -25,7 +26,10 @@ export function isSuperadmin(user: { username?: string | null }): boolean {
   return user.username === SUPERADMIN_USERNAME
 }
 
-/** Whether a User may change the install's calendar: an Admin or the Superadmin. */
+/**
+ * Whether a User may do what an Admin may (change the calendar, read the Game data section): an
+ * Admin or the Superadmin.
+ */
 export function isAdmin(user: { role?: string | null; username?: string | null }): boolean {
   return user.role === 'admin' || isSuperadmin(user)
 }

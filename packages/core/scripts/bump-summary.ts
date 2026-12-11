@@ -2,8 +2,8 @@
 // spans, and the species, moves, items and abilities it adds, changes or removes in each mod.
 // No I/O here; `describe-bump.ts` reads the data.
 import { isDeepStrictEqual } from 'node:util'
+import { pinnedCommit } from '../src/showdown-commits.ts'
 import type { ExtractedSet } from '../src/showdown-set.ts'
-import { pinnedCommit } from './showdown-data.ts'
 
 const COMPARE = 'https://github.com/smogon/pokemon-showdown/compare'
 /** The most names listed on one line: a new Regulation changes hundreds, and GitHub limits length. */

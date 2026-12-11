@@ -16,6 +16,19 @@ describe('loadConfig', () => {
     })
   })
 
+  it('has no release version unless the image sets one, blank counting as unset', () => {
+    for (const env of [valid, { ...valid, MYVGC_RELEASE_VERSION: ' ' }]) {
+      expect(loadConfig(env).MYVGC_RELEASE_VERSION).toBeUndefined()
+    }
+    expect(loadConfig({ ...valid, MYVGC_RELEASE_VERSION: '0.3.1' }).MYVGC_RELEASE_VERSION).toBe(
+      '0.3.1',
+    )
+  })
+
+  it('ignores MYVGC_VERSION, which `.env` uses to pick the image to pull', () => {
+    expect(loadConfig({ ...valid, MYVGC_VERSION: 'latest' }).MYVGC_RELEASE_VERSION).toBeUndefined()
+  })
+
   it('reads UPLOADS_DIR', () => {
     expect(loadConfig({ ...valid, UPLOADS_DIR: '/data/uploads' }).UPLOADS_DIR).toBe('/data/uploads')
   })

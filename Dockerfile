@@ -27,6 +27,11 @@ COPY --from=build /app/apps/web/.output/public ./apps/web/.output/public
 ENV UPLOADS_DIR=/data/uploads
 RUN mkdir -p /data/uploads && chown -R node:node /data
 VOLUME /data
+# The release this image is, such as 0.3.1, passed by the release workflow from the version tag. The
+# Admin page shows it; an image built any other way has none and is called an unreleased build.
+# Not MYVGC_VERSION: `.env` uses that to pick which image to pull, and compose passes `.env` in.
+ARG MYVGC_RELEASE_VERSION=
+ENV MYVGC_RELEASE_VERSION=$MYVGC_RELEASE_VERSION
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \

@@ -4,7 +4,7 @@
 # by scripts/open-data-bump-pr.test.ts with a stub `gh`.
 #
 # Only the data and the list of Champions mods count as new: a Showdown commit that leaves them
-# alone isn't worth a release.
+# alone isn't worth a release (nor are the commits' own dates, `commit-dates.json`).
 #   - No open PR: when they differ from `main`'s, push the bump's branch, one commit on `main`, and
 #     open a PR.
 #   - An open PR: when they differ from its branch's, add a commit there and retitle the PR. Never a
@@ -71,7 +71,8 @@ place_on() {
 
 # Whether what `place_on` put there is new data.
 brings_new_data() {
-  differs --cached HEAD -- "$DATA" ":(exclude)$DATA/commits.json" ":(exclude)$DATA/LICENSE"
+  differs --cached HEAD -- "$DATA" ":(exclude)$DATA/commits.json" \
+    ":(exclude)$DATA/commit-dates.json" ":(exclude)$DATA/LICENSE"
 }
 
 # Only this repository's own PR: a fork can use the same branch name, and must never be merged.

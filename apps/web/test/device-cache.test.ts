@@ -184,6 +184,20 @@ describe('The saved query cache', () => {
     expect(after.getQueryData(['admin-users', ''])).toBeUndefined()
   })
 
+  it("leaves out the Admin page's Game data, which is only ever read online", async () => {
+    const before = freshClient()
+    await persistCacheFor(before, ash.id)
+    before.setQueryData(['admin-game-data'], { dataVersion: 'dc399880' })
+    before.setQueryData(['opponents', 'list'], opponents)
+    await saved()
+    stopPersisting()
+
+    const after = freshClient()
+    await persistCacheFor(after, ash.id)
+    expect(after.getQueryData(['opponents', 'list'])).toEqual(opponents)
+    expect(after.getQueryData(['admin-game-data'])).toBeUndefined()
+  })
+
   it('keeps a list whose refetch failed, and shows its data after a restart (DEV-209)', async () => {
     const before = freshClient()
     await persistCacheFor(before, ash.id)

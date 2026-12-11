@@ -176,6 +176,18 @@ describe.concurrent('open-data-bump-pr.sh', { timeout: 30_000 }, () => {
     expect(result.stdout).toContain('Nothing new')
   })
 
+  test('does nothing when only the commit and its date changed', async () => {
+    const repo = world()
+    const result = await repo.open({
+      'commits.json': 'at b',
+      'commit-dates.json': '2026-12-11T00:00:00Z',
+    })
+    expect(result.code).toBe(0)
+    expect(repo.head(BRANCH)).toBeUndefined()
+    expect(called(result.gh, 'pr create')).toEqual([])
+    expect(result.stdout).toContain('Nothing new')
+  })
+
   test('counts a new Champions mod as new data', async () => {
     const repo = world()
     await repo.open({ 'commits.json': 'at b', 'mods.json': 'mods 2' })

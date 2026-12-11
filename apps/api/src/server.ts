@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app'
 import { loadConfig } from './config'
 import { connectPostgres, migratePostgres } from './db/client'
+import { gameDataSettings } from './routes/game-data'
 import { openStorage } from './storage'
 import { anthropicTeamReader } from './team-reader'
 
@@ -35,6 +36,7 @@ const app = createApp({
   db,
   storage,
   webDir,
+  gameData: gameDataSettings(config),
   // Off unless an operator sets a key (ADR 2, ADR 24).
   imageReading: config.ANTHROPIC_API_KEY
     ? {
