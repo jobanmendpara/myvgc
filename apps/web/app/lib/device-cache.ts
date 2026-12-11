@@ -4,6 +4,7 @@ import {
   persistQueryClient,
 } from '@tanstack/query-persist-client-core'
 import type { Query, QueryClient } from '@tanstack/vue-query'
+import { ADMIN_GAME_DATA_KEY } from './admin-game-data'
 import { ADMIN_USERS_KEY } from './admin-users'
 import { deviceStore } from './device-database'
 import { forgetPokedex } from './device-pokedex'
@@ -103,9 +104,9 @@ function shouldSaveQuery(query: Query): boolean {
 
 /**
  * Queries left out of the saved query cache: the names list and Pokédex, kept on the device by
- * their own code, and the Admin page's list of Users, never kept.
+ * their own code, and the Admin page's list of Users and the Game data, never kept.
  */
-const NOT_SAVED: unknown[] = ['names', 'pokedex', ADMIN_USERS_KEY]
+const NOT_SAVED: unknown[] = ['names', 'pokedex', ADMIN_USERS_KEY, ADMIN_GAME_DATA_KEY]
 
 let persisting: { userId: string; stop: () => void; restored: Promise<void> } | undefined
 
