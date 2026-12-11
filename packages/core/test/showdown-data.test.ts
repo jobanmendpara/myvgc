@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { championsMods, extractSet, planExtraction } from '../scripts/showdown-data.ts'
+import { championsMods, commitDate, extractSet, planExtraction } from '../scripts/showdown-data.ts'
 import { fakeShowdown } from './fake-showdown'
 
 describe('Extracting a Champions mod from Showdown', () => {
@@ -172,5 +172,17 @@ describe('Planning an extraction', () => {
 
   it('refuses anything but a full commit hash', () => {
     expect(() => planExtraction(mods, 'master', frozen, {})).toThrow('full commit hash')
+  })
+})
+
+describe('Dating a commit', () => {
+  it('writes git’s Unix seconds as a UTC timestamp, as GitHub gives it', () => {
+    expect(commitDate('1796893506\n')).toBe('2026-12-10T09:05:06Z')
+  })
+
+  it('refuses what is not a time', () => {
+    for (const text of ['', 'yesterday', '0', '1.5']) {
+      expect(() => commitDate(text)).toThrow(/not a commit time/)
+    }
   })
 })

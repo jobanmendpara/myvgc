@@ -35,6 +35,7 @@ const app = createApp({
   db,
   storage,
   webDir,
+  gameData: { version: config.MYVGC_RELEASE_VERSION },
   // Off unless an operator sets a key (ADR 2, ADR 24).
   imageReading: config.ANTHROPIC_API_KEY
     ? {

@@ -20,6 +20,7 @@ export {
   regulationCorrectionProblems,
   type RegulationCorrection,
 } from './regulation-corrections'
+export { gameDataView, type GameDataInput } from './game-data'
 export { championsPokedex } from './pokedex-data'
 export { checkGames, checkPokemon, type PokemonIssue } from './check-pokemon'
 export { judgeTeam } from './legality'

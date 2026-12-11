@@ -2,6 +2,7 @@ import type { PGlite } from '@electric-sql/pglite'
 import type { Hono } from 'hono'
 import { type AppEnv, createApp } from '../src/app'
 import { type Auth, createAuth } from '../src/auth'
+import type { GameDataSettings } from '../src/routes/game-data'
 import type { ImageReading } from '../src/routes/team-reading'
 import type { Database } from '../src/db/types'
 import { type FileStorage, memoryStorage } from '../src/storage'
@@ -26,6 +27,7 @@ export async function createTestApp(
     webDir?: string
     rateLimit?: boolean
     imageReading?: ImageReading
+    gameData?: GameDataSettings
   } = {},
 ): Promise<TestApp> {
   const { db, client } = await createTestDb()
@@ -41,6 +43,7 @@ export async function createTestApp(
     storage,
     webDir: options.webDir,
     imageReading: options.imageReading,
+    gameData: options.gameData,
     auth: authOptions,
   })
   return { app, db, client, storage, auth: createAuth({ db, ...authOptions }) }

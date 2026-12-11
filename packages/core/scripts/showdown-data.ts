@@ -372,6 +372,18 @@ export function pinnedCommit(recorded: Readonly<Record<string, string>>): string
   return pinned
 }
 
+/**
+ * The commit's time as an ISO timestamp in UTC, such as `2026-12-10T09:05:06Z`, from the Unix
+ * seconds `git show --format=%ct` prints. Written to `commit-dates.json` for the Admin page.
+ */
+export function commitDate(unixSeconds: string): string {
+  const seconds = Number(unixSeconds.trim())
+  if (!Number.isInteger(seconds) || seconds <= 0) {
+    throw new Error(`"${unixSeconds.trim()}" is not a commit time in Unix seconds.`)
+  }
+  return new Date(seconds * 1000).toISOString().replace('.000Z', 'Z')
+}
+
 /** One mod to extract: the name MyVGC gives it, and the Showdown mod its data is read from. */
 export interface PlannedMod {
   mod: string

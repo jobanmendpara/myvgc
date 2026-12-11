@@ -65,6 +65,11 @@ const schema = z
     // so `.env.example`'s empty line keeps it off.
     ANTHROPIC_API_KEY: unsetIfBlank(z.string().trim().optional()),
     TEAM_READER_MODEL: teamReaderModelSchema,
+    // The release this image is, such as 0.3.1: baked in by the image build from the release tag
+    // (see the Dockerfile), never set by an operator. Unset on a build with no release tag, which
+    // the Admin page calls an unreleased build. Not MYVGC_VERSION, which `.env` uses to pick the
+    // image to pull and which `env_file` would pass in over this.
+    MYVGC_RELEASE_VERSION: unsetIfBlank(z.string().trim().optional()),
     TEAM_READER_DAILY_LIMIT: unsetIfBlank(
       z.coerce
         .number({ error: 'must be a whole number of reads, such as 20' })
