@@ -37,8 +37,11 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          if gh api --paginate "repos/$REPO/pulls/$PR/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)' | grep -q '^apps/api/drizzle/'; then
+          # Read all of gh's output before grep: `grep -q` quits at the first match, and gh dying
+          # on the closed pipe would fail the pipeline under pipefail.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -q '^apps/api/drizzle/' <<<"$files"; then
             echo "migrations=true" >> "$GITHUB_OUTPUT"
           else
             echo "The PR changes no migration, so there is nothing to upgrade."
