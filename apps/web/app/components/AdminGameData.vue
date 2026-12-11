@@ -24,7 +24,7 @@ const rows = computed(() => (data.value ? gameDataRows(data.value) : undefined))
 const groups = computed(() => (data.value ? correctionGroups(data.value.balanceCorrections) : []))
 
 const LINK =
-  'focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-sm font-mono underline underline-offset-4 outline-none focus-visible:ring-3'
+  'focus-visible:ring-ring/50 -my-2 inline-flex items-center gap-1 rounded-sm py-2 font-mono underline underline-offset-4 outline-none focus-visible:ring-3'
 </script>
 
 <template>
@@ -73,7 +73,7 @@ const LINK =
             <tr v-for="row in rows.regulations" :key="row.regulation">
               <th scope="row" class="py-3 pr-3 align-top font-medium">
                 {{ row.regulation }}
-                <Badge v-if="row.frozen" variant="secondary" class="ml-1 align-middle"
+                <Badge v-if="row.frozen" variant="secondary" class="-my-1 ml-1 align-middle"
                   >Frozen</Badge
                 >
               </th>
@@ -82,10 +82,10 @@ const LINK =
                   <a :href="row.commit.url" target="_blank" rel="noopener noreferrer" :class="LINK">
                     {{ row.commit.shortSha }}
                     <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-                    <span class="sr-only">on GitHub</span>
+                    <span class="sr-only">on GitHub (opens in a new tab)</span>
                   </a>
                 </td>
-                <td class="text-muted-foreground py-3 align-top tabular-nums">
+                <td class="text-muted-foreground py-3 align-top whitespace-nowrap tabular-nums">
                   {{ row.commit.dateLabel }}
                 </td>
               </template>
@@ -109,27 +109,34 @@ const LINK =
               <a :href="commit.url" target="_blank" rel="noopener noreferrer" :class="LINK">
                 {{ commit.shortSha }}
                 <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-                <span class="sr-only">on GitHub</span>
+                <span class="sr-only">on GitHub (opens in a new tab)</span>
               </a>
-              <span class="text-muted-foreground tabular-nums">{{ commit.dateLabel }}</span>
+              <span class="text-muted-foreground tabular-nums whitespace-nowrap">{{
+                commit.dateLabel
+              }}</span>
             </li>
           </ul>
         </div>
       </div>
 
       <div class="flex flex-col gap-3">
-        <h3 id="corrections-heading" class="text-base font-semibold">Balance corrections</h3>
+        <h3 class="text-base font-semibold">Balance corrections</h3>
         <p v-if="!groups.length" class="text-muted-foreground text-sm">None</p>
         <div v-for="group in groups" :key="group.kind" class="flex flex-col gap-1">
-          <h4 class="text-muted-foreground text-xs font-medium">{{ group.title }}</h4>
-          <ul class="divide-y border-y">
+          <h4
+            :id="`corrections-${group.kind}-heading`"
+            class="text-muted-foreground text-xs font-medium"
+          >
+            {{ group.title }}
+          </h4>
+          <ul class="divide-y border-y" :aria-labelledby="`corrections-${group.kind}-heading`">
             <li
               v-for="item in group.items"
               :key="item.key"
               class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm"
             >
               <span class="min-w-0">
-                <span class="font-medium break-all">{{ item.name }}</span>
+                <span class="font-medium break-words">{{ item.name }}</span>
                 <span class="text-muted-foreground"> · {{ item.field }}</span>
               </span>
               <span class="font-mono tabular-nums">
