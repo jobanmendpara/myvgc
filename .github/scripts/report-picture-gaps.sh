@@ -44,12 +44,12 @@ if [[ ${TEST_RUN:-} == true ]]; then
 This is a test of the reporter, started by hand, not a real gap."
 fi
 
-found=$(find_open_issue "$title" Chore)
+found=$(find_open_issue "$title" Task)
 
 if [[ -z $found ]]; then
   create_issue "$title" "The daily check of Sprites and Item icons against Champions found gaps.
 
-$body" Chore
+$body" Task Chore
   exit 0
 fi
 
