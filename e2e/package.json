@@ -7,6 +7,7 @@
   "scripts": {
     "smoke": "playwright test",
     "typecheck": "tsc --noEmit",
+    "upgrade-check": "node scripts/upgrade-check.ts",
     "reading-fixtures": "node scripts/make-reading-fixtures.ts"
   },
   "devDependencies": {
