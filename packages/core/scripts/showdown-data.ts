@@ -330,10 +330,16 @@ export function extractSet(Dex: ShowdownDex, mod: string): ExtractedSet {
   return { ...set, aliases }
 }
 
+/**
+ * Champions mods that hold a format's rules, not a Regulation's: `championsmixandmega` is the Mix
+ * and Mega format. MyVGC has no Regulation for them, so they are neither listed nor extracted.
+ */
+const FORMAT_MODS: ReadonlySet<string> = new Set(['championsmixandmega'])
+
 /** Every Champions mod Showdown has, so a new one is noticed before MyVGC extracts it. */
 export function championsMods(Dex: ShowdownDex): string[] {
   const mods = Object.keys(Dex.dexes)
-    .filter((mod) => mod.startsWith('champions'))
+    .filter((mod) => mod.startsWith('champions') && !FORMAT_MODS.has(mod))
     .sort()
   if (!mods.length) throw new Error('Showdown has no Champions mod.')
   return mods
