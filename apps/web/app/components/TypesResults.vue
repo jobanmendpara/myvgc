@@ -42,7 +42,7 @@ const id = useId()
       >
         Type matchups <span class="font-normal normal-case">(damage taken)</span>
       </component>
-      <TypeMatchupsList :types="types" :labelled="labelled" data-testid="types-matchups" />
+      <TypeMatchupsList :types="types" :labelled="labelled" linked data-testid="types-matchups" />
     </section>
     <section
       v-for="{ type, groups } in attacks"
@@ -68,7 +68,7 @@ const id = useId()
             {{ group.label }} ({{ multiplierLabel(group.value) }})
           </dt>
           <dd class="flex flex-wrap gap-1">
-            <TypeIcon v-for="hit in group.types" :key="hit" :type="hit" :labelled="labelled" />
+            <TypeLink v-for="hit in group.types" :key="hit" :type="hit" :labelled="labelled" />
           </dd>
         </div>
       </dl>

@@ -118,7 +118,7 @@ const textLinkClass =
           {{ name }}
         </component>
         <div class="flex flex-wrap gap-1">
-          <TypeIcon v-for="type in types" :key="type" :type="type" labelled />
+          <TypeLink v-for="type in types" :key="type" :type="type" labelled />
         </div>
       </div>
     </header>
@@ -204,7 +204,12 @@ const textLinkClass =
       <component :is="sectionHeading" :class="sectionClass">
         Type matchups <span class="font-normal normal-case">(damage taken)</span>
       </component>
-      <TypeMatchupsList :types="types" :labelled="!compact" data-testid="pokedex-type-matchups" />
+      <TypeMatchupsList
+        :types="types"
+        :labelled="!compact"
+        linked
+        data-testid="pokedex-type-matchups"
+      />
     </section>
 
     <section v-if="details" class="flex flex-col gap-1">
