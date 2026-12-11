@@ -24,7 +24,7 @@ export interface CommitRow extends GameDataCommit {
 /** One row of the Data source table: a calendar Regulation and the commit its rules come from. */
 export interface RegulationRow {
   regulation: string
-  /** Its data is frozen at a commit other than the one the latest Regulation follows. */
+  /** Its data is frozen at a commit other than the one the data is pinned at. */
   frozen: boolean
   /** Null for a Regulation MyVGC has no rules for. */
   commit: CommitRow | null

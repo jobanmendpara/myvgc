@@ -23,7 +23,7 @@ export const gameDataRegulationSchema = z.object({
   regulation: z.string(),
   /** Null for a Regulation MyVGC has no rules for (such as M-A), so no commit serves it. */
   commit: gameDataCommitSchema.nullable(),
-  /** Its data is frozen at a commit other than the one the latest Regulation follows. */
+  /** Its data is frozen at a commit other than the one the data is pinned at. */
   frozen: z.boolean(),
 })
 export type GameDataRegulation = z.infer<typeof gameDataRegulationSchema>

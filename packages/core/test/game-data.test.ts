@@ -113,9 +113,10 @@ describe('The Game data view', () => {
   it('lists a commit by date, not by the order of the mods', () => {
     const { commits: listed } = gameDataView({
       ...base,
-      commits: { ...byMod, championsregmb: ORPHAN },
+      commits: { ...byMod, championsregmb: ORPHAN, champions: ORPHAN },
     })
-    expect(listed.map((c) => c.shortSha)).toEqual(['dc399880', 'a78551b0', '11111110'])
+    // The pin, ORPHAN, comes first in the mods but is older than M-C's frozen commit.
+    expect(listed.map((c) => c.shortSha)).toEqual(['a78551b0', '11111110'])
   })
 
   it('names both commits in the Data version while a Regulation is frozen', () => {

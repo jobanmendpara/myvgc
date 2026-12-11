@@ -1,7 +1,7 @@
 # 38. Admins edit the calendar; the Superadmin grants Admin
 
 Date: 2026-12-02
-Status: Accepted (DEV-439, first built in DEV-445). Amends ADR 5.
+Status: Accepted (DEV-439, first built in DEV-445). Amends ADR 5. Amended by ADR 43 (2026-12-11, #749): an Admin may also read the Admin page's read-only Game data section.
 
 ## Context
 ADR 5 makes the first account on an install its admin, stored as `role = 'admin'` by Better Auth's admin plugin. That plugin opens 15 endpoints under `/api/auth/admin/*` to anyone with the role: setting any User's role or password, editing, deleting, banning and impersonating Users (DEV-436). Nothing in MyVGC used them, yet every install's first account could reach them over HTTP.
