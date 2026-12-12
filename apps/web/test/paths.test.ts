@@ -8,7 +8,9 @@ import {
   pokedexItemPath,
   pokedexMovePath,
   pokedexSpeciesPath,
+  pickedTypeFromQuery,
   pokedexTypePath,
+  pokedexTypesPickPath,
   roundPath,
   settingsPath,
   teamPath,
@@ -61,5 +63,23 @@ describe('Settings links', () => {
   it('links to a section of the Settings page', () => {
     expect(settingsPath('player-details')).toBe('/settings?section=player-details')
     expect(settingsPath('appearance')).toBe('/settings?section=appearance')
+  })
+})
+
+describe('the path a Type icon opens', () => {
+  it('is the Types page with the type in the address', () => {
+    expect(pokedexTypesPickPath('fire')).toBe('/pokedex/types?type=fire')
+  })
+
+  it('reads back the type it was given', () => {
+    expect(pickedTypeFromQuery('fire')).toBe('fire')
+    expect(pickedTypeFromQuery(['water', 'fire'])).toBe('water')
+  })
+
+  it('ignores a missing, empty or unknown type', () => {
+    expect(pickedTypeFromQuery(undefined)).toBeUndefined()
+    expect(pickedTypeFromQuery('')).toBeUndefined()
+    expect(pickedTypeFromQuery('shadow')).toBeUndefined()
+    expect(pickedTypeFromQuery(null)).toBeUndefined()
   })
 })
