@@ -5,7 +5,10 @@
 # (.github/workflows/deploy.yml) runs it after scripts/coolify-deploy.sh.
 #
 #   MYVGC_URL=https://myvgc.example RELEASED_VERSION=0.4.1 COOLIFY_URL=… COOLIFY_APP_UUID=… \
-#     COOLIFY_TOKEN=… scripts/check-deployed-version.sh
+#     COOLIFY_TOKEN_SET=true scripts/check-deployed-version.sh
+#
+# COOLIFY_TOKEN_SET is `true` when the secret COOLIFY_TOKEN is set. The check needs only to know
+# whether a deploy was asked for, not the token itself, so the workflow passes this instead.
 #
 # It requests $MYVGC_URL/api/health (`healthSchema` in packages/core: `status` and `version`, the
 # Release version without the `v`) until the answer is good or the window ends.
@@ -19,8 +22,9 @@
 #
 # Exit codes:
 #   0   a good answer came (the log names the version seen), or the check has nothing to ask:
-#       COOLIFY_URL, COOLIFY_APP_UUID or COOLIFY_TOKEN is not set (a self-hoster's fork: a notice),
-#       or only MYVGC_URL is not set (a warning, since the deploy happened and went unchecked).
+#       COOLIFY_URL, COOLIFY_APP_UUID or COOLIFY_TOKEN is not set (COOLIFY_TOKEN_SET isn't `true`;
+#       a self-hoster's fork: a notice), or only MYVGC_URL is not set (a warning, since the deploy
+#       happened and went unchecked).
 #   1   the window ended without a good answer: nothing answered, a status other than 200 (the
 #       API answers 503 when its database doesn't), a status other than `ok`, no version (an
 #       untagged build), or a version older than RELEASED_VERSION. The message names the last
@@ -29,16 +33,16 @@
 #
 # VERSION_CHECK_TIMEOUT (default 150) is the window in seconds: the retries cover the host taking a
 # moment to switch to the new container. VERSION_CHECK_INTERVAL (default 10) is the wait between
-# requests; each request gives up after 10 seconds, so the whole check ends within about 3 minutes.
+# requests; each request gives up after 10 seconds, so a 150 s window ends within about 3 minutes.
 # No -e: each failing call is checked where it happens, so its reply can be shown.
 set -uo pipefail
 
-if [[ -z ${COOLIFY_URL:-} || -z ${COOLIFY_TOKEN:-} || -z ${COOLIFY_APP_UUID:-} ]]; then
-  echo "::notice title=Version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is not set, so nothing was deployed to check."
+if [[ -z ${COOLIFY_URL:-} || ${COOLIFY_TOKEN_SET:-} != true || -z ${COOLIFY_APP_UUID:-} ]]; then
+  echo "::notice title=Hosted version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is not set, so nothing was deployed to check."
   exit 0
 fi
 if [[ -z ${MYVGC_URL:-} ]]; then
-  echo "::warning title=Version check skipped::The variable MYVGC_URL (the public address of the hosted MyVGC) is not set, so the deployed version was not checked."
+  echo "::warning title=Hosted version check skipped::The variable MYVGC_URL (the public address of the hosted MyVGC) is not set, so the deployed version was not checked."
   exit 0
 fi
 
@@ -62,7 +66,7 @@ older() {
 }
 
 if [[ -n $released && ! $released =~ $semver ]]; then
-  echo "::error title=Deploy check failed::RELEASED_VERSION '$released' is not a version such as 0.4.1."
+  echo "::error title=Hosted version check failed::RELEASED_VERSION '$released' is not a version such as 0.4.1."
   exit 1
 fi
 
@@ -117,5 +121,5 @@ while :; do
 done
 want="a version"
 [[ -z $released ]] || want="version $released or newer"
-echo "::error title=Deploy check failed::Coolify finished the deploy, but the hosted MyVGC is not serving $want after $attempts requests in $timeout seconds: $problem"
+echo "::error title=Hosted version check failed::Coolify finished the deploy, but the hosted MyVGC is not serving $want after $attempts requests in $timeout seconds: $problem"
 exit 1

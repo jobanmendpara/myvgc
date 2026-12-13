@@ -1,5 +1,6 @@
 // Tests scripts/check-deployed-version.sh through its command line, with a stub `curl` (and a
-// `sleep` that returns at once) first on PATH. Each case checks the exit code, the output and the
+// `sleep` that returns at once) first on PATH. It runs the script itself, as the Deploy workflow
+// does, not `bash <script>`, so every case fails if the script loses its executable bit. Each case checks the exit code, the output and the
 // requests made. Run with `pnpm test:scripts`.
 import { execFile } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -40,7 +41,7 @@ const health = (version: string | null, status = 'ok') => answer('200', { status
 
 const HOSTED = {
   COOLIFY_URL: 'https://coolify.example',
-  COOLIFY_TOKEN: '1|secret',
+  COOLIFY_TOKEN_SET: 'true',
   COOLIFY_APP_UUID: 'app-1',
   MYVGC_URL: 'https://myvgc.example/',
 }
@@ -76,8 +77,8 @@ function run(env: Record<string, string>): Promise<Run> {
   writeFileSync(sleeps, '')
   return new Promise((resolve) => {
     execFile(
-      'bash',
-      [script],
+      script,
+      [],
       {
         env: {
           PATH: `${stub}:${process.env.PATH}`,
@@ -103,20 +104,22 @@ function run(env: Record<string, string>): Promise<Run> {
 }
 
 describe('check-deployed-version.sh', () => {
-  test.each(['COOLIFY_URL', 'COOLIFY_TOKEN', 'COOLIFY_APP_UUID'])(
-    'skips with a notice when %s is not set',
-    async (missing) => {
-      const result = await run({ ...HOSTED, [missing]: '', RELEASED_VERSION: '0.4.1' })
-      expect(result.code).toBe(0)
-      expect(result.output).toContain('::notice title=Version check skipped::')
-      expect(result.calls).toEqual([])
-    },
-  )
+  test.each([
+    ['COOLIFY_URL', ''],
+    ['COOLIFY_TOKEN_SET', 'false'],
+    ['COOLIFY_TOKEN_SET', ''],
+    ['COOLIFY_APP_UUID', ''],
+  ])('skips with a notice when %s is %j', async (missing, value) => {
+    const result = await run({ ...HOSTED, [missing]: value, RELEASED_VERSION: '0.4.1' })
+    expect(result.code).toBe(0)
+    expect(result.output).toContain('::notice title=Hosted version check skipped::')
+    expect(result.calls).toEqual([])
+  })
 
   test('skips with a warning when only MYVGC_URL is not set', async () => {
     const result = await run({ ...HOSTED, MYVGC_URL: '', RELEASED_VERSION: '0.4.1' })
     expect(result.code).toBe(0)
-    expect(result.output).toContain('::warning title=Version check skipped::')
+    expect(result.output).toContain('::warning title=Hosted version check skipped::')
     expect(result.output).toContain('MYVGC_URL')
     expect(result.calls).toEqual([])
   })
@@ -162,7 +165,7 @@ describe('check-deployed-version.sh', () => {
   test('fails, naming both versions, when the old version still serves at the end', async () => {
     const result = await run({ ...HOSTED, RELEASED_VERSION: '0.4.1', ANSWERS: health('0.4.0') })
     expect(result.code).toBe(1)
-    expect(result.output).toContain('::error title=Deploy check failed::')
+    expect(result.output).toContain('::error title=Hosted version check failed::')
     expect(result.output).toContain('version 0.4.1 or newer')
     expect(result.output).toContain('it serves 0.4.0, older than the 0.4.1 just released')
     expect(result.calls.length).toBeGreaterThan(1)
@@ -181,7 +184,7 @@ describe('check-deployed-version.sh', () => {
       ANSWERS: answer('503', { status: 'error', version: '0.4.1' }),
     })
     expect(result.code).toBe(1)
-    expect(result.output).toContain('::error title=Deploy check failed::')
+    expect(result.output).toContain('::error title=Hosted version check failed::')
     expect(result.output).toContain('answered 503: {"status":"error","version":"0.4.1"}')
   })
 

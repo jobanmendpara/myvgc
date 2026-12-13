@@ -1,10 +1,10 @@
 # After a release publishes :latest, ask Coolify to redeploy the maintainer's hosted MyVGC and wait
 # for the deployment to finish (DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails,
 # cancels or skips fails this run, and the reporter opens a Bug in GitHub Issues, "Deploy workflow failed".
-# Then it asks the public address for /api/health (#639, scripts/check-deployed-version.sh) and
-# fails the run too if the version served is older than the one released, retrying for about three
-# minutes while the host switches over. A run by hand has no release to compare, so it only needs
-# an ok answer that names a version.
+# Then the Hosted version check asks the public address for /api/health (#639,
+# scripts/check-deployed-version.sh) and fails the run too if the version served is older than the
+# one released, retrying for a 150 s window, ending within about 3 minutes, while the host switches
+# over. A run by hand has no release to compare, so it only needs an ok answer that names a version.
 #
 # It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
 # well, so a failed deploy is reported as the deploy's, not the release's. Every merge into main
@@ -14,7 +14,7 @@
 #
 # Without the variables COOLIFY_URL and COOLIFY_APP_UUID and the secret COOLIFY_TOKEN, as in a
 # self-hoster's fork, it skips with a notice. Without the variable MYVGC_URL (the public address, not
-# the Coolify panel) it deploys but skips the version check with a warning. Coolify setup: the
+# the Coolify panel) it deploys but skips the Hosted version check with a warning. Coolify setup: the
 # "Maintainer steps" of #635.
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
 name: Deploy
@@ -37,7 +37,8 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT), the version check up to 3.
+    # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT); the Hosted version check's 150 s
+    # window ends within about 3 minutes.
     timeout-minutes: 30
     steps:
       - name: Decide whether :latest moved
@@ -78,12 +79,13 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: scripts/coolify-deploy.sh
 
-      - name: Check the hosted version
+      - name: Hosted version check
         if: steps.release.outputs.deploy == 'true'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          # Only whether the secret is set (`true` or `false`): the check never needs the token.
+          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
           MYVGC_URL: ${{ vars.MYVGC_URL }}
           RELEASED_VERSION: ${{ steps.release.outputs.tag }}
         run: scripts/check-deployed-version.sh
