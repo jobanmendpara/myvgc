@@ -22,7 +22,9 @@ const section = computed(() => settingsSection(route.query.section, route.hash))
     <h1 class="text-2xl font-semibold">Settings</h1>
 
     <div class="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
-      <SectionMenu label="Settings sections" :sections="SETTINGS_SECTIONS" :picked="section" />
+      <SectionMenu label="Settings sections" :sections="SETTINGS_SECTIONS" :picked="section">
+        <ReleaseVersionCaption />
+      </SectionMenu>
 
       <div class="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-8">
         <section

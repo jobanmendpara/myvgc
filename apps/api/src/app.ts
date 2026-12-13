@@ -5,6 +5,7 @@ import { type AuthOptions, type SessionUser, createAuth, withClientAddress } fro
 import type { Database } from './db/types'
 import {
   type CalendarView,
+  type Health,
   calendarRegulation,
   championsNames,
   championsPokedex,
@@ -39,9 +40,14 @@ export interface AppOptions {
   /** Reading Teams from images (ADR 24). Leave out when no model provider is set up. */
   imageReading?: ImageReading
   /**
-   * What the Admin page's Game data section reports beyond the data itself: the release version
-   * (null or left out for a build with no release tag) and the Balance corrections in force
-   * (`BALANCE_CORRECTIONS` unless a test injects its own).
+   * The Release version this build is, without the `v` (such as `0.3.8`): null or left out for a
+   * build with no release tag. `GET /api/health` and the Admin page's Game data section both
+   * report it.
+   */
+  releaseVersion?: string | null
+  /**
+   * What the Admin page's Game data section reports beyond the data itself: the Balance
+   * corrections in force (`BALANCE_CORRECTIONS` unless a test injects its own).
    */
   gameData?: GameDataSettings
 }
@@ -57,6 +63,7 @@ export function createApp({
   storage,
   webDir,
   imageReading,
+  releaseVersion = null,
   gameData,
 }: AppOptions): Hono<AppEnv> {
   const auth = createAuth({ db, ...authOptions })
@@ -68,13 +75,15 @@ export function createApp({
   app.use('/api/*', compress({ encoding: 'gzip' }))
   app.use('/api/*', calendarMiddleware(db))
 
+  // Public, and carries the Release version so the web app can show it in Settings; the 503 body
+  // carries it too. The shape is `healthSchema` in packages/core.
   app.get('/api/health', async (c) => {
     try {
       await db.execute(sql`select 1`)
-      return c.json({ status: 'ok' })
+      return c.json({ status: 'ok', version: releaseVersion } satisfies Health)
     } catch (error) {
       console.error('Health check failed:', error)
-      return c.json({ status: 'error' }, 503)
+      return c.json({ status: 'error', version: releaseVersion } satisfies Health, 503)
     }
   })
 
@@ -100,7 +109,7 @@ export function createApp({
   app.route('/api/account', accountRoutes(db))
   app.route('/api/admin', adminRoutes(db))
   app.route('/api/admin', calendarAdminRoutes(db))
-  app.route('/api/admin', gameDataRoutes(gameData))
+  app.route('/api/admin', gameDataRoutes(releaseVersion, gameData))
   app.route('/api/teams/read', teamReadingRoutes(db, imageReading))
   app.route('/api/teams', teamRoutes(db))
   app.route('/api/tournaments/:tournamentId/rounds', roundRoutes(db))

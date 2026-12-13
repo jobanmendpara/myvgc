@@ -93,7 +93,7 @@ Tests build their own `Calendar` (`packages/core/test/calendar-fixture.ts`) or u
 
 ### Ship it
 
-- [ ] Ship per [shipping flow](shipping-flow.md). A PR that is also a data bump releases the next patch version by itself when it merges (ADR 34, from DEV-378 on 2026-11-30).
+- [ ] Ship per [shipping flow](shipping-flow.md). Every merge releases the next patch version by itself, a data bump included (ADR 43, from #855 on 2026-12-12; ADR 34 from DEV-378 on 2026-11-30 did so for a data bump only).
   - (Added 2026-12-03, DEV-480, `jobanmendpara/myvgc@c143cee`: the release workflow still watches the removed @pkmn pins, so until [DEV-481](https://linear.app/mendpara/issue/DEV-481) a data bump is released by pushing a tag.)
   - (Superseded 2026-12-04, DEV-481, `jobanmendpara/myvgc@32a36ae`: the release workflow watches the pinned Showdown commit, so merging a data bump releases it.)
 

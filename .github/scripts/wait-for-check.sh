@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Waits until CI's `check` job has finished on a commit, and succeeds only when it passed. Run by
-# .github/workflows/auto-release.yml before it tags, so a Data bump whose commit on `main` fails
-# `check` isn't tagged, released or deployed (ADR 34). Tested by scripts/wait-for-check.test.ts
+# .github/workflows/auto-release.yml before it tags, so a merge whose commit on `main` fails
+# `check` isn't tagged, released or deployed (ADR 34, ADR 43). Tested by scripts/wait-for-check.test.ts
 # with a stub `gh`.
 #
 # `check` starts a few seconds after the push, so a check that isn't there yet counts as pending.

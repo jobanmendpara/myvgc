@@ -70,6 +70,8 @@ export async function createTestApp(
     rateLimit?: boolean
     imageReading?: ImageReading
     gameData?: GameDataSettings
+    /** The Release version the app reports; null or left out for a build with no release tag. */
+    releaseVersion?: string | null
     /** Holds every write the app makes back by this many milliseconds, to test races. `db` stays
      * undelayed, for setting up and reading back. */
     slowWritesMs?: number
@@ -89,6 +91,7 @@ export async function createTestApp(
     webDir: options.webDir,
     imageReading: options.imageReading,
     gameData: options.gameData,
+    releaseVersion: options.releaseVersion,
     auth: authOptions,
   })
   return { app, db, client, storage, auth: createAuth({ db, ...authOptions }) }

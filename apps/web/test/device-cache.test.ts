@@ -198,6 +198,20 @@ describe('The saved query cache', () => {
     expect(after.getQueryData(['admin-game-data'])).toBeUndefined()
   })
 
+  it('leaves out the Release version, which a copy from before an update would get wrong', async () => {
+    const before = freshClient()
+    await persistCacheFor(before, ash.id)
+    before.setQueryData(['release-version'], '0.3.8')
+    before.setQueryData(['opponents', 'list'], opponents)
+    await saved()
+    stopPersisting()
+
+    const after = freshClient()
+    await persistCacheFor(after, ash.id)
+    expect(after.getQueryData(['opponents', 'list'])).toEqual(opponents)
+    expect(after.getQueryData(['release-version'])).toBeUndefined()
+  })
+
   it('keeps a list whose refetch failed, and shows its data after a restart (DEV-209)', async () => {
     const before = freshClient()
     await persistCacheFor(before, ash.id)
