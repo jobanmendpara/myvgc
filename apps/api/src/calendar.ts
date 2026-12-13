@@ -25,7 +25,10 @@ export async function loadCalendar(db: Database): Promise<Calendar> {
 /** What `db.transaction` hands its callback. */
 export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
-/** The one key every calendar edit locks on, so edits to the calendar take turns. */
+/**
+ * The one key every calendar edit locks on, so edits to the calendar take turns. Any number works
+ * as long as no other advisory lock in the app uses it; 716 is the issue that added the lock.
+ */
 const CALENDAR_LOCK = 716
 
 /**

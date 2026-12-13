@@ -15,7 +15,7 @@ import { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { regulation, season, team, tournament } from '../db/schema'
 import type { Database } from '../db/types'
-import { loadCalendar, withCalendarLock } from '../calendar'
+import { loadCalendar, type Transaction, withCalendarLock } from '../calendar'
 import { requireAdmin } from '../roles'
 import {
   clash,
@@ -52,11 +52,11 @@ const yearTaken = (c: Context, year: number) =>
  */
 export function calendarAdminRoutes(db: Database) {
   /** How many Teams and Tournaments use a Regulation, a Tournament's Team snapshot included, read
-   * through `q`: the open transaction, or `db` once it has ended. */
-  async function regulationUse(q: Database, name: string) {
+   * through `reader`: the open transaction, or `db` once it has ended. */
+  async function regulationUse(reader: Database | Transaction, name: string) {
     const [[teams], [tournaments]] = await Promise.all([
-      q.select({ n: count() }).from(team).where(eq(team.regulation, name)),
-      q
+      reader.select({ n: count() }).from(team).where(eq(team.regulation, name)),
+      reader
         .select({ n: count() })
         .from(tournament)
         .where(or(eq(tournament.regulation, name), eq(tournament.teamRegulation, name))),
@@ -124,8 +124,7 @@ export function calendarAdminRoutes(db: Database) {
               .set({ name, start, end: end ?? null })
               .where(eq(regulation.name, current))
               .returning()
-            if (!row) return notFound(c)
-            return c.json(regulationView(row))
+            return c.json(regulationView(row!))
           })
         } catch (error) {
           if (uniqueViolation(error)) return nameTaken(c, name)
@@ -194,8 +193,7 @@ export function calendarAdminRoutes(db: Database) {
               .set({ ...values, end: end ?? null })
               .where(eq(season.id, current))
               .returning()
-            if (!row) return notFound(c)
-            return c.json(seasonView(row))
+            return c.json(seasonView(row!))
           })
         } catch (error) {
           if (uniqueViolation(error)) return yearTaken(c, input.data.year)

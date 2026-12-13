@@ -410,4 +410,32 @@ describe('two Admins editing the calendar at the same moment', () => {
     ])
     expectNoOverlap((await calendarOf(app, admin)).seasons)
   })
+
+  it.each([
+    [
+      'Regulation',
+      'regulations',
+      ['/api/admin/regulations/M-D', { name: 'M-D', start: '2027-03-03' }],
+      ['/api/admin/regulations', { name: 'M-E', start: '2027-03-03' }],
+    ],
+    [
+      'Season',
+      'seasons',
+      ['/api/admin/seasons/2027', { year: 2027, start: '2027-08-30' }],
+      ['/api/admin/seasons', { year: 2028, start: '2027-08-30' }],
+    ],
+  ] as const)(
+    'refuses a %s’s new start, or a new one, on the same day when the other lands first',
+    async (_, list, [putPath, putBody], [postPath, postBody]) => {
+      const { app, admin } = await install({ slowWritesMs: SLOW })
+      const responses = await Promise.all([
+        put(app, putPath, putBody, admin),
+        post(app, postPath, postBody, admin),
+      ])
+      expect(
+        statuses(responses).map((s) => (s === 201 || s === 200 ? 'saved' : 'refused')),
+      ).toEqual(['saved', 'refused'])
+      expectNoOverlap((await calendarOf(app, admin))[list])
+    },
+  )
 })
