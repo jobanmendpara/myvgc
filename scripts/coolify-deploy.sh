@@ -12,8 +12,14 @@
 #   1   the deploy failed: Coolify refused it, queued nothing (some refusals answer 200, so the
 #       reply must carry a `deployment_uuid`), ended it as `failed`, `cancelled-by-user` or
 #       `skipped` (as when someone redeploys in Coolify at the same moment, a false alarm
-#       worth knowing about), a queue-full 429 (also passing), didn't answer the status poll COOLIFY_POLL_ERRORS times in a row, or didn't
-#       reach a final status within COOLIFY_DEPLOY_TIMEOUT seconds.
+#       worth knowing about), didn't answer the status poll COOLIFY_POLL_ERRORS times in a row, or
+#       didn't reach a final status within COOLIFY_DEPLOY_TIMEOUT seconds. The failed run opens a
+#       Bug in GitHub Issues (report-failure.yml).
+#
+# A 429 from the trigger means Coolify's deploy queue is full, which clears in about a minute. The
+# script waits the reply's `Retry-After` seconds (60 if it is missing or not a number of seconds,
+# at most 120) and triggers once more. A second refusal of any kind fails, and any other first
+# refusal fails at once.
 #
 # COOLIFY_DEPLOY_TIMEOUT (default 900) covers the image pull, migrations and the health check
 # (ADR 35); COOLIFY_POLL_INTERVAL (default 5) is the wait between polls, and COOLIFY_POLL_ERRORS
@@ -37,10 +43,47 @@ fail() {
   exit 1
 }
 
-if ! reply=$(curl -sS --fail-with-body --max-time 30 -X POST \
-  -H "$auth" -H 'Accept: application/json' \
-  "$base/api/v1/deploy?uuid=$COOLIFY_APP_UUID"); then
-  fail "Coolify refused the deploy: $reply"
+headers=$(mktemp)
+trap 'rm -f "$headers"' EXIT
+
+# Asks Coolify to deploy and sets `reply` (the body) and `code` (the HTTP status; 000 when nothing
+# answered). Returns curl's own status: 0 only for a 2xx.
+trigger() {
+  local out status
+  out=$(curl -sS --fail-with-body --max-time 30 -X POST -D "$headers" -w '%{http_code}' \
+    -H "$auth" -H 'Accept: application/json' \
+    "$base/api/v1/deploy?uuid=$COOLIFY_APP_UUID")
+  status=$?
+  code=${out: -3}
+  reply=${out%???}
+  [[ $code =~ ^[0-9]{3}$ ]] || code=000
+  return "$status"
+}
+
+# Seconds to wait before the retry: the Retry-After header's value (in any case, the line ends in
+# CR) if it is a whole number, else 60; at most 120. The length is checked before any arithmetic,
+# so a value too long for bash's integers still waits 120.
+retry_wait() {
+  local value
+  value=$(tr -d '\r' <"$headers" | sed -n 's/^[Rr][Ee][Tt][Rr][Yy]-[Aa][Ff][Tt][Ee][Rr]:[[:space:]]*//p' | tail -n 1)
+  value=${value%%[[:space:]]*}
+  [[ $value =~ ^[0-9]+$ ]] || {
+    echo 60
+    return
+  }
+  while [[ $value == 0?* ]]; do value=${value#0}; done
+  ((${#value} <= 3 && value <= 120)) && echo "$value" || echo 120
+}
+
+if ! trigger; then
+  if [[ $code == 429 ]]; then
+    pause=$(retry_wait)
+    echo "Coolify's deploy queue is full (429); trying again in $pause seconds."
+    sleep "$pause"
+    trigger || fail "Coolify refused the deploy again: $reply"
+  else
+    fail "Coolify refused the deploy: $reply"
+  fi
 fi
 
 deployment=$(jq -r '.deployments[0].deployment_uuid // empty' <<<"$reply" 2>/dev/null)
