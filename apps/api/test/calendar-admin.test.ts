@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { inArray } from 'drizzle-orm'
 import { regulation } from '../src/db/schema'
 import { setUpSuperadmin } from '../src/superadmin-account'
 import { type TestApp, cookieFrom, createTestApp, del, get, json, post, put, signUp } from './app'
@@ -19,8 +20,8 @@ afterEach(async () => {
 })
 
 /** An install with its first-account Admin (Ash) and a plain User (Misty), each logged in. */
-async function install() {
-  t = await createTestApp()
+async function install(options: { slowWritesMs?: number } = {}) {
+  t = await createTestApp(options)
   const admin = (await signUp(t.app, 'ash@example.com')).cookie
   const user = (await signUp(t.app, 'misty@example.com')).cookie
   return { app: t.app, admin, user }
@@ -303,5 +304,110 @@ describe('who may edit the calendar', () => {
   it('still keeps an Admin out of granting the Admin role', async () => {
     const { app, admin } = await install()
     expect((await get(app, '/api/admin/users', admin)).status).toBe(403)
+  })
+})
+
+// PGlite answers one query at a time, so these hold every write back (`slowWritesMs`) to leave the
+// gap a real Postgres has between a request's checks and its write. Two Admins saving in that gap
+// must not leave the calendar overlapping or empty.
+describe('two Admins editing the calendar at the same moment', () => {
+  const SLOW = 50
+  const statuses = (responses: Response[]) => responses.map((res) => res.status).sort()
+
+  /** Every Regulation or Season starts after the one before it ends. */
+  function expectNoOverlap(items: { start: string; end?: string }[]) {
+    const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start))
+    sorted.slice(1).forEach(({ start }, i) => {
+      const before = sorted[i]!
+      expect(start).not.toBe(before.start)
+      if (before.end) expect(before.end < start).toBe(true)
+    })
+  }
+
+  it.each([
+    ['overlap', { start: '2027-05-01', end: '2027-08-30' }],
+    ['start on the same day', { start: '2027-03-03', end: '2027-08-30' }],
+  ])('saves one of two Regulations that %s', async (_, second) => {
+    const { app, admin } = await install({ slowWritesMs: SLOW })
+    const responses = await Promise.all([
+      post(
+        app,
+        '/api/admin/regulations',
+        { name: 'M-E', start: '2027-03-03', end: '2027-06-30' },
+        admin,
+      ),
+      post(app, '/api/admin/regulations', { name: 'M-F', ...second }, admin),
+    ])
+    expect(statuses(responses).map((s) => (s === 201 ? 201 : 'refused'))).toEqual([201, 'refused'])
+    const { regulations } = await calendarOf(app, admin)
+    expect(regulations).toHaveLength(5)
+    expectNoOverlap(regulations)
+  })
+
+  it.each([
+    ['overlap', { year: 2029, start: '2028-03-01', end: '2029-06-30' }],
+    ['start on the same day', { year: 2029, start: '2027-08-30', end: '2029-06-30' }],
+  ])('saves one of two Seasons that %s', async (_, second) => {
+    const { app, admin } = await install({ slowWritesMs: SLOW })
+    const responses = await Promise.all([
+      post(
+        app,
+        '/api/admin/seasons',
+        { year: 2028, start: '2027-08-30', end: '2028-06-30' },
+        admin,
+      ),
+      post(app, '/api/admin/seasons', second, admin),
+    ])
+    expect(statuses(responses).map((s) => (s === 201 ? 201 : 'refused'))).toEqual([201, 'refused'])
+    const { seasons } = await calendarOf(app, admin)
+    expect(seasons).toHaveLength(3)
+    expectNoOverlap(seasons)
+  })
+
+  it('keeps one of the last two Regulations when both are deleted', async () => {
+    const { app, admin } = await install({ slowWritesMs: SLOW })
+    await t!.db.delete(regulation).where(inArray(regulation.name, ['M-A', 'M-B']))
+    const responses = await Promise.all([
+      del(app, '/api/admin/regulations/M-C', admin),
+      del(app, '/api/admin/regulations/M-D', admin),
+    ])
+    expect(statuses(responses)).toEqual([204, 409])
+    expect((await calendarOf(app, admin)).regulations).toHaveLength(1)
+  })
+
+  it('refuses a Regulation’s new dates, or a new Regulation, when the other lands first', async () => {
+    const { app, admin } = await install({ slowWritesMs: SLOW })
+    const responses = await Promise.all([
+      put(
+        app,
+        '/api/admin/regulations/M-D',
+        { name: 'M-D', start: '2026-12-02', end: '2027-03-31' },
+        admin,
+      ),
+      post(app, '/api/admin/regulations', { name: 'M-E', start: '2027-03-03' }, admin),
+    ])
+    expect(statuses(responses).map((s) => (s === 201 || s === 200 ? 'saved' : 'refused'))).toEqual([
+      'saved',
+      'refused',
+    ])
+    expectNoOverlap((await calendarOf(app, admin)).regulations)
+  })
+
+  it('refuses a Season’s new dates, or a new Season, when the other lands first', async () => {
+    const { app, admin } = await install({ slowWritesMs: SLOW })
+    const responses = await Promise.all([
+      put(
+        app,
+        '/api/admin/seasons/2027',
+        { year: 2027, start: '2026-08-31', end: '2027-09-30' },
+        admin,
+      ),
+      post(app, '/api/admin/seasons', { year: 2028, start: '2027-08-30' }, admin),
+    ])
+    expect(statuses(responses).map((s) => (s === 201 || s === 200 ? 'saved' : 'refused'))).toEqual([
+      'saved',
+      'refused',
+    ])
+    expectNoOverlap((await calendarOf(app, admin)).seasons)
   })
 })

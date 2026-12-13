@@ -1,5 +1,5 @@
 import { type Calendar, isOnCalendar } from '@myvgc/core'
-import { asc } from 'drizzle-orm'
+import { asc, sql } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { regulation, season } from './db/schema'
@@ -20,6 +20,30 @@ export async function loadCalendar(db: Database): Promise<Calendar> {
     })),
     seasons: seasons.map(({ end, ...rest }) => ({ ...rest, ...(end ? { end } : {}) })),
   }
+}
+
+/** What `db.transaction` hands its callback. */
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
+
+/** The one key every calendar edit locks on, so edits to the calendar take turns. */
+const CALENDAR_LOCK = 716
+
+/**
+ * Runs an edit that checks the calendar's rules and then writes, one Admin at a time. It opens a
+ * transaction, takes a Postgres advisory lock that lasts until the transaction ends, and loads
+ * the calendar afterwards, so a check sees every edit that finished before it. `work` must read
+ * and write through the `tx` it is given: a query on `db` waits for the transaction and, on
+ * PGlite, never finishes. A database error aborts the transaction, so catch one around this call,
+ * not inside `work`.
+ */
+export function withCalendarLock<T>(
+  db: Database,
+  work: (tx: Transaction, calendar: Calendar) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(${CALENDAR_LOCK})`)
+    return work(tx, await loadCalendar(tx))
+  })
 }
 
 export type CalendarVariables = { calendar: () => Promise<Calendar> }
