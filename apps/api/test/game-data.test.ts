@@ -1,7 +1,6 @@
 import { DATA_VERSION } from '@myvgc/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadConfig } from '../src/config'
-import { gameDataSettings } from '../src/routes/game-data'
 import { setUpSuperadmin } from '../src/superadmin-account'
 import { type TestApp, cookieFrom, createTestApp, get, json, post, signUp } from './app'
 
@@ -24,7 +23,7 @@ const PATH = '/api/admin/game-data'
 
 describe('GET /api/admin/game-data', () => {
   it('answers an Admin with the versions, the commits, every Regulation and no corrections', async () => {
-    const { app, admin } = await install({ gameData: { version: '0.3.1' } })
+    const { app, admin } = await install({ releaseVersion: '0.3.1' })
     const res = await get(app, PATH, admin)
     expect(res.status).toBe(200)
     const view = await json(res)
@@ -79,10 +78,16 @@ describe('GET /api/admin/game-data', () => {
         APP_URL: 'http://localhost:3000',
         MYVGC_RELEASE_VERSION,
       })
-      const { app, admin } = await install({ gameData: gameDataSettings(config) })
+      const { app, admin } = await install({ releaseVersion: config.MYVGC_RELEASE_VERSION ?? null })
       expect((await json(await get(app, PATH, admin))).myvgcVersion).toBe(myvgcVersion)
     },
   )
+
+  it('reports the same Release version as the public health check', async () => {
+    const { app, admin } = await install({ releaseVersion: '0.3.8' })
+    const health = await json(await app.request('/api/health'))
+    expect((await json(await get(app, PATH, admin))).myvgcVersion).toBe(health.version)
+  })
 
   it('answers the Superadmin too', async () => {
     const { app } = await install()
@@ -98,9 +103,9 @@ describe('GET /api/admin/game-data', () => {
 
   it.each([
     ['left out', undefined],
-    ['null', { version: null }],
-  ])('has no version on a build with no release tag (%s)', async (_how, gameData) => {
-    const { app, admin } = await install({ gameData })
+    ['null', null],
+  ])('has no version on a build with no release tag (%s)', async (_how, releaseVersion) => {
+    const { app, admin } = await install({ releaseVersion })
     expect((await json(await get(app, PATH, admin))).myvgcVersion).toBeNull()
   })
 

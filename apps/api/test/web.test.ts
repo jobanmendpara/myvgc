@@ -97,6 +97,6 @@ describe('serving the web app', () => {
 
   it('still serves the API', async () => {
     const res = await app.request('/api/health')
-    expect(await res.json()).toEqual({ status: 'ok' })
+    expect(await res.json()).toEqual({ status: 'ok', version: null })
   })
 })
