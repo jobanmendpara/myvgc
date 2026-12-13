@@ -2,7 +2,8 @@
 // The side menu of the Admin and Settings pages: one link per section, `?section=<key>` in the
 // address, with the picked one marked as the current page. A side menu from `md` up; on a phone
 // the same links become a row along the top, like the app's own navigation, so the content keeps
-// the full width. A label wraps onto a second line when the row is too narrow for them all.
+// the full width. A label wraps onto a second line when the row is too narrow for them all. The
+// default slot sits at the foot of the menu, for a caption that belongs with it.
 defineProps<{
   /** The menu's accessible name, such as "Admin sections". */
   label: string
@@ -31,5 +32,6 @@ const sectionTo = (key: Key) => ({ query: { ...route.query, section: key } })
         </NuxtLink>
       </li>
     </ul>
+    <slot />
   </nav>
 </template>

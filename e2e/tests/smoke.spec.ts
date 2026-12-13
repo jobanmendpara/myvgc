@@ -1688,6 +1688,12 @@ test('the Settings page shows one section at a time, picked from its menu or the
   await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeHidden()
   await expect(page).toHaveURL(/\/settings$/)
 
+  // The Release version is a caption at the foot of the menu: "MyVGC 0.3.8", or "Unreleased build"
+  // for an image built without a release tag.
+  await expect(menu.getByTestId('release-version')).toHaveText(
+    /^(MyVGC \d+\.\d+\.\d+|Unreleased build)$/,
+  )
+
   // The address picks the section too, and the footer stays under it.
   await page.goto('/settings?section=player-details')
   await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeVisible()
