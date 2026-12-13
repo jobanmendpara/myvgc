@@ -20,11 +20,9 @@ Use the repo's glossary (`CONTEXT.md`) for names in code, tests and UI text, and
 
 ## Check
 
-Run `pnpm typecheck` regularly and single test files regularly. To run more than one file, run `scripts/run-tests.sh --changed <n>-test.log` (the log in your scratchpad), which runs only the packages your change affects and their dependents; call it again with the same log each time it exits 2 (still running). A change to the root `package.json`, the lockfile or a tsconfig needs the full suite instead.
+Run `pnpm typecheck` regularly and single test files regularly. For more than one file, run `scripts/run-tests.sh --changed <scratchpad>/<n>-test.log`, which tests only what your change affects; its header says how to call it and read the log. Re-run only the failing test for detail.
 
-Output can be long. Write the full output to the log first, then filter the log with `tail -40` or `grep`: never pipe a test run straight into a filter, because the failure messages are lost, and the cause with them. Re-run only the failing test for detail.
-
-Once done, run `pnpm typecheck`, `pnpm lint` and `pnpm format:check`, then the full suite once with `scripts/run-tests.sh <n>-test.log` (no `--changed`), in repeated foreground calls until it exits 0 or 1. A plain `pnpm test` can outlast the 180-second foreground limit, which moves it to the background and loses your hold on it. Report real results, failures included. A local pass doesn't replace CI, which runs the checks on every PR. If the work changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking, also run `pnpm accuracy` before and after, as CLAUDE.md says.
+Once done, run `pnpm typecheck`, `pnpm lint` and `pnpm format:check`, then the full suite once with `scripts/run-tests.sh <scratchpad>/<n>-test.log` (no `--changed`). Report real results, failures included. If the work changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking, also run `pnpm accuracy` before and after, as CLAUDE.md says.
 
 ## Review and commit
 

@@ -1,54 +1,56 @@
 #!/usr/bin/env bash
-# Runs the tests in bounded foreground steps, for agents whose commands the harness moves to the
-# background after 180 seconds (#200; the same limit as scripts/wait-for-checks.sh, DEV-240).
+# Runs the tests in bounded foreground steps. The harness moves a foreground command to the
+# background after 180 seconds and a full `pnpm test` can take longer, so agents run the tests
+# through this script, as they wait for CI with scripts/wait-for-checks.sh (#200, DEV-240).
 #
-#   scripts/run-tests.sh [--changed] <log path>
+#   scripts/run-tests.sh [--changed] <scratchpad>/<n>-test.log
 #
-# The log path is the argument or $TEST_LOG, and the script refuses to run without one. Name it
-# after the work, such as the scratchpad's `<n>-test.log`, so two agents never share a log. The
-# script starts the run detached, writing everything the tests print, unfiltered, to that log, and
-# waits up to 170 seconds for it. A run still going at the deadline keeps going: call the script
-# again with the same log path and it waits for that run. Once a run's result has been reported,
-# the next call starts a new run.
+# Name the log after the work, in your scratchpad, so two agents never share one (or set TEST_LOG
+# instead of passing it). The script starts the run detached, writes everything the tests print to
+# that log, and waits up to 170 seconds. Call it again with the same log until it exits 0 or 1: a
+# run still going at the deadline keeps going, and the next call waits for it. Once a result has
+# been reported, the next call starts a new run.
 #
-#   (no flag)    the whole suite, `pnpm test`: for the one run at the end of the work.
-#   --changed    only what the change affects, for while building: `pnpm test` in each
-#                workspace package under apps/ and packages/ that has changed files since the
-#                merge base with origin/main, and in every package that depends on it, so a change
-#                to packages/core also runs apps/api and apps/web; plus `pnpm test:scripts` when
+# Filter the log, not the run: read it with `tail` or `grep` once the script exits, so a failure's
+# message is always there to read.
+#
+#   --changed    while building: `pnpm test` in each package under apps/ and packages/ with files
+#                changed since the merge base with origin/main (committed, staged, unstaged or
+#                untracked), and in every package that depends on one, so a change to
+#                packages/core also runs apps/api and apps/web; plus `pnpm test:scripts` when
 #                scripts/ or e2e/scripts/ changed. With nothing affected it says so and runs
-#                nothing. Changed files are the committed, staged, unstaged and untracked ones.
-#                Changes to the root package.json, the lockfile, the workspace file or a tsconfig
-#                reach every package: the script says to run the whole suite for those.
+#                nothing. A change to the root package.json, the lockfile, the workspace file or a
+#                tsconfig reaches every package, and the script says to run the whole suite.
+#   (no flag)    the whole suite, `pnpm test`: run it once, at the end of the work.
 #
-# A local pass doesn't replace CI, which runs the checks on every PR.
+# CI still runs every check on the PR; a local pass is the first check, not the last.
 #
 # Exit codes:
 #   0   the tests passed, or nothing was affected and none ran (the output says which).
 #   1   the tests failed: the output ends with the tail of the log and a last line holding the log
-#       path and the failing-test summary. Read the log, not a re-run.
+#       path and the failing-test summary. Read the log for the rest.
 #   2   the run is still going at the deadline, or git didn't answer by then: call it again.
 #   3   an unexpected error, such as a failing `git fetch`, or a run that died without a result.
 #   64  no log path, a bad flag or a bad setting.
 #
-# The git steps (`git fetch origin main`, the merge base) run here, so an agent never needs a
-# `$(git merge-base ...)` of its own, which the worktree guard refuses
-# (docs/wiki/parallel-agents.md). They run the way `pnpm --filter "...[origin/main]" test` would,
-# except for the files outside the packages, because that filter finds nothing in a worktree nested
-# in another checkout (pnpm looks for the first `.git` directory above it) or for a change outside
-# apps/*, packages/* and e2e.
+# The git steps (`git fetch origin main`, the merge base) run here, as the worktree guard refuses a
+# `$(git merge-base ...)` in an agent's own command (docs/wiki/parallel-agents.md). They select
+# what `pnpm --filter "...[origin/main]" test` would, which can't be used directly: it finds nothing
+# in a worktree nested in another checkout (pnpm looks for the first `.git` directory above it) or
+# for a change outside apps/*, packages/* and e2e.
 #
 # RUN_TESTS_TIMEOUT and RUN_TESTS_INTERVAL (seconds) override the wait and the time between checks
 # on the run. scripts/run-tests.test.ts (`pnpm test:scripts`) tests the script with a stub `pnpm`.
-set -euo pipefail
-# An unexpected error exits 3, so it is never mistaken for failed tests (1).
+set -Eeuo pipefail
+# An unexpected error exits 3, so it is never mistaken for failed tests (1). -E carries the trap into
+# functions and command substitutions.
 trap 'exit 3' ERR
 
 self=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")
 root=$(dirname "$(dirname "$self")")
 
 # The detached run: `run-tests.sh __run <exit file> full` or
-# `run-tests.sh __run <exit file> changed <0|1 for test:scripts> <package dir>...`. Writes the exit
+# `run-tests.sh __run <exit file> changed <with|without>-test-scripts <package dir>...`. Writes the exit
 # status to <exit file> when done, which is how the next call knows the run has finished.
 if [[ ${1:-} == __run ]]; then
   exit_file=$2 mode=$3
@@ -60,7 +62,7 @@ if [[ ${1:-} == __run ]]; then
     echo '$ pnpm test'
     pnpm test || status=$?
   else
-    scripts=$1
+    test_scripts=$1
     shift
     if (($# > 0)); then
       filters=()
@@ -68,7 +70,7 @@ if [[ ${1:-} == __run ]]; then
       echo "\$ pnpm ${filters[*]} test"
       pnpm "${filters[@]}" test || status=$?
     fi
-    if [[ $scripts == 1 ]]; then
+    if [[ $test_scripts == with-test-scripts ]]; then
       echo '$ pnpm test:scripts'
       other=0
       pnpm test:scripts || other=$?
@@ -85,7 +87,7 @@ timeout=${RUN_TESTS_TIMEOUT:-170}
 interval=${RUN_TESTS_INTERVAL:-1}
 
 usage() {
-  echo "usage: scripts/run-tests.sh [--changed] <log path>   (or set TEST_LOG instead of the path)" >&2
+  echo "usage: scripts/run-tests.sh [--changed] <scratchpad>/<n>-test.log   (or set TEST_LOG instead)" >&2
   echo "RUN_TESTS_TIMEOUT and RUN_TESTS_INTERVAL must be whole seconds." >&2
   exit 64
 }
@@ -158,7 +160,8 @@ say() {
 # Works out what a change affects and sets run_args (what `__run` is given after the exit file).
 # Says what it found, and exits 0 when nothing is affected.
 plan_changed() {
-  local status=0 base changed file first second rest list dirs='' scripts=0 reach=0 count=0
+  local status=0 base changed file first second rest list dir dirs='' gone=''
+  local test_scripts=without-test-scripts whole_suite_needed=false count=0
   by_deadline git fetch --quiet origin main || status=$?
   if ((status == 124)); then out_of_time "git fetch didn't answer"; fi
   if ((status != 0)); then
@@ -167,7 +170,7 @@ plan_changed() {
   fi
   base=$(git merge-base HEAD origin/main)
   changed=$({
-    git diff --name-only "$base"
+    git diff --name-only --no-renames "$base"
     git ls-files --others --exclude-standard
   } | sort -u)
   while IFS= read -r file; do
@@ -176,31 +179,39 @@ plan_changed() {
     IFS=/ read -r first second rest <<<"$file"
     case $first in
       apps | packages)
-        # A file directly in apps/ or packages/ belongs to no package.
-        if [[ -n $rest && " $dirs " != *" $first/$second "* ]]; then dirs+=" $first/$second"; fi
+        # A file directly in apps/ or packages/ belongs to no package. A package the change deleted
+        # has nothing to test, and pnpm's filter for it would match nothing and exit 0.
+        if [[ -z $rest || " $dirs $gone " == *" $first/$second "* ]]; then
+          :
+        elif [[ -d $first/$second ]]; then
+          dirs+=" $first/$second"
+        else
+          gone+=" $first/$second"
+        fi
         ;;
     esac
     case $file in
-      scripts/* | e2e/scripts/*) scripts=1 ;;
-      package.json | pnpm-lock.yaml | pnpm-workspace.yaml | tsconfig*.json) reach=1 ;;
+      scripts/* | e2e/scripts/*) test_scripts=with-test-scripts ;;
+      package.json | pnpm-lock.yaml | pnpm-workspace.yaml | tsconfig*.json) whole_suite_needed=true ;;
     esac
   done <<<"$changed"
 
   list=${dirs# }
   say "Changed since the merge base with origin/main (${base:0:9}): $count files."
   say "Affected packages, with their dependents: ${list:-none}."
-  if [[ $scripts == 1 ]]; then say "scripts/ or e2e/scripts/ changed: test:scripts runs."; fi
-  if [[ $reach == 1 ]]; then
+  for dir in $gone; do say "$dir no longer exists, so it has no tests to run."; done
+  if [[ $test_scripts == with-test-scripts ]]; then say "scripts/ or e2e/scripts/ changed: test:scripts runs."; fi
+  if [[ $whole_suite_needed == true ]]; then
     say "The root package.json, the lockfile, the workspace file or a tsconfig changed, which reaches every package: run the whole suite (without --changed) before you finish."
   fi
-  if [[ -z $dirs && $scripts == 0 ]]; then
+  if [[ -z $dirs && $test_scripts == without-test-scripts ]]; then
     say "Nothing affected, no tests ran."
     say "Log: $log"
     exit 0
   fi
   # dirs is a list of paths with no spaces.
   # shellcheck disable=SC2206
-  run_args=(changed "$scripts" $dirs)
+  run_args=(changed "$test_scripts" $dirs)
 }
 
 # Reports a finished run's result and clears its state, so the next call starts a new run.

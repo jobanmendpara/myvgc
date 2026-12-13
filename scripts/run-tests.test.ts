@@ -300,6 +300,26 @@ describe.concurrent('run-tests.sh', { timeout: 30_000 }, () => {
       ])
     })
 
+    // pnpm matches nothing for a filter on a directory that's gone, and exits 0 as if tests passed.
+    // The file moves unchanged to apps/api, which git would show as a rename, naming only apps/api.
+    test('leaves out a package the change deleted', async () => {
+      const repo = makeRepo()
+      git(repo.dir, 'checkout', 'main')
+      write(repo.dir, 'apps/gone/src/a.ts')
+      git(repo.dir, 'add', '-A')
+      git(repo.dir, 'commit', '-m', 'gone')
+      git(repo.dir, 'push', 'origin', 'main')
+      git(repo.dir, 'checkout', '-B', 'work')
+      git(repo.dir, 'rm', '-r', '-q', 'apps/gone')
+      write(repo.dir, 'apps/api/src/a.ts')
+      git(repo.dir, 'add', '-A')
+      git(repo.dir, 'commit', '-m', 'delete gone')
+      const result = await run(['--changed', logPath()], {}, repo)
+      expect(result.code).toBe(0)
+      expect(result.output).toContain('apps/gone no longer exists')
+      expect(result.pnpmCalls).toEqual(['--filter ...{apps/api} test'])
+    })
+
     test('counts uncommitted and untracked files', async () => {
       const repo = makeRepo()
       write(repo.dir, 'README.md', 'changed\n')
@@ -376,6 +396,17 @@ describe.concurrent('run-tests.sh', { timeout: 30_000 }, () => {
     const result = await run(['--changed', logPath()], {}, repo)
     expect(result.code).toBe(3)
     expect(result.output).toContain('git fetch origin main failed')
+    expect(result.pnpmCalls).toEqual([])
+  })
+
+  // AC-6: a failing command inside a function, such as the merge base, exits 3, not 1 (failed tests).
+  test('exits 3 when there is no merge base with origin/main', async () => {
+    const repo = makeRepo()
+    // A branch with no history in common with main.
+    git(repo.dir, 'checkout', '--orphan', 'lonely')
+    git(repo.dir, 'commit', '-m', 'lonely')
+    const result = await run(['--changed', logPath()], {}, repo)
+    expect(result.code).toBe(3)
     expect(result.pnpmCalls).toEqual([])
   })
 
