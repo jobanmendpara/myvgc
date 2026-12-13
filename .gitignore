@@ -14,8 +14,9 @@
 .vscode/
 *.swp
 
-# Logs
+# Logs, and the .pid and .exit files scripts/run-tests.sh keeps beside its log
 *.log
+*.log.*
 
 # Dependencies and build output
 node_modules/

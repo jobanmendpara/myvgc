@@ -20,9 +20,9 @@ Use the repo's glossary (`CONTEXT.md`) for names in code, tests and UI text, and
 
 ## Check
 
-Run `pnpm typecheck` regularly and single test files regularly. Output can be long: pipe it through `tail -40` or filter it, and re-run only the failing test for detail.
+Run `pnpm typecheck` regularly and single test files regularly. For more than one file, run `scripts/run-tests.sh --changed <scratchpad>/<n>-test.log`, which tests only what your change affects; its header says how to call it and read the log. Re-run only the failing test for detail.
 
-Once done, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`, and report real results, failures included. If the work changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking, also run `pnpm accuracy` before and after, as CLAUDE.md says.
+Once done, run `pnpm typecheck`, `pnpm lint` and `pnpm format:check`, then the full suite once with `scripts/run-tests.sh <scratchpad>/<n>-test.log` (no `--changed`). Report real results, failures included. If the work changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking, also run `pnpm accuracy` before and after, as CLAUDE.md says.
 
 ## Review and commit
 

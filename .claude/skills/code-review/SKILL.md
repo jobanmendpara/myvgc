@@ -77,7 +77,7 @@ Both sub-agents are **read-only**: they edit, stage, commit and push nothing, an
 
 ### 5. Run the checks
 
-Run the checks for what the diff touches, yourself or in a third sub-agent: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`, or the narrower package commands when the diff is small. Report real results, failures included, and "not run" with the reason if you skip one.
+Run the checks for what the diff touches, yourself or in a third sub-agent: `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and the tests (`scripts/run-tests.sh <scratchpad>/<n>-test.log`; its header says how), or the narrower package commands when the diff is small. Report real results, failures included, and "not run" with the reason if you skip one.
 
 ### 6. Aggregate
 
