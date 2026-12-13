@@ -29,7 +29,7 @@ Start one **fixer subagent** with a fresh context window. Give it pointers, not 
 - If a finding is wrong, change no code and report DISAGREE with file:line evidence.
 - If a fix needs a decision, an ADR change or work outside the change, don't guess: report CANNOT_FIX and what is needed.
 - A finding about missing behaviour or a missing test is not fixed until a test exists and fails without the change (call the Skill tool with "tdd").
-- Afterwards run `pnpm typecheck`, `pnpm lint` and `pnpm test` and report real results, failures included.
+- Afterwards run `pnpm typecheck`, `pnpm lint` and the tests, and report real results, failures included. Run the tests with `scripts/run-tests.sh <n>-test.log` (the full suite, one log in your scratchpad), calling it again while it exits 2, and write the whole output to the log before you filter it. A local pass doesn't replace CI.
 - Leave changes uncommitted for the re-review.
 
 It returns exactly:
