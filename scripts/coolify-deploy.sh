@@ -61,14 +61,18 @@ trigger() {
 }
 
 # Seconds to wait before the retry: the Retry-After header's value (in any case, the line ends in
-# CR) if it is a whole number, else 60; at most 120.
+# CR) if it is a whole number, else 60; at most 120. The length is checked before any arithmetic,
+# so a value too long for bash's integers still waits 120.
 retry_wait() {
   local value
   value=$(tr -d '\r' <"$headers" | sed -n 's/^[Rr][Ee][Tt][Rr][Yy]-[Aa][Ff][Tt][Ee][Rr]:[[:space:]]*//p' | tail -n 1)
   value=${value%%[[:space:]]*}
-  [[ $value =~ ^[0-9]{1,6}$ ]] || value=60
-  value=$((10#$value))
-  echo $((value > 120 ? 120 : value))
+  [[ $value =~ ^[0-9]+$ ]] || {
+    echo 60
+    return
+  }
+  while [[ $value == 0?* ]]; do value=${value#0}; done
+  ((${#value} <= 3 && value <= 120)) && echo "$value" || echo 120
 }
 
 if ! trigger; then

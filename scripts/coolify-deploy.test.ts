@@ -10,10 +10,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 const script = join(import.meta.dirname, 'coolify-deploy.sh')
 
 // Each trigger (a POST) takes the next line of DEPLOYS (past the last line, it repeats it), written
-// as \`status|Retry-After|body\`: it writes the Retry-After line to the -D file if there is a
-// value, prints the body and then the status (what -w '%{http_code}' adds), and exits as curl
-// does (22 for an HTTP error under --fail-with-body; 7 with status 000 when nothing answered).
-// Each status poll takes the next line of STATUSES: \`!\` fails the call, anything else is
+// as `status|header|body` by `deploy()`: it writes the extra header line, if any, to the -D file,
+// prints the body and then the status (what -w '%{http_code}' adds), and exits as curl does (22
+// for an HTTP error under --fail-with-body; 7 with status 000 when nothing answered).
+// Each status poll takes the next line of STATUSES: `!` fails the call, anything else is
 // printed as the deployment's status. Past the last line it repeats the last one.
 const CURL_STUB = `#!/usr/bin/env bash
 echo "$*" >>"$CURL_CALLS"
@@ -28,11 +28,11 @@ if [[ " $* " == *" POST "* ]]; then
   [[ -n $line ]] || line=$(tail -n 1 <<<"$DEPLOYS")
   status=\${line%%|*}
   rest=\${line#*|}
-  retry=\${rest%%|*}
+  header=\${rest%%|*}
   body=\${rest#*|}
   if [[ -n $headers ]]; then
     printf 'HTTP/2 %s\\r\\ncontent-type: application/json\\r\\n' "$status" >"$headers"
-    [[ -z $retry ]] || printf '%s\\r\\n' "$retry" >>"$headers"
+    [[ -z $header ]] || printf '%s\\r\\n' "$header" >>"$headers"
     printf '\\r\\n' >>"$headers"
   fi
   printf '%s%s' "$body" "$status"
@@ -65,6 +65,13 @@ const QUEUED = JSON.stringify({
   ],
 })
 
+const FULL = '{"message":"Too many deployments queued."}'
+
+/** One trigger's reply, as a line of DEPLOYS: its status, body and an extra header line. */
+function deploy(status: string, body = '', header = '') {
+  return `${status}|${header}|${body}`
+}
+
 const SECRETS = {
   COOLIFY_URL: 'https://coolify.example/',
   COOLIFY_TOKEN: '1|secret',
@@ -91,7 +98,9 @@ interface Run {
   code: number
   output: string
   calls: string[]
-  /** Every call of `sleep` except the poll interval's (set to 0 here), so the retry waits. */
+  /** Every call of `sleep`, in order: the retry's wait, then the poll interval's (0 here). */
+  sleeps: string[]
+  /** The seconds of each "trying again in N seconds" line the script printed. */
   waits: string[]
 }
 
@@ -111,19 +120,19 @@ function run(env: Record<string, string>): Promise<Run> {
           CURL_CALLS: calls,
           SLEEP_CALLS: sleeps,
           COOLIFY_POLL_INTERVAL: '0',
-          DEPLOYS: `200||${QUEUED}`,
+          DEPLOYS: deploy('200', QUEUED),
           STATUSES: 'finished',
           ...env,
         },
       },
       (error, stdout, stderr) => {
+        const output = stdout + stderr
         resolve({
           code: error ? Number(error.code) : 0,
-          output: stdout + stderr,
+          output,
           calls: readFileSync(calls, 'utf8').split('\n').filter(Boolean),
-          waits: readFileSync(sleeps, 'utf8')
-            .split('\n')
-            .filter((wait) => wait && wait !== '0'),
+          sleeps: readFileSync(sleeps, 'utf8').split('\n').filter(Boolean),
+          waits: [...output.matchAll(/trying again in (\S+) seconds/g)].map((match) => match[1]!),
         })
       },
     )
@@ -172,7 +181,7 @@ describe('coolify-deploy.sh', () => {
         { message: 'Unauthorized to deploy this application.', resource_uuid: 'app-1' },
       ],
     })
-    const result = await run({ ...SECRETS, DEPLOYS: `200||${reply}` })
+    const result = await run({ ...SECRETS, DEPLOYS: deploy('200', reply) })
     expect(result.code).toBe(1)
     expect(result.output).toContain('Coolify queued no deployment')
     expect(result.output).toContain('Unauthorized to deploy this application.')
@@ -183,7 +192,7 @@ describe('coolify-deploy.sh', () => {
   test('fails, showing the reply, when Coolify refuses the trigger', async () => {
     const result = await run({
       ...SECRETS,
-      DEPLOYS: '404||{"message":"No resources found."}',
+      DEPLOYS: deploy('404', '{"message":"No resources found."}'),
     })
     expect(result.code).toBe(1)
     expect(result.output).toContain('Coolify refused the deploy: {"message":"No resources found."}')
@@ -196,7 +205,7 @@ describe('coolify-deploy.sh', () => {
     async (status) => {
       const result = await run({
         ...SECRETS,
-        DEPLOYS: `${status}|Retry-After: 7|{"message":"No."}`,
+        DEPLOYS: deploy(status, '{"message":"No."}', 'Retry-After: 7'),
       })
       expect(result.code).toBe(1)
       expect(result.output).toContain('Coolify refused the deploy: {"message":"No."}')
@@ -206,7 +215,7 @@ describe('coolify-deploy.sh', () => {
   )
 
   test('fails at once, with no retry, when Coolify does not answer the trigger (curl 000)', async () => {
-    const result = await run({ ...SECRETS, DEPLOYS: '000||' })
+    const result = await run({ ...SECRETS, DEPLOYS: deploy('000') })
     expect(result.code).toBe(1)
     expect(result.output).toContain('::error title=Deploy failed::Coolify refused the deploy')
     expect(triggers(result)).toHaveLength(1)
@@ -214,18 +223,21 @@ describe('coolify-deploy.sh', () => {
   })
 
   describe('when the deploy queue is full (429)', () => {
-    const FULL = '{"message":"Too many deployments queued."}'
+    /** DEPLOYS for a 429 with this extra header line, then a queued deployment. */
+    const fullThenQueued = (header = '') =>
+      [deploy('429', FULL, header), deploy('200', QUEUED)].join('\n')
 
-    test.each(['1', '17', '120'])(
+    test.each(['0', '1', '17', '120'])(
       'waits the %s seconds Retry-After asks, triggers once more and passes',
       async (seconds) => {
         const result = await run({
           ...SECRETS,
-          DEPLOYS: `429|Retry-After: ${seconds}|${FULL}\n200||${QUEUED}`,
+          DEPLOYS: fullThenQueued(`Retry-After: ${seconds}`),
           STATUSES: 'in_progress\nfinished',
         })
         expect(result.code).toBe(0)
         expect(result.waits).toEqual([seconds])
+        expect(result.sleeps[0]).toBe(seconds)
         expect(triggers(result)).toHaveLength(2)
         expect(result.calls).toHaveLength(4)
         expect(result.output).toContain('Deployment dep-1: finished')
@@ -233,16 +245,13 @@ describe('coolify-deploy.sh', () => {
     )
 
     test('reads Retry-After in any case', async () => {
-      const result = await run({
-        ...SECRETS,
-        DEPLOYS: `429|retry-after: 9|${FULL}\n200||${QUEUED}`,
-      })
+      const result = await run({ ...SECRETS, DEPLOYS: fullThenQueued('retry-after: 9') })
       expect(result.code).toBe(0)
       expect(result.waits).toEqual(['9'])
     })
 
     test('waits 60 seconds when there is no Retry-After', async () => {
-      const result = await run({ ...SECRETS, DEPLOYS: `429||${FULL}\n200||${QUEUED}` })
+      const result = await run({ ...SECRETS, DEPLOYS: fullThenQueued() })
       expect(result.code).toBe(0)
       expect(result.waits).toEqual(['60'])
     })
@@ -250,25 +259,34 @@ describe('coolify-deploy.sh', () => {
     test('waits 60 seconds when Retry-After is a date, not seconds', async () => {
       const result = await run({
         ...SECRETS,
-        DEPLOYS: `429|Retry-After: Wed, 21 Oct 2026 07:28:00 GMT|${FULL}\n200||${QUEUED}`,
+        DEPLOYS: fullThenQueued('Retry-After: Wed, 21 Oct 2026 07:28:00 GMT'),
       })
       expect(result.code).toBe(0)
       expect(result.waits).toEqual(['60'])
     })
 
-    test('waits at most 120 seconds', async () => {
-      const result = await run({
-        ...SECRETS,
-        DEPLOYS: `429|Retry-After: 999|${FULL}\n200||${QUEUED}`,
-      })
+    test.each(['999', '1000000', '99999999999999999999999'])(
+      'waits at most 120 seconds when Retry-After asks %s',
+      async (seconds) => {
+        const result = await run({ ...SECRETS, DEPLOYS: fullThenQueued(`Retry-After: ${seconds}`) })
+        expect(result.code).toBe(0)
+        expect(result.waits).toEqual(['120'])
+      },
+    )
+
+    test('reads a Retry-After with leading zeros as seconds', async () => {
+      const result = await run({ ...SECRETS, DEPLOYS: fullThenQueued('Retry-After: 0000000042') })
       expect(result.code).toBe(0)
-      expect(result.waits).toEqual(['120'])
+      expect(result.waits).toEqual(['42'])
     })
 
     test('fails, showing the reply, when the second trigger is refused too', async () => {
       const result = await run({
         ...SECRETS,
-        DEPLOYS: `429|Retry-After: 5|${FULL}\n429|Retry-After: 5|{"message":"Still full."}`,
+        DEPLOYS: [
+          deploy('429', FULL, 'Retry-After: 5'),
+          deploy('429', '{"message":"Still full."}', 'Retry-After: 5'),
+        ].join('\n'),
       })
       expect(result.code).toBe(1)
       expect(result.waits).toEqual(['5'])
@@ -281,7 +299,10 @@ describe('coolify-deploy.sh', () => {
     test('fails with no third trigger when the second refusal is a different one', async () => {
       const result = await run({
         ...SECRETS,
-        DEPLOYS: `429|Retry-After: 5|${FULL}\n404||{"message":"No resources found."}`,
+        DEPLOYS: [
+          deploy('429', FULL, 'Retry-After: 5'),
+          deploy('404', '{"message":"No resources found."}'),
+        ].join('\n'),
       })
       expect(result.code).toBe(1)
       expect(result.waits).toEqual(['5'])
@@ -292,7 +313,10 @@ describe('coolify-deploy.sh', () => {
     test('fails with no second retry when the second reply queues no deployment', async () => {
       const result = await run({
         ...SECRETS,
-        DEPLOYS: `429|Retry-After: 5|${FULL}\n200||{"deployments":[{"message":"Unauthorized."}]}`,
+        DEPLOYS: [
+          deploy('429', FULL, 'Retry-After: 5'),
+          deploy('200', '{"deployments":[{"message":"Unauthorized."}]}'),
+        ].join('\n'),
       })
       expect(result.code).toBe(1)
       expect(result.waits).toEqual(['5'])
@@ -318,7 +342,6 @@ describe('coolify-deploy.sh', () => {
       ...SECRETS,
       STATUSES: 'in_progress',
       COOLIFY_DEPLOY_TIMEOUT: '1',
-      COOLIFY_POLL_INTERVAL: '0',
     })
     expect(result.code).toBe(1)
     expect(result.output).toContain("didn't finish within 1 seconds (last status: in_progress)")
