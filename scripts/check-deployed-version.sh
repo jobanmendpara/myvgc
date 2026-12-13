@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# After Coolify reports a deploy `finished`, checks from outside that the hosted MyVGC answers and
+# serves the version just released (#639). That only proves the new container passed its health
+# check; this proves the public address reaches a working release. The Deploy workflow
+# (.github/workflows/deploy.yml) runs it after scripts/coolify-deploy.sh.
+#
+#   MYVGC_URL=https://myvgc.example RELEASED_VERSION=0.4.1 COOLIFY_URL=… COOLIFY_APP_UUID=… \
+#     COOLIFY_TOKEN=… scripts/check-deployed-version.sh
+#
+# It requests $MYVGC_URL/api/health (`healthSchema` in packages/core: `status` and `version`, the
+# Release version without the `v`) until the answer is good or the window ends.
+#
+# RELEASED_VERSION is the version just released, without the `v`. A good answer is HTTP 200 with
+# status `ok` and a version that is the same or newer: `:latest` may have moved on after a later
+# merge, so a newer version passes (the log says so), and versions compare number by number
+# (0.4.10 is newer than 0.4.1). With no RELEASED_VERSION, as when Deploy is run by hand to
+# redeploy whatever `:latest` is, any non-empty version passes: it is logged and compared with
+# nothing.
+#
+# Exit codes:
+#   0   a good answer came (the log names the version seen), or the check has nothing to ask:
+#       COOLIFY_URL, COOLIFY_APP_UUID or COOLIFY_TOKEN is not set (a self-hoster's fork: a notice),
+#       or only MYVGC_URL is not set (a warning, since the deploy happened and went unchecked).
+#   1   the window ended without a good answer: nothing answered, a status other than 200 (the
+#       API answers 503 when its database doesn't), a status other than `ok`, no version (an
+#       untagged build), or a version older than RELEASED_VERSION. The message names the last
+#       thing seen, and, for an older version, both versions. The failed run opens a Bug in GitHub
+#       Issues (report-failure.yml).
+#
+# VERSION_CHECK_TIMEOUT (default 150) is the window in seconds: the retries cover the host taking a
+# moment to switch to the new container. VERSION_CHECK_INTERVAL (default 10) is the wait between
+# requests; each request gives up after 10 seconds, so the whole check ends within about 3 minutes.
+# No -e: each failing call is checked where it happens, so its reply can be shown.
+set -uo pipefail
+
+if [[ -z ${COOLIFY_URL:-} || -z ${COOLIFY_TOKEN:-} || -z ${COOLIFY_APP_UUID:-} ]]; then
+  echo "::notice title=Version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is not set, so nothing was deployed to check."
+  exit 0
+fi
+if [[ -z ${MYVGC_URL:-} ]]; then
+  echo "::warning title=Version check skipped::The variable MYVGC_URL (the public address of the hosted MyVGC) is not set, so the deployed version was not checked."
+  exit 0
+fi
+
+timeout=${VERSION_CHECK_TIMEOUT:-150}
+interval=${VERSION_CHECK_INTERVAL:-10}
+released=${RELEASED_VERSION:-}
+url="${MYVGC_URL%/}/api/health"
+semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+
+# True when version $1 is older than version $2, both `major.minor.patch`.
+older() {
+  local -a a b
+  local i
+  IFS=. read -ra a <<<"$1"
+  IFS=. read -ra b <<<"$2"
+  for i in 0 1 2; do
+    if ((10#${a[i]} < 10#${b[i]})); then return 0; fi
+    if ((10#${a[i]} > 10#${b[i]})); then return 1; fi
+  done
+  return 1
+}
+
+if [[ -n $released && ! $released =~ $semver ]]; then
+  echo "::error title=Deploy check failed::RELEASED_VERSION '$released' is not a version such as 0.4.1."
+  exit 1
+fi
+
+# Asks the host once. Sets `served` when it names a version, and `problem` unless the answer is
+# good. Returns 0 for a good answer.
+check() {
+  local out code body status
+  served=
+  out=$(curl -sS --max-time 10 -w '%{http_code}' -H 'Accept: application/json' "$url" 2>&1)
+  code=${out: -3}
+  body=${out%???}
+  if [[ ! $code =~ ^[0-9]{3}$ || $code == 000 ]]; then
+    problem="$url didn't answer: $out"
+    return 1
+  fi
+  status=$(jq -re '.status' <<<"$body" 2>/dev/null)
+  served=$(jq -re '.version // empty' <<<"$body" 2>/dev/null)
+  if [[ $code != 200 ]]; then
+    problem="$url answered $code: $body"
+  elif [[ $status != ok ]]; then
+    problem="$url answered status '$status': $body"
+  elif [[ -z $served ]]; then
+    problem="$url answered no version (an untagged build?): $body"
+  elif [[ ! $served =~ $semver ]]; then
+    problem="$url answered the version '$served', which is not a version such as 0.4.1."
+  elif [[ -n $released ]] && older "$served" "$released"; then
+    problem="it serves $served, older than the $released just released."
+  else
+    return 0
+  fi
+  return 1
+}
+
+problem=
+attempts=0
+deadline=$((SECONDS + timeout))
+while :; do
+  attempts=$((attempts + 1))
+  if check; then
+    if [[ -z $released ]]; then
+      echo "MyVGC serves $served ($url answered ok); run by hand, so there is no release to compare."
+    elif [[ $served == "$released" ]]; then
+      echo "MyVGC serves $served, the version just released ($url answered ok)."
+    else
+      echo "MyVGC serves $served, newer than the $released just released ($url answered ok)."
+    fi
+    exit 0
+  fi
+  echo "Attempt $attempts: $problem"
+  ((SECONDS + interval < deadline)) || break
+  sleep "$interval"
+done
+want="a version"
+[[ -z $released ]] || want="version $released or newer"
+echo "::error title=Deploy check failed::Coolify finished the deploy, but the hosted MyVGC is not serving $want after $attempts requests in $timeout seconds: $problem"
+exit 1

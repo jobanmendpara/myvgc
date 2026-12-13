@@ -1,6 +1,10 @@
 # After a release publishes :latest, ask Coolify to redeploy the maintainer's hosted MyVGC and wait
 # for the deployment to finish (DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails,
 # cancels or skips fails this run, and the reporter opens a Bug in GitHub Issues, "Deploy workflow failed".
+# Then it asks the public address for /api/health (#639, scripts/check-deployed-version.sh) and
+# fails the run too if the version served is older than the one released, retrying for about three
+# minutes while the host switches over. A run by hand has no release to compare, so it only needs
+# an ok answer that names a version.
 #
 # It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
 # well, so a failed deploy is reported as the deploy's, not the release's. Every merge into main
@@ -9,7 +13,9 @@
 # at the commit released. Run it by hand to redeploy whatever :latest is now.
 #
 # Without the variables COOLIFY_URL and COOLIFY_APP_UUID and the secret COOLIFY_TOKEN, as in a
-# self-hoster's fork, it skips with a notice. Coolify setup: the "Maintainer steps" of DEV-380.
+# self-hoster's fork, it skips with a notice. Without the variable MYVGC_URL (the public address, not
+# the Coolify panel) it deploys but skips the version check with a warning. Coolify setup: the
+# "Maintainer steps" of #635.
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
 name: Deploy
 
@@ -31,10 +37,13 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT), the version check up to 3.
+    timeout-minutes: 30
     steps:
       - name: Decide whether :latest moved
         id: release
+        # Outputs `deploy`, and `tag`: the version released, without the leading v (the version
+        # /api/health serves has none), empty for a run by hand.
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
@@ -55,6 +64,7 @@ jobs:
           else
             echo "Released $tag from $SHA."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "tag=${tag#v}" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/checkout@v7
@@ -67,3 +77,13 @@ jobs:
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: scripts/coolify-deploy.sh
+
+      - name: Check the hosted version
+        if: steps.release.outputs.deploy == 'true'
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          MYVGC_URL: ${{ vars.MYVGC_URL }}
+          RELEASED_VERSION: ${{ steps.release.outputs.tag }}
+        run: scripts/check-deployed-version.sh
