@@ -20,6 +20,48 @@ export interface TestApp {
   auth: Auth
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** A query builder that waits `ms` before it runs, however many methods are chained on it. */
+function delayed<T extends object>(builder: T, ms: number): T {
+  return new Proxy(builder, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop, target)
+      if (prop === 'then' && typeof value === 'function') {
+        return (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+          sleep(ms).then(() => value.call(target, resolve, reject))
+      }
+      if (typeof value !== 'function') return value
+      return (...args: unknown[]) => {
+        const result = value.apply(target, args)
+        return typeof result === 'object' && result !== null ? delayed(result, ms) : result
+      }
+    },
+  })
+}
+
+/**
+ * The database with every insert, update and delete held back by `ms`, inside a transaction too.
+ * PGlite answers one query at a time, so without this two overlapping requests never overlap:
+ * the delay opens the window a real Postgres has between a request's checks and its write.
+ */
+function withSlowWrites(db: Database, ms: number): Database {
+  return new Proxy(db, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop, target)
+      if (typeof value !== 'function') return value
+      if (prop === 'insert' || prop === 'update' || prop === 'delete') {
+        return (...args: unknown[]) => delayed(value.apply(target, args), ms)
+      }
+      if (prop === 'transaction') {
+        return (work: (tx: Database) => Promise<unknown>, ...rest: unknown[]) =>
+          value.call(target, (tx: Database) => work(withSlowWrites(tx, ms)), ...rest)
+      }
+      return value.bind(target)
+    },
+  })
+}
+
 /** The app on a fresh in-process Postgres with migrations applied. */
 export async function createTestApp(
   options: {
@@ -28,6 +70,9 @@ export async function createTestApp(
     rateLimit?: boolean
     imageReading?: ImageReading
     gameData?: GameDataSettings
+    /** Holds every write the app makes back by this many milliseconds, to test races. `db` stays
+     * undelayed, for setting up and reading back. */
+    slowWritesMs?: number
   } = {},
 ): Promise<TestApp> {
   const { db, client } = await createTestDb()
@@ -39,7 +84,7 @@ export async function createTestApp(
     rateLimit: options.rateLimit,
   }
   const app = createApp({
-    db,
+    db: options.slowWritesMs ? withSlowWrites(db, options.slowWritesMs) : db,
     storage,
     webDir: options.webDir,
     imageReading: options.imageReading,
