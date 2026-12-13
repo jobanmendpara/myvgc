@@ -45,6 +45,8 @@ As of 2026-12-13 none of these had been filed: the newest issue was #867 (create
 - The fix-review skill should wait for its fixer (lesson 1).
 - Subagents should leave the main checkout as they found it (lesson 4).
 
+Superseded 2026-12-13: the four follow-ups above were filed afterwards, on 2026-12-13: #875 (pass the Release version through `pnpm preview`), #877 (make `pnpm typecheck` work in worktrees nested inside the main checkout), #878 (make fix-review wait for its fixer and say when it skipped the re-review) and #879 (leave the main checkout as found; never switch its branch to read another ref). The claim that none had been filed was true when written. Merge commits in the table were checked against `gh pr view` on 2026-12-13 (#869 merged as `jobanmendpara/myvgc@53e45d1`).
+
 ## Still open (as of 2026-12-13)
 
 - The hosted version check (#639, PR #874) is untested live until #635 sets `MYVGC_URL` and the Coolify variables.
