@@ -77,7 +77,7 @@ Later on 2026-12-10, after the cutover:
 ## Still open (as of 2026-12-10, after the close-out)
 
 - The reporters' real `workflow_run` and `schedule` triggers have not been seen on a real failure; only the `workflow_dispatch` runs above are proven.
-- Issue #781 ("Report a failed release" workflow failed twice on Dec 4) is open and unlabelled. It is unrelated to the move.
+- Issue #781 ("Report a failed release" workflow failed twice on Dec 4) is open and unlabelled. It is unrelated to the move. (Superseded 2026-12-14: #781 was closed as completed on 2026-12-10, after a triage comment traced both failures to the unset `LINEAR_API_KEY` that the cutover PR #790 removed; checked with `gh api` on 2026-12-14.)
 
 ## Lessons (2026-12-10)
 

@@ -51,6 +51,6 @@ Superseded 2026-12-13: the four follow-ups above were filed afterwards, on 2026-
 
 - The hosted version check (#639, PR #874) is untested live until #635 sets `MYVGC_URL` and the Coolify variables.
 - The out-of-order CI tag race noted in #855's Spec review: if an older push's CI finishes after a newer one's, the older commit gets the higher tag.
-- PR #874 waits for the maintainer's `approved` label.
+- PR #874 waits for the maintainer's `approved` label. (Checked 2026-12-14: PR #874 was still open and unmerged, and #635 and #639 were still open, per `gh api`; `main` was at `jobanmendpara/myvgc@cba439d`.)
 
 Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md).
