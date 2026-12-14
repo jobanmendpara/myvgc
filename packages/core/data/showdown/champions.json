@@ -21353,6 +21353,15 @@
           "H": "Sniper"
         }
       },
+      "mysteria": {
+        "name": "Mysteria",
+        "num": -81,
+        "baseSpecies": "Mysteria",
+        "abilities": {
+          "0": "Flower Veil",
+          "1": "Lingering Aroma"
+        }
+      },
       "pokestarsmeargle": {
         "name": "Pokestar Smeargle",
         "num": -5000,
