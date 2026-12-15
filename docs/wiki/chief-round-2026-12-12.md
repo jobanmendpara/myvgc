@@ -58,8 +58,8 @@ Superseded 2026-12-13: the four follow-ups above were filed afterwards, on 2026-
 
 Checked with `gh` on 2026-12-14. This adds to the 2026-12-13 list above and does not replace it.
 
-- PR #874 (the hosted version check) is still open with auto-merge queued. It now carries the `approved` label, but its `risky-change-gate` check still read failing in the checks rollup, while `check`, `smoke / smoke` and `upgrade-smoke` passed.
-- #639 and #635 are both open, so the hosted version check is still untested live.
+- PR #874 (the hosted version check) merged on the evening of 2026-12-14 (CST) as `jobanmendpara/myvgc@cb484cd`, after the `approved` label, and #639 closed with it (checked with `gh`).
+- #635 (Coolify hosting) is still open, so the hosted version check is untested live until it sets `MYVGC_URL` and the Coolify variables.
 - #875, #877, #878 and #879 are all open. #877 is also noted in [parallel agents](parallel-agents.md).
 - The out-of-order CI tag race has no issue cited on this page as of 2026-12-14, so it stays open here.
 
