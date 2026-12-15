@@ -2,7 +2,7 @@
 
 **Removed on 2026-11-29.** The maintainer stopped the Factory after the pilot's one Run, which showed no major benefit over interactive sessions (the verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326)). It was removed in [DEV-351](https://linear.app/mendpara/issue/DEV-351), and its code is at the tag `factory-final`. This page is now history.
 
-How the Factory spec ([DEV-269](https://linear.app/mendpara/issue/DEV-269)) was planned and built. The spec, its acceptance criteria and its tickets are in Linear; this page records how the work went. The Factory's own vocabulary is to go in `docs/wiki/factory.md` (DEV-276).
+How the Factory spec ([DEV-269](https://linear.app/mendpara/issue/DEV-269)) was planned and built. The spec, its acceptance criteria and its tickets are in Linear; this page records how the work went. The Factory's own vocabulary is to go in `docs/wiki/factory.md` (DEV-276). (Superseded 2026-11-28: DEV-276 merged in PR #501 and the vocabulary was written, see "The maintainer's set-up" below and [Factory](factory.md).)
 
 ## Planning (2026-11-26 to 2026-11-27)
 
@@ -10,7 +10,7 @@ How the Factory spec ([DEV-269](https://linear.app/mendpara/issue/DEV-269)) was 
 - On 2026-11-27 the chief-of-staff wrote the spec with `to-spec`, as DEV-269, labelled `spec`. Following DEV-260, the maintainer's set-up steps are in the spec as human work (H-1 to H-7). The `spec` label was created that day.
 - The maintainer signed DEV-269 off the same day, by adding `signed-off`, and created the Agent label group. The chief-of-staff added `ready-for-agent` to it: the group is at workspace level, so a DEV-only label can't join it.
 - `/to-tickets` was then run by hand, since the H-3 edits to `to-tickets` weren't made yet. It published DEV-270 to DEV-289 as sub-issues with native blocking links and "Covers: AC-x.y" lines. H-1 to H-6 are `ready-for-human`, and the build tickets are `ready-for-agent`.
-- On 2026-11-27 Linear refused H-7 (the pilot spec ticket) with "You've exceeded the free issue limit for this workspace". As of that day it is unpublished. The same limit will block the pilot spec and the Factory's follow-up issues.
+- On 2026-11-27 Linear refused H-7 (the pilot spec ticket) with "You've exceeded the free issue limit for this workspace". As of that day it is unpublished. The same limit will block the pilot spec and the Factory's follow-up issues. (Superseded 2026-11-28: H-7 was published as DEV-307, see "The maintainer's set-up" below.)
 
 ## Built interactively by the chief-of-staff (2026-11-27)
 
@@ -114,13 +114,13 @@ The maintainer asked the chief-of-staff to run subagents for the rest. Three imp
 ## The build finished (2026-11-27)
 
 - By 2026-11-27 every build ticket of DEV-269 was Done: DEV-273, DEV-274, DEV-277 to DEV-288. That was 14 tickets in PRs #468 to #482; PR #474 belongs to other work. Eight were built by subagents in waves of at most three.
-- As of 2026-11-27 the human set-up tickets DEV-270, DEV-271, DEV-272, DEV-275, DEV-276 and DEV-289 were still open. H-7 was unpublished because of the issue limit.
-- Things the build left for the pilot's first real Run, from the agents' reports:
+- As of 2026-11-27 the human set-up tickets DEV-270, DEV-271, DEV-272, DEV-275, DEV-276 and DEV-289 were still open. H-7 was unpublished because of the issue limit. (Superseded 2026-11-28: all but DEV-275 were done, see "The maintainer's set-up" below.)
+- Things the build left for the pilot's first real Run, from the agents' reports: (Superseded in part 2026-11-29: the pilot ran once (DEV-326) and the Factory was then removed, so what it exercised is on [Factory pilot](factory-pilot.md) and the rest stays untested.)
   - No real adapter has met Linear, GitHub or Claude yet.
   - Two sandboxes at once and `pnpm screenshots` in the container are untested.
   - The orphan `factory-screenshots` branch push is untested.
   - Reading a 429's reset time is untested.
-- Open for the maintainer on 2026-11-27: whether the 2026-11-25 decision against hosting PR images on a branch covers Factory PRs (see DEV-281 above).
+- Open for the maintainer on 2026-11-27: whether the 2026-11-25 decision against hosting PR images on a branch covers Factory PRs (see DEV-281 above). (Superseded 2026-11-28: the maintainer exempted Factory PRs, and on 2026-11-29 the Factory was removed, so no PR is exempt, see [shipping flow](shipping-flow.md), "Screenshots stay out of PRs".)
 - After the round, the chief-of-staff removed the round's worktrees and their local branches. 26 older `worktree-agent-*` branches from earlier sessions were left as they were.
 
 ## Retro on the DEV-284 agent (2026-11-28)
@@ -158,4 +158,4 @@ The maintainer asked for a retro on the DEV-284 implementer. The sources were it
   The `approved` label had to be created on GitHub first, since GitHub labels are separate from Linear's.
 - By the end of 2026-11-28 every blocker of DEV-307 was Done. Only DEV-275 (the tracker docs) was still open among the set-up tickets, and the pilot doesn't need it. The chief-of-staff started the pilot spec in a new Rex session, `pilot-spec`, on Opus 5.5.
 
-Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md).
+Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [Factory](factory.md), [Factory pilot](factory-pilot.md), [Factory teardown](factory-teardown.md).

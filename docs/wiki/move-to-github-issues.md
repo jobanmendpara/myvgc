@@ -49,8 +49,8 @@ On 2026-12-10 the maintainer cut over, in this order:
 
 (Added to this page by the same PR as the cutover entry, once the reporters were on `main`.) The PR's notes said `workflow_run` and `schedule` workflows could not be tried before merge, so after the merge `report-failure.yml` and `picture-gaps.yml` were run by hand (`workflow_dispatch`) from `main`. Each created a GitHub issue, and nothing called Linear.
 
-- `picture-gaps.yml` with `test` ticked: run 48569823797 succeeded and created #806, "Missing or leftover Sprites and Item icons", labelled Chore.
-- `report-failure.yml` with "Image bump" picked: run 48569829691 succeeded and created #804, "Image bump workflow failed", labelled Bug. The `Bug` label exists after the move script's rename of `bug`.
+- `picture-gaps.yml` with `test` ticked: run 48569823797 succeeded and created #806, "Missing or leftover Sprites and Item icons", labelled Chore. (Superseded 2026-12-11 for the label: ADR 46 makes Bug, Feature and Task issue Types; Chore stays as a kind label of Type Task, see `docs/agents/issue-tracker.md`.)
+- `report-failure.yml` with "Image bump" picked: run 48569829691 succeeded and created #804, "Image bump workflow failed", labelled Bug. The `Bug` label exists after the move script's rename of `bug`. (Superseded 2026-12-11, ADR 46: Bug is now an issue Type, not a label, and a Bug carries no kind label; #862, made by github-actions on 2026-12-11, has the Bug Type and no labels.)
 - Both are test artifacts. Each was closed as not planned with a comment saying it was a cutover test, so the next real report doesn't comment on it.
 - Not tried: a real failure through `workflow_run`, and the daily `schedule` trigger. Both stay unproven until one happens.
 
@@ -76,8 +76,8 @@ Later on 2026-12-10, after the cutover:
 
 ## Still open (as of 2026-12-10, after the close-out)
 
-- The reporters' real `workflow_run` and `schedule` triggers have not been seen on a real failure; only the `workflow_dispatch` runs above are proven.
-- Issue #781 ("Report a failed release" workflow failed twice on Dec 4) is open and unlabelled. It is unrelated to the move.
+- The reporters' real `workflow_run` and `schedule` triggers have not been seen on a real failure; only the `workflow_dispatch` runs above are proven. (Added 2026-12-14: #862, "Release workflow failed", was created by github-actions on 2026-12-11 and closed as not planned; it suggests the `workflow_run` trigger has since fired on a real failure, but the run that made it was not checked, and the `schedule` trigger is still unseen.)
+- Issue #781 ("Report a failed release" workflow failed twice on Dec 4) is open and unlabelled. It is unrelated to the move. (Superseded 2026-12-14: #781 is closed, as completed, on 2026-12-10, checked with `gh issue view 781` on 2026-12-14.)
 
 ## Lessons (2026-12-10)
 
@@ -101,10 +101,16 @@ Lessons from the cutover (2026-12-10):
 
 After the cutover, the maintainer decided to delete the one-off tooling. On 2026-12-10 `scripts/export-linear-snapshot.ts`, `scripts/move-to-github.ts` and their tests (`scripts/export-linear-snapshot.test.ts`, `scripts/move-to-github.test.ts`) were deleted in the PR that closes #818. They remain in git history at the last commit before the deletion, `jobanmendpara/myvgc@cffbc6a`. They were built in PRs #788, #789, #792 and #801. Every instruction on this page to run them (the check mode, `--apply`, the exporter and the `scripts/move-to-g*b.ts` glob) is superseded by this note; the old text stays as the record of what ran.
 
+## Mirrored ADR documents (2026-12-14)
+
+Linear held mirrored copies of some ADR amendments. As of 2026-12-14 those mirrors no longer exist: #526, the issue to mirror the ADR 24 and ADR 20 amendments, was closed as Not planned on 2026-12-10. Where another page says an ADR "was mirrored in Linear", the ADR in `docs/adr/` is the only copy.
+
 ## Sources
 
 - Linear: DEV-332 (spec), DEV-333, DEV-337, DEV-338, DEV-340, DEV-341, DEV-342, DEV-346, DEV-347, DEV-348, DEV-405, DEV-493, DEV-498; GitHub issues #534 (copy of DEV-332) and #504 (map).
 - GitHub issues #526, #453, #803, #809 and #781; PRs #805 (`jobanmendpara/myvgc@3d71010`) and #810 (`jobanmendpara/myvgc@ae3ead6`).
 - PRs #787, #788, #789, #792 and #801 (merged, `jobanmendpara/myvgc`); #790 (merged 2026-12-10 as `jobanmendpara/myvgc@7920e9d`; it was a draft until then).
 - Reporter test runs 48569823797 and 48569829691, and the test issues #806 and #804 (closed as not planned).
-- ADR 33, `docs/adr/0033-track-work-in-github-issues.md`.
+- ADR 33, `docs/adr/0033-track-work-in-github-issues.md`. 
+
+Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md), [patch day](patch-day.md), [conventions](conventions.md), [2026-12-12 chief-of-staff round](chief-round-2026-12-12.md).

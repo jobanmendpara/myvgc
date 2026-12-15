@@ -13,7 +13,7 @@ Nothing in MyVGC itself depends on the Factory. The pilot's tickets (DEV-115, DE
 Three parts help interactive work too. Choose before starting:
 
 - **The risky-path gate**: the required `risky-change-gate` check, which holds a PR touching migrations, `docs/adr/`, ADR 24 reading files or `.github/` until the maintainer adds `approved`, whoever opened it. It came with exit 5 in `scripts/wait-for-checks.sh` ([DEV-273](https://linear.app/mendpara/issue/DEV-273), [DEV-289](https://linear.app/mendpara/issue/DEV-289)). Keeping it means skipping step 3.
-- **The `to-spec` and `to-tickets` edits** ([DEV-276](https://linear.app/mendpara/issue/DEV-276), `jobanmendpara/myvgc@37bac09`): acceptance criteria with `AC-n.m` IDs and Covers lines are useful in any spec. Keeping them means keeping the `spec` and `signed-off` labels (step 6), and rewording their two mentions of the Factory (step 4). The `retro` edit goes either way: it reads the Factory's retro bundle.
+- **The `to-spec` and `to-tickets` edits** ([DEV-276](https://linear.app/mendpara/issue/DEV-276), `jobanmendpara/myvgc@37bac09`): acceptance criteria with `AC-n.m` IDs and Covers lines are useful in any spec. Keeping them means keeping the `spec` and `signed-off` labels (step 6), and rewording their two mentions of the Factory (step 4). The `retro` edit goes either way: it reads the Factory's retro bundle. (Superseded in part 2026-12-11, ADR 47, `jobanmendpara/myvgc@7c6bd7b`: the `spec` and `signed-off` labels are retired, so there is no label to keep.)
 - **Sabotage replays**: interactive PRs replay a sabotage for each criterion, but the replay script lives only in an old session's scratchpad (`factory-tools/`). Keeping replays means adding a script to `scripts/` with a test, and naming it in the `pr` skill. This can be its own PR later.
 
 ## 2. The repo: remove the Factory (one PR)
@@ -65,12 +65,12 @@ Branch off `origin/main` and ship it through the Shipping flow in CLAUDE.md. Tit
 
 ## 6. Linear
 
-Do these in order: closing DEV-314 while the pilot's tickets are still its sub-issues would close real MyVGC work.
+Do these in order: closing DEV-314 while the pilot's tickets are still its sub-issues would close real MyVGC work. (Added 2026-12-14: from 2026-12-10 Linear is no longer the tracker (DEV-332, ADR 33), so this step is history, the record of what was done in Linear on 2026-11-29; see [Move to GitHub Issues](move-to-github-issues.md).)
 
 - [ ] Take the pilot's unbuilt tickets (any of DEV-115, DEV-156, DEV-237, DEV-141 and DEV-105 still open) out of DEV-314's sub-issues, swap `ready-for-agent` for `ready-for-human` where it's set, and leave them in the backlog. Their Covers lines can stay.
 - [ ] If DEV-331 (the paired run's throwaway copy) is still open, cancel it.
 - [ ] Cancel any other open ticket still labelled `ready-for-agent` that was written for the Factory, or relabel it for interactive work.
-- [ ] Retire `needs-human`, which only the Factory used. Keep `ready-for-agent`: the `triage` skill uses it, with `needs-triage`, `needs-info` and `ready-for-human`. Retire `spec` and `signed-off` only if the `to-spec` and `to-tickets` edits went (step 4).
+- [ ] Retire `needs-human`, which only the Factory used. Keep `ready-for-agent`: the `triage` skill uses it, with `needs-triage`, `needs-info` and `ready-for-human`. Retire `spec` and `signed-off` only if the `to-spec` and `to-tickets` edits went (step 4). (Superseded 2026-12-11, ADR 47: both labels are retired whatever happened to the edits.)
 - [ ] Add a "## Resolution" comment to DEV-314 (or DEV-326, after a pilot) linking the teardown PR. Then close DEV-314, DEV-307 and DEV-269's open sub-issues, such as DEV-275, as Canceled.
 
-Related: [Factory](factory.md), [Factory pilot](factory-pilot.md), [shipping flow](shipping-flow.md).
+Related: [Factory](factory.md), [Factory pilot](factory-pilot.md), [Factory build rollout](factory-build-rollout.md), [shipping flow](shipping-flow.md), [Move to GitHub Issues](move-to-github-issues.md).

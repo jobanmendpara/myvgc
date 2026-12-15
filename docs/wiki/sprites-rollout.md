@@ -15,11 +15,11 @@ Two PRs from other work merged in the same window and touched this round: DEV-46
 
 ## What each changed
 
-- As of `jobanmendpara/myvgc@37fe54d` (DEV-177), `packages/core/src/sprites.ts` holds a table of 382 rows, 360 generated and 22 by hand, from PokeAPI/sprites pinned at commit `c0542f7c`. `pnpm sprites:update` (`packages/core/scripts/update-sprites.ts`, using sharp) regenerates the files: 382 WebP images at 96×96, quality 80, 1,373,174 bytes in all. That is over ADR 29's "well under 1 MB", filed as [DEV-182](https://linear.app/mendpara/issue/DEV-182). `static.ts` now answers 404 for a missing Sprite.
+- As of `jobanmendpara/myvgc@37fe54d` (DEV-177), `packages/core/src/sprites.ts` holds a table of 382 rows, 360 generated and 22 by hand, from PokeAPI/sprites pinned at commit `c0542f7c`. `pnpm sprites:update` (`packages/core/scripts/update-sprites.ts`, using sharp) regenerates the files: 382 WebP images at 96×96, quality 80, 1,373,174 bytes in all. That is over ADR 29's "well under 1 MB", filed as [DEV-182](https://linear.app/mendpara/issue/DEV-182). `static.ts` now answers 404 for a missing Sprite. (Superseded in part 2026-12-04, DEV-483, ADR 42: the table is no longer fixed at 382 rows. `.github/workflows/image-bump.yml` fills missing Sprites every six hours by a PR on `image-bump/pokeapi`, and a merge that changes `apps/web/public/sprites/` releases the next patch version, see [patch day](patch-day.md).)
 - The research note's hand rows missed Maushold: Showdown's base form is Family of Three, while PokeAPI's 925 is Family of Four. The DEV-177 agent caught it.
-- As of `jobanmendpara/myvgc@02de6a8` (DEV-178), `Sprite.vue` renders a Sprite, `apps/web/app/lib/sprites.ts` holds `SPRITE_SIZES` by style and surface, and `useSpriteStyle` is the seam DEV-180 later filled. ADR 29 was amended in place, and its Linear ADR document was mirrored.
+- As of `jobanmendpara/myvgc@02de6a8` (DEV-178), `Sprite.vue` renders a Sprite, `apps/web/app/lib/sprites.ts` holds `SPRITE_SIZES` by style and surface, and `useSpriteStyle` is the seam DEV-180 later filled. ADR 29 was amended in place, and its Linear ADR document was mirrored. (Added 2026-12-14: that Linear mirror no longer exists, as #526 was closed as Not planned on 2026-12-10; the ADR in `docs/adr/` is the only copy, see [Move to GitHub Issues](move-to-github-issues.md).)
 - As of `jobanmendpara/myvgc@9c5b863` (DEV-179), Workbox's `globPatterns` include `sprites/*.webp` and `/sprites/` is in `navigateFallbackDenylist`. The precache went from 108 entries (875.72 KiB) to 490 (2216.71 KiB). The smoke test's offline case loads a Sprite the page hadn't shown before.
-- As of `jobanmendpara/myvgc@ba167d6` (DEV-180), the User picks a Sprite style for each page (Teams, Opponents, Tournaments, Statistics) with `SpriteStyleButton.vue`, stored in `localStorage` under `myvgc-sprite-styles`.
+- As of `jobanmendpara/myvgc@ba167d6` (DEV-180), the User picks a Sprite style for each page (Teams, Opponents, Tournaments, Statistics) with `SpriteStyleButton.vue`, stored in `localStorage` under `myvgc-sprite-styles`. (Superseded 2026-11-25, DEV-226, `jobanmendpara/myvgc@fae9b31`: the header button is now `DisplayOptionsButton.vue`, and `SpriteStyleButton.vue` is gone from `apps/web/app/components`, see [icons rollout](icons-rollout.md).)
 
 ## How it ran
 
@@ -91,4 +91,4 @@ From the chief-of-staff, 2026-11-24.
 - The maintainer decided [DEV-185](https://linear.app/mendpara/issue/DEV-185): add Sprites to the Tournament Team and the build editor heading only. `OpponentTimeline` and `StatisticsCounted` were not chosen.
 - The implementation issue [DEV-203](https://linear.app/mendpara/issue/DEV-203) merged in PR #335 at 13:32 UTC as `jobanmendpara/myvgc@115ca02`. It added the surfaces `tournament-team` and `build-editor-heading` to `apps/web/app/lib/sprites.ts`.
 
-Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md).
+Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md), [icons rollout](icons-rollout.md), [patch day](patch-day.md).

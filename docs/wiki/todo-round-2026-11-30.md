@@ -58,7 +58,7 @@ Waves are chosen so sessions running together share few files.
 - DEV-417 (Improvement, Backlog): Calculator keeps the whole chart open after a reload. Proposed by DEV-305. (Superseded 2026-12-07: merged on 2026-12-05 in PR #778, `jobanmendpara/myvgc@fbb69a2`, see below.)
 - DEV-418 (Chore, Backlog): the smoke test's offline steps fail against `pnpm preview`. Proposed by DEV-305; DEV-303 hit it too.
 - DEV-419 (Chore, Backlog): build `pnpm preview`'s screenshot hint from `PAGE_SETTINGS`. Proposed by DEV-305. (Superseded 2026-12-07: merged on 2026-12-03 in `jobanmendpara/myvgc@afebfee`, see [preview](preview.md).)
-- DEV-420 (Feature, Backlog): link type entries from Type icons. Proposed by DEV-305.
+- DEV-420 (Feature, Backlog): link type entries from Type icons. Proposed by DEV-305. (Superseded 2026-12-14: merged on 2026-12-11 as #664, PR #868, `jobanmendpara/myvgc@e202e8d`; the issue and PR titles match.)
 - DEV-421 (Improvement, Backlog): power and accuracy in the Two columns Move layout. Proposed by DEV-354. (Superseded 2026-12-07: merged on 2026-12-05 in PR #775, `jobanmendpara/myvgc@d189286`, see below.)
 - DEV-422 (Refactor, Backlog, low): Display options sample moves from `movePowerAccuracy`. Proposed by DEV-354.
 - DEV-423 (Chore, Backlog): define "names list" and "device copy" in the glossary. Proposed by DEV-395.
@@ -71,13 +71,13 @@ Waves are chosen so sessions running together share few files.
 
 ## Decisions asked of the maintainer
 
-None yet.
+None yet. (Superseded 2026-12-01, see "Outcome" below: no decision was asked during the round, and the product questions came up as Decision follow-ups instead.)
 
-Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md).
+Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md), [preview](preview.md), [Move to GitHub Issues](move-to-github-issues.md).
 
 ## Lessons (as of 2026-11-30, about 21:35 CST)
 
-- Status files plus a Monitor worked: every state change reached the chief-of-staff within seconds, and the tab captures found no stuck sessions. The Monitor expires every 30 minutes and must be re-armed; changes during the gap would be missed, so check the files on re-arm.
+- Status files plus a Monitor worked: every state change reached the chief-of-staff within seconds, and the tab captures found no stuck sessions. The Monitor expires every 30 minutes and must be re-armed; changes during the gap would be missed, so check the files on re-arm. (Added 2026-12-14: that was a Monitor on the sessions' own status files. For waiting on a PR's checks, CLAUDE.md's "Wait in the foreground" is the rule as of 2026-12-14, see [shipping flow](shipping-flow.md), "Waiting longer than 180 seconds".)
 - Three sessions (DEV-303, DEV-305, DEV-306) each used a `python3 -` heredoc once despite the standing rule, without harm. DEV-305 and DEV-354 had compound `git` commands refused by the worktree guard.
 - Three of the round's UI sessions (DEV-303, DEV-304, DEV-306) wrote one-off Playwright scripts because `pnpm screenshots` can't hover, take a step at one width, or set the new Display options. Filed as DEV-409, DEV-413 and DEV-419.
 - Fresh worktrees have no `node_modules` or `.nuxt`; briefs from DEV-304 on say to run `pnpm install --frozen-lockfile` first.
@@ -85,6 +85,6 @@ Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md
 
 ## Outcome
 
-- On 2026-12-01 DEV-391 merged as PR #657 after its `approved` wait, so all eleven Todo issues merged and closed. No session paused for a decision; the product questions came up as follow-ups instead (DEV-410, DEV-415, DEV-425, and DEV-420 needs confirming before it's built).
+- On 2026-12-01 DEV-391 merged as PR #657 after its `approved` wait, so all eleven Todo issues merged and closed. No session paused for a decision; the product questions came up as follow-ups instead (DEV-410, DEV-415, DEV-425, and DEV-420 needs confirming before it's built). (Superseded in part 2026-12-14: DEV-420 was built as #664 in PR #868, see the follow-ups list above.)
 - The follow-ups were DEV-407 to DEV-426 (20 issues, all Backlog), plus comments on DEV-355 and DEV-413.
 - As in the [Pokédex round](pokedex-round-2026-11-29.md) and the [Balance patches round](balance-patches-round-2026-11-30.md), the one risky PR's label wait (about a day) took longer than every build in the round together.

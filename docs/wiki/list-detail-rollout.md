@@ -30,7 +30,7 @@ The map is DEV-77. The decisions are DEV-78 to DEV-83. The build issues are belo
 
   Each page wraps the group function in a typed arrow function, because passing the generic core function straight in broke CI's typecheck.
 - Open after DEV-88 (2026-11-11):
-  - The style "applies offline" only within a session, because the TanStack Query cache isn't persisted yet (ADR 17's persistence isn't built).
+  - The style "applies offline" only within a session, because the TanStack Query cache isn't persisted yet (ADR 17's persistence isn't built). (Superseded 2026-11-23: DEV-45 persisted the query cache, PR #282, `jobanmendpara/myvgc@0d89acf`; `apps/web/app/lib/device-cache.ts` saves it with TanStack Query's persister, so the List style applies offline across sessions, see ADR 17.)
   - ADR 13 says "one smoke test", but `smoke.spec.ts` now holds 5. (Superseded 2026-11-11: DEV-98 amended ADR 13, see below.)
   - The `listStyle` branching is repeated in about six places. (Superseded 2026-11-11: DEV-95 gathered it, see below.)
 - As of `jobanmendpara/myvgc@b398ea1` (DEV-89):
@@ -48,7 +48,7 @@ The map is DEV-77. The decisions are DEV-78 to DEV-83. The build issues are belo
   - DEV-97: the 1000-Opponent cap
   - DEV-98: ADR 13 and ADR 17
   - DEV-99: make local typecheck agree with CI
-  - The session-only offline List style was added as a comment on DEV-48. The "Team not found" back button was not filed.
+  - The session-only offline List style was added as a comment on DEV-48. The "Team not found" back button was not filed. (See the 2026-11-23 line above: DEV-45 persisted the cache.)
 - Follow-ups left open on 2026-11-11: the "Discard changes?" dialog is copied in five forms, and Opponent merge and delete aren't covered by the smoke test. (Superseded 2026-11-11: DEV-94 and DEV-96 closed both, see below.)
 
 ## Follow-ups (DEV-94 to DEV-100)
@@ -65,7 +65,7 @@ The map is DEV-77. The decisions are DEV-78 to DEV-83. The build issues are belo
 
 - As of `jobanmendpara/myvgc@e837dd5` (DEV-94), `useDiscardGuard` returns a `DiscardDialog` component built with `h()`, and forms render `<DiscardDialog />`. The markup is in `components/DiscardChangesDialog.vue`. It is the only composable that returns a component. Nuxt also auto-registers `DiscardChangesDialog`, so a form could use it and bypass the guard; on 2026-11-11 that was left as a code comment only.
 - DEV-96 (PR #126, `jobanmendpara/myvgc@c8e6b3e`, 2026-11-11) added smoke coverage for merging an Opponent (wide screens) and deleting one (both widths). It found no bug.
-- DEV-98 (`jobanmendpara/myvgc@33b9823`, 2026-11-11) amended ADR 13 to describe a smoke suite with no fixed count, and ADR 17 to say list search runs in the browser while the Round form's picker searches on the server. The Linear documents for ADR 13 and ADR 17 were updated to match. The chief-of-staff flagged ADR 17's "fetches its Opponents up front" for a recheck against DEV-97; after DEV-97 merged, it still holds.
+- DEV-98 (`jobanmendpara/myvgc@33b9823`, 2026-11-11) amended ADR 13 to describe a smoke suite with no fixed count, and ADR 17 to say list search runs in the browser while the Round form's picker searches on the server. The Linear documents for ADR 13 and ADR 17 were updated to match. The chief-of-staff flagged ADR 17's "fetches its Opponents up front" for a recheck against DEV-97; after DEV-97 merged, it still holds. (Added 2026-12-14: those Linear mirrors no longer exist, as #526 was closed as Not planned on 2026-12-10; the ADR in `docs/adr/` is the only copy, see [Move to GitHub Issues](move-to-github-issues.md).)
 - As of `jobanmendpara/myvgc@3bd06b2` (DEV-97), `GET /api/opponents` takes an `offset`, and its sort ends with the id so pages are stable. The web app's `fetchEveryOpponent` in `apps/web/app/lib/opponent-list.ts` asks for pages until one comes back short. Known gap: an Opponent added or deleted while the pages load can be missed or shown twice. The DEV-97 agent skipped the code-review step because the diff was small (see [shipping flow](shipping-flow.md)).
 - On 2026-11-11 the chief-of-staff noted that `apps/web` had no unit-test runner, so `fetchEveryOpponent` was checked once with a throwaway test and could regress unseen. DEV-100 was filed for it the same day.
 - As of `jobanmendpara/myvgc@d8ef104` (DEV-95):
@@ -78,4 +78,4 @@ The map is DEV-77. The decisions are DEV-78 to DEV-83. The build issues are belo
 - On 2026-11-12 the lint found DEV-100 merged in PR #134, `jobanmendpara/myvgc@b017592`; its row above still said "Filed". As of `jobanmendpara/myvgc@56af0fe` (2026-11-12), `apps/web/app/lib/opponent-list.ts` and `list-style-look.ts` still exist as described above, and ADR 13 records the web unit tests (amended 2026-11-11).
 - As of `jobanmendpara/myvgc@aff4e71` (DEV-100, 2026-11-11), `apps/web` has a `test` script running plain Vitest, so `pnpm test` and CI run it. `apps/web/test/` covers `fetchEveryOpponent`, with Nuxt's global `$fetch` stubbed, and `app/lib/format.ts`. Nuxt's typecheck includes `test/` through `typescript.tsConfig` in `nuxt.config.ts`. ADR 13 now says web unit tests cover web-only logic, while domain logic stays in `packages/core`.
 
-Related: [parallel agents](parallel-agents.md).
+Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md), [Move to GitHub Issues](move-to-github-issues.md).

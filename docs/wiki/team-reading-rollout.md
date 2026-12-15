@@ -12,7 +12,7 @@ DEV-38, "Read uploaded PDFs and replica-team screenshots into Teams". The sub-is
 
 ## Notes
 
-- As of `jobanmendpara/myvgc@9636f0f` (DEV-66, 2026-11-11), no new test was added. The existing writeTeamsheet "reads back as the same Team" test was already the round trip. ADR 24 and its Linear document were amended. Exports drop nicknames and gender and write battle-only forms as their base form, and ADR 24 doesn't claim the export is lossless.
+- As of `jobanmendpara/myvgc@9636f0f` (DEV-66, 2026-11-11), no new test was added. The existing writeTeamsheet "reads back as the same Team" test was already the round trip. ADR 24 and its Linear document were amended. (Added 2026-12-14: that Linear mirror no longer exists, as #526 was closed as Not planned on 2026-12-10; the ADR in `docs/adr/` is the only copy, see [Move to GitHub Issues](move-to-github-issues.md).) Exports drop nicknames and gender and write battle-only forms as their base form, and ADR 24 doesn't claim the export is lossless.
 - As of `jobanmendpara/myvgc@eabc54a` (DEV-64, 2026-11-11):
   - The Round form's Their Team section has a "Read their Teamsheet" action.
   - It keeps species, ability, held item and moves, plus flags. It ignores the Battle Team name.
