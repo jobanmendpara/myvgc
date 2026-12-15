@@ -76,7 +76,7 @@ Done when the maintainer has said, in words, which variant is approved, or that 
 
 ## 3. Build
 
-Branch off `origin/main` (or the integration branch the caller named), named `<n>-<slug>` after the ticket's issue number (such as `31-short-title`). Stay on that branch if it already exists.
+Branch off `origin/main` (or the integration branch the caller named), named `<n>-<slug>` after the ticket's issue number (such as `31-short-title`). Stay on that branch if it already exists. Create it in its own worktree, as `implement`'s Branch step shows.
 
 - **Non-UI work**: start an **implementer subagent** that reads `.claude/skills/implement/SKILL.md` and follows it for the ticket. It reads the file because the Skill tool refuses "implement" for a subagent (the skill is marked for the maintainer to type), and the maintainer chose on 2026-12-09 to have subagents follow it this way. Tell it to stop after its Check step and its commit, because station 4 runs the review from outside, where the reviewers have no stake in the code.
 - **UI work**: start a **UI builder subagent** that calls the Skill tool with "impeccable" and turns the approved variant into real components, using "tdd" for behaviour and the glossary for every name in UI text. Delete the variant switcher and the other variants.
