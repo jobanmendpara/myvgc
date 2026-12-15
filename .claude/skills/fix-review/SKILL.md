@@ -49,4 +49,14 @@ CHECKS
 
 Relay the report. Never overrule a DISAGREE or CANNOT_FIX yourself: show the maintainer the reviewer's finding, the fixer's reason and your recommendation, and let them decide.
 
-When everything is FIXED, call the Skill tool with "code-review" again as a re-review (see its re-review section), then commit.
+When everything is FIXED, call the Skill tool with "code-review" again as a re-review (code-review's Re-review section), then commit. The re-review is the report of its fresh Standards and Spec sub-agents: it has run once the aggregated `## Standards` and `## Spec` sections and a verdict exist. Take the verdict from that report; your own reading of the diff and the checks are not a re-review. When the re-review can't run, hand the changes back uncommitted with the reason, and commit only after a re-review has run.
+
+### Hand-back
+
+Start the fixer in the foreground, as code-review does for its sub-agents, and end your turn only after its FIXES, NOT FIXED and CHECKS report is in your context. Never hand back while a subagent you started is still running.
+
+Every hand-back ends with one line, on the Cap path, the DISAGREE or CANNOT_FIX path and the re-review-then-commit path alike:
+
+```
+Re-review: run, verdict <APPROVE|CHANGES_REQUESTED> | not run, because <reason>
+```
