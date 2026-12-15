@@ -13,8 +13,8 @@ The record of the Factory's pilot: the pilot spec [DEV-314](https://linear.app/m
 **Spec cost** (the maintainer's minutes for grilling, writing and signing off the spec, shared by both sides): not recorded yet.
 
 - On 2026-11-28 the maintainer cut the pilot down, for now, to one end-to-end Factory Run of DEV-115 on the default models: Implementer Sonnet 5.5 medium, Reviewer Opus 5.5 high. There is no paired Opus run, no baseline compared and no 14-day verdict yet: the question is whether the Factory works from claim to a merged PR. The paired run's ticket DEV-323 and its copy DEV-331 are Canceled, and DEV-331 is out of DEV-314's sub-issues. The other pilot tickets stay open. Whether Opus would make a better Implementer default stays open (DEV-254).
-- On 2026-11-29 the first Run of DEV-115 (`2026-11-29-1602-DEV-314`) claimed the ticket, then crashed making its sandbox: "UID mismatch: image 'sandcastle:myvgc' was built with UID 1000, but the expected UID is 501". The documented `docker build` command didn't pass the host user's IDs. The image was rebuilt with `--build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g)`, the command in `CLAUDE.md` and the Dockerfile now says so, and running the same `pnpm factory` command again adopted the dead Run from its claim.
-- The same day its replays turned down test commands that the Reviewer had written correctly. The replay ran only commands matching a pattern with no comma, `’` or `é`, which this repo's test names use often. A refused command was logged like a sabotage the tests missed, with no reason, so the push gate failed 5 of 7 in round 0 and 2 of 7 in round 1, and the fix rounds only guessed at the cause. The Factory now lets those characters through, still refusing shell syntax, and says why each replay wasn't confirmed in the push gate, the fix round's prompt, run.json and the retro.
+- On 2026-11-29 the first Run of DEV-115 (`2026-11-29-1602-DEV-314`) claimed the ticket, then crashed making its sandbox: "UID mismatch: image 'sandcastle:myvgc' was built with UID 1000, but the expected UID is 501". The documented `docker build` command didn't pass the host user's IDs. The image was rebuilt with `--build-arg AGENT_UID=$(id -u) --build-arg AGENT_GID=$(id -g)`, the command in `CLAUDE.md` and the Dockerfile now says so, and running the same `pnpm factory` command again adopted the dead Run from its claim. (Superseded 2026-11-29: the Factory, the `.sandcastle/` Dockerfile and `CLAUDE.md`'s `pnpm factory` lines were removed later that day in DEV-351, `jobanmendpara/myvgc@52bc432`, so "now" no longer holds.)
+- The same day its replays turned down test commands that the Reviewer had written correctly. The replay ran only commands matching a pattern with no comma, `’` or `é`, which this repo's test names use often. A refused command was logged like a sabotage the tests missed, with no reason, so the push gate failed 5 of 7 in round 0 and 2 of 7 in round 1, and the fix rounds only guessed at the cause. The Factory now lets those characters through, still refusing shell syntax, and says why each replay wasn't confirmed in the push gate, the fix round's prompt, run.json and the retro. (Superseded 2026-11-29: the Factory was removed in DEV-351, `jobanmendpara/myvgc@52bc432`, so it lets nothing through now.)
 
 ## Tickets
 
@@ -37,6 +37,9 @@ A Factory Run and an interactive session never overlap.
 | [DEV-105](https://linear.app/mendpara/issue/DEV-105) Default the Teamsheet's Battle Team box to the Replica Team ID | API / Teamsheet | Baseline, interactive | 1st of its pair | | | | | | | n/a |
 | [DEV-156](https://linear.app/mendpara/issue/DEV-156) Put a Replica Team ID read from a Teamsheet PDF in its own field | API / Teamsheet | Factory | 2nd of its pair | | | | | | | |
 | [DEV-237](https://linear.app/mendpara/issue/DEV-237) Name each "Change" button in the build editor after its field | UI | Factory, no baseline | last | | | | | | | |
+
+
+(Added 2026-12-14, each DEV-N to PR pairing checked by title with `gh`: DEV-115 merged in PR #562 (`jobanmendpara/myvgc@c7e3856`, 2026-11-29); DEV-141 merged as interactive work in PR #568 (`jobanmendpara/myvgc@f6202b1`, 2026-11-29); DEV-237 merged as interactive work in PR #777 (`jobanmendpara/myvgc@0cc499c`, 2026-12-05).)
 
 ## The paired Sonnet/Opus run on DEV-115
 
@@ -73,4 +76,4 @@ Judged 14 days after the last pilot merge, against DEV-255's go, iterate and sto
 
 On 2026-11-29 the maintainer stopped the pilot after DEV-115, before the 14-day verdict: the Run showed no major benefit over interactive sessions, and DEV-156, DEV-237 and the baselines couldn't plausibly show one. The verdict and its evidence are on [DEV-326](https://linear.app/mendpara/issue/DEV-326); the teardown is [DEV-351](https://linear.app/mendpara/issue/DEV-351). DEV-156, DEV-237, DEV-141 and DEV-105 went back to the backlog as interactive work.
 
-Related: [Factory](factory.md), [Factory build rollout](factory-build-rollout.md), [shipping flow](shipping-flow.md).
+Related: [Factory](factory.md), [Factory build rollout](factory-build-rollout.md), [Factory teardown](factory-teardown.md), [shipping flow](shipping-flow.md).

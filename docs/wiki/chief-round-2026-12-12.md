@@ -21,7 +21,7 @@ Each ticket got its own background subagent and its own PR. The chief-of-staff c
 
 - **#721** (PR #869): ADR 38's wording option (a), and `CONTEXT.md` trimmed to point at the ADR instead of repeating it.
 - **#632** (PR #870): only HTTP 429 is retried; `Retry-After` defaults to 60 seconds and is capped at 120; `deploy.yml` is left alone.
-- **#200** (PR #871): `scripts/run-tests.sh` runs only the affected packages' tests while building, and the full suite once at the end. The builder did not use `pnpm --filter "...[origin/main]"`, because pnpm finds the main checkout's `.git` from a nested worktree and compares against the wrong place (subagent report). See [follow-ups](#follow-up-issues).
+- **#200** (PR #871): `scripts/run-tests.sh` runs only the affected packages' tests while building, and the full suite once at the end. The builder did not use `pnpm --filter "...[origin/main]"`, because pnpm finds the main checkout's `.git` from a nested worktree and compares against the wrong place (subagent report). See [follow-ups](#follow-up-issues). As merged, the script is at `jobanmendpara/myvgc@9b49fa5` (the merge commit of PR #871); it is the delivery of DEV-144 (see [parallel agents](parallel-agents.md) and [flaky tests](flaky-tests.md)).
 - **#716** (PR #872): a `pg_advisory_xact_lock` serialises calendar edits. The plan-critic showed the ticket's scope was too narrow, so the lock covers all five calendar writes, not only the overlap checks. PGlite, which the API tests run against (ADR 13), cannot prove the lock holds under two real connections; the maintainer accepted that gap.
 - **#855** (PR #873): an untagged build reports `null` for its version, not "dev". `version` is part of the public `/api/health`. Of the three layouts, variant B (under the Settings section menu) was chosen through the small UI gate. ADR 43 was edited in place.
 - **#639** (PR #874): the ticket was reduced to a Deploy step. The secret stays out of the check step: the step sees only a `COOLIFY_TOKEN_SET` boolean.
@@ -53,4 +53,14 @@ Superseded 2026-12-13: the four follow-ups above were filed afterwards, on 2026-
 - The out-of-order CI tag race noted in #855's Spec review: if an older push's CI finishes after a newer one's, the older commit gets the higher tag.
 - PR #874 waits for the maintainer's `approved` label.
 
-Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md).
+
+## Still open (as of 2026-12-14)
+
+Checked with `gh` on 2026-12-14. This adds to the 2026-12-13 list above and does not replace it.
+
+- PR #874 (the hosted version check) merged on the evening of 2026-12-14 (CST) as `jobanmendpara/myvgc@cb484cd`, after the `approved` label, and #639 closed with it (checked with `gh`).
+- #635 (Coolify hosting) is still open, so the hosted version check is untested live until it sets `MYVGC_URL` and the Coolify variables.
+- #875, #877, #878 and #879 are all open. #877 is also noted in [parallel agents](parallel-agents.md).
+- The out-of-order CI tag race has no issue cited on this page as of 2026-12-14, so it stays open here.
+
+Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md), [flaky tests](flaky-tests.md), [Move to GitHub Issues](move-to-github-issues.md).

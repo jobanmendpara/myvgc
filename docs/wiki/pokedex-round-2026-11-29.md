@@ -20,7 +20,7 @@ Four issues started in parallel on 2026-11-29, after DEV-298 (the Pokédex page,
 
 ## Outcomes
 
-- On 2026-11-29 (02:51 UTC on 2026-11-30) DEV-301 merged as PR #567 (`jobanmendpara/myvgc@ca6cc45`). Left undone by choice: hover doesn't recolour the coloured cells (as in the prototype), and picks are lost on reload.
+- On 2026-11-29 (02:51 UTC on 2026-11-30) DEV-301 merged as PR #567 (`jobanmendpara/myvgc@ca6cc45`). Left undone by choice: hover doesn't recolour the coloured cells (as in the prototype), and picks are lost on reload. (Superseded in part 2026-11-30: DEV-352 keeps the picked types in `sessionStorage`, PR #586, `jobanmendpara/myvgc@80e035f`, see below.)
 - DEV-141 merged as PR #568 (`jobanmendpara/myvgc@f6202b1`) at 03:01 UTC. The session proposed parsing every web query against a schema (ADR 17 or a new ADR) and a Decision on rejecting unknown fields; the maintainer asked it to file the first as a Decision issue.
 - DEV-302 merged as PR #569 (`jobanmendpara/myvgc@cf5b126`) at 03:05 UTC. It widened `PokedexSpeciesEntry.vue`'s compact entry to `w-full max-w-80`. Proposed follow-ups: measure the columns' height from the layout instead of `100vh - 9rem`, a smoke test that switches slots with the columns open, and a shared wrapper for the Team builder pages' width limit.
 - DEV-299 opened PR #570, which passed every check but amends ADR 17 (every move's accuracy in the Pokédex details), so `wait-for-checks.sh` exited 5. The maintainer added the `approved` label, and it merged on 2026-11-30 at 09:42 UTC (`jobanmendpara/myvgc@249128c`), about 6.5 hours after its checks passed. The 30-minute check-ins in that time all reported no change.
@@ -34,4 +34,4 @@ Four issues started in parallel on 2026-11-29, after DEV-298 (the Pokédex page,
 
 - On 2026-11-30, the exit-5 wait on #570 took longer than all four builds together. A round that touches an ADR or another risky path could tell the maintainer at the start, so the label can be added soon after the checks pass.
 
-Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md).
+Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md), [Factory pilot](factory-pilot.md), [preview](preview.md).

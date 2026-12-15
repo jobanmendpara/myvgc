@@ -21,7 +21,7 @@ Nine issues started at once on 2026-11-30, the build tickets of the map [DEV-363
 | DEV-382 Regulation checklist wiki page | none | no | Closes |
 
 - ADR numbers were assigned in the briefs to avoid a collision: 33 stays reserved for DEV-333 (Track work in GitHub Issues, not written as of 2026-11-30), 34 for DEV-377, 35 for DEV-380.
-- DEV-371 (the 0.11.0 bump) blocks DEV-377 but wasn't in the maintainer's list. DEV-377's brief says to warn in its PR that the Renovate App must not be installed before DEV-371 merges.
+- DEV-371 (the 0.11.0 bump) blocks DEV-377 but wasn't in the maintainer's list. DEV-377's brief says to warn in its PR that the Renovate App must not be installed before DEV-371 merges. (Superseded 2026-12-04: ADR 41 and DEV-481 replaced Renovate with the scheduled "Data bump" workflow `data-bump.yml`, which opens the bump through MyVGC's own GitHub App (`jobanmendpara/myvgc@32a36ae`; ADR 34 now says so), so no Renovate App is installed for the data and the 0.11.0 bump is moot; see [patch day](patch-day.md).)
 - Lesson applied from the [Pokédex round](pokedex-round-2026-11-29.md): the maintainer was told at the start which PRs need `approved`.
 
 ## Outcomes
@@ -49,9 +49,9 @@ Nine issues started at once on 2026-11-30, the build tickets of the map [DEV-363
 | DEV-379 | #630 | 18:23 | `jobanmendpara/myvgc@44b9efc` | In Progress (API key and test run) |
 | DEV-380 | #633 | 20:15 | `jobanmendpara/myvgc@47592a9` | In Progress (Coolify) |
 
-- "Closes" and "Part of" worked as briefed: the six finished issues closed on merge, and the three with maintainer steps stayed In Progress.
+- "Closes" and "Part of" worked as briefed: the six finished issues closed on merge, and the three with maintainer steps stayed In Progress. (Superseded in part 2026-12-10: the reporter DEV-379 built opens a GitHub Issue, not a Linear Bug, since the move to GitHub Issues (DEV-332, ADR 33), see [Move to GitHub Issues](move-to-github-issues.md); the "Linear after merge" column is the state on 2026-11-30.)
 - Six of the nine PRs needed `approved` in the end: the four expected, plus DEV-376 (ADR 17) and DEV-375 (ADR 36). The early start for blocked issues worked again: DEV-378, DEV-379 and DEV-380 were built while they waited, and each opened its PR within minutes of its blocker merging.
-- DEV-371 (the 0.11.0 bump) was still Backlog when the round ended. It must merge before the Renovate App is installed.
+- DEV-371 (the 0.11.0 bump) was still Backlog when the round ended. It must merge before the Renovate App is installed. (Superseded 2026-12-04: see the Renovate line above; the data is extracted from Showdown, ADR 41.)
 - DEV-376 and DEV-381 reported that their tabs' shells ran Node 23 and prefixed the Node 24 path, as Claude Code's memory note on `~/node_modules` says. The suspected cause, not confirmed: tabs started with `rex window new` inherit the Rex server's `PATH`, not a fresh login shell's.
 
 ## Lessons
@@ -60,4 +60,4 @@ Nine issues started at once on 2026-11-30, the build tickets of the map [DEV-363
 - Put every reserved number (ADRs, migrations) in every brief, and give shared work to one named session (see Outcomes).
 - Nine sessions at once hit the 5-hour usage limit at about 4 hours in; Claude Code resumed each session on its own at the reset.
 
-Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md).
+Related: [parallel agents](parallel-agents.md), [shipping flow](shipping-flow.md), [patch day](patch-day.md), [adding a Regulation](adding-a-regulation.md), [Move to GitHub Issues](move-to-github-issues.md).
