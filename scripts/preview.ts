@@ -6,6 +6,9 @@
 //
 //   pnpm preview          start in the background with a seeded User, print the address and the
 //                         seeded pages (apps/api/scripts/preview-seed.ts)
+//                         MYVGC_RELEASE_VERSION=0.3.8 pnpm preview gives it that Release version (no
+//                         `v`); without it the app is an unreleased build. A preview already running
+//                         is returned as it is, so `pnpm preview:stop` first to change the version.
 //   pnpm preview status   print the address if it's running
 //   pnpm preview:stop     stop it; the database goes with it
 //
@@ -35,6 +38,11 @@ export interface PreviewState {
   password: string
   /** Every seeded account: the seeded User, the Superadmin and a plain User. */
   logins?: { label: string; login: string; password: string }[]
+  /**
+   * The Release version the preview reports, from MYVGC_RELEASE_VERSION when it started (#875):
+   * null for an unreleased build. Missing in a state file from before #875.
+   */
+  releaseVersion?: string | null
   /** The seeded Team's page, which shows Sprites: what `pnpm screenshots` shoots by default. */
   teamPath: string
   /** Every seeded page, as apps/api/scripts/preview-seed.ts lists them. */
@@ -163,6 +171,14 @@ function readSeed(seedFile: string): Pick<PreviewState, 'email' | 'password' | '
   >
 }
 
+/** MYVGC_RELEASE_VERSION as the API reads it: trimmed, and null when unset or blank. */
+const releaseVersionFromEnv = () => process.env.MYVGC_RELEASE_VERSION?.trim() || null
+
+/**
+ * Starts the preview, with the Release version from MYVGC_RELEASE_VERSION in this process's
+ * environment. A preview that is already running is returned as it is, so stop it first to change
+ * the version.
+ */
 export async function start(root = ROOT): Promise<PreviewState> {
   const running = runningPreview(root)
   if (running) return running
@@ -191,7 +207,17 @@ export async function start(root = ROOT): Promise<PreviewState> {
     ),
   ]
   // Written now, so `pnpm preview:stop` can clean up even if starting fails.
-  const partial = { url, apiPort, webPort, pids, email: '', password: '', teamPath: '', pages: [] }
+  const partial: PreviewState = {
+    url,
+    apiPort,
+    webPort,
+    pids,
+    email: '',
+    password: '',
+    releaseVersion: releaseVersionFromEnv(),
+    teamPath: '',
+    pages: [],
+  }
   writeFileSync(statePath(root), JSON.stringify(partial, null, 2))
 
   try {
@@ -234,6 +260,15 @@ function screenshotOptionLines() {
 export function summary(state: PreviewState) {
   return [
     `Preview running at ${state.url} (API on ${state.apiPort}), with a throwaway database.`,
+    // Not shown for a state file from before #875, which has no such field.
+    ...(state.releaseVersion === undefined
+      ? []
+      : [
+          state.releaseVersion
+            ? `Release version ${state.releaseVersion} (MYVGC_RELEASE_VERSION on the start command).`
+            : 'Unreleased build (no MYVGC_RELEASE_VERSION on the start command).',
+          'To change it: pnpm preview:stop, then MYVGC_RELEASE_VERSION=0.3.8 pnpm preview',
+        ]),
     ...(state.logins?.length
       ? [
           'Logins:',
