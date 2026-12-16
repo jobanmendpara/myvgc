@@ -1,7 +1,7 @@
 # 45. The Project's Status is the working status
 
 Date: 2026-12-11
-Status: Accepted. Amends ADR 33.
+Status: Superseded by ADR 48 (was: Accepted. Amends ADR 33).
 
 ## Context
 ADR 33 took "Backlog, Todo, In progress, In review, Done, Not planned" to be GitHub's built-in issue statuses, and said an optional Project board with "Sync with issue status" on would let a dragged card change the real issue. In use there are two separate status fields:

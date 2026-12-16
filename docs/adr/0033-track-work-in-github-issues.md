@@ -1,7 +1,7 @@
 # 33. Track work in GitHub Issues
 
 Date: 2026-12-09
-Status: Accepted (DEV-333).
+Status: Superseded by ADR 48 (was: Accepted (DEV-333)).
 
 ## Context
 Work is tracked in Linear. The workspace holds 294 issues against the free plan's cap of 250. One paid month runs out on 2026-12-23, and paying long term is ruled out. From that date Linear can't create issues, which breaks filing new work and the sync's copies of new GitHub issues. Linear deletes nothing, so it stays readable.

@@ -1,7 +1,7 @@
 # 46. Bug and Feature are issue types, not labels
 
 Date: 2026-12-11
-Status: Accepted. Amends ADR 33.
+Status: Superseded by ADR 48 (was: Accepted. Amends ADR 33).
 
 ## Context
 ADR 33 kept the kind of an issue in labels (Feature, Bug, Improvement, Refactor, Chore and Decision) and did not use GitHub's issue types. The repo has three types, Task, Bug and Feature, and a personal account can't add more. Feature and Bug map one to one onto two of them. Improvement, Refactor, Chore and Decision would all become Task, and ADR 33 and CLAUDE.md rely on those names (the picture-gaps reporter files a Chore, and a decision still to be made is an issue labelled Decision).

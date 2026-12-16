@@ -1,0 +1,47 @@
+# Moves the Orbit task a PR finishes ("Closes MYVGC-12" in its body) to In review when the PR opens,
+# to Done when it merges, and back to In progress when it closes unmerged (ADR 48). Orbit doesn't
+# read PRs itself. The work is in .github/scripts/sync-task-from-pr.sh, kept under .github/ so that
+# the code that writes tasks stays behind the risky-path gate.
+#
+# `pull_request_target` runs this file and that script from the base branch, so a PR can't change
+# what runs with Orbit's token; nothing from the PR is checked out, and its body is only passed
+# through `env`. It also means changes here can't be tried in a PR. A fork's PR moves nothing.
+#
+# Not a required check, and scripts/wait-for-checks.sh ignores it: when Orbit is down the PR still
+# merges, this run goes red, and the task's status is set by hand.
+#
+# Needs the secrets ORBIT_URL and ORBIT_TOKEN (a service account's API token with Tasks: Write).
+name: Orbit task
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, closed]
+
+permissions:
+  contents: read
+
+# One event of a PR at a time, in order; of those waiting, GitHub keeps only the newest.
+concurrency:
+  group: orbit-task-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Move the task
+        env:
+          ORBIT_URL: ${{ secrets.ORBIT_URL }}
+          ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_STATE: ${{ github.event.pull_request.state }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: .github/scripts/sync-task-from-pr.sh

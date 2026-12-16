@@ -1,17 +1,16 @@
 # Once a day, list the Sprites and Item icons that are out of step with Champions, and report them
-# to GitHub Issues: a new Chore, or a comment on the one already open when the list has changed
-# (DEV-482, ADR 42; moved from Linear by DEV-405). A Data bump may merge with gaps, so this is not a
-# required check. The list comes from `pictureGaps` in packages/core; the issue side is
-# .github/scripts/report-picture-gaps.sh, kept under .github/ so that the code that writes issues
-# stays behind the risky-path gate. Write access to issues is only on the second job, which installs
+# to Orbit: a new Chore, or a comment on the one already open when the list has changed (DEV-482,
+# ADR 42, ADR 48). A Data bump may merge with gaps, so this is not a required check. The list comes from `pictureGaps` in packages/core; the Orbit side is
+# .github/scripts/report-picture-gaps.sh, kept under .github/ so that the code that writes tasks
+# stays behind the risky-path gate. Orbit's token is only on the second job, which installs
 # nothing and runs no code from outside .github/scripts.
 #
 # `schedule` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch); with `test` ticked it reports a made-up gap under the real title. Close
-# the issue the test created afterwards, or the next real report comments on it. If a real one was
+# the task the test created afterwards, or the next real report comments on it. If a real one was
 # already open, the test only comments on it, so leave it open.
 #
-# Uses the workflow's own GITHUB_TOKEN; no secret is needed.
+# Needs the secrets ORBIT_URL and ORBIT_TOKEN (a service account's API token with Tasks: Write).
 name: Report missing Sprites and Item icons
 
 on:
@@ -21,14 +20,14 @@ on:
   workflow_dispatch:
     inputs:
       test:
-        description: Report a made-up gap, to try the issue side
+        description: Report a made-up gap, to try the Orbit side
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# One run at a time, so two can't both create the issue.
+# One run at a time, so two can't both create the task.
 concurrency:
   group: picture-gaps
   cancel-in-progress: false
@@ -67,16 +66,16 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      - name: Open or update the issue in GitHub Issues
+      - name: Open or update the task in Orbit
         env:
-          GH_TOKEN: ${{ github.token }}
+          ORBIT_URL: ${{ secrets.ORBIT_URL }}
+          ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
           REPORT: ${{ inputs.test && '- A made-up gap.' || needs.check.outputs.report }}
           REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -84,5 +83,5 @@ jobs:
           TEST_RUN: ${{ inputs.test && 'true' || 'false' }}
         run: |
           set -euo pipefail
-          url=$(.github/scripts/report-picture-gaps.sh)
-          echo "Issue: $url" >> "$GITHUB_STEP_SUMMARY"
+          task=$(.github/scripts/report-picture-gaps.sh)
+          echo "Task: $task" >> "$GITHUB_STEP_SUMMARY"

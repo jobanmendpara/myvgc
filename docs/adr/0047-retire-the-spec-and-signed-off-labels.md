@@ -1,7 +1,7 @@
 # 47. Retire the spec and signed-off labels
 
 Date: 2026-12-11
-Status: Accepted. Amends ADR 46.
+Status: Accepted. Amends ADR 46. Amended by ADR 48: a spec is an Orbit task labelled Feature.
 
 ## Context
 ADR 46 kept `spec` and `signed-off` because they record state, not kind. The only thing that read them was a gate in the skills: `/to-tickets` refused a `spec` issue without `signed-off`, and `/to-spec` told the agent that only the maintainer adds it. No workflow or script reads either label. One open issue carried `spec`, and two closed ones carried `signed-off`.
