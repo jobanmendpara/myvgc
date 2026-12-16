@@ -6,6 +6,7 @@
 - **Decisions are in `docs/adr/`.** Follow them; if a change goes against one, record a new ADR rather than drifting silently.
 - **Test behaviour through public interfaces** (ADR 13): Vitest unit tests in `packages/core`; API tests through `app.request()` against PGlite with migrations applied.
 - **Judge reading changes with `pnpm accuracy`** (ADR 24). A PR that changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking runs `pnpm accuracy` before and after the change and pastes both summaries. A change that makes any case worse needs the maintainer's sign-off.
+- **The main checkout is the maintainer's.** It is the first entry of `git worktree list`; leave its branch and working tree as you found them, so run `git checkout` and `git switch` only in your own worktree. Read another ref there with `git show origin/main:<path>` or `git grep <pattern> origin/main`. To run code at a ref, `git worktree add --detach .claude/worktrees/<name> <ref>` (`<name>` such as `<n>-<slug>`), and remove it when done.
 
 ## Tracking
 
