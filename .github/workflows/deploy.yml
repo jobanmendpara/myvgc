@@ -1,6 +1,6 @@
 # After a release publishes :latest, ask Coolify to redeploy the maintainer's hosted MyVGC and wait
 # for the deployment to finish (DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails,
-# cancels or skips fails this run, and the reporter opens a Bug in GitHub Issues, "Deploy workflow failed".
+# cancels or skips fails this run, and the reporter opens a Bug in Orbit, "Deploy workflow failed".
 # Then the Hosted version check asks the public address for /api/health (#639,
 # scripts/check-deployed-version.sh) and fails the run too if the version served is older than the
 # one released, retrying for a 150 s window, ending within about 3 minutes, while the host switches

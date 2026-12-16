@@ -1,18 +1,12 @@
-// Tests .github/scripts/report-failed-run.sh (DEV-379, DEV-405) through its command line, with a
-// stub `gh` first on PATH that answers the GitHub Issues commands. Each case checks the exit code,
-// what was printed and the `gh` calls the script made. Run with `pnpm test:scripts`.
+// Tests .github/scripts/report-failed-run.sh (DEV-379, ADR 48) through its command line, with the
+// stub Orbit in orbit-stub.ts. Each case checks the exit code, what was printed and what the script
+// wrote to Orbit. Run with `pnpm test:scripts`.
 import { describe, expect, test } from 'vitest'
-import { flag, ghScript } from './gh-stub.ts'
+import { orbitScript } from './orbit-stub.ts'
 
-const issue = (title: string, number = 800) => ({
-  number,
-  title,
-  url: `https://github.com/jobanmendpara/myvgc/issues/${number}`,
-})
-const OPEN_BUG = JSON.stringify([issue('Release workflow failed')])
+const OPEN_BUG = { identifier: 'MYVGC-800', title: 'Release workflow failed' }
 
-const run = ghScript('report-failed-run.sh', {
-  GH_TOKEN: 'ghs_test',
+const run = orbitScript('.github/scripts/report-failed-run.sh', {
   WORKFLOW: 'Release',
   RUN_URL: 'https://github.com/jobanmendpara/myvgc/actions/runs/42',
   REPO: 'jobanmendpara/myvgc',
@@ -22,107 +16,155 @@ const run = ghScript('report-failed-run.sh', {
 })
 
 describe.concurrent('report-failed-run.sh', () => {
-  test('creates a Bug with the run, tag and commit when none is open', async () => {
+  test('creates a Bug at To Do with the run, tag and commit when none is open', async () => {
     const result = await run()
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/900')
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
-
-    const [search, create] = result.calls
-    expect(search!.token).toBe('ghs_test')
-    expect(flag(search!, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(search!, '--label')).toBeUndefined()
-    expect(flag(search!, '--state')).toBe('open')
-    expect(flag(search!, '--search')).toBe('"Release workflow failed" in:title type:Bug')
-
-    expect(flag(create!, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(create!, '--title')).toBe('Release workflow failed')
-    expect(flag(create!, '--type')).toBe('Bug')
-    expect(flag(create!, '--label')).toBeUndefined()
-    expect(flag(create!, '--body')).toBe(
-      [
-        'Release failed.',
-        '',
-        '- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42',
-        '- Tag: `v0.3.1`',
-        '- Commit: [`abcdef1`](https://github.com/jobanmendpara/myvgc/commit/abcdef1234567890abcdef1234567890abcdef12)',
-      ].join('\n'),
-    )
+    expect(result.stdout.trim()).toBe('MYVGC-900')
+    expect([...result.tokens]).toEqual(['Bearer orb_test'])
+    expect(result.writes).toEqual([
+      {
+        method: 'POST',
+        path: '/tasks',
+        body: {
+          project_id: 'p1',
+          status_id: 's-todo',
+          label_ids: ['l-bug'],
+          title: 'Release workflow failed',
+          description: [
+            'Release failed.',
+            '',
+            '- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42',
+            '- Tag: `v0.3.1`',
+            '- Commit: [`abcdef1`](https://github.com/jobanmendpara/myvgc/commit/abcdef1234567890abcdef1234567890abcdef12)',
+          ].join('\n'),
+        },
+      },
+    ])
   })
 
-  test('comments on the open Bug instead of creating another', async () => {
-    const result = await run({ OPEN_ISSUES: OPEN_BUG })
+  test.each(['s-backlog', 's-todo', 's-progress', 's-review'])(
+    'comments on the Bug open at %s instead of creating another',
+    async (status_id) => {
+      const result = await run({}, { tasks: [{ ...OPEN_BUG, status_id }] })
+      expect(result.code).toBe(0)
+      expect(result.stdout.trim()).toBe('MYVGC-800')
+      expect(result.writes).toHaveLength(1)
+      expect(result.writes[0]!.path).toBe('/tasks/MYVGC-800/comments')
+      expect(result.writes[0]!.body.body).toMatch(
+        /^Release failed again\.\n\n- Run: https:\/\/github\.com\/.*\/runs\/42\n/,
+      )
+    },
+  )
+
+  test.each(['s-done', 's-not-planned', 's-duplicate'])(
+    'creates a new Bug when the last one is at %s',
+    async (status_id) => {
+      const result = await run({}, { tasks: [{ ...OPEN_BUG, status_id }] })
+      expect(result.writes.map((write) => write.path)).toEqual(['/tasks'])
+    },
+  )
+
+  test('ignores open tasks that only resemble or mention the title', async () => {
+    const result = await run(
+      {},
+      {
+        tasks: [
+          { identifier: 'MYVGC-801', title: 'Release workflow failed again' },
+          { identifier: 'MYVGC-802', title: 'Other', description: 'Release workflow failed' },
+        ],
+      },
+    )
+    expect(result.writes.map((write) => write.path)).toEqual(['/tasks'])
+  })
+
+  test('finds the exact title on a later page', async () => {
+    const similar = { identifier: 'MYVGC-801', title: 'Release workflow failed again' }
+    const result = await run({}, { tasks: [similar, similar, similar, OPEN_BUG], pageSize: 2 })
+    expect(result.stdout.trim()).toBe('MYVGC-800')
+  })
+
+  test('copes with more text than fits in a command-line argument', async () => {
+    const long = {
+      identifier: 'MYVGC-801',
+      title: 'Other',
+      description: `Release workflow failed ${'x'.repeat(50_000)}`,
+    }
+    const result = await run({}, { tasks: [long, long, long, long, OPEN_BUG] })
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/800')
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'comment'])
-    const comment = result.calls[1]!
-    expect(comment.args.slice(0, 3)).toEqual(['issue', 'comment', '800'])
-    expect(flag(comment, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(comment, '--body')).toMatch(
-      /^Release failed again\.\n\n- Run: https:\/\/github\.com\/.*\/runs\/42\n/,
-    )
-  })
-
-  test('ignores an open Bug whose title only resembles the one it looks for', async () => {
-    const similar = JSON.stringify([
-      issue('Release workflow failed again', 801),
-      issue('Auto-release workflow failed', 802),
-    ])
-    const result = await run({ OPEN_ISSUES: similar })
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
-  })
-
-  test('comments on the one whose title matches exactly, among several', async () => {
-    const several = JSON.stringify([
-      issue('Release workflow failed again', 801),
-      issue('Release workflow failed', 802),
-    ])
-    const result = await run({ OPEN_ISSUES: several })
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/802')
-    expect(result.calls[1]!.args.slice(0, 3)).toEqual(['issue', 'comment', '802'])
+    expect(result.stdout.trim()).toBe('MYVGC-800')
   })
 
   test('titles the Bug after the workflow that failed', async () => {
     const result = await run({ WORKFLOW: 'Auto-release' })
-    expect(flag(result.calls[0]!, '--search')).toBe(
-      '"Auto-release workflow failed" in:title type:Bug',
-    )
-    expect(flag(result.calls[1]!, '--title')).toBe('Auto-release workflow failed')
+    expect(result.writes[0]!.body.title).toBe('Auto-release workflow failed')
   })
 
   test('says "none" when the run has no tag', async () => {
     const result = await run({ TAG: '' })
-    expect(flag(result.calls[1]!, '--body')).toContain('- Tag: none\n')
+    expect(result.writes[0]!.body.description).toContain('- Tag: none\n')
   })
 
   test('marks a run started by hand as a test', async () => {
     const result = await run({ TEST_RUN: 'true' })
-    expect(flag(result.calls[1]!, '--body')).toMatch(
+    expect(result.writes[0]!.body.description).toMatch(
       /\n\nThis is a test of the reporter, started by hand, not a real failure\.$/,
     )
   })
 
-  test.each(['list', 'create', 'comment'])('exits 1 when gh fails the %s', async (kind) => {
-    const result = await run({
-      OPEN_ISSUES: kind === 'comment' ? OPEN_BUG : '[]',
-      GH_FAIL: kind,
-    })
-    expect(result.code).toBe(1)
-    expect(result.stdout).toBe('')
-    expect(result.stderr).toContain('gh: Something went wrong')
-  })
+  test.each(['GET /me', 'GET /tasks', 'POST /tasks', 'POST /tasks/MYVGC-800/comments'])(
+    'exits 1 when Orbit refuses %s, without printing its address',
+    async (request) => {
+      const result = await run(
+        {},
+        {
+          tasks: request.endsWith('comments') ? [OPEN_BUG] : [],
+          fail: { request, status: 500, code: 'internal_error' },
+        },
+      )
+      expect(result.code).toBe(1)
+      expect(result.stdout).toBe('')
+      expect(result.stderr).toContain('HTTP 500 internal_error')
+      expect(result.stderr).not.toContain(result.url)
+    },
+  )
 
-  test('exits without calling gh when the token is missing', async () => {
-    const result = await run({ GH_TOKEN: '' })
-    expect(result.code).not.toBe(0)
-    expect(result.stderr).toContain('GH_TOKEN is not set')
-    expect(result.calls).toHaveLength(0)
-  })
-
-  test('calls nothing at Linear', async () => {
-    const result = await run({ LINEAR_API_KEY: 'lin_api_test' })
+  test('retries a busy Orbit', async () => {
+    const result = await run(
+      { ORBIT_RETRIES: '1' },
+      { fail: { request: 'POST /tasks', status: 503, code: 'task_busy', times: 1 } },
+    )
     expect(result.code).toBe(0)
-    expect(result.stderr).not.toMatch(/linear/i)
-    expect(result.calls.every((call) => call.kind !== 'other')).toBe(true)
+    expect(result.stdout.trim()).toBe('MYVGC-900')
+    expect(result.writes).toHaveLength(2)
+  })
+
+  test("exits 1 without naming the host when Orbit can't be reached", async () => {
+    const result = await run({ ORBIT_URL: 'http://orbit.invalid' })
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain("Orbit didn't answer GET")
+    expect(result.stderr).not.toContain('orbit.invalid')
+  })
+
+  test.each(['ORBIT_TOKEN', 'ORBIT_URL'])(
+    'exits without a request when %s is missing',
+    async (name) => {
+      const result = await run({ [name]: '' })
+      expect(result.code).not.toBe(0)
+      expect(result.stderr).toContain(`${name} is not set`)
+      expect(result.requests).toHaveLength(0)
+    },
+  )
+
+  test("exits 1 when the token can't see the project", async () => {
+    const result = await run({}, { projectKey: 'ELSE' })
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain("can't see a project with the key MYVGC")
+  })
+
+  test('exits 1 when the Bug label is gone', async () => {
+    const result = await run({}, { labels: [] })
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('no status or label named "Bug"')
+    expect(result.writes).toHaveLength(0)
   })
 })

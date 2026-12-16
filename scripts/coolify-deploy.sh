@@ -14,7 +14,7 @@
 #       `skipped` (as when someone redeploys in Coolify at the same moment, a false alarm
 #       worth knowing about), didn't answer the status poll COOLIFY_POLL_ERRORS times in a row, or
 #       didn't reach a final status within COOLIFY_DEPLOY_TIMEOUT seconds. The failed run opens a
-#       Bug in GitHub Issues (report-failure.yml).
+#       Bug in Orbit (report-failure.yml).
 #
 # A 429 from the trigger means Coolify's deploy queue is full, which clears in about a minute. The
 # script waits the reply's `Retry-After` seconds (60 if it is missing or not a number of seconds,

@@ -1,10 +1,10 @@
 ---
 name: assembly-line
-description: Take one GitHub issue from its number to reviewed, committed code on a branch, then walk the maintainer through the result. UI work is prototyped with impeccable and prototype and approved by the maintainer first; everything else is built with implement; the whole change is tested and reviewed against the ticket's acceptance criteria, and UI work gets an impeccable polish pass after acceptance, which is re-checked.
+description: Take one Orbit task from its identifier to reviewed, committed code on a branch, then walk the maintainer through the result. UI work is prototyped with impeccable and prototype and approved by the maintainer first; everything else is built with implement; the whole change is tested and reviewed against the ticket's acceptance criteria, and UI work gets an impeccable polish pass after acceptance, which is re-checked.
 disable-model-invocation: true
 ---
 
-Run one ticket through five stations: **intake, UI gate, build, verify, walkthrough**. The ticket arrives as an issue number (such as `#31`) from a wayfinder or to-tickets session. The maintainer is the gate at two stations: they approve every UI prototype, and they admit or dismiss review findings.
+Run one ticket through five stations: **intake, UI gate, build, verify, walkthrough**. The ticket arrives as an identifier (such as `MYVGC-31`) from a wayfinder or to-tickets session. The maintainer is the gate at two stations: they approve every UI prototype, and they admit or dismiss review findings.
 
 One run handles one ticket. It never picks the next ticket, so a frontier walker can call it once per ticket, and a person can call it by hand. It stops at the walkthrough: opening the PR and merging follow CLAUDE.md's Shipping section, when the maintainer asks.
 
@@ -26,26 +26,13 @@ You, the session that called this skill, only route work and talk to the maintai
 
 ## Dry run
 
-When the maintainer asks for a dry run, every station runs as written except the GitHub writes (assigning, the status move, comments) and the commit of the prototype branch. Intake counts as done once the maintainer has approved the criteria, even though the claim and the plan note were skipped. Record each skipped write in the walkthrough under "Decisions and open items", with the text it would have posted, and list every place the skill's text didn't fit the ticket.
+When the maintainer asks for a dry run, every station runs as written except the Orbit writes (assigning, the status move, comments) and the commit of the prototype branch. Intake counts as done once the maintainer has approved the criteria, even though the claim and the plan note were skipped. Record each skipped write in the walkthrough under "Decisions and open items", with the text it would have posted, and list every place the skill's text didn't fit the ticket.
 
 ## Status moves
 
-The board is the MyVGC Project (number 4, owner `jobanmendpara`), and its Status field is what the maintainer reads to see where a ticket stands. This skill moves a ticket to **In progress** when it claims it, and nothing else: GitHub moves it to In review when the PR opens and to Done when "Closes #N" merges (`docs/agents/issue-tracker.md`), and the run stops before the PR, so setting those by hand would be wrong or get overwritten.
+A ticket's Orbit status is what the maintainer reads to see where it stands. This skill moves a ticket to **In progress** when it claims it, and nothing else: `orbit-task.yml` moves it to In review when the PR opens and to Done when the PR merges (`docs/agents/issue-tracker.md`), and the run stops before the PR, so setting those by hand would be wrong or get overwritten.
 
-Move forward only. Read the current status with `gh issue view <n> --json projectItems --jq '.projectItems[0].status.name'`. Backlog and To Do move to In progress. In progress, In review, Done and Not planned stay as they are, because a ticket someone already moved on (or finished) shouldn't be pulled back by a re-run. An issue with no Project item has no status to move: say so in the walkthrough and carry on.
-
-```bash
-# item id of the issue on the board, then the Status field and its "In progress" option, by name
-item=$(gh project item-list 4 --owner jobanmendpara --limit 1000 --format json \
-  --jq '.items[] | select(.content.number == <n>) | .id')
-field=$(gh project field-list 4 --owner jobanmendpara --format json --jq '.fields[] | select(.name == "Status")')
-gh project item-edit --id "$item" \
-  --project-id "$(gh project view 4 --owner jobanmendpara --format json --jq .id)" \
-  --field-id "$(jq -r .id <<<"$field")" \
-  --single-select-option-id "$(jq -r '.options[] | select(.name == "In progress") | .id' <<<"$field")"
-```
-
-Look the ids up by name each time rather than pasting them in: the Status options were renamed once already, and a stale id fails quietly. Confirm the move by reading the status back. If the move fails (a `gh` error or a missing `project` scope), don't stop the run: report it under "Decisions and open items" so the maintainer can drag the card.
+Move forward only. Read the current status with `get_task`, and the status ids with `list_task_statuses`, by name. Backlog and To Do move to In progress with `update_task`. In progress, In review, Done, Not planned and Duplicate stay as they are, because a ticket someone already moved on (or finished) shouldn't be pulled back by a re-run. If the move fails, don't stop the run: report it under "Decisions and open items" so the maintainer can move it.
 
 If the run ends `NEEDS_HUMAN`, the ticket stays In progress, since the work is still open. If it ends `BLOCKED` at intake step 2, the claim never happened, so leave the status alone.
 
@@ -53,12 +40,12 @@ If the run ends `NEEDS_HUMAN`, the ticket stays In progress, since the work is s
 
 Run intake in one Sonnet subagent that returns its questions and drafts to you. You put them to the maintainer, since a subagent can't ask them anything, and send the answers back as pointers.
 
-1. Fetch the ticket with `gh issue view <n> --comments` and state its title. Read its parent spec and the comments. A ticket's criteria appear as a `**Covers:** AC-x.y` line: read those criteria in the spec, which is their single source.
+1. Fetch the ticket with `get_task` and `list_comments`, and state its title. Read its parent spec and the comments. A ticket's criteria appear as a `**Covers:** AC-x.y` line: read those criteria in the spec, which is their single source.
 2. If a ticket that blocks this one is still open, stop with `BLOCKED` and name it.
-3. Claim it: assign it to the maintainer (`gh issue edit <n> --add-assignee @me`) before any work, then move it to **In progress** (see "Status moves" below) so the board shows that someone has it.
+3. Claim it: assign it to the maintainer (`update_task`, with their id from `list_members`) before any work, then move it to **In progress** (see "Status moves" below) so Orbit shows that someone has it.
 4. Run the "plan-critic" skill on the ticket. A plan the repo contradicts is cheaper to correct now than after the build. Keep its `fix` findings as they are. Put each `ask` finding to the maintainer with its recommendation, and wait for the answers: the criteria depend on them.
 5. Settle the criteria. With a spec and a `Covers` line, they are already written. Otherwise draft Given/When/Then statements with `AC-1`, `AC-2`… IDs from the ticket's text, the `fix` findings and the `ask` answers. Mark each criterion that only a person looking at the page can verify with `(Seen)`, because station 4 grades those from screenshots. Show them to the maintainer for approval. Stations 4 and 5 grade against them, so the build never starts on criteria nobody approved.
-6. Post the **plan note**, a GitHub issue comment titled "Plan" (`gh issue comment <n>`), last, so it is final: the `fix` findings, the `ask` answers as decisions, and the approved criteria. The ticket's description stays as its author wrote it, and every later subagent receives the ticket ID, so the note travels as a pointer. Run plan-critic again only when an answer changed the ticket's scope.
+6. Post the **plan note**, a comment on the ticket titled "Plan" (`create_comment`), last, so it is final: the `fix` findings, the `ask` answers as decisions, and the approved criteria. The ticket's description stays as its author wrote it, and every later subagent receives the ticket ID, so the note travels as a pointer. Run plan-critic again only when an answer changed the ticket's scope.
 7. Classify the work and say so in one line: **UI** (anything a User sees or touches in `apps/web`), **non-UI** (API, `packages/core`, scripts, docs), or **mixed**. A mixed ticket gets both stations. For UI work, add which gate applies: the **full gate** (a new surface or a new look: three radically different variants) or the **small gate** (the plan note settles the component, so the variants differ only in placement).
 
 Done when the ticket is claimed and In progress, the plan note is posted, no `ask` finding is open, the maintainer has approved the criteria, and the classification and gate are stated.
@@ -76,7 +63,7 @@ Done when the maintainer has said, in words, which variant is approved, or that 
 
 ## 3. Build
 
-Branch off `origin/main` (or the integration branch the caller named), named `<n>-<slug>` after the ticket's issue number (such as `31-short-title`). Stay on that branch if it already exists. Create it in its own worktree, as `implement`'s Branch step shows.
+Branch off `origin/main` (or the integration branch the caller named), named `myvgc-<n>-<slug>` after the ticket's identifier (such as `myvgc-31-short-title`). Stay on that branch if it already exists. Create it in its own worktree, as `implement`'s Branch step shows.
 
 - **Non-UI work**: start an **implementer subagent** that reads `.claude/skills/implement/SKILL.md` and follows it for the ticket. It reads the file because the Skill tool refuses "implement" for a subagent (the skill is marked for the maintainer to type), and the maintainer chose on 2026-12-09 to have subagents follow it this way. Tell it to stop after its Check step and its commit, because station 4 runs the review from outside, where the reviewers have no stake in the code; the implementer reports "Review: not run, because station 4 reviews it" in its hand-back, so a deliberate skip and an unplanned skip look different.
 - **UI work**: start a **UI builder subagent** that calls the Skill tool with "impeccable" and turns the approved variant into real components, using "tdd" for behaviour and the glossary for every name in UI text. Delete the variant switcher and the other variants.
@@ -101,7 +88,7 @@ Done when the verdict is `APPROVE`, or the maintainer has accepted each remainin
 Write the walkthrough for a reader who hasn't followed the session. Lead with what a User can now do, then follow the order a person would read the change in: data and rules first, API next, UI last. Use the repo's glossary terms.
 
 ```markdown
-# <ticket title> (#<n>)
+# <ticket title> (MYVGC-<n>)
 
 STATUS: DONE | NEEDS_HUMAN | BLOCKED
 BRANCH: <branch>  ·  BASE: <origin/main or integration branch>

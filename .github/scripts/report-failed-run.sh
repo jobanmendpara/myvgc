@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Opens a Bug in GitHub Issues for a failed workflow run, or comments on the one already open
-# (DEV-379, moved from Linear by DEV-405). Run by .github/workflows/report-failure.yml; tested by
-# scripts/report-failed-run.test.ts with a stub `gh`.
+# Opens a Bug in Orbit for a failed workflow run, or comments on the one already open (DEV-379,
+# ADR 48). Run by .github/workflows/report-failure.yml; tested by scripts/report-failed-run.test.ts
+# with a stub Orbit.
 #
-# Each workflow has one fixed title, "<workflow> workflow failed". When an open issue of Type Bug
-# has exactly that title, the run is added to it as a comment; otherwise a new Bug is created. This
-# exits 1 when gh fails, and the reporter's run goes red.
+# Each workflow has one fixed title, "<workflow> workflow failed". When an open task has exactly
+# that title, the run is added to it as a comment; otherwise a new one is created, labelled Bug.
+# This exits 1 when Orbit fails, and the reporter's run goes red.
 #
 # Reads from the environment:
-#   GH_TOKEN        the workflow's GITHUB_TOKEN, with `issues: write`
+#   ORBIT_URL, ORBIT_TOKEN   see orbit.sh
 #   WORKFLOW        the failed workflow's name, such as "Release"
 #   RUN_URL         the failed run's page
-#   REPO            owner/name, for the issue and the commit link
+#   REPO            owner/name, for the commit link
 #   SHA             the failed run's commit
 #   TAG             the release tag, if any
 #   TEST_RUN        "true" when started by hand to try the reporter
-# Prints the Bug's URL.
+# Prints the Bug's identifier, such as MYVGC-12.
 set -euo pipefail
 
-: "${GH_TOKEN:?GH_TOKEN is not set}"
 : "${WORKFLOW:?}" "${RUN_URL:?}" "${REPO:?}" "${SHA:?}"
 
-source "$(dirname "${BASH_SOURCE[0]}")/issues.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/orbit.sh"
+orbit_connect
 
 title="$WORKFLOW workflow failed"
 tag=none
@@ -35,15 +35,16 @@ if [[ ${TEST_RUN:-} == true ]]; then
 This is a test of the reporter, started by hand, not a real failure."
 fi
 
-found=$(find_open_issue "$title" Bug)
+found=$(find_open_task "$title")
 
 if [[ -n $found ]]; then
-  comment_on_issue "$(jq -r '.number' <<<"$found")" "$WORKFLOW failed again.
+  task=$(jq -r '.identifier' <<<"$found")
+  comment_on_task "$task" "$WORKFLOW failed again.
 
 $details"
-  jq -r '.url' <<<"$found"
+  echo "$task"
 else
-  create_issue "$title" "$WORKFLOW failed.
+  create_task "$title" "$WORKFLOW failed.
 
 $details" Bug
 fi

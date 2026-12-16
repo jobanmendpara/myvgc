@@ -1,13 +1,12 @@
-// Tests .github/scripts/report-picture-gaps.sh (DEV-482, DEV-405) through its command line, with
-// the stub `gh` in gh-stub.ts. Run with `pnpm test:scripts`.
+// Tests .github/scripts/report-picture-gaps.sh (DEV-482, ADR 48) through its command line, with the
+// stub Orbit in orbit-stub.ts. Run with `pnpm test:scripts`.
 import { describe, expect, test } from 'vitest'
-import { flag, ghScript, type Run } from './gh-stub.ts'
+import { orbitScript, type Task } from './orbit-stub.ts'
 
 const REPORT = '### Species and forms with no Sprite\n\n- Syclant (`syclant`)'
 const TITLE = 'Missing or leftover Sprites and Item icons'
 
-const run = ghScript('report-picture-gaps.sh', {
-  GH_TOKEN: 'ghs_test',
+const run = orbitScript('.github/scripts/report-picture-gaps.sh', {
   REPORT,
   RUN_URL: 'https://github.com/jobanmendpara/myvgc/actions/runs/42',
   REPO: 'jobanmendpara/myvgc',
@@ -15,127 +14,107 @@ const run = ghScript('report-picture-gaps.sh', {
   TEST_RUN: 'false',
 })
 
-const created = (result: Run) => result.calls[1]!
+/** Orbit with the report's task open: its description, and any comments. */
+const open = (description: string, comments: Task['comments'] = [], title = TITLE) => ({
+  tasks: [{ identifier: 'MYVGC-800', title, description, comments }],
+})
 
-/** The open issue as `gh issue list --json` answers it: its body, and any comments. */
-const openIssue = (
-  body: string,
-  comments: { body: string; createdAt: string }[] = [],
-  title = TITLE,
-) =>
-  JSON.stringify([
-    {
-      number: 800,
-      title,
-      url: 'https://github.com/jobanmendpara/myvgc/issues/800',
-      body,
-      comments,
-    },
-  ])
-
-/** What the script writes to GitHub for a list, as a new issue's body. */
+/** What the script writes to Orbit for a list, as a new task's description. */
 async function reportOf(report: string): Promise<string> {
-  return flag(created(await run({ REPORT: report })), '--body')!
+  return (await run({ REPORT: report })).writes[0]!.body.description
 }
 
 describe.concurrent('report-picture-gaps.sh', () => {
   test('creates a Chore listing the gaps when none is open', async () => {
     const result = await run()
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/900')
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
-
-    const [search] = result.calls
-    expect(search!.token).toBe('ghs_test')
-    expect(flag(search!, '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(search!, '--label')).toBeUndefined()
-    expect(flag(search!, '--state')).toBe('open')
-    expect(flag(search!, '--search')).toBe(`"${TITLE}" in:title type:Task`)
-
-    expect(flag(created(result), '--repo')).toBe('jobanmendpara/myvgc')
-    expect(flag(created(result), '--title')).toBe(TITLE)
-    expect(flag(created(result), '--type')).toBe('Task')
-    expect(flag(created(result), '--label')).toBe('Chore')
-    const body = flag(created(result), '--body')!
-    expect(body).toContain(`\n\n${REPORT}\n\n`)
-    expect(body).toContain('- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42')
-    expect(body).toContain(
+    expect(result.stdout.trim()).toBe('MYVGC-900')
+    expect(result.writes).toHaveLength(1)
+    const { path, body } = result.writes[0]!
+    expect(path).toBe('/tasks')
+    expect(body).toMatchObject({ title: TITLE, status_id: 's-todo', label_ids: ['l-chore'] })
+    expect(body.description).toContain(`\n\n${REPORT}\n\n`)
+    expect(body.description).toContain(
+      '- Run: https://github.com/jobanmendpara/myvgc/actions/runs/42',
+    )
+    expect(body.description).toContain(
       '- Commit: [`abcdef1`](https://github.com/jobanmendpara/myvgc/commit/abcdef1234567890abcdef1234567890abcdef12)',
     )
   })
 
-  test('comments on the open issue when the list has changed', async () => {
-    const before = await reportOf('- an earlier list')
-    const result = await run({ OPEN_ISSUES: openIssue(before) })
+  test('comments on the open task when the list has changed', async () => {
+    const result = await run({}, open(await reportOf('- an earlier list')))
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/800')
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'comment'])
-    const comment = result.calls[1]!
-    expect(comment.args.slice(0, 3)).toEqual(['issue', 'comment', '800'])
-    expect(flag(comment, '--body')).toContain(`\n\n${REPORT}\n\n`)
+    expect(result.stdout.trim()).toBe('MYVGC-800')
+    expect(result.writes.map((write) => write.path)).toEqual(['/tasks/MYVGC-800/comments'])
+    expect(result.writes[0]!.body.body).toContain(`\n\n${REPORT}\n\n`)
   })
 
-  test('ignores an open issue whose title only resembles the report', async () => {
-    const result = await run({ OPEN_ISSUES: openIssue('', [], `${TITLE} (old)`) })
-    expect(result.calls.map((call) => call.kind)).toEqual(['list', 'create'])
+  test('ignores an open task whose title only resembles the report', async () => {
+    const result = await run({}, open('', [], `${TITLE} (old)`))
+    expect(result.writes.map((write) => write.path)).toEqual(['/tasks'])
   })
 
-  test('says nothing more while the open issue already has this list', async () => {
-    const result = await run({ OPEN_ISSUES: openIssue(await reportOf(REPORT)) })
+  test('says nothing more while the open task already has this list', async () => {
+    const result = await run({}, open(await reportOf(REPORT)))
     expect(result.code).toBe(0)
-    expect(result.stdout.trim()).toBe('https://github.com/jobanmendpara/myvgc/issues/800')
+    expect(result.stdout.trim()).toBe('MYVGC-800')
     expect(result.stderr).toContain("The list hasn't changed")
-    expect(result.calls).toHaveLength(1)
+    expect(result.writes).toHaveLength(0)
   })
 
-  test('goes by the newest report, whatever order GitHub answers in', async () => {
+  test('goes by the newest report, whatever order Orbit answers in', async () => {
     const current = await reportOf(REPORT)
     const other = await reportOf('- another list')
     const comments = [
-      { body: 'I will look at this.', createdAt: '2026-12-07T09:00:00Z' },
-      { body: current, createdAt: '2026-12-06T06:00:00Z' },
-      { body: other, createdAt: '2026-12-05T06:00:00Z' },
+      { body: 'I will look at this.', created_at: '2026-12-07T09:00:00.000Z' },
+      { body: current, created_at: '2026-12-06T06:00:00.000Z' },
+      { body: other, created_at: '2026-12-05T06:00:00.000Z' },
     ]
-    const same = await run({ OPEN_ISSUES: openIssue(other, comments) })
-    expect(same.calls).toHaveLength(1)
+    const same = await run({}, open(other, comments))
+    expect(same.writes).toHaveLength(0)
 
     // The list went back to the description's after a different one: that is news.
-    const back = await run({ OPEN_ISSUES: openIssue(current, [{ ...comments[2]! }]) })
-    expect(back.calls).toHaveLength(2)
+    const back = await run({}, open(current, [comments[2]!]))
+    expect(back.writes).toHaveLength(1)
   })
 
-  test('does nothing, and never calls gh, when there are no gaps', async () => {
+  test('does nothing, and never calls Orbit, when there are no gaps', async () => {
     const result = await run({ REPORT: '' })
     expect(result.code).toBe(0)
     expect(result.stdout).toBe('')
-    expect(result.calls).toHaveLength(0)
+    expect(result.requests).toHaveLength(0)
   })
 
   test('marks a run started by hand as a test', async () => {
     const result = await run({ TEST_RUN: 'true' })
-    expect(flag(created(result), '--body')).toContain(
+    expect(result.writes[0]!.body.description).toContain(
       'This is a test of the reporter, started by hand, not a real gap.',
     )
   })
 
-  test.each(['list', 'create'])('exits 1 when gh fails the %s', async (kind) => {
-    const result = await run({ GH_FAIL: kind })
+  test.each([
+    'GET /tasks',
+    'POST /tasks',
+    'GET /tasks/MYVGC-800/comments',
+    'POST /tasks/MYVGC-800/comments',
+  ])('exits 1 when Orbit refuses %s', async (request) => {
+    const result = await run(
+      {},
+      {
+        ...(request.includes('MYVGC') ? open('') : {}),
+        fail: { request, status: 500, code: 'internal_error' },
+      },
+    )
     expect(result.code).toBe(1)
     expect(result.stdout).toBe('')
-    expect(result.stderr).toContain('gh: Something went wrong')
+    expect(result.stderr).toContain('HTTP 500 internal_error')
   })
 
-  test('exits 1 when gh fails the comment', async () => {
-    const result = await run({ OPEN_ISSUES: openIssue(''), GH_FAIL: 'comment' })
-    expect(result.code).toBe(1)
-    expect(result.stdout).toBe('')
-    expect(result.stderr).toContain('gh: Something went wrong')
-  })
-
-  test('exits without calling gh when the token is missing', async () => {
-    const result = await run({ GH_TOKEN: '' })
+  test('exits without a request when the token is missing', async () => {
+    const result = await run({ ORBIT_TOKEN: '' })
     expect(result.code).not.toBe(0)
-    expect(result.stderr).toContain('GH_TOKEN is not set')
-    expect(result.calls).toHaveLength(0)
+    expect(result.stderr).toContain('ORBIT_TOKEN is not set')
+    expect(result.requests).toHaveLength(0)
   })
 })

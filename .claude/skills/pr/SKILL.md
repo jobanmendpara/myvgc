@@ -12,7 +12,7 @@ metadata:
 Use this template for writing the PR body:
 
 ```markdown
-<Closes #N | Related to #N | Part of #N>
+<Closes MYVGC-N | Related to MYVGC-N | Part of MYVGC-N>
 
 ## Summary
 
@@ -39,9 +39,9 @@ Use this template for writing the PR body:
 
 Skip all preambles and keep prose brief. Use the user's domain language from the glossary (`CONTEXT.md`).
 
-### Issue line
+### Task line
 
-Name the issue the PR finishes as "Closes #N", so GitHub links it and closes it on merge. For any issue the PR doesn't finish, write "Related to" or "Part of", never close, fix or resolve in any form, before `#N`, `owner/repo#N` or an issue URL: GitHub reads those words as closing, even after "doesn't". Name the branch `<n>-<slug>` and end the PR title with `(#N)`.
+Name the Orbit task the PR finishes on a line that starts "Closes MYVGC-N", one line per task, so `orbit-task.yml` moves it to In review now and to Done on merge. For any task the PR doesn't finish, write "Related to" or "Part of". When the task came from an outside report on GitHub and the PR finishes it, add "Closes #N" for that issue; otherwise never write close, fix or resolve in any form before `#N`, `owner/repo#N` or an issue URL, since GitHub reads those words as closing, even after "doesn't". Name the branch `myvgc-<n>-<slug>` and end the PR title with `(MYVGC-N)`.
 
 ### Summary
 
@@ -166,7 +166,7 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 Concrete evidence that the change works. Show a before and after.
 
-For a visual change, take screenshots with `pnpm screenshots`, look at them yourself, and write what you checked: the widths, themes, Sprite styles and edge cases. The PR body carries text only; host no images on a branch. When the maintainer may want to see the shots, attach them to the GitHub issue with `gh issue comment <n> --attach <file>...`. Why: PRs auto-merge with no reviewer, the maintainer reads the issue, and images hosted on a branch break once that branch is deleted.
+For a visual change, take screenshots with `pnpm screenshots`, look at them yourself, and write what you checked: the widths, themes, Sprite styles and edge cases. The PR body carries text only; host no images on a branch. When the maintainer may want to see the shots, attach them to the Orbit task with `scripts/orbit-attach.sh MYVGC-<n> <file>...`. Why: PRs auto-merge with no reviewer, the maintainer reads the task, and images hosted on a branch break once that branch is deleted.
 
 Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
 

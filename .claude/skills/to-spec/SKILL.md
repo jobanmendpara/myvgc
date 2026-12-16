@@ -18,7 +18,7 @@ Check with the user that these seams match their expectations.
 
 3. Write the spec using the template below. Give every user story its acceptance criteria (see **Acceptance criteria** below), and put work only a person can do under **Human work**.
 
-4. Publish it to the project issue tracker as a Feature issue, with no kind label and no triage label. The criteria are part of what the maintainer approves, so tell the user the spec waits on their approval, and that `/to-tickets` asks for it again before it breaks the spec down.
+4. Publish it to the project issue tracker as an issue labelled Feature, with no triage label. The criteria are part of what the maintainer approves, so tell the user the spec waits on their approval, and that `/to-tickets` asks for it again before it breaks the spec down.
 
 ## Acceptance criteria
 
