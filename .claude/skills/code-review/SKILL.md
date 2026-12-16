@@ -81,7 +81,7 @@ Run the checks for what the diff touches, yourself or in a third sub-agent: `pnp
 
 ### 6. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned, then `## Checks`. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Quote each sub-agent's returned report verbatim under its heading, `## Standards` and `## Spec`, then `## Checks`. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
@@ -90,6 +90,8 @@ Then give a **verdict**, kept apart from the two axes:
 - `APPROVE`: no hard violation, no missing or wrong requirement, no FAIL criterion, checks pass.
 - `CHANGES_REQUESTED`: any hard violation, missing or wrong requirement, FAIL criterion, or failing check. List them as the blocking findings; judgement-call smells and scope-creep notes are non-blocking.
 - `BLOCKED`: the review couldn't be done (bad ref, no diff, unreadable spec). Say why.
+
+A review, a re-review included, has run only when this aggregated report and its verdict exist, with each fresh sub-agent's return quoted under its heading; your own reading of the diff and the checks are not a review.
 
 Findings are the maintainer's to admit or dismiss. Offer the "fix-review" skill for the admitted ones; don't fix anything here.
 

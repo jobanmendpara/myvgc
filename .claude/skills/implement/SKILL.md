@@ -26,10 +26,10 @@ Once done, run `pnpm typecheck`, `pnpm lint` and `pnpm format:check`, then the f
 
 ## Review and commit
 
-Call the Skill tool with "code-review" to review the work. The review is the two-reviewer review (code-review's Standards and Spec sub-agents): it has run once their aggregated `## Standards` and `## Spec` report and a verdict exist. Take the verdict from that report; your own reading of the diff and the checks are not a review. Fix what it finds with "fix-review" when the maintainer admits findings.
+Call the Skill tool with "code-review" to review the work, and take the verdict from its report (its Aggregate section says when a review has run). Fix what it finds with "fix-review" when the maintainer admits findings.
 
 Commit your work to the branch, then end your hand-back with one line:
 
 ```
-Review: run, verdict <APPROVE|CHANGES_REQUESTED> | not run, because <reason>
+Review: run, verdict <APPROVE|CHANGES_REQUESTED|BLOCKED> | not run, because <reason>
 ```
