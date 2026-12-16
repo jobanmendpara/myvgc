@@ -4,7 +4,7 @@ description: Remove the worktrees and local branches left behind by finished wor
 disable-model-invocation: true
 ---
 
-Tidy what finished work leaves behind. It deletes worktrees and branches, so it lists them and waits for approval first, unless the user asked for the cleanup in words or it is part of a ship they asked for.
+Tidy what finished work leaves behind. Cleanup is the maintainer-run housekeeping that updates the main checkout, the one exception to CLAUDE.md's rule to leave it as you found it. It deletes worktrees and branches, so it lists them and waits for approval first, unless the user asked for the cleanup in words or it is part of a ship they asked for.
 
 ## Find
 

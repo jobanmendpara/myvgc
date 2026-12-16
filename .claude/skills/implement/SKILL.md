@@ -10,7 +10,7 @@ If the user passes a ticket reference, fetch it from the issue tracker and state
 
 ## Branch
 
-Work on a branch off `origin/main` (run `git fetch` first), named with the issue's identifier, such as the tracker's suggested branch name. Create it in its own worktree: `git worktree add .claude/worktrees/<branch> -b <branch> origin/main`. If you are already on a branch for this issue, stay on it. Never commit to `main`. In a fresh worktree, run `pnpm install --frozen-lockfile` first.
+Work on a branch off `origin/main` (run `git fetch` first), named with the issue's identifier, such as the tracker's suggested branch name. Create it in its own worktree, from the main checkout's root (the first path in `git worktree list`): `git worktree add --no-track .claude/worktrees/<branch> -b <branch> origin/main`, then work in that folder and push with `git push -u origin <branch>`. If you are already on a branch for this issue, stay on it. If the branch already exists, `-b` fails: work in its worktree when `git worktree list` shows one, or else add one without `-b` (`git worktree add .claude/worktrees/<branch> <branch>`). Never commit to `main`. In a fresh worktree, run `pnpm install --frozen-lockfile` first.
 
 ## Build
 

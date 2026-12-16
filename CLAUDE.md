@@ -6,6 +6,7 @@
 - **Decisions are in `docs/adr/`.** Follow them; if a change goes against one, record a new ADR rather than drifting silently.
 - **Test behaviour through public interfaces** (ADR 13): Vitest unit tests in `packages/core`; API tests through `app.request()` against PGlite with migrations applied.
 - **Judge reading changes with `pnpm accuracy`** (ADR 24). A PR that changes the image reader's instructions, `seenTeamSchema`, the default model or the web app's image shrinking runs `pnpm accuracy` before and after the change and pastes both summaries. A change that makes any case worse needs the maintainer's sign-off.
+- **The main checkout is the maintainer's.** It is the first entry of `git worktree list`; leave its branch and working tree as you found them, so run `git checkout` and `git switch` only in your own worktree. Read another ref there with `git show origin/main:<path>` or `git grep <pattern> origin/main`. To run code at a ref, `git worktree add --detach .claude/worktrees/<name> <ref>` (`<name>` such as `<n>-<slug>`), and remove it when done.
 
 ## Tracking
 
@@ -17,7 +18,6 @@
 ## Shipping
 
 - **Branch off `origin/main`.** When you open the PR, compare your files with `origin/main`'s newer commits (after `git fetch`, `git diff --name-only HEAD...origin/main`; the three dots compare from the merge base); rebase only if they overlap.
-- **The main checkout is the maintainer's.** It is the first entry of `git worktree list`: read it, don't write it, and leave its branch and working tree as you found them. Read another ref with `git show origin/main:<path>` or `git grep <pattern> origin/main`. To run code at a ref, `git worktree add --detach .claude/worktrees/<name> <ref>`, and remove it when done.
 - **Queue the merge** straight after `gh pr create`: `gh pr merge <n> --auto --merge --delete-branch`. Never run a plain `gh pr merge` or `--admin`, and never turn off `main`'s `enforce_admins`: the required checks apply to admins too (ADR 37), and only the maintainer bypasses them.
 - **Wait in the foreground.** Run `scripts/wait-for-checks.sh <n>` again and again until it exits 0 (merged; it prints the merge commit) or 1 (a check failed: fix it and push). Exit 4 means the PR conflicts with `main` (`DIRTY`): rebase onto `origin/main`, push with `--force-with-lease`, and run it again. Exits 2 (still pending) and 3 (a `gh` error) mean run it again. Exit 5 means the PR changes a risky path and the `risky-change-gate` check is waiting on the maintainer's `approved` label: stop waiting and tell the maintainer, since adding the label merges it.
 - **History** of this flow is in `docs/wiki/shipping-flow.md`.
