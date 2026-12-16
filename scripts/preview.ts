@@ -19,6 +19,7 @@ import { mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { releaseVersionFromEnv } from '../apps/api/scripts/release-version.ts'
 import { PAGE_SETTINGS } from '../e2e/scripts/screenshot-args.ts'
 
 /** Ports the preview may use: never 3000 or 3001, which `pnpm dev` and `pnpm up:local` use. */
@@ -170,9 +171,6 @@ function readSeed(seedFile: string): Pick<PreviewState, 'email' | 'password' | '
     'email' | 'password' | 'logins' | 'pages'
   >
 }
-
-/** MYVGC_RELEASE_VERSION as the API reads it: trimmed, and null when unset or blank. */
-const releaseVersionFromEnv = () => process.env.MYVGC_RELEASE_VERSION?.trim() || null
 
 /**
  * Starts the preview, with the Release version from MYVGC_RELEASE_VERSION in this process's

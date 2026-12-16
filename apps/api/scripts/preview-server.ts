@@ -14,6 +14,7 @@ import { createAuth } from '../src/auth'
 import { memoryStorage } from '../src/storage'
 import { createTestDb } from '../test/db'
 import { seedPreview } from './preview-seed'
+import { releaseVersionFromEnv } from './release-version'
 
 const port = Number(process.env.PORT)
 const appUrl = process.env.APP_URL
@@ -23,8 +24,7 @@ if (!Number.isInteger(port) || !appUrl || !seedFile) {
   process.exit(1)
 }
 
-// As config.ts reads it, but without loadConfig, which needs DATABASE_URL.
-const releaseVersion = process.env.MYVGC_RELEASE_VERSION?.trim() || null
+const releaseVersion = releaseVersionFromEnv()
 
 const { db, client } = await createTestDb()
 const authOptions = {
