@@ -1,14 +1,15 @@
 // The decision behind check-type-paths.mjs, kept free of I/O so tests can call it directly.
-import { relative, resolve, sep } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 
 export type TsConfigPaths = { compilerOptions?: { paths?: Record<string, string[]> } }
 
 export type EscapeVerdict =
   | { kind: 'none' }
-  // Every escaped path sits in the node_modules of a parent git checkout, as in a worktree
-  // nested inside the main checkout (`.claude/worktrees/<id>`).
+  // Every escaped path sits in the node_modules of a parent checkout of this repo, as in a
+  // worktree nested inside the main checkout (`.claude/worktrees/<id>`).
   | { kind: 'nested'; parents: string[] }
-  // A stray node_modules outside any parent checkout, such as ~/node_modules (DEV-99).
+  // A stray node_modules outside any parent checkout of this repo, such as ~/node_modules
+  // (DEV-99), even when that folder is some other git repo (dotfiles in git).
   | { kind: 'stray'; strays: string[] }
 
 const isOutside = (from: string, path: string) => relative(from, path).startsWith('..')
@@ -37,17 +38,20 @@ export const strayFolder = (path: string) => path.split(`${sep}node_modules${sep
 const isAncestor = (ancestor: string, dir: string) => ancestor !== dir && !isOutside(ancestor, dir)
 
 /**
- * Nested when every escaped path sits in the node_modules of an ancestor of `repoDir` that is a
- * git checkout itself. `isGitCheckout` says whether a folder has a `.git` entry.
+ * Nested when every escaped path sits in the node_modules of an ancestor of `repoDir` that is
+ * this repo's main checkout: its `.git` is `gitCommonDir`, the absolute path that
+ * `git rev-parse --git-common-dir` prints in `repoDir`. Any other git repo above `repoDir`, such
+ * as a home folder kept in git, doesn't count.
  */
 export function classifyEscape(
   repoDir: string,
   escaped: string[],
-  isGitCheckout: (dir: string) => boolean,
+  gitCommonDir: string,
 ): EscapeVerdict {
   if (escaped.length === 0) return { kind: 'none' }
   const folders = [...new Set(escaped.map(strayFolder))]
-  const strays = folders.filter((folder) => !isAncestor(folder, repoDir) || !isGitCheckout(folder))
+  const isMainCheckout = (folder: string) => resolve(join(folder, '.git')) === resolve(gitCommonDir)
+  const strays = folders.filter((folder) => !isAncestor(folder, repoDir) || !isMainCheckout(folder))
   if (strays.length > 0) return { kind: 'stray', strays }
   return { kind: 'nested', parents: folders }
 }

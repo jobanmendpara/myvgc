@@ -8,7 +8,8 @@
 // A worktree nested inside the main checkout (`.claude/worktrees/<id>`) resolves them from the
 // parent checkout's node_modules instead. That is another checkout of this repo, so the guard
 // says so and lets typecheck go on (#877). The decision lives in type-paths.ts.
-import { existsSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, realpathSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { classifyEscape, findEscapedTypePaths } from './type-paths.ts'
@@ -21,7 +22,20 @@ const configs = ['app', 'server', 'shared', 'node'].map((name) =>
   JSON.parse(readFileSync(resolve(buildDir, `tsconfig.${name}.json`), 'utf8')),
 )
 const escaped = findEscapedTypePaths(repoDir, buildDir, configs)
-const verdict = classifyEscape(repoDir, escaped, (dir) => existsSync(join(dir, '.git')))
+// The main checkout's .git for a worktree; this checkout's own .git otherwise, or without git.
+function gitCommonDir() {
+  try {
+    const dir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      cwd: repoDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    return realpathSync(dir.trim())
+  } catch {
+    return join(repoDir, '.git')
+  }
+}
+const verdict = classifyEscape(repoDir, escaped, gitCommonDir())
 
 if (verdict.kind === 'nested') {
   console.log(
