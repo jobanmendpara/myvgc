@@ -108,6 +108,20 @@ describe('the summary', () => {
   })
 
   test('keeps every line, the screenshot hint included, within 100 columns', () => {
-    for (const line of summary(state).split('\n')) expect(line.length).toBeLessThanOrEqual(100)
+    for (const withVersion of [
+      state,
+      { ...state, releaseVersion: '0.3.8' },
+      { ...state, releaseVersion: null },
+    ]) {
+      for (const line of summary(withVersion).split('\n'))
+        expect(line.length).toBeLessThanOrEqual(100)
+    }
+  })
+
+  test('says which Release version the preview reports, and how to change it (#875)', () => {
+    expect(summary({ ...state, releaseVersion: '0.3.8' })).toContain('Release version 0.3.8 ')
+    expect(summary({ ...state, releaseVersion: null })).toContain('Unreleased build ')
+    // A state file from before #875 has no such field, so nothing is claimed.
+    expect(summary(state)).not.toMatch(/Release version|Unreleased/)
   })
 })
