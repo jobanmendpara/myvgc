@@ -24,4 +24,9 @@ The move from GitHub Issues and the MyVGC Project to the maintainer's Orbit, sta
 - The first import token lacked Import mode, which a token can't gain later. The check that ran before the import caught it.
 - The cutover is MYVGC-868, the first task made in Orbit.
 
+## The first checks (2026-12-18)
+
+- Both reporters filed one task from `main` and added to it on a second run (MYVGC-869, MYVGC-870, then closed as Not planned). One picture-gaps run timed out reaching Orbit and passed on a rerun.
+- `orbit-task.yml` never started: GitHub blocks `pull_request_target` in public repositories by default, which shows only as a startup failure and an annotation on the run's page. It now runs on `pull_request` and checks out the script from the base branch.
+
 Related: [shipping flow](shipping-flow.md), [conventions](conventions.md).
