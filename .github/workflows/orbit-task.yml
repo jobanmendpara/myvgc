@@ -3,9 +3,10 @@
 # read PRs itself. The work is in .github/scripts/sync-task-from-pr.sh, kept under .github/ so that
 # the code that writes tasks stays behind the risky-path gate.
 #
-# `pull_request_target` runs this file and that script from the base branch, so a PR can't change
-# what runs with Orbit's token; nothing from the PR is checked out, and its body is only passed
-# through `env`. It also means changes here can't be tried in a PR. A fork's PR moves nothing.
+# It runs on `pull_request`, not `pull_request_target`, which GitHub blocks in public repositories by
+# default. So this file runs as the PR has it, which only people who can push a branch here can
+# change, and a fork's PR gets no secrets and moves nothing. The script is checked out from the base
+# branch, and the PR's body is only passed through `env`. A change to this file runs on its own PR.
 #
 # Not a required check, and scripts/wait-for-checks.sh ignores it: when Orbit is down the PR still
 # merges, this run goes red, and the task's status is set by hand.
@@ -14,7 +15,7 @@
 name: Orbit task
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, closed]
 
 permissions:
@@ -33,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.base.ref }}
           sparse-checkout: .github/scripts
           persist-credentials: false
 
