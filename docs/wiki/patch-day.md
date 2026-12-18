@@ -1,6 +1,6 @@
 # Patch day
 
-From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before MyVGC's data has it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections. Rewritten on 2026-12-03 for DEV-480: the data is now extracted from Showdown (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so there is no third party to ask for a release. (Superseded: until then step 1 asked @pkmn for one.) [Data bump](#data-bump) rewritten on 2026-12-04 for DEV-481, which made the bump a scheduled workflow.
+From 2026-11-30: what to do when Pokémon Champions ships a Balance patch before MyVGC's data has it. Decided in DEV-369; ADR 36 is the source of truth, and DEV-375 built the Balance corrections (PR #613, `jobanmendpara/myvgc@9fcb6a8`). Rewritten on 2026-12-03 for DEV-480: the data is now extracted from Showdown (ADR 41, `docs/adr/0041-game-data-is-extracted-from-showdown-at-a-settled-commit.md`), so there is no third party to ask for a release. (Superseded: until then step 1 asked @pkmn for one.) [Data bump](#data-bump) rewritten on 2026-12-04 for DEV-481, which made the bump a scheduled workflow.
 
 ## Patch day
 
