@@ -1,4 +1,4 @@
-import { type AppliedFilters, applyDashboardFilters, today } from '@myvgc/core'
+import { ALL_REGULATIONS, type AppliedFilters, applyDashboardFilters, today } from '@myvgc/core'
 import { and, eq, gte, inArray, lte } from 'drizzle-orm'
 import type { Context } from 'hono'
 import type { AppEnv } from '../app'
@@ -27,7 +27,9 @@ export const NO_SEASON = [{ path: ['season'], message: 'There is no such Season.
 export const filteredTournaments = (ownerId: string, filters: AppliedFilters) =>
   and(
     eq(tournament.ownerId, ownerId),
-    filters.regulation === 'all' ? undefined : eq(tournament.regulation, filters.regulation),
+    filters.regulation === ALL_REGULATIONS
+      ? undefined
+      : eq(tournament.regulation, filters.regulation),
     filters.from ? gte(tournament.startDate, filters.from) : undefined,
     filters.to ? lte(tournament.startDate, filters.to) : undefined,
     filters.eventTier.length ? inArray(tournament.eventTier, filters.eventTier) : undefined,

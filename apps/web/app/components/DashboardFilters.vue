@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ALL_REGULATIONS,
   EVENT_TIERS,
   EVENT_TIER_LABELS,
   type AppliedFilters,
@@ -20,7 +21,7 @@ const isCurrent = (reg: string) => reg === current.value
 // The install's Regulations, and the one applied if the calendar lacks it.
 const regulations = computed(() => {
   const applied = props.applied?.regulation ?? props.query.regulation
-  return regulationChoices(calendar.value, applied === 'all' ? undefined : applied)
+  return regulationChoices(calendar.value, applied === ALL_REGULATIONS ? undefined : applied)
 })
 
 // Choosing a Season sets the dates; editing a date leaves the Season behind.
@@ -67,7 +68,7 @@ const settings = [
           <NativeSelectOption v-for="reg in regulations" :key="reg" :value="reg">
             {{ reg }}{{ isCurrent(reg) ? ' (current)' : '' }}
           </NativeSelectOption>
-          <NativeSelectOption value="all">All</NativeSelectOption>
+          <NativeSelectOption :value="ALL_REGULATIONS">All</NativeSelectOption>
         </NativeSelect>
       </div>
       <div class="flex flex-col gap-1.5">

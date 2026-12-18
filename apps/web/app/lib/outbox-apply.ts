@@ -1,4 +1,5 @@
 import {
+  ALL_REGULATIONS,
   type AppliedFilters,
   type Calendar,
   compareRounds,
@@ -390,7 +391,7 @@ const toSummary = (t: TournamentView): SummaryTournament => ({
 
 /** Whether the dashboard's filters keep a Tournament, as the server applies them. */
 const filteredIn = (t: TournamentView, filters: AppliedFilters) =>
-  (filters.regulation === 'all' || t.regulation === filters.regulation) &&
+  (filters.regulation === ALL_REGULATIONS || t.regulation === filters.regulation) &&
   (!filters.from || t.startDate >= filters.from) &&
   (!filters.to || t.startDate <= filters.to) &&
   (!filters.eventTier.length || filters.eventTier.includes(t.eventTier)) &&
