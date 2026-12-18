@@ -58,7 +58,7 @@ On 2026-12-04 a trial extraction at Showdown `992df22b` (`jobanmendpara/myvgc@32
 
 ### When the workflow fails
 
-A failed run opens a Linear Bug, "Data bump workflow failed", or comments on the open one. It runs hourly, so a lasting fault, such as Showdown changing its `Dex` API (ADR 41 expects about 4 a year), adds a comment each hour until it is fixed or the workflow is disabled. (Superseded 2026-12-10, ADR 33 and, for the label, ADR 46: it opens a GitHub Issue of Type Bug, with no kind label, or comments on the open one, as #804 did for "Image bump workflow failed"; see [Move to GitHub Issues](move-to-github-issues.md).)
+A failed run opens a Linear Bug, "Data bump workflow failed", or comments on the open one. It runs hourly, so a lasting fault, such as Showdown changing its `Dex` API (ADR 41 expects about 4 a year), adds a comment each hour until it is fixed or the workflow is disabled. (Superseded 2026-12-10, ADR 33 and, for the label, ADR 46: it opens a GitHub Issue of Type Bug, with no kind label, or comments on the open one, as #804 did for "Image bump workflow failed"; see [Move to GitHub Issues](move-to-github-issues.md).) (Superseded 2026-12-16, ADR 48: it files an Orbit task labelled Bug, or comments on the open one; added 2026-12-18, MYVGC-873.)
 
 ### By hand
 

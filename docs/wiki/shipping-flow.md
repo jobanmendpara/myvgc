@@ -139,6 +139,12 @@ From the claude-code-guide agent's report, 2026-11-25, citing code.claude.com/do
 - Screenshots go to the GitHub issue with `gh issue comment <n> --attach <file>...` (see [preview](preview.md)). The entries above that say Linear, `DEV-N` or the Linear sync describe the flow as it was and stay as written.
 - "Report a failed release" and "Report missing Sprites and Item icons" file GitHub Issues with the workflow's own `GITHUB_TOKEN` instead of Linear Bugs.
 
+## Tracking moves to Orbit (2026-12-16)
+
+- On 2026-12-16 work moved from GitHub Issues and the MyVGC Project to the maintainer's Orbit (MYVGC-868, ADR 48; see [Move to Orbit](move-to-orbit.md)); the cutover PR is #891 (`jobanmendpara/myvgc@271c819`). From then on the PR body has a line starting "Closes MYVGC-N" for the task the PR finishes, branches are `myvgc-<n>-<slug>`, and the PR title ends with `(MYVGC-N)`. `.github/workflows/orbit-task.yml` moves the task to In review when the PR opens and Done when it merges, and back to In progress when it closes unmerged. It isn't a required check, so the agent reads the task after the merge.
+- GitHub Issues stays open as a public inbox for outside reports; our own work is never filed there. "Closes #N" still closes such a report.
+- Screenshots go to the Orbit task with `scripts/orbit-attach.sh` (see [preview](preview.md)). The failure and picture-gaps reporters file Orbit tasks. The entries above that say GitHub issues, `#N` as an issue, Linear or `DEV-N` describe the flow as it was and stay as written. (Added 2026-12-18, MYVGC-873.)
+
 ## Releases
 
 - On 2026-11-19 v0.2.0 was released from `jobanmendpara/myvgc@8e8a992` (tag `v0.2.0`, published 16:25 UTC, [release notes](https://github.com/jobanmendpara/myvgc/releases/tag/v0.2.0)). The "Release" workflow on the tag passed, so the smoke test ran on code that has both DEV-148 and DEV-149. This closes, for that combination, the 2026-11-18 gap noted above. The notes carried DEV-151's `S3_REGION` note (see the [2026-11-17 Refactor round](refactor-round-2026-11-17.md)). The only earlier release was v0.1.0, a pre-release, on 2026-11-03.
