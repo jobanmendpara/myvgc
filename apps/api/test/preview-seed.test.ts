@@ -1,15 +1,25 @@
-import { championsNames, displayName, judgeTeam, today } from '@myvgc/core'
-import { afterEach, expect, it } from 'vitest'
+import { championsNames, displayName, judgeTeam, modOf, today } from '@myvgc/core'
+import { afterEach, expect, it, vi } from 'vitest'
+import { loadCalendar } from '../src/calendar'
 import { PREVIEW_EMAIL, PREVIEW_PASSWORD, seedPreview } from '../scripts/preview-seed'
 import { APP_URL, type TestApp, cookieFrom, createTestApp, get, json, post } from './app'
 
 let t: TestApp
 afterEach(async () => {
   await t?.client.close()
+  vi.useRealTimers()
 })
 
 it('seeds the preview through the app, with Statistics showing rows without a query', async () => {
   t = await createTestApp()
+  // Seed on the first day of the newest Regulation MyVGC has rules for, not the real today: from a
+  // new Regulation's start date the Teams would be judged against rules the seed wasn't written for
+  // (MYVGC-623). The day moves on only when a release gives the next Regulation its rules.
+  const newest = (await loadCalendar(t.db)).regulations.findLast(
+    (period) => modOf(period.regulation) !== null,
+  )!
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(`${newest.start}T12:00:00`))
   const seed = await seedPreview(t.app, t.auth, APP_URL, today())
 
   // Each printed login works: the seeded User is the first-account Admin, then the Superadmin

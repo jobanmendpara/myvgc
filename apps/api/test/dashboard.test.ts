@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type TestApp, createTestApp, get, json, post, signUp } from './app'
 
 describe('GET /api/dashboard', () => {
@@ -6,7 +6,17 @@ describe('GET /api/dashboard', () => {
   let ash: string
   afterEach(async () => {
     await t?.client.close()
+    vi.useRealTimers()
   })
+
+  /**
+   * Pins the server's today, so a test doesn't start failing on the day the calendar's next
+   * Regulation starts (MYVGC-623). Only Date is faked: PGlite and the routes keep real timers.
+   */
+  const pinToday = (day: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(`${day}T12:00:00`))
+  }
 
   async function setUp() {
     t = await createTestApp()
@@ -51,14 +61,18 @@ describe('GET /api/dashboard', () => {
   }
   const dashboard = async (query = '') => json(await get(t.app, `/api/dashboard${query}`, ash))
 
-  it('defaults to the current Regulation and says so', async () => {
+  // A day after every Tournament above, in M-C, and a day in the Regulation after it, when the
+  // dashboard's default holds none of them.
+  it.each([
+    { day: '2026-11-01', current: 'M-C', wins: 2 },
+    { day: '2026-12-10', current: 'M-D', wins: 0 },
+  ])('defaults to the current Regulation and says so, on $day', async ({ day, current, wins }) => {
+    pinToday(day)
     await setUp()
+    expect((await json(await get(t.app, '/api/calendar', ash))).currentRegulation).toBe(current)
     const body = await dashboard()
-    const current: 'M-A' | 'M-B' | 'M-C' | 'M-D' = (
-      await json(await get(t.app, '/api/calendar', ash))
-    ).currentRegulation
     expect(body.filters).toMatchObject({ regulation: current, season: null, from: null, to: null })
-    expect(body.summary.rounds.wins).toBe({ 'M-A': 1, 'M-B': 1, 'M-C': 2, 'M-D': 0 }[current])
+    expect(body.summary.rounds.wins).toBe(wins)
   })
 
   it('filters by Regulation, or includes every Regulation', async () => {
