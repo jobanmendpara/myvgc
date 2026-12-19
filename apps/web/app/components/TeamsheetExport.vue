@@ -149,6 +149,7 @@ const failure = computed(() =>
   <Button
     variant="outline"
     :size="compact ? 'sm' : 'default'"
+    :class="compact && 'max-sm:h-11'"
     :disabled="!online || disabled"
     :title="online ? undefined : 'Export needs a connection.'"
     data-testid="export-teamsheet"

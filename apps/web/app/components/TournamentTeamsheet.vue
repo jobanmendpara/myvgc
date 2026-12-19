@@ -85,10 +85,12 @@ function chooseFile(event: Event) {
         data-testid="teamsheet-upload"
         @change="chooseFile"
       />
-      <div class="flex flex-wrap gap-2">
+      <!-- A column of 44px buttons on a phone, so each is easy to hit with a thumb. -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Button
           variant="outline"
           size="sm"
+          class="max-sm:h-11"
           :disabled="!card.canUpload"
           data-testid="upload-teamsheet"
           @click="fileInput?.click()"
@@ -111,7 +113,14 @@ function chooseFile(event: Event) {
           compact
           :disabled="!card.canDownload"
         />
-        <Button v-else variant="outline" size="sm" disabled data-testid="export-teamsheet">
+        <Button
+          v-else
+          variant="outline"
+          size="sm"
+          class="max-sm:h-11"
+          disabled
+          data-testid="export-teamsheet"
+        >
           <DownloadIcon aria-hidden="true" />
           Download Teamsheet
         </Button>
@@ -119,7 +128,9 @@ function chooseFile(event: Event) {
 
       <p v-if="card.hint" class="text-muted-foreground text-sm" role="status">{{ card.hint }}</p>
 
-      <div aria-live="polite" class="empty:hidden">
+      <!-- Always in the page, so a screen reader announces what lands in it; the negative margin takes
+           back the card's gap while it is empty. -->
+      <div aria-live="polite" class="empty:-mt-3">
         <p
           v-if="card.result?.kind === 'reading'"
           class="text-muted-foreground border-t pt-3 text-sm"
