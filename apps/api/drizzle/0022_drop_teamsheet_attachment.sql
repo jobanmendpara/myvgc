@@ -1,4 +1,4 @@
--- ADR 35: v0.3.31, the release that merged MYVGC-877, stopped using tournament.teamsheet_key, teamsheet_file_name,
+-- ADR 35: v0.3.34, the release that merged MYVGC-894, stopped declaring tournament.teamsheet_key, teamsheet_file_name,
 -- teamsheet_size and teamsheet_uploaded_at, and the tournament_teamsheet_complete check. Merge this
 -- only once that release is out.
 ALTER TABLE "tournament" DROP CONSTRAINT "tournament_teamsheet_complete";--> statement-breakpoint

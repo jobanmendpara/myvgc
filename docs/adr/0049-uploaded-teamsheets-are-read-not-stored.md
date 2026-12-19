@@ -18,7 +18,7 @@ ADR 27 keeps an uploaded Teamsheet PDF exactly as sent, behind a `FileStorage` i
 - **Different, or no Team linked: a draft opens in the Team builder** with its flags, as ADR 24 requires, and saving it creates a new Team and links it to the Tournament, which replaces the snapshot with a copy of it (ADR 9). A blank name becomes "<Tournament name> Team". Cancelling leaves the Tournament as it was. The previous Team stays among the User's Teams, and Rounds already recorded are untouched.
 - **Download is the Team snapshot's export** (ADR 20, ADR 25), not the file that was uploaded. Anything the reader doesn't model is gone: a field edited on one page only, a scan, another producer's look. Player details and Date of Birth come from the User's current Account settings at download time (ADR 26), so changing them changes later downloads.
 - **There is no delete.** Nothing is stored. A Tournament's Team is changed or removed as it is today.
-- **The file storage goes.** That is the `FileStorage` interface, its disk and S3 drivers, `UPLOADS_DIR`, the `uploads` volume, the `S3_*` settings, the bucket check at start-up, the Teamsheet routes' `GET`, `PUT` and `DELETE`, and the four `teamsheet_*` columns on Tournaments with their constraint. Code stops using the columns in this release, and a migration drops them one release later, because ADR 35 keeps the previous release working during an upgrade (MYVGC-879).
+- **The file storage goes.** That is the `FileStorage` interface, its disk and S3 drivers, `UPLOADS_DIR`, the `uploads` volume, the `S3_*` settings, the bucket check at start-up, the Teamsheet routes' `GET`, `PUT` and `DELETE`, and the four `teamsheet_*` columns on Tournaments with their constraint. ADR 35 keeps the previous release working during an upgrade, so this takes two releases after the one that stopped using them: the first stops declaring the columns in `schema.ts` (MYVGC-894), and a migration drops them in the second (MYVGC-879).
 - **Out of scope**: the Round form's "Read their Teamsheet", reading Teams from screenshots, and exporting a Team.
 
 ## Options rejected
@@ -31,6 +31,6 @@ ADR 27 keeps an uploaded Teamsheet PDF exactly as sent, behind a `FileStorage` i
 - `pg_dump` backs up everything again, and self-hosting needs no configuration beyond the database. The README's `tar` backup of `uploads` goes.
 - MyVGC no longer holds a User's Date of Birth in a stored file, which removes the departure from ADR 20 that ADR 27 had accepted.
 - A User who wants the original file back must keep it themselves. A User who relied on keeping a scan loses that.
-- No release has stored an attachment, so the later migration drops the columns with nothing to save. Until it ships, the columns stay in the schema, unused.
+- No release has stored an attachment, so the later migration drops the columns with nothing to save. Until it ships, the columns stay in the database, unused and undeclared, and the migration test lists them as leftovers.
 - MYVGC-157 (move attachments between disk and S3), MYVGC-156 (check the file name before opening the stored file) and MYVGC-146 (a storage quota) become Not planned.
 - ADR 17's online-only list changes: the Teamsheet attachment leaves it, and reading a Teamsheet joins reading a Team from files.
