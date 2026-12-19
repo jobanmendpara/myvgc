@@ -12,6 +12,13 @@ export const editTournamentPath = (tournamentId: string) => `${tournamentPath(to
 /** The path to the page that logs a new Round in a Tournament, such as "/tournaments/abc/rounds/new". */
 export const newRoundPath = (tournamentId: string) => `${tournamentPath(tournamentId)}/rounds/new`
 
+/**
+ * The path to the Team builder page that reviews a Teamsheet uploaded to a Tournament, such as
+ * "/tournaments/abc/teamsheet". It only opens with a draft carried from the Tournament's page.
+ */
+export const tournamentTeamsheetPath = (tournamentId: string) =>
+  `${tournamentPath(tournamentId)}/teamsheet`
+
 /** The path to a Round's page, such as "/tournaments/abc/rounds/def". */
 export const roundPath = (tournamentId: string, roundId: string) =>
   `${tournamentPath(tournamentId)}/rounds/${roundId}`
