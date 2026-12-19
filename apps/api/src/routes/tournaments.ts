@@ -4,12 +4,15 @@ import {
   type OpponentTeamView,
   type RoundView,
   type TeamSnapshotView,
+  type TeamsheetUploadView,
   type TournamentView,
   canRefreshSnapshot,
+  defaultTournamentTeamName,
   isUpcoming,
   judgeTeam,
   linkTeamSchema,
   recordOf,
+  sameBuilds,
   nameBuild,
   tournamentWarnings,
   newTournamentSchema,
@@ -25,13 +28,12 @@ import type { AppEnv } from '../app'
 import { unknownRegulation } from '../calendar'
 import { team, tournament } from '../db/schema'
 import type { Database } from '../db/types'
-import type { FileStorage } from '../storage'
 import { deleted, escapeLike, idTaken, invalid, isId, notFound, readBody } from './helpers'
 import { loadOpponentAgeDivisions } from './opponent-age-division-data'
 import { loadOpponentTeams } from './opponent-team-data'
 import { loadRounds } from './round-data'
-import { discardFile, toTeamsheetView } from './teamsheet-attachment-data'
 import { exportTeamsheet } from './teamsheet-export'
+import { draftOf, readUploadedTeamsheet, teamsheetBodyLimit } from './teamsheet-reading'
 
 type TournamentRow = typeof tournament.$inferSelect
 
@@ -84,7 +86,6 @@ export function toTournamentView(
     rounds,
     opponentTeams,
     opponentAgeDivisions,
-    teamsheet: toTeamsheetView(row),
     record: recordOf(rounds),
     warnings: tournamentWarnings({ regulation: row.regulation, team: snapshot }),
     createdAt: row.createdAt.toISOString(),
@@ -109,7 +110,7 @@ export const ownTournament = (id: string, ownerId: string) =>
   and(eq(tournament.id, id), eq(tournament.ownerId, ownerId))
 
 /** Tournament routes, mounted at /api/tournaments behind the session middleware. */
-export function tournamentRoutes(db: Database, storage: FileStorage) {
+export function tournamentRoutes(db: Database) {
   const viewWithRounds = async (row: TournamentRow) =>
     toTournamentView(
       row,
@@ -268,6 +269,41 @@ export function tournamentRoutes(db: Database, storage: FileStorage) {
         if (!row?.teamName || !row.teamPokemon) return notFound(c)
         return exportTeamsheet(c, { name: row.teamName, pokemon: row.teamPokemon }, row.startDate)
       })
+      // Reads an uploaded Teamsheet and compares it with the Team snapshot (ADR 49). Nothing is
+      // saved, and the file is never stored or logged: it is read and dropped.
+      .post('/:id/teamsheet', teamsheetBodyLimit, async (c) => {
+        const id = c.req.param('id')
+        if (!isId(id)) return notFound(c)
+        const [row] = await db
+          .select()
+          .from(tournament)
+          .where(ownTournament(id, c.get('user').id))
+        if (!row) return notFound(c)
+
+        const read = await readUploadedTeamsheet(c, 'Choose a Teamsheet PDF to upload.')
+        if (!read.ok) return read.response
+        const sheet = read.data
+
+        // A read with flags is never "same", so a doubt can't hide in the answer, and neither is a
+        // sheet with no stat values (only the opponents page filled in): it can't show whether
+        // Stat Points or Stat Alignment match.
+        const matches =
+          row.teamPokemon !== null &&
+          sheet.hasStatValues &&
+          sheet.flags.length === 0 &&
+          sameBuilds(sheet.pokemon, row.teamPokemon)
+        if (matches) return c.json({ result: 'same' } satisfies TeamsheetUploadView)
+
+        const draft = draftOf(sheet)
+        return c.json({
+          result: 'draft',
+          draft: {
+            ...draft,
+            name: draft.name.trim() || defaultTournamentTeamName(row.name),
+            regulation: row.regulation,
+          },
+        } satisfies TeamsheetUploadView)
+      })
       .delete('/:id/team', async (c) => {
         const id = c.req.param('id')
         if (!isId(id)) return notFound(c)
@@ -288,11 +324,7 @@ export function tournamentRoutes(db: Database, storage: FileStorage) {
       .delete('/:id', async (c) => {
         const id = c.req.param('id')
         if (!isId(id)) return notFound(c)
-        const [row] = await db
-          .delete(tournament)
-          .where(ownTournament(id, c.get('user').id))
-          .returning({ teamsheetKey: tournament.teamsheetKey })
-        await discardFile(storage, row?.teamsheetKey ?? null)
+        await db.delete(tournament).where(ownTournament(id, c.get('user').id))
         return deleted(c)
       })
   )
