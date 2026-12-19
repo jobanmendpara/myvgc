@@ -1,7 +1,7 @@
 # 49. Two hosted environments: UAT and prod
 
 Date: 2026-12-19
-Status: Accepted. Amends ADR 34 and ADR 43 (what a release deploys to).
+Status: Accepted. Amends ADR 34 and ADR 43 (what a release deploys to). Amended by ADR 50: what `latest` means, sign-off, a bot Release promoting itself, rollback, backups and Hotfixes.
 
 ## Context
 ADR 34 and ADR 43 make every merge into `main` release the next patch version, and each release asks Coolify to redeploy `:latest` on the maintainer's hosted install (`deploy.yml`). So a merge that passes CI reaches Users with no step between. CI's checks, including the smoke test against the built image, catch most faults, but two kinds only show on a running install with its own data and config: a migration run against data that looks like prod (ADR 35 keeps the previous release working on the new schema, which is a rule, not a rehearsal), and config that differs between the image's defaults and the host (the image reader's `ANTHROPIC_API_KEY`, the domain, the Superadmin setup command).

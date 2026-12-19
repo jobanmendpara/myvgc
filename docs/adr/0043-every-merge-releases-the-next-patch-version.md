@@ -1,7 +1,7 @@
 # 43. Every merge releases the next patch version
 
 Date: 2026-12-11
-Status: Accepted (#855). Amends ADR 34 and ADR 42 (what releases by itself).
+Status: Accepted (#855). Amends ADR 34 and ADR 42 (what releases by itself). Amended by ADR 49 and ADR 50: a Release no longer reaches Production by itself, and `latest` follows Production, not the merge.
 
 ## Context
 ADR 34 releases the next patch version only when a merge into `main` is a Data bump or a Balance-corrections change, and ADR 42 adds an image bump. Every other merge, which is nearly all the work done on tickets, leaves the version where it was, so a version number doesn't say which tickets' work an install has. Nothing in the app reads the version either: the three `package.json` files say `0.0.0`, and the number exists only as a git tag and an image tag.
