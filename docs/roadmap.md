@@ -14,7 +14,7 @@
 ## Later
 - Recording individual Games: the four brought by each side, leads, and per-game results.
 - Dated note entries on Opponents.
-- Uploaded teamsheet PDFs as attachments, then reading uploaded PDFs and replica-team screenshots into Teams (OCR or an AI vision model).
+- Reading uploaded teamsheet PDFs and replica-team screenshots into Teams (OCR or an AI vision model). Done: uploads are read, never stored (ADR 49).
 - Exporting all of a User's data as JSON and importing it into another install, in either direction between hosted and self-hosted.
 - Merging duplicate Opponents.
 - The hosted service: billing and operations.

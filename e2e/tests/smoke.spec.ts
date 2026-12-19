@@ -1076,30 +1076,94 @@ test.describe('Short cards', () => {
   })
 })
 
-test('upload a Teamsheet PDF to a Tournament, then read it into a Team', async ({ page }) => {
+test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a different one', async ({
+  page,
+}, testInfo) => {
   await signUp(page, 'smoke-teamsheet')
-  await createTournament(page, 'Teamsheet Regional')
 
-  // The attachment is stored on the server (ADR 27); reading it doesn't send the file again.
-  await page
-    .getByTestId('teamsheet-upload')
-    .setInputFiles(
-      new URL('../../packages/core/test/fixtures/teamsheet-gg-filled.pdf', import.meta.url)
-        .pathname,
-    )
-  await expect(page.getByTestId('teamsheet-file-name')).toHaveText('teamsheet-gg-filled.pdf')
-  await page.getByRole('link', { name: 'Read into a Team' }).click()
-  await expect(page.getByRole('heading', { name: 'Read a Teamsheet' })).toBeVisible()
+  // A second Team from a paste, and its Teamsheet downloaded: a sheet that differs from the first.
+  await page.goto('/teams/new/paste')
+  await page.getByLabel('Name', { exact: true }).fill('Paste Team')
+  await page.getByLabel('Regulation').selectOption('M-B')
+  await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+  await page.getByRole('button', { name: 'Save Team' }).click()
+  await expect(page.getByTestId('team-name')).toHaveText('Paste Team')
+  const differentSheet = testInfo.outputPath('paste-team-teamsheet.pdf')
+  const pasteDownload = page.waitForEvent('download')
+  await page.getByTestId('export-teamsheet').click()
+  await page.getByTestId('export-teamsheet-submit').click()
+  await (await pasteDownload).saveAs(differentSheet)
+
+  await createTournament(page, 'Teamsheet Regional')
+  const upload = page.getByTestId('teamsheet-upload')
+  const card = page.getByTestId('tournament-teamsheet')
+
+  // No Team yet: Upload is offered and Download isn't. There is no stored file, View, Replace or
+  // Delete (ADR 49).
+  await expect(card).toContainText('No Team linked yet.')
+  await expect(card.getByRole('button', { name: 'Upload Teamsheet' })).toBeEnabled()
+  await expect(card.getByRole('button', { name: 'Download Teamsheet' })).toBeDisabled()
+  await expect(card.getByRole('button', { name: /View|Replace|Delete/ })).toHaveCount(0)
+
+  // A file that isn't a Teamsheet is refused with the reader's message, and nothing changes.
+  await upload.setInputFiles({
+    name: 'not-a-teamsheet.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('This is not a PDF.'),
+  })
+  await expect(page.getByTestId('teamsheet-failure')).toContainText('Nothing was changed.')
+
+  // A Teamsheet opens as a draft Team to review, and Cancel changes nothing.
+  await upload.setInputFiles(TEAMSHEET)
+  await expect(page.getByRole('heading', { name: 'Review the uploaded Teamsheet' })).toBeVisible()
+  await expect(page.getByTestId('teamsheet-draft-notice')).toContainText(
+    'Saving this gives this Tournament a Team',
+  )
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('9TCG84KWXK')
   await expect(page.getByTestId('build-slot')).toHaveCount(6)
-  await page.getByRole('button', { name: 'Save Team' }).click()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Discard changes?' })
+    .getByRole('button', { name: 'Discard changes' })
+    .click()
+  await expect(page.getByTestId('tournament-name')).toHaveText('Teamsheet Regional')
+  await expect(card).toContainText('No Team linked yet.')
 
-  await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
-  await expect(page.getByTestId('team-name')).toHaveText('9TCG84KWXK')
-  await expect(page.getByTestId('pokemon-build')).toHaveCount(6)
-  await expect(
-    page.getByTestId('pokemon-build').first().getByRole('heading', { level: 2 }),
-  ).toHaveText('Charizard')
+  // The draft isn't kept: a reload on its page, which loses it, goes back to the Tournament.
+  await upload.setInputFiles(TEAMSHEET)
+  await expect(page.getByRole('heading', { name: 'Review the uploaded Teamsheet' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByTestId('tournament-name')).toHaveText('Teamsheet Regional')
+
+  // Saving makes a Team and links it, and returns to the Tournament.
+  await upload.setInputFiles(TEAMSHEET)
+  await page.getByRole('button', { name: 'Save and link to Tournament' }).click()
+  await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+
+  // Download that Team's Teamsheet, and upload it back: it matches the Team, nothing changes.
+  const download = page.waitForEvent('download')
+  await card.getByRole('button', { name: 'Download Teamsheet' }).click()
+  await page.getByTestId('export-teamsheet-submit').click()
+  const sameSheet = testInfo.outputPath('same-teamsheet.pdf')
+  await (await download).saveAs(sameSheet)
+  await upload.setInputFiles(sameSheet)
+  await expect(page.getByTestId('teamsheet-matches')).toHaveText(
+    'This Teamsheet matches the Team on this Tournament. Nothing changed.',
+  )
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+
+  // A different sheet replaces the Team on the Tournament. The old Team stays in Teams.
+  await upload.setInputFiles(differentSheet)
+  await expect(page.getByTestId('teamsheet-draft-notice')).toContainText(
+    'Saving this replaces the Team on this Tournament',
+  )
+  await page.getByRole('button', { name: 'Save and link to Tournament' }).click()
+  await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('Paste Team')
+  await page.goto('/teams')
+  await expect(page.getByTestId('teams-list')).toContainText('9TCG84KWXK')
+  await expect(page.getByTestId('teams-list')).toContainText('Paste Team')
 })
 
 test('the chosen List style survives a reload, and changes with no signal too', async ({

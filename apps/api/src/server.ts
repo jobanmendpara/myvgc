@@ -3,7 +3,6 @@ import { serve } from '@hono/node-server'
 import { createApp } from './app'
 import { loadConfig } from './config'
 import { connectPostgres, migratePostgres } from './db/client'
-import { openStorage } from './storage'
 import { anthropicTeamReader } from './team-reader'
 
 // Paths are relative to this file, which sits one folder below apps/api both as
@@ -21,19 +20,12 @@ const config = (() => {
   }
 })()
 
-// Disk unless S3_BUCKET is set (ADR 27).
-const storage = await openStorage(config).catch((error: Error) => {
-  console.error(error.message)
-  process.exit(1)
-})
-
 await migratePostgres(config.DATABASE_URL, migrationsFolder)
 console.log('Database migrations applied.')
 
 const { db, close } = connectPostgres(config.DATABASE_URL)
 const app = createApp({
   db,
-  storage,
   webDir,
   // Baked into the image from the release tag; unset on a build with no release tag.
   releaseVersion: config.MYVGC_RELEASE_VERSION ?? null,

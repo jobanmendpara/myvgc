@@ -55,19 +55,17 @@ It asks for the password twice and doesn't show it. Then log in with the usernam
 
 All settings come from `.env`.
 
-| Variable             | Default                 | What it does                                                                                                                                   |
-| -------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_USER`      | `myvgc`                 | Postgres user for the database container.                                                                                                      |
-| `POSTGRES_PASSWORD`  | none                    | Postgres password. Letters and digits only.                                                                                                    |
-| `POSTGRES_DB`        | `myvgc`                 | Postgres database name.                                                                                                                        |
-| `BETTER_AUTH_SECRET` | none                    | Signs log-in sessions. At least 32 characters. Changing it logs everyone out.                                                                  |
-| `APP_URL`            | `http://localhost:3000` | The address people use to reach MyVGC, exactly as typed in the browser. Log-ins only work from it; `https://` gets secure cookies.             |
-| `ALLOW_SIGNUPS`      | `true`                  | Set to `false` to refuse new accounts. The first account can always be created.                                                                |
-| `PORT`               | `3000`                  | Port the app listens on, and the port Compose publishes.                                                                                       |
-| `MYVGC_VERSION`      | `latest`                | Which published image to run, such as `0.1.0`.                                                                                                 |
-| `DATABASE_URL`       | none                    | Only used outside Compose (development, or running the image on its own). Compose builds it from the `POSTGRES_*` values.                      |
-| `UPLOADS_DIR`        | `/data/uploads`         | Where uploaded Teamsheet PDFs are kept. Compose puts `/data` on the `uploads` volume; `pnpm dev` uses `.data/uploads`.                         |
-| `S3_BUCKET`          | none                    | Optional. Keeps uploaded Teamsheet PDFs in this S3-compatible bucket instead of `UPLOADS_DIR`. The other `S3_` settings are in `.env.example`. |
+| Variable             | Default                 | What it does                                                                                                                       |
+| -------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`      | `myvgc`                 | Postgres user for the database container.                                                                                          |
+| `POSTGRES_PASSWORD`  | none                    | Postgres password. Letters and digits only.                                                                                        |
+| `POSTGRES_DB`        | `myvgc`                 | Postgres database name.                                                                                                            |
+| `BETTER_AUTH_SECRET` | none                    | Signs log-in sessions. At least 32 characters. Changing it logs everyone out.                                                      |
+| `APP_URL`            | `http://localhost:3000` | The address people use to reach MyVGC, exactly as typed in the browser. Log-ins only work from it; `https://` gets secure cookies. |
+| `ALLOW_SIGNUPS`      | `true`                  | Set to `false` to refuse new accounts. The first account can always be created.                                                    |
+| `PORT`               | `3000`                  | Port the app listens on, and the port Compose publishes.                                                                           |
+| `MYVGC_VERSION`      | `latest`                | Which published image to run, such as `0.1.0`.                                                                                     |
+| `DATABASE_URL`       | none                    | Only used outside Compose (development, or running the image on its own). Compose builds it from the `POSTGRES_*` values.          |
 
 To serve MyVGC over HTTPS, put a reverse proxy such as Caddy or nginx in front of port 3000 and set `APP_URL` to the `https://` address. The copy-paste button needs HTTPS or `localhost`; elsewhere it shows the paste for you to copy by hand.
 
@@ -81,7 +79,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Before pulling, compare your `compose.yaml` with the one in the release you're moving to and copy over any changes. The release that adds Teamsheet uploads adds the `uploads` volume; without it, uploaded PDFs sit in an unnamed volume that `docker compose down -v` deletes.
+Before pulling, compare your `compose.yaml` with the one in the release you're moving to and copy over any changes. MyVGC no longer keeps uploaded files (ADR 49), so an `uploads` volume from an earlier release can be dropped: remove it from `compose.yaml`, and `docker volume rm` it once you no longer need what it holds.
 
 New migrations run when the app restarts. To stay on one release, set `MYVGC_VERSION` (for example `0.1.0`) instead of `latest`. Take a backup first.
 
@@ -93,7 +91,7 @@ Upgrading by hand, as above, is the default. If you'd rather not, [Watchtower](h
 
 - Its own README says "We do **not** recommend using Watchtower in a commercial or production environment."
 - It has no rollback. If a new release fails to start, the app stays down until you look at `docker compose logs app`. Migrations run forward only, so going back means setting `MYVGC_VERSION` in `.env` to the last release that worked, restoring your backup, and running `docker compose up -d`.
-- New migrations run as soon as it restarts the app, so [back up](#backing-up-and-restoring) the database with `pg_dump`, and the uploads, before letting it run.
+- New migrations run as soon as it restarts the app, so [back up](#backing-up-and-restoring) the database with `pg_dump` before letting it run.
 - It reaches Docker through `/var/run/docker.sock`, which gives it full control of Docker on the host.
 - It only swaps the image. Changes to `compose.yaml` itself still need copying over by hand, as in [Upgrading](#upgrading).
 
@@ -141,18 +139,6 @@ docker compose exec -T db pg_restore -U myvgc -d myvgc --clean --if-exists --no-
 
 ```bash
 docker compose start app
-```
-
-Uploaded Teamsheet PDFs live in the `uploads` volume, not the database, so back them up too (with `S3_BUCKET` set they live in the bucket instead, and the bucket's own versioning or replication backs them up):
-
-```bash
-docker compose exec -T app tar -C /data -cf - uploads > "myvgc-uploads-$(date +%F).tar"
-```
-
-To restore them, with the app running (after restoring the database):
-
-```bash
-docker compose exec -T app tar -C /data -xf - < myvgc-uploads-2026-11-03.tar
 ```
 
 Keep copies of `.env` as well: without `BETTER_AUTH_SECRET` a restored install logs everyone out, and without `POSTGRES_PASSWORD` you can't reach the database.

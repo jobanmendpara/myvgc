@@ -59,6 +59,7 @@ describe('readTeamsheet', { timeout: 30_000 }, () => {
       ok: true,
       name: '9TCG84KWXK',
       flags: [],
+      hasStatValues: true,
       pokemon: [
         {
           species: 'charizard',
@@ -198,6 +199,7 @@ describe('readTeamsheet', { timeout: 30_000 }, () => {
       item: 'charizarditey',
       statPoints: STAT_POINTS(0, 0, 0, 0, 0, 0),
     })
+    expect(read.ok && read.hasStatValues).toBe(false)
   })
 
   it('skips empty boxes, so a Team can have fewer than six Pokémon', async () => {

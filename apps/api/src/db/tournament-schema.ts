@@ -51,8 +51,9 @@ export const tournament = pgTable(
     teamRegulation: regulationName('team_regulation'),
     teamPokemon: jsonb('team_pokemon').$type<PokemonBuild[]>(),
     teamSnapshotAt: timestamp('team_snapshot_at', { withTimezone: true }),
-    // The uploaded Teamsheet PDF (ADR 27): where the file is stored, and what to show for it.
-    // At most one per Tournament, so it lives here too. The four are set together.
+    // Unused since ADR 49 (an uploaded Teamsheet is read, not stored): nothing reads or writes
+    // these four, or the check below. They stay in the schema until a later release drops them,
+    // since a migration only adds or widens (ADR 35).
     teamsheetKey: text('teamsheet_key'),
     teamsheetFileName: text('teamsheet_file_name'),
     teamsheetSize: integer('teamsheet_size'),

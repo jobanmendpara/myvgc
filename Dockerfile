@@ -23,10 +23,6 @@ COPY --from=build /app/apps/api/drizzle ./apps/api/drizzle
 # The team list and font Teamsheet export fills in (ADR 18, ADR 25).
 COPY --from=build /app/apps/api/assets ./apps/api/assets
 COPY --from=build /app/apps/web/.output/public ./apps/web/.output/public
-# Uploaded files (ADR 27). A volume, so they outlive the container; compose.yaml names it.
-ENV UPLOADS_DIR=/data/uploads
-RUN mkdir -p /data/uploads && chown -R node:node /data
-VOLUME /data
 # The release this image is, such as 0.3.1, passed by the release workflow from the version tag. The
 # Admin page shows it; an image built any other way has none and is called an unreleased build.
 # Not MYVGC_VERSION: `.env` uses that to pick which image to pull, and compose passes `.env` in.
