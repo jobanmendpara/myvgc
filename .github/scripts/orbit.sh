@@ -9,23 +9,29 @@
 # named by identifier, such as MYVGC-12, never by URL.
 #
 # ORBIT_PROJECT_KEY (MYVGC) picks the project; ORBIT_RETRIES (3) is how often curl retries a busy or
-# failing server.
+# failing server. ORBIT_CONNECT_TIMEOUT (10) and ORBIT_MAX_TIME (30) are the seconds one try may take
+# to connect and in all. A call that gets no answer says how far curl got, so a hang from a GitHub
+# runner shows whether it stuck at DNS, the connection, TLS or the reply (MYVGC-896).
 
 : "${ORBIT_TOKEN:?ORBIT_TOKEN is not set}"
 : "${ORBIT_URL:?ORBIT_URL is not set}"
 
 # orbit_api <method> <path> [curl arguments]: prints the reply's body, or fails saying why.
 orbit_api() {
-  local method=$1 path=$2 reply code status=0
+  local method=$1 path=$2 reply out code dns connect tls first status=0
   shift 2
   reply=$(mktemp) || return 1
-  # The token goes in through a config file, so it isn't in the process list.
-  code=$(curl -s -X "$method" "$@" \
+  # The token goes in through a config file, so it isn't in the process list. The timings are curl's
+  # for the last try: 0 for a step it never finished.
+  out=$(curl -s -X "$method" "$@" \
     --config <(printf 'header = "Authorization: Bearer %s"\n' "$ORBIT_TOKEN") \
-    --retry "${ORBIT_RETRIES:-3}" --max-time 60 -o "$reply" -w '%{http_code}' \
+    --retry "${ORBIT_RETRIES:-3}" --connect-timeout "${ORBIT_CONNECT_TIMEOUT:-10}" \
+    --max-time "${ORBIT_MAX_TIME:-30}" -o "$reply" \
+    -w '%{http_code} %{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer}' \
     "${ORBIT_URL%/}/api/public/v1$path" 2>/dev/null) || status=$?
+  read -r code dns connect tls first <<<"$out"
   if ((status != 0)); then
-    echo "Orbit didn't answer $method $path (curl exit $status)." >&2
+    echo "Orbit didn't answer $method $path (curl exit $status): $(orbit_progress "$status" "${dns:-0}" "${connect:-0}" "${tls:-0}" "${first:-0}")." >&2
   elif [[ $code != 2?? ]]; then
     status=1
     echo "Orbit refused $method $path: HTTP $code $(jq -r '.code // empty' "$reply" 2>/dev/null)" >&2
@@ -35,6 +41,27 @@ orbit_api() {
   rm -f "$reply"
   # Always 1, so a caller can't mistake curl's exit code for one of its own.
   ((status == 0)) || return 1
+}
+
+# orbit_progress <curl exit status> <dns> <connect> <tls> <first byte>: curl's times in seconds, 0 for
+# a step it never finished, as a sentence about the last step it did finish. Holds no address.
+orbit_progress() {
+  local zero='^0*\.?0*$'
+  if [[ $1 == 6 ]]; then
+    echo "couldn't look up the host"
+  elif [[ $3 =~ $zero ]]; then
+    if [[ $2 =~ $zero && $1 == 28 ]]; then
+      echo "stuck looking up the host"
+    else
+      echo "never connected"
+    fi
+  elif [[ $4 =~ $zero && $5 =~ $zero ]]; then
+    echo "connected in $3 s but got no reply"
+  elif [[ $5 =~ $zero ]]; then
+    echo "connected in $3 s and finished TLS at $4 s, but got no reply"
+  else
+    echo "connected in $3 s, reply began at $5 s"
+  fi
 }
 
 # orbit_send <method> <path> <JSON body>: a write. The key makes a retried create safe: Orbit

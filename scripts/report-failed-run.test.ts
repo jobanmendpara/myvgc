@@ -1,6 +1,7 @@
 // Tests .github/scripts/report-failed-run.sh (DEV-379, ADR 48) through its command line, with the
 // stub Orbit in orbit-stub.ts. Each case checks the exit code, what was printed and what the script
 // wrote to Orbit. Run with `pnpm test:scripts`.
+import { createServer } from 'node:net'
 import { describe, expect, test } from 'vitest'
 import { orbitScript } from './orbit-stub.ts'
 
@@ -143,6 +144,40 @@ describe.concurrent('report-failed-run.sh', () => {
     expect(result.code).toBe(1)
     expect(result.stderr).toContain("Orbit didn't answer GET")
     expect(result.stderr).not.toContain('orbit.invalid')
+  })
+
+  test('says how far it got when Orbit connects but never replies, and gives up after ORBIT_MAX_TIME', async () => {
+    // Takes the connection and says nothing, as a firewall that drops packets after the handshake.
+    const silent = createServer(() => undefined)
+    await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve))
+    try {
+      const { port } = silent.address() as { port: number }
+      const started = Date.now()
+      const result = await run({
+        ORBIT_URL: `http://127.0.0.1:${port}`,
+        ORBIT_MAX_TIME: '1',
+        ORBIT_CONNECT_TIMEOUT: '1',
+      })
+      expect(result.code).toBe(1)
+      expect(result.stderr).toMatch(
+        /didn't answer GET \/me \(curl exit 28\): connected in [\d.]+ s but got no reply\./,
+      )
+      expect(result.stderr).not.toContain(`${port}`)
+      expect(Date.now() - started).toBeLessThan(10_000)
+    } finally {
+      silent.close()
+    }
+  })
+
+  test('says it never connected when nothing listens', async () => {
+    const closed = createServer()
+    await new Promise<void>((resolve) => closed.listen(0, '127.0.0.1', resolve))
+    const { port } = closed.address() as { port: number }
+    await new Promise((resolve) => closed.close(resolve))
+    const result = await run({ ORBIT_URL: `http://127.0.0.1:${port}` })
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('never connected')
+    expect(result.stderr).not.toContain(`${port}`)
   })
 
   test.each(['ORBIT_TOKEN', 'ORBIT_URL'])(
