@@ -33,6 +33,7 @@ const query = useQuery({
   retry: (count, error) => !(error instanceof FetchError && error.statusCode === 404) && count < 1,
 })
 const opponent = query.data
+const { loading, waitingOffline } = useFirstLoad(query)
 // Their Rounds by Tournament, each with the Opponent's Team they brought there (ADR 22).
 const tournaments = computed(() => (opponent.value ? groupByTournament(opponent.value) : []))
 // An Opponent added, changed or deleted on this phone is marked until the server has them
@@ -209,7 +210,12 @@ const roundsMoving = computed(() => {
   <div class="flex flex-col gap-6">
     <ListBackLink to="/opponents">Opponents</ListBackLink>
 
-    <p v-if="query.isPending.value" class="text-muted-foreground">Loading…</p>
+    <OpponentSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="This Opponent will show when you're back online."
+      data-testid="opponent-offline"
+    />
     <Card v-else-if="notFound">
       <CardHeader>
         <CardTitle>Opponent not found</CardTitle>
