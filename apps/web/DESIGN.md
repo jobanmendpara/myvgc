@@ -207,7 +207,7 @@ Gently rounded. The base radius is `0.625rem` (10px), and the scale derives from
 
 ## Components
 
-The base components are shadcn-vue "new-york" (`app/components/ui`): alert, alert-dialog, badge, button, card, dialog, input, label, native-select, sheet, switch, textarea. Icons are Lucide.
+The base components are shadcn-vue "new-york" (`app/components/ui`): alert, alert-dialog, badge, button, card, dialog, input, label, native-select, sheet, skeleton, switch, textarea. Icons are Lucide.
 
 ### Buttons
 
@@ -248,6 +248,17 @@ Each is a Device setting chosen per page from the Display options dialog. The si
 - **List style.** **Compact**: one line per row, in a bordered list on a phone. **Detailed**: bordered cards, one column on a phone and two from `md`. **Grouped**: rows under headings with `divide-y`.
 - **Types layout** (Pokédex Types page). **Chart**: a picker above the full type chart (a bordered table with sticky headers and Type icons). **List**: a row per type. **Calculator**: the picker first and the chart on request.
 - **Editor layout** (Teams, at `lg` and up). **Whole form**, **Slot rail** (a narrow column of slots) or **Slot strip** (slots in a row across the top).
+
+### Loading states
+
+A page whose data is still pending the first time shows **skeletons**, not the word "Loading…". They are the shadcn-vue `Skeleton` (`app/components/ui/skeleton`): a `bg-muted` block with `rounded-md`, pulsing, and still under reduced motion (`motion-reduce:animate-none`). No other fill or colour.
+
+- **Which get one.** Every page built on TanStack Query: the Dashboard, the list column of Tournaments, Teams and Opponents (`ListColumn`), Statistics, and the detail and editing pages of a Tournament, Round, Team and Opponent, with New Tournament and Log a Round. Each page's skeleton is its own component in `app/components`, such as `TournamentSkeleton`; a form's skeleton (`TournamentFormSkeleton`, `RoundFormSkeleton`) serves both its new and edit pages. The Admin page and the Pokédex stay as plain text; a popover, picker or dialog keeps a short "Loading…" line of its own.
+- **Shape.** Each skeleton is the size of what replaces it, so nothing moves when the data arrives: the Dashboard's six tiles and two section cards, with a card in the Latest Tournament slot above the filters when a Dashboard or started Tournaments saved on the device say one is coming (with nothing saved, no slot, so a User without one sees nothing move); a list's five bordered rows. A block of text is a bar one line tall, with a `my-*` margin so it fills its line box.
+- **Only the first load.** A page that already has data keeps it, dimmed, while it refetches (`placeholderData: keepPreviousData`); an error or an empty result shows its own Alert or Card, never a skeleton.
+- **Spoken, not drawn.** The skeleton has one `role="status"` line in `sr-only` ("Loading the dashboard"); the blocks are `aria-hidden`. Its root has a `data-testid` such as `dashboard-skeleton` for the smoke test. `pnpm screenshots` waits for the network to go idle, so it never shows one; the smoke test holds the request instead.
+- **With no signal.** A first load that is paused because the device is offline is not a skeleton, which would never end. The page says what is missing, such as "Offline, nothing saved yet". `useFirstLoad(query)` gives a page both states, `loading` for the skeleton and `waitingOffline` for `OfflineNothingSaved`, the card that says it. New Tournament is the exception: it needs its list only for the Entry fee's currency, so with no signal its form opens at once, without one.
+- **`NuxtLoadingIndicator` stays.** The route guard waits for the session before a page renders, and the bar covers that wait, before any page exists to hold a skeleton. Reconsider it once every page has its skeleton.
 
 ### Splash screen
 

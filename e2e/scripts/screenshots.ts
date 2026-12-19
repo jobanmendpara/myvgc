@@ -1,6 +1,7 @@
 // `pnpm screenshots [options] [path [options]]...`: screenshots of pages of the running
 // `pnpm preview` (DEV-184), at phone width (375 px) and desktop width (1280 px), logged in as the
-// preview User. Each path can be followed by page settings to store before the page loads, such as
+// preview User, or as the Superadmin or the plain User with `--as`, or logged out with `--logged-out`
+// (MYVGC-710). Each path can be followed by page settings to store before the page loads, such as
 // a Sprite style (DEV-198), the dark theme or 2× pixel ratio (DEV-199), and clicks to make first,
 // such as opening a dialog (DEV-186), each optionally within a region (DEV-227) or the nth of
 // several matches (DEV-232). A step can hover instead, at desktop width, or be taken at one width
@@ -23,12 +24,15 @@ import {
   WIDTHS,
   HELP,
   type Match,
+  type PreviewLogins,
   USAGE,
   ambiguousStep,
+  loginFor,
   parseShots,
   refusal,
   shotName,
   shotStorage,
+  signInRequest,
   stepOption,
   stepsAt,
 } from './screenshot-args.ts'
@@ -36,10 +40,8 @@ import {
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const outDir = join(root, '.preview/screenshots')
 
-interface PreviewState {
+interface PreviewState extends PreviewLogins {
   url: string
-  email: string
-  password: string
   teamPath: string
 }
 
@@ -355,6 +357,8 @@ let taking: string | undefined
 try {
   for (const shot of shots) {
     const path = shot.path ?? state.teamPath
+    // Undefined for a shot taken logged out.
+    const login = loginFor(shot.account, state)
     taking = mkdtempSync(join(outDir, '.taking-'))
     const names: string[] = []
     for (const width of WIDTHS) {
@@ -369,11 +373,15 @@ try {
       })
       try {
         // Logging in through the API sets the session cookie for the pages too.
-        const login = await context.request.post('/api/auth/sign-in/email', {
-          data: { email: state.email, password: state.password },
-          headers: { origin: state.url },
-        })
-        if (!login.ok()) throw new Error(`Logging in as ${state.email} failed: ${login.status()}`)
+        if (login) {
+          const { path: endpoint, data } = signInRequest(login)
+          const answer = await context.request.post(endpoint, {
+            data,
+            headers: { origin: state.url },
+          })
+          if (!answer.ok())
+            throw new Error(`Logging in as ${login.login} failed: ${answer.status()}`)
+        }
         const storage = shotStorage(shot, path, width)
         // Set once, before the first page loads: a later page keeps whatever the clicks changed.
         if (Object.keys(storage).length)

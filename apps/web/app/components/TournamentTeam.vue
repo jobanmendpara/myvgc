@@ -2,6 +2,7 @@
 import type { TeamView, TournamentView } from '@myvgc/core/schema'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { saveFailureMessage } from '@/lib/api'
+import { regulationLabel } from '@/lib/format'
 import { RejectedChange } from '@/lib/outbox'
 import { linkTournamentTeam, unlinkTournamentTeam } from '@/lib/outbox-writes'
 import { teamPath } from '@/lib/paths'
@@ -78,7 +79,7 @@ const snapshotDate = computed(() =>
         </div>
         <div class="flex flex-wrap justify-end gap-1.5">
           <LegalityBadge :legality="tournament.team.legality" />
-          <Badge variant="secondary">Reg {{ tournament.team.regulation }}</Badge>
+          <Badge variant="secondary">{{ regulationLabel(tournament.team.regulation) }}</Badge>
         </div>
       </div>
       <LegalityWarnings
@@ -165,7 +166,7 @@ const snapshotDate = computed(() =>
         <Label for="team-choice">Which Team did you bring?</Label>
         <NativeSelect id="team-choice" v-model="chosenTeamId" class="w-full">
           <NativeSelectOption v-for="team in teams.data.value" :key="team.id" :value="team.id">
-            {{ team.name }} (Reg {{ team.regulation }})
+            {{ team.name }} ({{ regulationLabel(team.regulation) }})
           </NativeSelectOption>
         </NativeSelect>
         <p class="text-muted-foreground text-xs">

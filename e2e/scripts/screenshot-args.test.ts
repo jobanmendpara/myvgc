@@ -1,5 +1,5 @@
 // Tests how `pnpm screenshots` reads its arguments and names its files (DEV-186, DEV-198, DEV-199, DEV-409,
-// DEV-227, DEV-228), and what a refused run prints (DEV-241). Taking real shots needs a running
+// DEV-227, DEV-228), whom it signs in as (MYVGC-710), and what a refused run prints (DEV-241). Taking real shots needs a running
 // preview; DEV-186's, DEV-198's and DEV-227's PRs show it run end to end. Run with
 // `pnpm test:scripts`.
 import { spawnSync } from 'node:child_process'
@@ -12,7 +12,9 @@ import {
   parseShots,
   shotName,
   MAX_NAME,
+  loginFor,
   shotStorage,
+  signInRequest,
 } from './screenshot-args.ts'
 
 describe('parseShots', () => {
@@ -195,6 +197,24 @@ describe('parseShots', () => {
     ])
   })
 
+  test('signs in as another User, or not at all, before the first path or after a path', () => {
+    expect(parseShots(['--logged-out', '/login', '/signup'])).toEqual([
+      { path: '/login', account: 'logged-out', steps: [], settings: {} },
+      { path: '/signup', account: 'logged-out', steps: [], settings: {} },
+    ])
+    expect(parseShots(['/admin', '--as', 'superadmin', '/settings', '--as', 'plain'])).toEqual([
+      { path: '/admin', account: 'superadmin', steps: [], settings: {} },
+      { path: '/settings', account: 'plain', steps: [], settings: {} },
+    ])
+    // A path's own replaces the one before the first path; a path with none keeps it.
+    expect(parseShots(['--as', 'superadmin', '/admin', '/login', '--logged-out'])).toEqual([
+      { path: '/admin', account: 'superadmin', steps: [], settings: {} },
+      { path: '/login', account: 'logged-out', steps: [], settings: {} },
+    ])
+    // The preview User by default, as before.
+    expect(parseShots(['/admin'])).toEqual([{ path: '/admin', steps: [], settings: {} }])
+  })
+
   test('asks for the usage with --help, whatever else is given', () => {
     expect(parseShots(['--help'])).toBe(HELP)
     expect(parseShots(['/teams', '--bogus', '-h'])).toBe(HELP)
@@ -244,6 +264,19 @@ describe('parseShots', () => {
     [['--nth', '2', '--desktop-click'], /--desktop-click needs the text/],
     [['--phone-hover', 'x'], /There is no --phone-hover: a phone has no hover/],
     [['--desktop-hover', 'x'], /There is no --desktop-hover/],
+    [['--as'], /--as needs one of superadmin, plain, such as --as superadmin/],
+    [['/admin', '--as', 'admin'], /--as needs one of superadmin, plain/],
+    [['/admin', '--as', '--dark'], /--as needs one of superadmin, plain/],
+    [['/login', '--logged-out', '--logged-out'], /--logged-out is given twice for path 1/],
+    [['--as', 'plain', '--as', 'plain', '/a'], /--as plain is given twice for every path/],
+    [
+      ['/admin', '--as', 'plain', '--as', 'superadmin'],
+      /--as plain and --as superadmin are both given for path 1 \(\/admin\); give one/,
+    ],
+    [['--logged-out', '--as', 'plain', '/a'], /--logged-out and --as plain are both given/],
+    // With no path the shot is the preview User's Team.
+    [['--logged-out'], /--logged-out needs a path, such as \/login/],
+    [['--as', 'superadmin', '--dark'], /--as superadmin needs a path, such as \/admin/],
     [['teams'], /start with \//],
     [['--full'], /Unknown option --full/],
   ])('refuses %j', (args, message) => {
@@ -298,6 +331,61 @@ describe('USAGE', () => {
     expect(USAGE).toMatch(/--nth <n>/)
     expect(USAGE).toMatch(/--hover <text> +hover the element .* at desktop/)
     expect(USAGE).toMatch(/--phone-click <text> .* --desktop-click <text>/)
+    expect(USAGE).toMatch(/--logged-out +take the shot without signing in/)
+    expect(USAGE).toMatch(/--as <superadmin\|plain> sign in as the Superadmin \(by username\)/)
+  })
+})
+
+describe('loginFor', () => {
+  // As `pnpm preview` seeds them (DEV-446).
+  const preview = {
+    email: 'preview@example.com',
+    password: 'preview-password',
+    logins: [
+      { label: 'the seeded User, an Admin', login: 'preview@example.com', password: 'p1' },
+      { label: 'the Superadmin', login: 'superadmin', password: 'p2' },
+      { label: 'a plain User', login: 'plain@example.com', password: 'p3' },
+    ],
+  }
+
+  test('signs in as the preview User by default, and as no one logged out', () => {
+    expect(loginFor(undefined, preview)).toEqual({
+      login: 'preview@example.com',
+      password: 'preview-password',
+    })
+    expect(loginFor('logged-out', preview)).toBeUndefined()
+  })
+
+  test('signs in as the Superadmin by username, and as the plain User by email', () => {
+    expect(loginFor('superadmin', preview)).toEqual({ login: 'superadmin', password: 'p2' })
+    expect(loginFor('plain', preview)).toEqual({ login: 'plain@example.com', password: 'p3' })
+  })
+
+  test('says to restart a preview from before it seeded the other logins', () => {
+    const old = { email: 'preview@example.com', password: 'preview-password' }
+    expect(loginFor(undefined, old)).toEqual({
+      login: 'preview@example.com',
+      password: 'preview-password',
+    })
+    expect(() => loginFor('superadmin', old)).toThrow(
+      /no Superadmin login, so --as superadmin can't sign in.*pnpm preview:stop/,
+    )
+    expect(() => loginFor('plain', { ...old, logins: [preview.logins[0]!] })).toThrow(
+      /no plain User login/,
+    )
+  })
+})
+
+describe('signInRequest', () => {
+  test('signs in by email when the login has an @, and by username otherwise, as the form does', () => {
+    expect(signInRequest({ login: 'plain@example.com', password: 'p' })).toEqual({
+      path: '/api/auth/sign-in/email',
+      data: { email: 'plain@example.com', password: 'p' },
+    })
+    expect(signInRequest({ login: 'superadmin', password: 'p' })).toEqual({
+      path: '/api/auth/sign-in/username',
+      data: { username: 'superadmin', password: 'p' },
+    })
   })
 })
 
@@ -391,6 +479,15 @@ describe('shotName', () => {
     )
     expect(shotName({ steps: [], settings: {} }, '/', 'phone')).toBe('home-phone')
     expect(shotName({ steps: [], settings: {} }, '/settings', 'phone')).toBe('settings-phone')
+    expect(shotName({ steps: [], settings: {}, account: 'logged-out' }, '/login', 'phone')).toBe(
+      'login-logged-out-phone',
+    )
+    expect(
+      shotName({ steps: [], settings: {}, account: 'superadmin', dark: true }, '/admin', 'phone'),
+    ).toBe('admin-as-superadmin-dark-phone')
+    expect(shotName({ steps: [], settings: {}, account: 'plain' }, '/settings', 'desktop')).toBe(
+      'settings-as-plain-desktop',
+    )
     expect(
       shotName(
         { steps: [{ text: 'Games' }], settings: {}, dark: true, double: true },
@@ -468,6 +565,16 @@ describe('shotName', () => {
     expect(one).not.toBe(two)
     expect(one).toMatch(/^tournaments-ecd6a993-.*-[0-9a-f]{8}-phone$/)
     expect(one.length).toBeLessThanOrEqual(MAX_NAME + '-phone'.length)
+    // The preview User's shot keeps the hash it had before --as (MYVGC-710); another User's
+    // differs.
+    expect(one).toMatch(/-ff7e2294-phone$/)
+    const asPlain = shotName(
+      { steps: [{ text: 'Games' }, { text: 'Game 1' }], settings: {}, account: 'plain' },
+      round,
+      'phone',
+    )
+    expect(asPlain).not.toBe(one)
+    expect(asPlain).toMatch(/^tournaments-ecd6a993-.*-[0-9a-f]{8}-phone$/)
   })
 })
 

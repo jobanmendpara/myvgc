@@ -18,6 +18,8 @@ const props = defineProps<{
   wide: boolean
   /** Whether the list itself is still loading. */
   pending: boolean
+  /** Whether that load is paused, waiting for a signal. */
+  paused: boolean
   /** Whether the list couldn't be loaded. */
   loadFailed: boolean
   /** Whether the list loaded with nothing in it: the `#empty` slot shows instead. */
@@ -41,8 +43,12 @@ defineSlots<{
 const { style, changeable, failed, setStyle } = useListStyle(props.list)
 // On a device with nothing cached yet, wait for the List style too, so the wrong one never
 // flashes up first.
-const loading = computed(() => props.pending || !style.value)
-const showControl = computed(() => !loading.value && !props.loadFailed && !props.empty)
+const waiting = computed(() => props.pending || !style.value)
+// With no signal and nothing saved, nothing is coming: say so rather than a skeleton that never
+// ends, as the Dashboard does.
+const waitingOffline = computed(() => props.pending && props.paused)
+const loading = computed(() => waiting.value && !waitingOffline.value)
+const showControl = computed(() => !waiting.value && !props.loadFailed && !props.empty)
 const width = computed(
   () => LIST_STYLE_LOOKS[style.value ?? DEFAULT_LIST_STYLES[props.list]].columnWidth,
 )
@@ -164,7 +170,29 @@ function clearSearch() {
     </div>
 
     <div :class="{ 'min-h-0 flex-1 overflow-y-auto pb-16': wide }">
-      <p v-if="loading" class="text-muted-foreground" :class="{ 'p-3 text-sm': wide }">Loading…</p>
+      <div
+        v-if="loading"
+        class="flex flex-col gap-2"
+        :class="{ 'p-2': wide }"
+        data-testid="list-skeleton"
+      >
+        <p role="status" class="sr-only">Loading your {{ noun }}</p>
+        <div
+          v-for="n in 5"
+          :key="n"
+          class="flex flex-col gap-2 rounded-lg border p-3"
+          aria-hidden="true"
+        >
+          <Skeleton class="my-0.5 h-4 w-2/3" />
+          <Skeleton class="my-0.5 h-3 w-1/3" />
+        </div>
+      </div>
+      <div v-else-if="waitingOffline" :class="{ 'p-2': wide }">
+        <OfflineNothingSaved
+          :description="`Your ${noun} will show when you're back online.`"
+          data-testid="list-offline"
+        />
+      </div>
       <div v-else-if="loadFailed" :class="{ 'p-2': wide }">
         <Alert variant="destructive" role="alert">
           <AlertDescription

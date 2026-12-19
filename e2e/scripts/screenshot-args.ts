@@ -1,6 +1,6 @@
 // Reads `pnpm screenshots`'s arguments into shots (DEV-186, DEV-198, DEV-199, DEV-227, DEV-228,
-// DEV-232, DEV-241, DEV-409),
-// and names their files. Kept apart from screenshots.ts so it can be tested without a browser or
+// DEV-232, DEV-241, DEV-409, MYVGC-710),
+// names their files, and says whom each signs in as. Kept apart from screenshots.ts so it can be tested without a browser or
 // a running preview.
 import { createHash } from 'node:crypto'
 import {
@@ -26,6 +26,7 @@ import {
   EDITOR_LAYOUT_KEY,
   EDITOR_LAYOUTS,
 } from '../../apps/web/app/lib/editor-layout.ts'
+import { SUPERADMIN_USERNAME } from '../../apps/web/app/lib/session-check.ts'
 import { MODE_KEY } from '../../apps/web/app/lib/theme.ts'
 import {
   DEFAULT_TYPES_LAYOUT,
@@ -176,10 +177,24 @@ export const stepOption = (step: Step): string =>
 export const stepsAt = (shot: Shot, width: Width): Step[] =>
   shot.steps.filter((step) => !step.width || step.width === width)
 
+/**
+ * Whom a shot signs in as, other than the preview User (an Admin, with the seeded data): the
+ * Superadmin, who signs in by username, or the plain User (MYVGC-710).
+ */
+export const ACCOUNTS = ['superadmin', 'plain'] as const
+/** Whom a shot signs in as, or `logged-out` for one that doesn't sign in at all. */
+export type Account = (typeof ACCOUNTS)[number] | 'logged-out'
+
+/** The option that gives `account`, as `--help` and errors name it. */
+const accountOption = (account: Account) =>
+  account === 'logged-out' ? '--logged-out' : `--as ${account}`
+
 /** One screenshot: a page, how the device is set up before it loads, and what to do first. */
 export interface Shot {
   /** The page's path, such as `/teams`; undefined for the preview User's Team. */
   path?: string
+  /** Whom it signs in as; undefined for the preview User. */
+  account?: Account
   /** Clicks and hovers, in order. */
   steps: Step[]
   /** Page settings given for this shot; a page without one shows its default. */
@@ -198,7 +213,12 @@ export const USAGE = [
   '  path                    a page, such as /teams; with no path, the preview User’s Team',
   '',
   'Options before the first path apply to every path. Options after a path apply to it alone, and',
-  'a page setting given there replaces the one given before the first path.',
+  'a page setting, --as or --logged-out given there replaces the one given before the first path.',
+  '  --logged-out            take the shot without signing in, such as of /login or /signup; a page',
+  '                          that needs a User sends the browser to /login',
+  '  --as <superadmin|plain> sign in as the Superadmin (by username) or the plain User, not the',
+  '                          preview User (an Admin, with the seeded data), such as /admin --as',
+  '                          superadmin. Needs a path, since the seeded Team is the preview User’s',
   '  --dark                  in the dark theme',
   '  --2x                    at 2× pixel ratio, to judge thin lines',
   '  --click <text>          click the element with that exact text or accessible name before the',
@@ -244,6 +264,7 @@ interface Part {
   path?: string
   /** Counting from 1, in the order the paths are given; undefined before the first path. */
   position?: number
+  account?: Account
   steps: Step[]
   settings: Partial<Record<PageSettingFlag, string>>
   dark?: true
@@ -310,6 +331,23 @@ export function parseShots(args: string[]): Shot[] | typeof HELP {
       if (part.settings[flag])
         throw new Error(`${arg} is given twice for ${where()}; give it once.`)
       part.settings[flag] = value
+    } else if (arg === '--logged-out' || arg === '--as') {
+      let account: Account
+      if (arg === '--as') {
+        const value = args[++i]
+        const known = ACCOUNTS.find((one) => one === value)
+        if (!known)
+          throw new Error(`--as needs one of ${ACCOUNTS.join(', ')}, such as --as superadmin.`)
+        account = known
+      } else account = 'logged-out'
+      if (part.account === account)
+        throw new Error(`${accountOption(account)} is given twice for ${where()}; give it once.`)
+      if (part.account)
+        throw new Error(
+          `${accountOption(part.account)} and ${accountOption(account)} are both given for ` +
+            `${where()}; give one.`,
+        )
+      part.account = account
     } else if (arg === '--dark' || arg === '--2x') {
       const key = arg === '--dark' ? 'dark' : 'double'
       if (part[key]) throw new Error(`${arg} is given twice for ${where()}; give it once.`)
@@ -322,7 +360,16 @@ export function parseShots(args: string[]): Shot[] | typeof HELP {
       throw new Error(`Give paths that start with /, such as /teams, not ${arg}.`)
     }
   }
-  if (!paths.length) return [general]
+  if (!paths.length) {
+    // With no path the shot is the preview User's Team, which no one else can see.
+    if (general.account)
+      throw new Error(
+        `${accountOption(general.account)} needs a path, such as ` +
+          `${general.account === 'logged-out' ? '/login' : '/admin'}: with no path the shot is ` +
+          'the preview User’s Team.',
+      )
+    return [general]
+  }
   const shots = paths.map((own) => withGeneral(general, own))
   for (const flag of FLAGS) checkSetting(flag, general, paths)
   return shots
@@ -335,6 +382,8 @@ function withGeneral(general: Part, own: Part): Shot {
     const value = own.settings[flag] ?? general.settings[flag]
     if (value && settingOf(flag).pageOf(own.path!)) shot.settings[flag] = value
   }
+  const account = own.account ?? general.account
+  if (account) shot.account = account
   if (own.dark || general.dark) shot.dark = true
   if (own.double || general.double) shot.double = true
   return shot
@@ -378,6 +427,56 @@ export function shotStorage(shot: Shot, path: string, width: string): Record<str
   return storage
 }
 
+/** How a shot signs in: a login from `pnpm preview`'s state file, with its password. */
+export interface Login {
+  login: string
+  password: string
+}
+
+/** What `pnpm preview` keeps of whom it seeded, in `.preview/state.json`. */
+export interface PreviewLogins {
+  /** The preview User's email. */
+  email: string
+  password: string
+  /** Every seeded account; missing in a state file from before DEV-446. */
+  logins?: (Login & { label: string })[]
+}
+
+/**
+ * The login a shot signs in with, or undefined for one taken logged out (MYVGC-710): the preview
+ * User's by default, the Superadmin's (the one login that is a username), or the plain User's (the
+ * seeded email login that isn't the preview User's). Throws when the preview didn't seed it.
+ */
+export function loginFor(account: Account | undefined, preview: PreviewLogins): Login | undefined {
+  if (account === 'logged-out') return undefined
+  if (!account) return { login: preview.email, password: preview.password }
+  const found = preview.logins?.find((one) =>
+    account === 'superadmin'
+      ? one.login === SUPERADMIN_USERNAME
+      : one.login.includes('@') && one.login !== preview.email,
+  )
+  if (!found)
+    throw new Error(
+      `This preview has no ${account === 'superadmin' ? 'Superadmin' : 'plain User'} login, so ` +
+        `--as ${account} can't sign in. It was started before it seeded one: run ` +
+        '`pnpm preview:stop`, then `pnpm preview`.',
+    )
+  return { login: found.login, password: found.password }
+}
+
+/**
+ * The API call that signs in with `login`, as the login form makes it: by email when the login has
+ * an @, and by username otherwise (only the Superadmin has one).
+ */
+export function signInRequest({ login, password }: Login): {
+  path: string
+  data: Record<string, string>
+} {
+  return login.includes('@')
+    ? { path: '/api/auth/sign-in/email', data: { email: login, password } }
+    : { path: '/api/auth/sign-in/username', data: { username: login, password } }
+}
+
 /**
  * Longest file name before the width, past which the name is cut and a hash added. Long enough
  * for a Team's edit page with every page setting named (DEV-413), well within a file system's 255.
@@ -385,8 +484,9 @@ export function shotStorage(shot: Shot, path: string, width: string): Record<str
 export const MAX_NAME = 160
 
 /**
- * The file name for a shot of `path` at a width, without `.png`: the page, then each page setting
- * it has (the default when none is given), `dark` and `2x`, then each step taken at that width,
+ * The file name for a shot of `path` at a width, without `.png`: the page, then whom it signs in
+ * as when that isn't the preview User (`logged-out`, `as-superadmin`, `as-plain`), then each page
+ * setting it has (the default when none is given), `dark` and `2x`, then each step taken at that width,
  * then the width, such as `teams-abc-sprite-stacked-tiles-dark-sprite-style-phone`. A step given
  * `--within` adds the region before its text, one given `--nth` adds `nth-<n>`, and a hover adds
  * `hover`. A name too long to keep whole is cut and ends in a hash of the whole shot, so shots
@@ -408,6 +508,7 @@ export function shotName(shot: Shot, path: string, width: Width): string {
   })
   const parts = [
     path.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'home',
+    shot.account && (shot.account === 'logged-out' ? 'logged-out' : `as-${shot.account}`),
     ...settings,
     shot.dark && 'dark',
     shot.double && '2x',
@@ -422,7 +523,17 @@ export function shotName(shot: Shot, path: string, width: Width): string {
   const name = parts.filter(Boolean).join('-')
   if (name.length <= MAX_NAME) return `${name}-${width}`
   const hash = createHash('sha256')
-    .update(JSON.stringify([path, settings, shot.dark, shot.double, steps]))
+    // The account is added only when given, so the preview User's names keep their hashes.
+    .update(
+      JSON.stringify([
+        path,
+        settings,
+        shot.dark,
+        shot.double,
+        steps,
+        ...(shot.account ? [shot.account] : []),
+      ]),
+    )
     .digest('hex')
     .slice(0, 8)
   return `${name.slice(0, MAX_NAME - 9).replace(/-$/, '')}-${hash}-${width}`

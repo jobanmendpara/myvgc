@@ -2,7 +2,7 @@
 import { EVENT_TIER_LABELS, canRefreshSnapshot, formatMoney, today } from '@myvgc/core/schema'
 import { useMutation } from '@tanstack/vue-query'
 import { saveFailureMessage } from '@/lib/api'
-import { formatDates, ordinal } from '@/lib/format'
+import { formatDates, ordinal, regulationLabel } from '@/lib/format'
 import { notYetCreated, tournamentMarks } from '@/lib/outbox-view'
 import { deleteTournament, editTournament } from '@/lib/outbox-writes'
 import { editTournamentPath } from '@/lib/paths'
@@ -11,6 +11,7 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 
 const { query, tournament, notFound } = useTournament(id)
+const { loading, waitingOffline } = useFirstLoad(query)
 
 const calendar = useCalendar()
 // The server has the final say; this only decides which buttons to show.
@@ -69,7 +70,12 @@ useHead({
   <div class="flex flex-col gap-6">
     <ListBackLink to="/tournaments">Your Tournaments</ListBackLink>
 
-    <p v-if="query.isPending.value" class="text-muted-foreground">Loading…</p>
+    <TournamentSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="This Tournament will show when you're back online."
+      data-testid="tournament-offline"
+    />
 
     <Card v-else-if="notFound">
       <CardHeader>
@@ -98,7 +104,7 @@ useHead({
           </div>
           <div>
             <dt class="sr-only">Regulation</dt>
-            <dd>Reg {{ tournament.regulation }}</dd>
+            <dd>{{ regulationLabel(tournament.regulation) }}</dd>
           </div>
           <div>
             <dt class="sr-only">Where</dt>

@@ -9,6 +9,7 @@ import { tournamentPath } from '@/lib/paths'
 const route = useRoute()
 const id = computed(() => String(route.params.id))
 const { query, tournament } = useTournament(id)
+const { loading, waitingOffline } = useFirstLoad(query)
 useHead({ title: 'Log a Round · MyVGC' })
 
 // Kept on the phone first, so it is logged with no signal too, and sent when it can be (ADR 17).
@@ -42,7 +43,12 @@ const failure = computed(() =>
       <h1 class="text-2xl font-semibold">Log a Round</h1>
       <p v-if="tournament" class="text-muted-foreground text-sm">{{ tournament.name }}</p>
     </div>
-    <p v-if="query.isPending.value" class="text-muted-foreground">Loading…</p>
+    <RoundFormSkeleton v-if="loading" status="Loading the Round form" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="You can log a Round here once you're back online."
+      data-testid="round-offline"
+    />
     <Alert v-else-if="query.isError.value && !tournament" variant="destructive" role="alert">
       <AlertDescription>Couldn't load this Tournament.</AlertDescription>
     </Alert>

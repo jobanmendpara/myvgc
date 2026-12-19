@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { type DashboardView, formatMoney, formatRecord } from '@myvgc/core/schema'
+import {
+  type DashboardView,
+  formatMoney,
+  formatRecord,
+  type TournamentView,
+} from '@myvgc/core/schema'
 import { useOnline } from '@vueuse/core'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { formatDates, isSmallSample, ordinal, percent, SMALL_SAMPLE } from '@/lib/format'
 import { opponentPath, tournamentPath } from '@/lib/paths'
 
@@ -21,6 +26,20 @@ const online = useOnline()
 const updatedAt = computed(() => {
   const at = dashboard.dataUpdatedAt.value
   return at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
+})
+// Pending with the signal cut: the query is paused, nothing is coming, and nothing was saved.
+const { loading, waitingOffline } = useFirstLoad(dashboard)
+// Whether the Latest Tournament card is likely to arrive, so its slot is held only then and a User
+// without one sees nothing move. It is the same whatever the filters, so a Dashboard saved on this
+// device says for sure; failing that, saved Tournaments that have started. With neither, no slot.
+const queryClient = useQueryClient()
+const expectsLatest = computed(() => {
+  if (!loading.value) return false
+  const saved = queryClient
+    .getQueriesData<DashboardView>({ queryKey: ['dashboard'] })
+    .find(([, data]) => data)?.[1]
+  if (saved) return !!saved.latestTournament
+  return !!queryClient.getQueryData<TournamentView[]>(['tournaments'])?.some((t) => !t.upcoming)
 })
 const refreshing = computed(() => dashboard.isFetching.value && !dashboard.isPending.value)
 const refreshFailed = computed(() => dashboard.isError.value && !!dashboard.data.value)
@@ -63,10 +82,16 @@ const playedNothing = computed(
       v-if="dashboard.data.value?.latestTournament"
       :tournament="dashboard.data.value.latestTournament"
     />
+    <LatestTournamentSkeleton v-else-if="expectsLatest" />
 
     <DashboardFilters :query="query" :applied="filters" @change="setFilters" />
 
-    <p v-if="dashboard.isPending.value" class="text-muted-foreground" role="status">Loading…</p>
+    <DashboardSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="The Dashboard needs a signal the first time. It will fill in when you're back online."
+      data-testid="dashboard-offline"
+    />
     <Alert
       v-else-if="dashboard.isError.value && !dashboard.data.value"
       variant="destructive"

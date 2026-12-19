@@ -18,6 +18,15 @@ import type { TournamentFormValues } from '@/components/TournamentForm.vue'
 export const defaultRegulation = (calendar: Calendar, date: CalendarDate): Regulation =>
   calendar.regulations.length ? regulationOn(calendar, date) : ''
 
+/**
+ * The Regulation a new Tournament's form moves to while the User hasn't picked one: the one in
+ * force on its start date, worked out again when the date changes or a calendar reaches the open
+ * form (MYVGC-717). Nothing while the start date isn't a whole date yet.
+ */
+export function followedRegulation(calendar: Calendar, startDate: string): Regulation | undefined {
+  return /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? defaultRegulation(calendar, startDate) : undefined
+}
+
 /** A blank form for a Tournament starting today, with the currency the User used last. */
 export function blankTournament(calendar: Calendar, lastCurrency = ''): TournamentFormValues {
   const startDate = today()

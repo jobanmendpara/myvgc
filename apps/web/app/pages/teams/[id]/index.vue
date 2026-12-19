@@ -2,6 +2,7 @@
 import { buildProblems, teamProblems, today } from '@myvgc/core/schema'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { saveFailureMessage } from '@/lib/api'
+import { regulationLabel } from '@/lib/format'
 import { teamMarks, teamNotYetCreated } from '@/lib/outbox-view'
 import { deleteTeam } from '@/lib/outbox-writes'
 import { editTeamPath } from '@/lib/paths'
@@ -11,6 +12,7 @@ const id = computed(() => String(route.params.id))
 const queryClient = useQueryClient()
 
 const { query: teamQuery, team, notFound } = useTeam(id)
+const { loading, waitingOffline } = useFirstLoad(teamQuery)
 const warnings = useImportWarnings(id.value)
 
 // Changes are kept on the phone first, so they work with no signal too, and sent when they can be
@@ -93,7 +95,12 @@ const remove = useMutation({
   <div class="flex flex-col gap-6">
     <ListBackLink to="/teams">Your Teams</ListBackLink>
 
-    <p v-if="teamQuery.isPending.value" class="text-muted-foreground">Loading…</p>
+    <TeamSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="This Team will show when you're back online."
+      data-testid="team-offline"
+    />
 
     <Card v-else-if="notFound">
       <CardHeader>
@@ -119,7 +126,7 @@ const remove = useMutation({
           <h1 class="min-w-0 text-2xl font-semibold break-words" data-testid="team-name">
             {{ team.name }}
           </h1>
-          <Badge variant="secondary">Reg {{ team.regulation }}</Badge>
+          <Badge variant="secondary">{{ regulationLabel(team.regulation) }}</Badge>
           <LegalityBadge :legality="team.legality" />
         </div>
         <SyncMark v-if="mark" :mark="mark" />

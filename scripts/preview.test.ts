@@ -107,6 +107,10 @@ describe('the summary', () => {
     for (const flag of Object.keys(PAGE_SETTINGS)) expect(text).toContain(`--${flag} <`)
   })
 
+  test('hints at taking shots logged out or as another seeded User (MYVGC-710)', () => {
+    expect(summary(state)).toContain('--logged-out --as <superadmin|plain>')
+  })
+
   test('keeps every line, the screenshot hint included, within 100 columns', () => {
     for (const withVersion of [
       state,

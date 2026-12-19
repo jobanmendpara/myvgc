@@ -16,6 +16,7 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 const roundId = computed(() => String(route.params.roundId))
 const { query, tournament: cached } = useTournament(id)
+const { loading, waitingOffline } = useFirstLoad(query)
 const outbox = useOutbox()
 
 // A change to this Round the server refused (DEV-167): the form opens with the Round as that
@@ -102,7 +103,12 @@ const failure = computed(() =>
       </h1>
       <p v-if="tournament" class="text-muted-foreground text-sm">{{ tournament.name }}</p>
     </div>
-    <p v-if="query.isPending.value" class="text-muted-foreground">Loading…</p>
+    <RoundFormSkeleton v-if="loading" status="Loading this Round" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="This Round will open when you're back online."
+      data-testid="round-offline"
+    />
     <Card v-else-if="!round">
       <CardHeader>
         <CardTitle>Round not found</CardTitle>

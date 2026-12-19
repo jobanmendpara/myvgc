@@ -68,6 +68,7 @@ const addError = computed(
         :wide="wide"
         :class="{ 'mx-auto w-full max-w-3xl': !wide }"
         :pending="opponents.isPending.value"
+        :paused="opponents.fetchStatus.value === 'paused'"
         :load-failed="opponents.isError.value && !opponents.data.value"
         :empty="opponents.data.value?.length === 0"
         :no-matches="noMatches"

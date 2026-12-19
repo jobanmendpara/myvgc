@@ -14,6 +14,7 @@ const view = useQuery({
   queryFn: () => fetchStatistics(query.value),
   placeholderData: keepPreviousData,
 })
+const { loading, waitingOffline } = useFirstLoad(view)
 const filters = computed(() => view.data.value?.filters)
 const stats = computed(() => view.data.value?.statistics)
 const teams = useQuery({ queryKey: ['teams'], queryFn: () => $fetch<TeamView[]>('/api/teams') })
@@ -50,7 +51,12 @@ const tables = computed(() => stats.value && statisticsTables(stats.value, speci
       </div>
     </DashboardFilters>
 
-    <p v-if="view.isPending.value" class="text-muted-foreground">Loading…</p>
+    <StatisticsSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="Your Statistics will fill in when you're back online."
+      data-testid="statistics-offline"
+    />
     <Alert v-else-if="view.isError.value && !view.data.value" variant="destructive" role="alert">
       <AlertDescription
         >Couldn't load your Statistics. Check your connection and try again.</AlertDescription

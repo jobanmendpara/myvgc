@@ -171,12 +171,19 @@ const text = (value: unknown) =>
 
 type SentFields = Partial<NewTournament>
 
-/** A Tournament with its Team snapshot, and what follows from it and the dates. */
+/**
+ * A Tournament with its Team snapshot, and what follows from it and the dates. A Regulation still
+ * blank, on a record made before the device had the calendar, is the server's to fill in, so it
+ * can't be said to differ from the other yet (MYVGC-717).
+ */
 const withTeam = (tournament: TournamentView, team: TeamSnapshotView | null): TournamentView => ({
   ...tournament,
   team,
   upcoming: isUpcoming(tournament.startDate, today()),
-  warnings: tournamentWarnings({ regulation: tournament.regulation, team }),
+  warnings:
+    tournament.regulation && team?.regulation !== ''
+      ? tournamentWarnings({ regulation: tournament.regulation, team })
+      : [],
 })
 
 /**

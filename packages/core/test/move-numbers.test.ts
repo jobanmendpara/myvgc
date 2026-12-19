@@ -4,10 +4,38 @@ import { correctedMoveNumbers } from '../src/balance-corrections'
 import { modDexes, showdownSets } from '../src/champions'
 import { secondaryChances, staleNumbers, trueToNumbers } from '../src/move-numbers'
 import { moveText } from '../src/pokedex-data'
-import { modDexesOf } from '../src/showdown-dex'
+import { type DexTable, type DexMove, modDexesOf } from '../src/showdown-dex'
 import type { ExtractedMove } from '../src/showdown-set'
 
 const dex = modDexes.champions
+
+const SECRET_POWER =
+  "Secret Power's code gives it an added effect, at Secret Power's own 30% chance, by terrain."
+const HITS =
+  "The battle code rolls a 2-5 hit move's hits: 35% each for two or three, 15% each for four or five."
+
+/**
+ * Moves whose text states a chance that isn't a secondary chance in the data, so the guard can't
+ * check it: Showdown keeps the number in the move's code. Each is excused only while the move has
+ * no secondary chance. One that gets a secondary chance fails the guard, since `trueToNumbers`
+ * would rewrite the chance its text states to the new one, which means something else.
+ * Each says where the move's number lives.
+ */
+const CHANCES_IN_CODE: Record<string, string> = {
+  ficklebeam: 'Its own base power code rolls the 30% chance that its power doubles.',
+  electricterrain: SECRET_POWER,
+  grassyterrain: SECRET_POWER,
+  mistyterrain: SECRET_POWER,
+  psychicterrain: SECRET_POWER,
+  bonerush: HITS,
+  bulletseed: HITS,
+  iciclespear: HITS,
+  pinmissile: HITS,
+  rockblast: HITS,
+  scaleshot: HITS,
+  tailslap: HITS,
+  watershuriken: HITS,
+}
 
 /** The Champions data with some moves overridden, the way an upstream patch arrives. */
 function patched(moves: Record<string, Partial<ExtractedMove>>) {
@@ -92,22 +120,84 @@ describe('staleNumbers', () => {
   })
 })
 
+/**
+ * The moves whose texts, as the Pokédex shows them, disagree with their numbers, each with why.
+ * A move on the `CHANCES_IN_CODE` list is excused for stating a chance while it has none.
+ */
+function staleTexts(moves: DexTable<DexMove>, ids: readonly string[]): string[] {
+  return ids.flatMap((id) => {
+    const move = moves.get(id)
+    const { chances, accuracy } = correctedMoveNumbers(move, BALANCE_CORRECTIONS)
+    const text = moveText(id, move)
+    if (id in CHANCES_IN_CODE && chances.length) {
+      return [
+        `${move.name} has a secondary chance now, so its text's chance may be rewritten to it ` +
+          'wrongly: take it off CHANCES_IN_CODE and add a MOVE_CORRECTIONS entry if its text is wrong',
+      ]
+    }
+    const excused = id in CHANCES_IN_CODE
+    return (['shortDesc', 'desc'] as const).flatMap((field) => {
+      const reason = staleNumbers(text[field], chances, accuracy)
+      if (!reason || (excused && reason.startsWith('states chances'))) return []
+      return [`${move.name}'s ${field} ${reason}`]
+    })
+  })
+}
+
+describe('staleTexts', () => {
+  it('catches a move with no secondary chance whose text states one', () => {
+    const moves = patched({
+      earthquake: { desc: 'Has a 30% chance to burn the target.' },
+    }).moves
+    expect(staleTexts(moves, ['earthquake'])).toEqual([
+      "Earthquake's desc states chances [30] but the data has []",
+    ])
+  })
+
+  it('excuses a listed move only while it has no secondary chance', () => {
+    expect(staleTexts(dex.moves, ['ficklebeam', 'watershuriken'])).toEqual([])
+    const moves = patched({ ficklebeam: { secondaries: [{ chance: 10 }] } }).moves
+    expect(staleTexts(moves, ['ficklebeam'])).toEqual([
+      "Fickle Beam has a secondary chance now, so its text's chance may be rewritten to it " +
+        'wrongly: take it off CHANCES_IN_CODE and add a MOVE_CORRECTIONS entry if its text is wrong',
+    ])
+  })
+
+  it('catches Sheer Cold when its accuracy changes without its text', () => {
+    const sheerCold = dex.moves.get('sheercold')
+    expect(sheerCold.desc).toContain('X is 30 if the user is an Ice type and 20 otherwise')
+    const moves = patched({ sheercold: { accuracy: 35 } }).moves
+    expect(moveText('sheercold', moves.get('sheercold')).desc).toBe(sheerCold.desc)
+    expect(staleTexts(moves, ['sheercold'])).toEqual([
+      "Sheer Cold's desc states accuracy 30% but the data has 35%",
+    ])
+  })
+})
+
 describe('the Champions data', () => {
   const pokedex = championsPokedex()
 
   it('gives every move text that agrees with its numbers', () => {
-    const stale = Object.entries(pokedex.moves).flatMap(([id, entry]) => {
+    expect(
+      staleTexts(dex.moves, Object.keys(pokedex.moves)),
+      'These moves’ texts disagree with their numbers. Add a MOVE_CORRECTIONS entry in ' +
+        'packages/core/src/pokedex-data.ts for each one, or, if the chance a text states lives ' +
+        'in the move’s code rather than a secondary chance, add the move to CHANCES_IN_CODE in ' +
+        'this file, saying where its number lives.',
+    ).toEqual([])
+  })
+
+  it('excuses only moves that state a chance they have none for', () => {
+    const needless = Object.keys(CHANCES_IN_CODE).filter((id) => {
       const move = dex.moves.get(id)
       const { chances, accuracy } = correctedMoveNumbers(move, BALANCE_CORRECTIONS)
-      return (['shortDesc', 'desc'] as const).flatMap((field) => {
-        const reason = staleNumbers(entry[field], chances, accuracy)
-        return reason ? [`${move.name}'s ${field} ${reason}`] : []
-      })
+      const text = moveText(id, move)
+      return !(['shortDesc', 'desc'] as const).some((field) =>
+        staleNumbers(text[field], chances, accuracy)?.startsWith('states chances'),
+      )
     })
-    expect(
-      stale,
-      'These moves’ texts disagree with their numbers. Add a MOVE_CORRECTIONS entry in ' +
-        'packages/core/src/pokedex-data.ts for each one.',
-    ).toEqual([])
+    expect(needless, 'Take these moves off CHANCES_IN_CODE: their texts state no chance.').toEqual(
+      [],
+    )
   })
 })

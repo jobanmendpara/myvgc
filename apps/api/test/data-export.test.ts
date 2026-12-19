@@ -365,8 +365,59 @@ describe('Data export and import', () => {
 
     const res = await importInto(a.t, misty, file)
     expect(res.status).toBe(409)
-    expect((await json(res)).error).toMatch(/^Team “Rain”: /)
+    const body = await json(res)
+    expect(body.error).toMatch(/^Team “Rain”: /)
+    // Every record held, not only the first.
+    const fields = body.problems.map((p: { field: string }) => p.field)
+    expect(fields).toEqual(
+      expect.arrayContaining(['teams.0.id', 'opponents.0.id', 'tournaments.0.rounds.2.id']),
+    )
+    expect(new Set(body.problems.map((p: { message: string }) => p.message))).toEqual(
+      new Set(['Its ID is already used by another account on this install.']),
+    )
     expect(await exportOf(a.t, misty)).toMatchObject({ teams: [], opponents: [], tournaments: [] })
+  })
+
+  it('reports every problem in one refusal: bad records first, then conflicts, as a 400', async () => {
+    const a = await install()
+    await fill(a)
+    const misty = (await signUp(a.t.app, 'misty@example.com')).cookie
+    const mistyTeam = await json(
+      await post(a.t.app, '/api/teams', { name: 'Sun', pokemon: [incineroar] }, misty),
+    )
+    const file = await exportOf(a.t, a.cookie)
+    // A bad record: the Top 8 Round's Opponent is nowhere.
+    file.tournaments[0].rounds[2].opponentId = crypto.randomUUID()
+    // An ID Misty holds.
+    file.teams.push({ ...file.teams[0], id: mistyTeam.team.id, name: 'Sun' })
+    // A new Round 1 where Round 1 is already logged.
+    file.tournaments[0].rounds.push({ ...file.tournaments[0].rounds[0], id: crypto.randomUUID() })
+    file.tournaments[0].rounds.splice(0, 1)
+
+    const res = await importInto(a.t, a.cookie, file)
+    expect(res.status).toBe(400)
+    const body = await json(res)
+    expect(body.error).toBe(
+      'Tournament “Worlds”, Top 8: Its Opponent isn’t in the file or in your account.',
+    )
+    expect(body.problems).toEqual([
+      {
+        record: 'Tournament “Worlds”, Top 8',
+        field: 'tournaments.0.rounds.1.opponentId',
+        message: 'Its Opponent isn’t in the file or in your account.',
+      },
+      {
+        record: 'Team “Sun”',
+        field: 'teams.1.id',
+        message: 'Its ID is already used by another account on this install.',
+      },
+      {
+        record: 'Tournament “Worlds”, Round 1',
+        field: 'tournaments.0.rounds.2.roundNumber',
+        message: 'Round 1 is already logged.',
+      },
+    ])
+    expect(await json(await get(a.t.app, '/api/teams', a.cookie))).toHaveLength(1)
   })
 
   it('refuses a file with one bad record, naming it and writing nothing', async () => {
@@ -423,9 +474,9 @@ describe('Data export and import', () => {
     expect(body.error).toBe(
       'This file uses Regulation M-Z, which this install’s calendar doesn’t have (1 Team, 1 Tournament). Ask this install’s Admin to add it, then import again.',
     )
-    // Refused before the Rounds are checked, so the unknown Opponent isn't reported yet.
-    expect(body.problems).toHaveLength(3)
-    expect(body.problems.slice(1, 3)).toEqual([
+    // The missing Regulation leads, and the rest of the file is checked in the same pass.
+    expect(body.problems).toHaveLength(4)
+    expect(body.problems.slice(1)).toEqual([
       {
         record: 'Team “Rain”',
         field: 'teams.0.regulation',
@@ -435,6 +486,11 @@ describe('Data export and import', () => {
         record: 'Tournament “Worlds”',
         field: 'tournaments.0.regulation',
         message: 'Regulation M-Z isn’t on this install’s calendar.',
+      },
+      {
+        record: 'Tournament “Worlds”, Top 8',
+        field: 'tournaments.0.rounds.2.opponentId',
+        message: 'Its Opponent isn’t in the file or in your account.',
       },
     ])
     expect(await exportOf(t, misty)).toMatchObject({ teams: [], opponents: [], tournaments: [] })
