@@ -24,7 +24,7 @@
       <div v-for="rows in [4, 3]" :key="rows" class="flex flex-col gap-4 rounded-lg border p-4">
         <Skeleton class="my-1 h-4 w-32" />
         <div v-for="row in rows" :key="row" class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex h-5 items-center justify-between gap-3">
             <Skeleton class="h-3.5 w-24" />
             <Skeleton class="h-3.5 w-28" />
           </div>
