@@ -24,7 +24,7 @@ const canRefresh = computed(() =>
 // (ADR 17). The Tournament is marked until the server has them (DEV-204).
 const outbox = useOutbox()
 const mark = computed(() => tournamentMarks(outbox.state.value).get(id.value))
-// The Teamsheet PDF needs the Tournament on the server first (ADR 27).
+// The Teamsheet PDF needs the Tournament on the server first (ADR 49).
 const unsynced = computed(() => notYetCreated(outbox.state.value, id.value))
 
 const confirmingDelete = ref(false)

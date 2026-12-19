@@ -29,7 +29,8 @@ function identity(build: PokemonBuild, baseStatsOf: BaseStatsOf): string {
 
 /**
  * Whether two lists of Pokémon builds are the same Team (ADR 49): the same builds in any order,
- * ignoring the Team name, the Replica Team ID, nicknames, genders and anything a reader flagged.
+ * ignoring the Team name, the Replica Team ID, nicknames and genders. Flags are not an input here:
+ * the route never answers "the same" for a read that carries any (ADR 49).
  * Builds are compared by effective stat value (see `identity`). `baseStatsOf` is the seam for base
  * stats; tests pass their own.
  */
