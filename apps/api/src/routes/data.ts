@@ -226,10 +226,17 @@ async function insertAll<T>(rows: T[], insert: (chunk: T[]) => Promise<unknown>)
 }
 
 /**
- * Writes a checked Data export into one User's account, adding only what it doesn't have
- * (ADR 23). Throws `Refused` when a record can't be imported, before anything is written.
+ * Writes a read Data export into one User's account, adding only what it doesn't have (ADR 23).
+ * Checks the whole file against the account first and throws `Refused` with every problem found,
+ * after `fileIssues` (the missing Regulations), before anything is written. The refusal is a 409
+ * only when every problem is a conflict with what this install holds.
  */
-async function importData(tx: Tx, ownerId: string, file: ReadDataExport): Promise<ImportCounts> {
+async function importData(
+  tx: Tx,
+  ownerId: string,
+  file: ReadDataExport,
+  fileIssues: readonly ImportIssue[] = [],
+): Promise<ImportCounts> {
   const fileRounds = file.tournaments.flatMap((t, ti) =>
     t.rounds.map((r, ri) => ({ round: r, tournament: t, path: ['tournaments', ti, 'rounds', ri] })),
   )
@@ -349,7 +356,8 @@ async function importData(tx: Tx, ownerId: string, file: ReadDataExport): Promis
 
   const tournamentOwners: OwnerById = new Map(storedTournaments.map((t) => [t.id, t.ownerId]))
 
-  // An ID another User holds can't be this User's record, so the whole import stops.
+  // An ID another User holds can't be this User's record, so it conflicts and refuses the import.
+  const conflicts: ImportIssue[] = []
   const records: { held: OwnerById; id: string; path: (string | number)[] }[] = [
     ...file.teams.map((t, i) => ({ held: teamOwners, id: t.id, path: ['teams', i] })),
     ...file.opponents.map((o, i) => ({ held: opponentOwners, id: o.id, path: ['opponents', i] })),
@@ -370,15 +378,10 @@ async function importData(tx: Tx, ownerId: string, file: ReadDataExport): Promis
   for (const { held, id, path } of records) {
     const owner = held.get(id)
     if (owner && owner !== ownerId)
-      throw new Refused({
-        status: 409,
-        issues: [
-          {
-            path: [...path, 'id'],
-            record: recordLabel(file, path),
-            message: 'Its ID is already used by another account on this install.',
-          },
-        ],
+      conflicts.push({
+        path: [...path, 'id'],
+        record: recordLabel(file, path),
+        message: 'Its ID is already used by another account on this install.',
       })
   }
   const isOwn = (held: OwnerById, id: string) => held.get(id) === ownerId
@@ -389,15 +392,19 @@ async function importData(tx: Tx, ownerId: string, file: ReadDataExport): Promis
   )
   const bestOfFor = (t: { id: string; defaultBestOf: 1 | 3 }) =>
     storedBestOf.get(t.id) ?? t.defaultBestOf
-  const issues = checkDataExport(
-    { ...file, tournaments: file.tournaments.map((t) => ({ ...t, defaultBestOf: bestOfFor(t) })) },
-    {
-      opponentIds: new Set(opponentIds.filter((id) => isOwn(opponentOwners, id))),
-      today: today(),
-    },
-  )
-  const [firstIssue, ...moreIssues] = issues
-  if (firstIssue) throw new Refused({ status: 400, issues: [firstIssue, ...moreIssues] })
+  const issues = [
+    ...fileIssues,
+    ...checkDataExport(
+      {
+        ...file,
+        tournaments: file.tournaments.map((t) => ({ ...t, defaultBestOf: bestOfFor(t) })),
+      },
+      {
+        opponentIds: new Set(opponentIds.filter((id) => isOwn(opponentOwners, id))),
+        today: today(),
+      },
+    ),
+  ]
 
   // New Rounds landing on a Tournament the User has can clash with the Rounds logged there.
   const newRounds = fileRounds.filter((r) => !isOwn(roundOwners, r.round.id))
@@ -414,25 +421,26 @@ async function importData(tx: Tx, ownerId: string, file: ReadDataExport): Promis
         .from(round)
         .where(inArray(round.tournamentId, existingTournamentIds))
     : []
-  const clashes: ImportIssue[] = []
   for (const { round: r, tournament: t, path } of newRounds) {
     const inTournament = loggedRounds.filter((l) => l.tournamentId === t.id)
     const record = recordLabel(file, path)
     if (r.roundNumber != null && inTournament.some((l) => l.roundNumber === r.roundNumber))
-      clashes.push({
+      conflicts.push({
         path: [...path, 'roundNumber'],
         record,
         message: `Round ${r.roundNumber} is already logged.`,
       })
     if (r.stage != null && inTournament.some((l) => l.stage === r.stage))
-      clashes.push({
+      conflicts.push({
         path: [...path, 'stage'],
         record,
         message: 'That Top cut stage is already logged.',
       })
   }
-  const [firstClash, ...moreClashes] = clashes
-  if (firstClash) throw new Refused({ status: 409, issues: [firstClash, ...moreClashes] })
+
+  // Everything wrong with the file, so one import shows it all: its own problems, then conflicts.
+  const [first, ...more] = [...issues, ...conflicts]
+  if (first) throw new Refused({ status: issues.length ? 400 : 409, issues: [first, ...more] })
 
   // Player details fill only the fields the User has left empty. The row stays locked until the
   // import ends, so a save from Settings meanwhile isn't overwritten.
@@ -625,9 +633,14 @@ export function dataRoutes(db: Database) {
         const read = readDataExport(body, await c.var.calendar(), {
           admin: isAdmin(c.get('user')),
         })
-        if (!read.ok) return refused(c, 400, read.issues)
+        // A file that can't be read whole can't be checked against the account.
+        if (!read.file) return refused(c, 400, read.issues)
+        const file = read.file
+        const fileIssues = read.ok ? [] : read.issues
         try {
-          const counts = await db.transaction((tx) => importData(tx, c.get('user').id, read.file))
+          const counts = await db.transaction((tx) =>
+            importData(tx, c.get('user').id, file, fileIssues),
+          )
           return c.json(counts)
         } catch (error) {
           if (error instanceof Refused)

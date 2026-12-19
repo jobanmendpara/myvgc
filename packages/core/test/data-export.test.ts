@@ -172,6 +172,18 @@ describe('Reading a Data export', () => {
       expect(read.issues.at(-1)!.path).toEqual(['tournaments', 0, 'rounds', 0, 'result'])
     })
 
+    it('still hands back the file read, so the rest of it can be checked in the same pass', () => {
+      const read = readDataExport(current(), withoutMC)
+      if (read.ok) throw new Error('should not read')
+      expect(read.file?.teams[0]!.name).toBe('Rain')
+
+      const broken = current()
+      broken.tournaments[0]!.rounds[0]!.result = 'draw' as never
+      const unread = readDataExport(broken, withoutMC)
+      if (unread.ok) throw new Error('should not read')
+      expect(unread.file).toBeUndefined()
+    })
+
     it('tells an Admin they can add it on the Admin page', () => {
       const one = readDataExport(current(), withoutMC, { admin: true })
       if (one.ok) throw new Error('should not read')
