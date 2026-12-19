@@ -1,7 +1,7 @@
 # 35. Migrations keep the previous release working
 
 Date: 2026-11-30
-Status: Accepted (DEV-380). Amends ADR 15.
+Status: Accepted (DEV-380). Amends ADR 15. Amended by ADR 50: "a later release" means after a Promotion to Production, not after a merge.
 
 ## Context
 ADR 15 runs database migrations when the app starts. Each release now redeploys the maintainer's hosted MyVGC on Coolify (map DEV-363; research in `docs/research/coolify-redeploy.md` on the branch `research/coolify-redeploy`, DEV-365). MyVGC runs there as a Docker Image application with rolling updates:
