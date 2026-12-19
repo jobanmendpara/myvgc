@@ -18,6 +18,8 @@ const props = defineProps<{
   wide: boolean
   /** Whether the list itself is still loading. */
   pending: boolean
+  /** Whether that load is paused, waiting for a signal. */
+  paused: boolean
   /** Whether the list couldn't be loaded. */
   loadFailed: boolean
   /** Whether the list loaded with nothing in it: the `#empty` slot shows instead. */
@@ -41,8 +43,12 @@ defineSlots<{
 const { style, changeable, failed, setStyle } = useListStyle(props.list)
 // On a device with nothing cached yet, wait for the List style too, so the wrong one never
 // flashes up first.
-const loading = computed(() => props.pending || !style.value)
-const showControl = computed(() => !loading.value && !props.loadFailed && !props.empty)
+const waiting = computed(() => props.pending || !style.value)
+// With no signal and nothing saved, nothing is coming: say so rather than a skeleton that never
+// ends, as the Dashboard does.
+const waitingOffline = computed(() => props.pending && props.paused)
+const loading = computed(() => waiting.value && !waitingOffline.value)
+const showControl = computed(() => !waiting.value && !props.loadFailed && !props.empty)
 const width = computed(
   () => LIST_STYLE_LOOKS[style.value ?? DEFAULT_LIST_STYLES[props.list]].columnWidth,
 )
@@ -180,6 +186,14 @@ function clearSearch() {
           <Skeleton class="my-0.5 h-4 w-2/3" />
           <Skeleton class="my-0.5 h-3 w-1/3" />
         </div>
+      </div>
+      <div v-else-if="waitingOffline" :class="{ 'p-2': wide }">
+        <Card data-testid="list-offline">
+          <CardHeader>
+            <CardTitle>Offline, nothing saved yet</CardTitle>
+            <CardDescription>Your {{ noun }} will show when you're back online.</CardDescription>
+          </CardHeader>
+        </Card>
       </div>
       <div v-else-if="loadFailed" :class="{ 'p-2': wide }">
         <Alert variant="destructive" role="alert">

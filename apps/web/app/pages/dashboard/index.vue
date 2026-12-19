@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { type DashboardView, formatMoney, formatRecord } from '@myvgc/core/schema'
+import {
+  type DashboardView,
+  formatMoney,
+  formatRecord,
+  type TournamentView,
+} from '@myvgc/core/schema'
 import { useOnline } from '@vueuse/core'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { formatDates, isSmallSample, ordinal, percent, SMALL_SAMPLE } from '@/lib/format'
 import { opponentPath, tournamentPath } from '@/lib/paths'
 
@@ -27,6 +32,18 @@ const waitingOffline = computed(
   () => dashboard.isPending.value && dashboard.fetchStatus.value === 'paused',
 )
 const loading = computed(() => dashboard.isPending.value && !waitingOffline.value)
+// Whether the Latest Tournament card is likely to arrive, so its slot is held only then and a User
+// without one sees nothing move. It is the same whatever the filters, so a Dashboard saved on this
+// device says for sure; failing that, saved Tournaments that have started. With neither, no slot.
+const queryClient = useQueryClient()
+const expectsLatest = computed(() => {
+  if (!loading.value) return false
+  const saved = queryClient
+    .getQueriesData<DashboardView>({ queryKey: ['dashboard'] })
+    .find(([, data]) => data)?.[1]
+  if (saved) return !!saved.latestTournament
+  return !!queryClient.getQueryData<TournamentView[]>(['tournaments'])?.some((t) => !t.upcoming)
+})
 const refreshing = computed(() => dashboard.isFetching.value && !dashboard.isPending.value)
 const refreshFailed = computed(() => dashboard.isError.value && !!dashboard.data.value)
 // Said only when it matters: offline, updating, or changes on this phone the numbers don't hold.
@@ -68,7 +85,7 @@ const playedNothing = computed(
       v-if="dashboard.data.value?.latestTournament"
       :tournament="dashboard.data.value.latestTournament"
     />
-    <LatestTournamentSkeleton v-else-if="loading" />
+    <LatestTournamentSkeleton v-else-if="expectsLatest" />
 
     <DashboardFilters :query="query" :applied="filters" @change="setFilters" />
 

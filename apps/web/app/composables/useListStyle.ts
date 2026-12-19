@@ -16,11 +16,12 @@ export function useListStyle(list: keyof ListStyles) {
   })
 
   // Undefined until the style is known, so a list never draws in the wrong style first. If it
-  // can't be loaded at all, the list gets the default rather than waiting for ever.
+  // can't be loaded at all, or is waiting for a signal with nothing saved, the list gets the
+  // default rather than waiting for ever.
   const style = computed<ListStyle | undefined>(() =>
     query.data.value
       ? query.data.value[list]
-      : query.isError.value
+      : query.isError.value || query.fetchStatus.value === 'paused'
         ? DEFAULT_LIST_STYLES[list]
         : undefined,
   )

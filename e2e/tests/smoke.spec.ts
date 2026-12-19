@@ -617,6 +617,32 @@ test('a list shows skeleton rows while its items load', async ({ page }) => {
   await expect(skeleton).toHaveCount(0)
 })
 
+test('a list with no signal and nothing saved says so, not an endless skeleton', async ({
+  context,
+  page,
+}) => {
+  await signUp(page, 'smoke-list-offline')
+
+  // Nothing about the Tournaments is saved on this phone yet, and the signal is gone. The page's
+  // own files are fetched first, as the service worker would have them.
+  const link = page.getByRole('link', { name: 'Tournaments', exact: true }).first()
+  await link.hover()
+  await page.waitForLoadState('networkidle')
+  await context.setOffline(true)
+  await link.click()
+  await expect(page).toHaveURL(/\/tournaments$/)
+
+  await expect(page.getByTestId('list-offline')).toHaveText(
+    /Offline, nothing saved yet.*Your Tournaments will show when you're back online/,
+  )
+  await expect(page.getByTestId('list-skeleton')).toHaveCount(0)
+
+  // Back online, the list loads.
+  await context.setOffline(false)
+  await expect(page.getByTestId('list-offline')).toHaveCount(0)
+  await expect(page.getByTestId('tournaments-empty')).toBeVisible()
+})
+
 test('find a Pokémon in the Pokédex by name or by type, and follow its forms, also with no signal', async ({
   page,
 }) => {
