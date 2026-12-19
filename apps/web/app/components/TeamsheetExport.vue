@@ -11,13 +11,14 @@ import {
   teamsheetExportSchema,
   teamsheetFileName,
 } from '@myvgc/core/schema'
+import { DownloadIcon } from '@lucide/vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useOnline } from '@vueuse/core'
 import { settingsPath } from '@/lib/paths'
 
 /**
- * "Export Teamsheet" and its dialog (ADR 20, ADR 25), for a Team or a Tournament's Team snapshot.
- * The dialog shows the legality first, then the Player details and Battle Team name, pre-filled
+ * "Export Teamsheet" and its dialog (ADR 20, ADR 25), for a Team or a Tournament's Team snapshot
+ * (there the button reads "Download Teamsheet", MYVGC-877). The dialog shows the legality first, then the Player details and Battle Team name, pre-filled
  * and changeable for this export only. Online only (ADR 17): the PDF is made by the API.
  */
 const props = defineProps<{
@@ -27,6 +28,12 @@ const props = defineProps<{
   legality: Legality
   /** A day in the Season to work Age Division out for: today, or the Tournament's start date. */
   seasonDate: CalendarDate
+  /** What the button says. The dialog is the export dialog either way. */
+  buttonLabel?: string
+  /** A smaller button, with a download icon, for the Tournament's Teamsheet card. */
+  compact?: boolean
+  /** Also off, as when the server doesn't have the Tournament yet; the button is off offline anyway. */
+  disabled?: boolean
 }>()
 
 const online = useOnline()
@@ -141,12 +148,14 @@ const failure = computed(() =>
 <template>
   <Button
     variant="outline"
-    :disabled="!online"
+    :size="compact ? 'sm' : 'default'"
+    :disabled="!online || disabled"
     :title="online ? undefined : 'Export needs a connection.'"
     data-testid="export-teamsheet"
     @click="open = true"
   >
-    Export Teamsheet
+    <DownloadIcon v-if="compact" aria-hidden="true" />
+    {{ buttonLabel ?? 'Export Teamsheet' }}
   </Button>
 
   <AlertDialog v-model:open="open">

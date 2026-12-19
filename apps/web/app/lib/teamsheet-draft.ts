@@ -25,8 +25,7 @@ export function holdDraft(
 }
 
 export function dropDraft(held: HeldDrafts, tournamentId: string): HeldDrafts {
-  const { [tournamentId]: _dropped, ...rest } = held
-  return rest
+  return Object.fromEntries(Object.entries(held).filter(([id]) => id !== tournamentId))
 }
 
 /** What the builder's page does for a Tournament: show its draft, or go back to the Tournament. */
@@ -63,7 +62,9 @@ export async function saveTeamsheetDraft({
   const create = addTeam(body, names)
   const created = await save(create)
   // The server's Team, judged, in place of the one this phone made.
-  const team = created.sent ? (created.body as CreatedTeam).team : create.subject.after!
+  const team = created.sent
+    ? (created.body as CreatedTeam).team
+    : (create.subject.after as TeamView)
   if (created.sent) onCreated?.(team)
   await save(linkTournamentTeam(tournament, team))
   return create.subject.teamId!

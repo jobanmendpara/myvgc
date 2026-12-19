@@ -26,7 +26,7 @@ A private, per-User tracker for Champions only. Each User has a private space an
 
 - **Tournaments.** The User logs a Round, with its Games, between Rounds at an event. The Tournament often isn't in the app yet, so creating a Tournament must work offline too. (ADR 17.)
 - **Input from outside.** Teams come in as Pokémon Showdown pastes, or are read from Teamsheet PDFs or Replica Team screenshots, then reviewed by the User before saving. (`CONTEXT.md`; ADR 24.)
-- **Teamsheets.** The app generates the official Play! Pokémon Teamsheet as an editable PDF, and can keep an uploaded one. (`CONTEXT.md`; ADR 6; ADR 25; ADR 27.)
+- **Teamsheets.** The app generates the official Play! Pokémon Teamsheet as an editable PDF, and reads an uploaded one into a Team to review, never keeping the file. (`CONTEXT.md`; ADR 6; ADR 25; ADR 27.)
 - **Devices.** The installed Home Screen app on iPhone is the place to log offline. It needs one launch with a connection first. (ADR 17.)
 - **Self-hosting.** Runs from Docker Compose: the app plus Postgres. (README; ADR 2; ADR 8.)
 

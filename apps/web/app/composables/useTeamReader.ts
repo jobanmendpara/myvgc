@@ -39,13 +39,9 @@ export function useImageReading() {
  * saved and the files aren't kept. Reading needs the API, so it's online only (ADR 17).
  *
  * Bind `fileInput` to a hidden file input whose change calls `choose` (one Teamsheet PDF) or
- * `chooseImages` (1 to 8 screenshots, each scaled down before upload). With `tournamentId`, `readStored` reads that
- * Tournament's Teamsheet attachment instead (ADR 27), which stays stored.
+ * `chooseImages` (1 to 8 screenshots, each scaled down before upload).
  */
-export function useTeamReader(
-  onRead?: (draft: ReadTeamView) => void,
-  { tournamentId }: { tournamentId?: string } = {},
-) {
+export function useTeamReader(onRead?: (draft: ReadTeamView) => void) {
   const online = useOnline()
   const fileInput = ref<HTMLInputElement | null>(null)
 
@@ -63,14 +59,9 @@ export function useTeamReader(
   }
 
   const read = useMutation({
-    // One file is a Teamsheet PDF, a list is images, and none is the Tournament's stored
-    // Teamsheet, already on the server.
-    mutationFn: (file?: File | File[]) => {
+    // One file is a Teamsheet PDF, a list is images.
+    mutationFn: (file: File | File[]) => {
       if (Array.isArray(file)) return readImages(file)
-      if (!file) {
-        const url: string = `/api/tournaments/${tournamentId}/teamsheet/read`
-        return $fetch<ReadTeamView>(url, { method: 'POST' })
-      }
       if (file.size > MAX_TEAMSHEET_BYTES) throw new Error(TEAMSHEET_TOO_LARGE)
       const body = new FormData()
       body.append('file', file)
@@ -89,8 +80,6 @@ export function useTeamReader(
     if (!error) return ''
     if (error instanceof FetchError) {
       if (error.statusCode === 401) return 'Your session has ended. Log in again to read a Team.'
-      if (tournamentId && error.statusCode === 404)
-        return "Couldn't find a Teamsheet PDF on this Tournament."
       if (error.data?.error) return error.data.error as string
       return "Couldn't read the file. Check your connection and try again."
     }
@@ -107,9 +96,5 @@ export function useTeamReader(
     if (files.length > 0) read.mutate(files)
   }
 
-  function readStored() {
-    if (tournamentId) read.mutate(undefined)
-  }
-
-  return { online, fileInput, read, failure, choose, chooseImages, readStored }
+  return { online, fileInput, read, failure, choose, chooseImages }
 }
