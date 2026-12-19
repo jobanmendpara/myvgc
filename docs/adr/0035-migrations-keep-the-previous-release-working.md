@@ -20,6 +20,7 @@ So the previous release always runs for a while on the new schema, and indefinit
 - **Review generated migrations.** `drizzle-kit generate` writes `DROP` and `RENAME` statements without asking. A PR whose migration has one says which earlier release stopped using the old shape. `apps/api/test/migrations-keep-previous-release.test.ts` fails when a migration after `0017` has a breaking statement (a drop, a rename, `SET NOT NULL`, `DROP DEFAULT`, a type change, or a constraint other than a foreign key on a new table) and no SQL comment naming ADR 35, such as `-- ADR 35: v0.4.0 stopped using tournament.old_column`.
 
 ## Consequences
-- Removing a column or table takes two releases instead of one. The leftover stays in the schema, unused, until the second.
+- Removing a column or table takes two releases instead of one. The leftover stays in the database, unused, until the second.
+- "Stops reading and writing it" means the column is no longer declared in `schema.ts`: Drizzle's `select()` lists every declared column, so a release that still declares it still selects it, and the drop would break that release (MYVGC-894). Until the dropping release, `LEFTOVERS` in `apps/api/test/migrations-match-schema.test.ts` names the drops `drizzle-kit` would write. The test fails on a drop that isn't listed, and on a listed one that is no longer written, so the migration that drops a leftover deletes its entry.
 - A failed deploy leaves the old release running on a database one migration ahead. That is safe under this rule, and the next release's migrations still run in order.
 - Self-hosters on `compose.yaml` stop the old container before starting the new one, so for them there is no overlap. The rule still holds for them, since the image is the same.
