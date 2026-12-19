@@ -29,6 +29,6 @@ ADR 27 keeps an uploaded Teamsheet PDF exactly as sent, behind a `FileStorage` i
 - `pg_dump` backs up everything again, and self-hosting needs no configuration beyond the database. The README's `tar` backup of `uploads` goes.
 - MyVGC no longer holds a User's Date of Birth in a stored file, which removes the departure from ADR 20 that ADR 27 had accepted.
 - A User who wants the original file back must keep it themselves. A User who relied on keeping a scan loses that.
-- An install that already holds attachments loses access to them when the migration drops the columns. The hosted service and the maintainer's install have none. The release notes tell any other install to download its files first and delete the `uploads` volume afterwards.
+- No release has stored an attachment, so the migration drops the columns with nothing to save.
 - MYVGC-157 (move attachments between disk and S3), MYVGC-156 (check the file name before opening the stored file) and MYVGC-146 (a storage quota) become Not planned.
 - ADR 17's online-only list changes: the Teamsheet attachment leaves it, and reading a Teamsheet joins reading a Team from files.

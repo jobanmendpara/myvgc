@@ -1,7 +1,7 @@
 # 10. First vertical slice: Teams from Showdown pastes
 
 Date: 2026-11-03
-Status: Accepted
+Status: Accepted. Amended by ADR 49: uploaded teamsheet PDFs are read into Teams, not stored as attachments.
 
 ## Decision
 The first slice covers sign-up and login, importing a Team from a Champions-format Showdown paste, saving it, and listing and viewing Teams. It is built end to end, from Postgres through the Hono API to the Nuxt front end, running in Docker.
