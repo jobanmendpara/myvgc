@@ -178,7 +178,8 @@ export const importIssueText = (issue: Pick<ImportIssue, 'record' | 'message'>) 
  */
 export type ReadDataExportResult =
   | { ok: true; file: ReadDataExport }
-  | { ok: false; issues: [ImportIssue, ...ImportIssue[]]; file?: ReadDataExport }
+  | { ok: false; issues: [ImportIssue, ...ImportIssue[]]; file: ReadDataExport }
+  | { ok: false; issues: [ImportIssue, ...ImportIssue[]]; file?: undefined }
 
 const headerSchema = z.object({
   format: z.literal(DATA_EXPORT_FORMAT),
