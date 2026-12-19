@@ -1,7 +1,7 @@
 # 49. Two hosted environments: UAT and prod
 
 Date: 2026-12-19
-Status: Proposed. Amends ADR 34 and ADR 43 (what a release deploys to).
+Status: Accepted. Amends ADR 34 and ADR 43 (what a release deploys to).
 
 ## Context
 ADR 34 and ADR 43 make every merge into `main` release the next patch version, and each release asks Coolify to redeploy `:latest` on the maintainer's hosted install (`deploy.yml`). So a merge that passes CI reaches Users with no step between. CI's checks, including the smoke test against the built image, catch most faults, but two kinds only show on a running install with its own data and config: a migration run against data that looks like prod (ADR 35 keeps the previous release working on the new schema, which is a rule, not a rehearsal), and config that differs between the image's defaults and the host (the image reader's `ANTHROPIC_API_KEY`, the domain, the Superadmin setup command).
@@ -24,7 +24,11 @@ The maintainer works alone, so a third stage between UAT and prod would add upke
 - `deploy.yml` and the new promote workflow are under `.github/`, a risky path, so the change needs the maintainer's `approved` label.
 - A release whose deploy to UAT fails still opens or comments on the failure's Orbit task through `report-failure.yml`, and cannot be promoted until a later release is healthy there.
 
-## To settle before accepting
-- The Coolify application UUIDs and variables for UAT (`COOLIFY_APP_UUID_UAT`) and prod, and whether the two share a server.
-- How UAT is seeded, and whether the maintainer wants a scrubbed copy of prod on demand or a fixed seed.
-- The name of the promote workflow and whether it also checks that the chosen version has a healthy UAT deploy.
+## Settled
+- **One server, two Coolify applications.** UAT and prod are two applications in the Coolify project `MyVGC` (environments `uat` and `prod`), both on the same Coolify server, each with its own Postgres database. A host outage takes both down, which a solo project accepts; prod moves to its own server by a later ADR if that stops being true. Real UUIDs stay out of the repo. Deploys read these settings, set as GitHub repository variables unless noted:
+  - `COOLIFY_URL` (variable) and `COOLIFY_TOKEN` (secret): the one Coolify panel and token, shared by both environments.
+  - `COOLIFY_APP_UUID_UAT` and `COOLIFY_APP_UUID_PROD` (variables): the two applications. They replace today's `COOLIFY_APP_UUID`.
+  - `MYVGC_URL_UAT` and `MYVGC_URL_PROD` (variables): each environment's public address, for the Hosted version check. They replace `MYVGC_URL`.
+  - Each application's own environment variables (`APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `ALLOW_SIGNUPS`, `ANTHROPIC_API_KEY`) are set in Coolify, with different values per environment.
+- **UAT has a fixed seed.** UAT's database is filled from a committed seed built on the one `pnpm preview` uses, loaded on demand, never from prod. No real User's details can reach UAT, so there is nothing to scrub. The cost is a weaker migration rehearsal, since the seed is small and tidy; if a migration ever passes UAT and fails on prod's data, a later ADR can add a scrubbed copy.
+- **The promote workflow is `Promote`** (`.github/workflows/promote.yml`), started by hand with a Release version (`0.3.8`). It first reads UAT's `/api/health` and fails unless UAT serves that version and reports ok, so prod only gets a version that is running healthy on UAT. It then pins prod's image tag to the version, deploys prod and runs the Hosted version check on prod's address.
