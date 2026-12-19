@@ -80,7 +80,13 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
       await exported(read.pokemon, { battleTeamName: 'Sun and Shade' }),
     )
 
-    expect(back).toEqual({ ok: true, name: 'Sun and Shade', pokemon: read.pokemon, flags: [] })
+    expect(back).toEqual({
+      ok: true,
+      name: 'Sun and Shade',
+      pokemon: read.pokemon,
+      flags: [],
+      hasStatValues: true,
+    })
   })
 
   it('fills the header on both pages, and Date of Birth on the staff page', async () => {

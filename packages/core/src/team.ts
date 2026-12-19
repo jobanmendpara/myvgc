@@ -252,3 +252,25 @@ export interface ReadTeamView {
   pokemon: NamedPokemonBuild[]
   flags: ReadFlag[]
 }
+
+/** A draft Team read from a Teamsheet uploaded to a Tournament: the Tournament's Regulation is set. */
+export interface TournamentTeamsheetDraft extends ReadTeamView {
+  regulation: Regulation
+}
+
+/**
+ * What uploading a Teamsheet to a Tournament answers (ADR 49): `same` when the sheet matches the
+ * Tournament's Team snapshot, so nothing changes, or the draft Team to review in the Team builder.
+ */
+export type TeamsheetUploadView =
+  { result: 'same' } | { result: 'draft'; draft: TournamentTeamsheetDraft }
+
+/**
+ * The name a Team read from a Tournament's Teamsheet gets when the sheet has none: "<Tournament
+ * name> Team", cut to the longest a Team's name can be.
+ */
+export function defaultTournamentTeamName(tournamentName: string): string {
+  const name = `${tournamentName.trim()} Team`
+  // Cut by character, not UTF-16 unit, so an emoji is never split in half.
+  return Array.from(name).slice(0, MAX_TEAM_NAME_LENGTH).join('').trim()
+}

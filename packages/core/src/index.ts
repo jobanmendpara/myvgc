@@ -30,6 +30,7 @@ export { pictureGaps, pictureGapsReport, type PictureGaps } from './picture-gaps
 export { addRows, derivePictureRows, itemIconFile, withPin } from './picture-rows'
 export { nameBuild } from './names'
 export { readTeamsheet, type ReadTeamsheetResult } from './teamsheet'
+export { sameBuilds, type BaseStatsOf } from './same-builds'
 export {
   NO_POKEMON_SEEN,
   NO_SUPPORTED_IMAGE,
