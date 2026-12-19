@@ -35,6 +35,7 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
         search-placeholder="Find by name, Organizer or location"
         :wide="wide"
         :pending="tournaments.isPending.value"
+        :paused="tournaments.fetchStatus.value === 'paused'"
         :load-failed="tournaments.isError.value && !tournaments.data.value"
         :empty="shown?.length === 0"
         :no-matches="noMatches"
