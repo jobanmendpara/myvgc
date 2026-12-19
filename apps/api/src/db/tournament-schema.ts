@@ -51,10 +51,6 @@ export const tournament = pgTable(
     teamRegulation: regulationName('team_regulation'),
     teamPokemon: jsonb('team_pokemon').$type<PokemonBuild[]>(),
     teamSnapshotAt: timestamp('team_snapshot_at', { withTimezone: true }),
-    // The database still has the four `teamsheet_*` columns and `tournament_teamsheet_complete`
-    // from when an uploaded Teamsheet was stored (ADR 27). They are not declared here, so nothing
-    // selects them, until the release that drops them (ADR 35, ADR 49): see LEFTOVERS in
-    // test/migrations-match-schema.test.ts.
     notes: text('notes').notNull().default(''),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })

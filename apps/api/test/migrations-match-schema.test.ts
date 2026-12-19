@@ -11,14 +11,7 @@ const apiDir = fileURLToPath(new URL('..', import.meta.url))
 // `select()` no longer lists it, and the migration comes in the second. Until then the database
 // still has it and drizzle-kit would write its drop. Only the drops listed here may be written, each
 // with the task that stopped declaring it. The migration that drops one deletes its entry.
-const LEFTOVERS = [
-  // MYVGC-894: an uploaded Teamsheet is read, not stored (ADR 49). Dropped by MYVGC-879.
-  'ALTER TABLE "tournament" DROP CONSTRAINT "tournament_teamsheet_complete"',
-  'ALTER TABLE "tournament" DROP COLUMN "teamsheet_key"',
-  'ALTER TABLE "tournament" DROP COLUMN "teamsheet_file_name"',
-  'ALTER TABLE "tournament" DROP COLUMN "teamsheet_size"',
-  'ALTER TABLE "tournament" DROP COLUMN "teamsheet_uploaded_at"',
-]
+const LEFTOVERS: string[] = []
 
 /** The statements of a generated migration, comments dropped and whitespace squeezed. */
 function statementsOf(sql: string): string[] {
