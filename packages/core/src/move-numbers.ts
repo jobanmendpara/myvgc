@@ -18,6 +18,14 @@ const STATED_CHANCE = /\b(\d+)%(?= chance\b| (?:burn|psn|paralyze|confus|flinch|
  */
 const STATED_ACCURACY = /(?<=\baccuracy remains at |\btarget's level \+ )(\d+)(?=\)?%)/g
 
+/**
+ * Sheer Cold's accuracy, which its text gives as a formula with two numbers: "X is 30 if the user
+ * is an Ice type and 20 otherwise". The first is the move's own accuracy, so it is checked; the
+ * second isn't in the data, so neither is rewritten and a stale one needs a `MOVE_CORRECTIONS`
+ * entry.
+ */
+const STATED_ICE_ACCURACY = /\bX is (\d+)(?= if the user is an Ice type\b)/g
+
 const numbersIn = (text: string, pattern: RegExp) =>
   [...text.matchAll(pattern)].map((match) => Number(match[1]))
 
@@ -49,23 +57,23 @@ export function trueToNumbers(
 }
 
 /**
- * Why a text disagrees with its move's numbers, or undefined if it agrees. A move with secondary
- * chances must state the same chances (in any order), or none if every one is certain (100). A
- * stated accuracy must be the move's.
+ * Why a text disagrees with its move's numbers, or undefined if it agrees. A text must state the
+ * move's secondary chances (in any order), or none if every one is certain (100); a move with no
+ * secondary chance must state none. A stated accuracy must be the move's.
  */
 export function staleNumbers(
   text: string,
   chances: readonly number[],
   accuracy: number | true,
 ): string | undefined {
-  if (chances.length) {
-    const stated = numbersIn(text, STATED_CHANCE)
-    const sorted = (numbers: readonly number[]) => [...numbers].sort((a, b) => a - b).join(', ')
-    if (stated.length ? sorted(stated) !== sorted(chances) : chances.some((c) => c !== 100)) {
-      return `states chances [${sorted(stated)}] but the data has [${sorted(chances)}]`
-    }
+  const stated = numbersIn(text, STATED_CHANCE)
+  const sorted = (numbers: readonly number[]) => [...numbers].sort((a, b) => a - b).join(', ')
+  if (stated.length ? sorted(stated) !== sorted(chances) : chances.some((c) => c !== 100)) {
+    return `states chances [${sorted(stated)}] but the data has [${sorted(chances)}]`
   }
-  const wrong = numbersIn(text, STATED_ACCURACY).filter((stated) => stated !== accuracy)
+  const wrong = [STATED_ACCURACY, STATED_ICE_ACCURACY]
+    .flatMap((pattern) => numbersIn(text, pattern))
+    .filter((number) => number !== accuracy)
   if (wrong.length) {
     return `states accuracy ${wrong.join(', ')}% but the data has ${accuracy === true ? 'never misses' : `${accuracy}%`}`
   }
