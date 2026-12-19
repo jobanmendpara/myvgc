@@ -20,7 +20,7 @@ import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { releaseVersionFromEnv } from '../apps/api/scripts/release-version.ts'
-import { PAGE_SETTINGS } from '../e2e/scripts/screenshot-args.ts'
+import { ACCOUNTS, PAGE_SETTINGS } from '../e2e/scripts/screenshot-args.ts'
 
 /** Ports the preview may use: never 3000 or 3001, which `pnpm dev` and `pnpm up:local` use. */
 export const PORT_RANGE = { from: 3100, to: 3999 } as const
@@ -237,13 +237,15 @@ const HINT_INDENT = ' '.repeat(HINT_PREFIX.length)
 const HINT_WIDTH = 100
 
 /**
- * `pnpm screenshots`'s page settings, then `--dark --2x`, wrapped under the hint's first line. Built
- * from PAGE_SETTINGS, so a new page setting shows up here too (DEV-419).
+ * `pnpm screenshots`'s page settings, then `--dark --2x` and whom to sign in as (MYVGC-710), wrapped
+ * under the hint's first line. Built from PAGE_SETTINGS, so a new page setting shows up here too
+ * (DEV-419).
  */
 function screenshotOptionLines() {
   const options = [
     ...Object.entries(PAGE_SETTINGS).map(([flag, { values }]) => `--${flag} <${values.join('|')}>`),
     '--dark --2x',
+    `--logged-out --as <${ACCOUNTS.join('|')}>`,
   ]
   const lines: string[] = []
   for (const option of options) {
