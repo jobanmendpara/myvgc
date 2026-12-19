@@ -1,91 +1,67 @@
 <script setup lang="ts">
-import {
-  MAX_TEAMSHEET_BYTES,
-  TEAMSHEET_TOO_LARGE,
-  type TeamsheetAttachmentView,
-  type TournamentView,
-} from '@myvgc/core/schema'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { CheckIcon, CircleAlertIcon, DownloadIcon, LoaderCircleIcon, UploadIcon } from '@lucide/vue'
+import type { TournamentView } from '@myvgc/core/schema'
+import { useMutation } from '@tanstack/vue-query'
 import { useOnline } from '@vueuse/core'
-import { FetchError } from 'ofetch'
+import { TEAM_FILE_TYPES } from '@/composables/useTeamReader'
+import { tournamentTeamsheetPath } from '@/lib/paths'
+import {
+  failedUpload,
+  teamsheetCard,
+  uploadTeamsheet,
+  type UploadOutcome,
+} from '@/lib/teamsheet-upload'
 
-// The Teamsheet PDF the User uploaded to a Tournament, kept as uploaded for reference (ADR 27).
-// The file lives on the server only, so everything here is online only (ADR 17), and waits for a
-// Tournament created on this phone to reach the server first (DEV-204).
+// The Teamsheet for a Tournament (ADR 49): download it for the Tournament's Team, or upload one to
+// check it against that Team. A sheet that matches changes nothing. One that differs opens as a
+// draft Team in the Team builder to review, and the file is never kept. Reading and making a PDF
+// need the API, so this is online only (ADR 17), and waits for a Tournament created on this phone
+// to reach the server first (DEV-204).
 const props = defineProps<{
   tournament: TournamentView
   /** The server doesn't have the Tournament yet. */
   unsynced?: boolean
 }>()
 
-const isOnline = useOnline()
-const online = computed(() => isOnline.value && !props.unsynced)
-const queryClient = useQueryClient()
+const online = useOnline()
 const fileInput = ref<HTMLInputElement | null>(null)
-const confirmingDelete = ref(false)
+const id = computed(() => props.tournament.id)
+const { hold } = useTeamsheetDraft(id)
 
-const url = computed(() => `/api/tournaments/${props.tournament.id}/teamsheet`)
-const setTeamsheet = async (teamsheet: TeamsheetAttachmentView | null) => {
-  queryClient.setQueryData(
-    ['tournament', props.tournament.id],
-    (old: TournamentView | undefined) => (old ? { ...old, teamsheet } : old),
-  )
-  await queryClient.invalidateQueries({ queryKey: ['tournaments'] })
-}
-
+const outcome = ref<UploadOutcome | null>(null)
 const upload = useMutation({
-  mutationFn: (file: File) => {
-    if (file.size > MAX_TEAMSHEET_BYTES) throw new Error(TEAMSHEET_TOO_LARGE)
-    const body = new FormData()
-    body.append('file', file)
-    const target: string = url.value
-    return $fetch<TeamsheetAttachmentView>(target, { method: 'PUT', body })
-  },
+  mutationFn: (file: File) => uploadTeamsheet(props.tournament.id, file),
   networkMode: 'always',
-  onSuccess: setTeamsheet,
+  onMutate: () => (outcome.value = null),
+  onSuccess: async (view) => {
+    if (view.result === 'same') {
+      outcome.value = { kind: 'same' }
+      return
+    }
+    hold(view.draft)
+    await navigateTo(tournamentTeamsheetPath(props.tournament.id))
+  },
+  onError: (error) => (outcome.value = failedUpload(error)),
   onSettled: () => {
+    // So choosing the same file again reads it again.
     if (fileInput.value) fileInput.value.value = ''
   },
 })
-const remove = useMutation({
-  mutationFn: () => {
-    const target: string = url.value
-    return $fetch<null>(target, { method: 'DELETE' })
-  },
-  networkMode: 'always',
-  onSuccess: async () => {
-    confirmingDelete.value = false
-    await setTeamsheet(null)
-  },
-})
 
-const failure = computed(() => {
-  const error = upload.error.value
-  if (!error) return ''
-  if (error instanceof FetchError) {
-    if (error.statusCode === 401)
-      return 'Your session has ended. Log in again to upload a Teamsheet.'
-    if (error.data?.error) return error.data.error as string
-    return "Couldn't upload the file. Check your connection and try again."
-  }
-  return error.message
-})
+const card = computed(() =>
+  teamsheetCard({
+    online: online.value,
+    unsynced: Boolean(props.unsynced),
+    hasTeam: Boolean(props.tournament.team),
+    reading: upload.isPending.value,
+    outcome: outcome.value,
+  }),
+)
 
 function chooseFile(event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0]
   if (file) upload.mutate(file)
 }
-
-const details = computed(() => {
-  const sheet = props.tournament.teamsheet
-  if (!sheet) return ''
-  const size =
-    sheet.size < 1024 * 1024
-      ? `${Math.max(1, Math.round(sheet.size / 1024))} KB`
-      : `${(sheet.size / (1024 * 1024)).toFixed(1)} MB`
-  const date = new Date(sheet.uploadedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })
-  return `${size} · uploaded ${date}`
-})
 </script>
 
 <template>
@@ -96,97 +72,89 @@ const details = computed(() => {
   >
     <h2 id="teamsheet-title" class="font-semibold">Teamsheet</h2>
 
-    <input
-      ref="fileInput"
-      type="file"
-      accept="application/pdf,.pdf"
-      class="sr-only"
-      data-testid="teamsheet-upload"
-      @change="chooseFile"
-    />
+    <div class="flex flex-col gap-3 rounded-lg border p-4">
+      <p class="text-muted-foreground max-w-prose text-sm">{{ card.intro }}</p>
 
-    <div
-      v-if="tournament.teamsheet"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
-    >
-      <div class="min-w-0">
-        <p class="font-semibold break-words" data-testid="teamsheet-file-name">
-          {{ tournament.teamsheet.fileName }}
-        </p>
-        <p class="text-muted-foreground text-xs">{{ details }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <Button v-if="online" as-child variant="outline" size="sm"
-          ><a :href="url" target="_blank" rel="noopener">View PDF ↗</a></Button
-        >
-        <Button v-else variant="outline" size="sm" disabled>View PDF ↗</Button>
-        <Button v-if="online" as-child variant="outline" size="sm"
-          ><NuxtLink :to="`/teams/new/teamsheet?tournament=${tournament.id}`"
-            >Read into a Team</NuxtLink
-          ></Button
-        >
-        <Button v-else variant="outline" size="sm" disabled>Read into a Team</Button>
+      <input
+        ref="fileInput"
+        type="file"
+        :accept="TEAM_FILE_TYPES"
+        class="sr-only"
+        tabindex="-1"
+        aria-hidden="true"
+        data-testid="teamsheet-upload"
+        @change="chooseFile"
+      />
+      <!-- A column of 44px buttons on a phone, so each is easy to hit with a thumb. -->
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <Button
           variant="outline"
           size="sm"
-          :disabled="!online || upload.isPending.value"
+          class="max-sm:h-11"
+          :disabled="!card.canUpload"
+          data-testid="upload-teamsheet"
           @click="fileInput?.click()"
         >
-          {{ upload.isPending.value ? 'Uploading…' : 'Replace' }}
+          <LoaderCircleIcon
+            v-if="upload.isPending.value"
+            class="animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+          <UploadIcon v-else aria-hidden="true" />
+          {{ card.uploadLabel }}
         </Button>
+        <TeamsheetExport
+          v-if="tournament.team"
+          :url="`/api/tournaments/${tournament.id}/team/teamsheet`"
+          :team-name="tournament.team.name"
+          :legality="tournament.team.legality"
+          :season-date="tournament.startDate"
+          button-label="Download Teamsheet"
+          compact
+          :disabled="!card.canDownload"
+        />
         <Button
-          variant="ghost"
+          v-else
+          variant="outline"
           size="sm"
-          class="text-destructive"
-          :disabled="!online"
-          @click="confirmingDelete = true"
-          >Delete</Button
+          class="max-sm:h-11"
+          disabled
+          data-testid="export-teamsheet"
         >
+          <DownloadIcon aria-hidden="true" />
+          Download Teamsheet
+        </Button>
+      </div>
+
+      <p v-if="card.hint" class="text-muted-foreground text-sm" role="status">{{ card.hint }}</p>
+
+      <!-- Always in the page, so a screen reader announces what lands in it; the negative margin takes
+           back the card's gap while it is empty. -->
+      <div aria-live="polite" class="empty:-mt-3">
+        <p
+          v-if="card.result?.kind === 'reading'"
+          class="text-muted-foreground border-t pt-3 text-sm"
+        >
+          {{ card.result.text }}
+        </p>
+        <p
+          v-else-if="card.result?.kind === 'same'"
+          class="flex items-start gap-2 border-t pt-3 text-sm"
+          data-testid="teamsheet-matches"
+        >
+          <CheckIcon class="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{{ card.result.text }}</span>
+        </p>
+        <p
+          v-else-if="card.result?.kind === 'failed'"
+          class="text-destructive flex items-start gap-2 border-t pt-3 text-sm"
+          role="alert"
+          data-testid="teamsheet-failure"
+        >
+          <CircleAlertIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{{ card.result.text }}</span>
+        </p>
       </div>
     </div>
-
-    <div v-else class="flex flex-col items-start gap-2 rounded-lg border border-dashed p-4">
-      <p class="text-muted-foreground text-sm">
-        Keep the Teamsheet PDF you submitted here for reference. It's kept exactly as you upload it.
-      </p>
-      <Button
-        variant="outline"
-        size="sm"
-        :disabled="!online || upload.isPending.value"
-        @click="fileInput?.click()"
-      >
-        {{ upload.isPending.value ? 'Uploading…' : 'Upload a PDF' }}
-      </Button>
-    </div>
-
-    <p v-if="unsynced" class="text-muted-foreground text-sm" role="status">
-      You can add the Teamsheet PDF once this Tournament is synced.
-    </p>
-    <p v-else-if="!online" class="text-muted-foreground text-sm" role="status">
-      The Teamsheet PDF needs a connection.
-    </p>
-    <Alert v-if="failure" variant="destructive" role="alert">
-      <AlertDescription>{{ failure }}</AlertDescription>
-    </Alert>
-
-    <AlertDialog v-model:open="confirmingDelete">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete the Teamsheet PDF?</AlertDialogTitle>
-          <AlertDialogDescription>
-            MyVGC deletes its copy of {{ tournament.teamsheet?.fileName }}. It can't be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <Alert v-if="remove.isError.value" variant="destructive" role="alert">
-          <AlertDescription>Couldn't delete the PDF. Try again.</AlertDescription>
-        </Alert>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="remove.isPending.value">Keep it</AlertDialogCancel>
-          <Button variant="destructive" :disabled="remove.isPending.value" @click="remove.mutate()">
-            {{ remove.isPending.value ? 'Deleting…' : 'Delete PDF' }}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </section>
 </template>

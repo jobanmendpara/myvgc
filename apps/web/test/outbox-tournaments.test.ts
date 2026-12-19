@@ -94,7 +94,6 @@ const SAVED: TournamentView = {
   rounds: [],
   opponentTeams: [],
   opponentAgeDivisions: [],
-  teamsheet: null,
   record: { swiss: { wins: 0, losses: 0, ties: 0 }, topCut: { wins: 0, losses: 0, ties: 0 } },
   warnings: [],
   createdAt: '2026-10-01T09:00:00.000Z',

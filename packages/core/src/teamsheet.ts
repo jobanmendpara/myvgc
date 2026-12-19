@@ -14,7 +14,17 @@ import {
 import type { ReadFlag } from './team'
 
 export type ReadTeamsheetResult =
-  | { ok: true; name: string; pokemon: PokemonBuild[]; flags: ReadFlag[] }
+  | {
+      ok: true
+      name: string
+      pokemon: PokemonBuild[]
+      flags: ReadFlag[]
+      /**
+       * Whether the builds come from the staff page, which has stat values. False when only the
+       * opponents page is filled in, so Stat Points and Stat Alignment weren't on the sheet.
+       */
+      hasStatValues: boolean
+    }
   | { ok: false; error: string }
 
 const NOT_A_TEAMSHEET =
@@ -61,7 +71,7 @@ export async function readTeamsheet(pdf: Uint8Array): Promise<ReadTeamsheetResul
     text(page.header.battleTeamName) ||
     TEAM_LIST_PAGES.map((other) => text(other.header.battleTeamName)).find(Boolean) ||
     ''
-  return { ok: true, name, pokemon, flags }
+  return { ok: true, name, pokemon, flags, hasStatValues: page.stats }
 }
 
 /** The text of one Pokémon box, from the number of its first field, such as 19 for `f19`. */

@@ -1,12 +1,6 @@
-import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
-import { APP_URL, type TestApp, createTestApp, json, post, signUp } from './app'
-
-const TEAMSHEET = new URL(
-  '../../../packages/core/test/fixtures/teamsheet-gg-filled.pdf',
-  import.meta.url,
-)
+import { type TestApp, createTestApp, json, post, put, signUp } from './app'
 
 describe('API response compression', () => {
   let t: TestApp
@@ -42,26 +36,46 @@ describe('API response compression', () => {
     expect(body.species.floetteeternal).toBe('Floette-Eternal')
   })
 
-  it('sends a Teamsheet attachment as stored, even when the client accepts gzip', async () => {
+  it('sends a downloaded Teamsheet as it is, even when the client accepts gzip', async () => {
     t = await createTestApp()
     const { cookie } = await signUp(t.app, 'ash@example.com')
     const tournament = { name: 'Lille Regional', startDate: '2026-03-14', eventTier: 'regional' }
     const { id } = await json(await post(t.app, '/api/tournaments', tournament, cookie))
-    const sent = await readFile(TEAMSHEET)
-    const form = new FormData()
-    form.append('file', new Blob([sent], { type: 'application/pdf' }), 'teamsheet.pdf')
-    const path = `/api/tournaments/${id}/teamsheet`
-    const upload = await t.app.request(path, {
-      method: 'PUT',
-      headers: { origin: APP_URL, cookie },
-      body: form,
-    })
-    expect(upload.status).toBe(200)
+    const { team } = await json(
+      await post(
+        t.app,
+        '/api/teams',
+        { name: 'Fairy rain', regulation: 'M-C', paste: 'Incineroar\n- Fake Out' },
+        cookie,
+      ),
+    )
+    await put(t.app, `/api/tournaments/${id}/team`, { teamId: team.id }, cookie)
 
-    const res = await t.app.request(path, { headers: { cookie, 'accept-encoding': 'gzip' } })
+    const res = await t.app.request(`/api/tournaments/${id}/team/teamsheet`, {
+      method: 'POST',
+      headers: {
+        origin: 'http://localhost:3000',
+        cookie,
+        'content-type': 'application/json',
+        'accept-encoding': 'gzip',
+      },
+      body: JSON.stringify({
+        playerName: '',
+        trainerName: '',
+        switchProfileName: '',
+        playerId: '',
+        supportId: '',
+        ageDivision: 'Masters',
+        dateOfBirth: null,
+      }),
+    })
 
     expect(res.status).toBe(200)
     expect(res.headers.get('content-encoding')).toBeNull()
-    expect(Buffer.from(await res.arrayBuffer()).equals(sent)).toBe(true)
+    expect(
+      Buffer.from(await res.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe('%PDF-')
   })
 })

@@ -1,7 +1,4 @@
 import {
-  MAX_TEAMSHEET_BYTES,
-  type ReadTeamView,
-  TEAMSHEET_TOO_LARGE,
   type TeamView,
   checkPokemon,
   currentRegulation,
@@ -11,7 +8,6 @@ import {
   newTeamSchema,
   pickTeamFields,
   readPaste,
-  readTeamsheet,
   teamPokemonSchema,
   teamSchema,
   today,
@@ -19,13 +15,13 @@ import {
 } from '@myvgc/core'
 import { and, desc, eq, ne } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { bodyLimit } from 'hono/body-limit'
 import type { AppEnv } from '../app'
 import { unknownRegulation } from '../calendar'
 import { team, tournament } from '../db/schema'
 import type { Database } from '../db/types'
 import { deleted, idTaken, invalid, isId, notFound, readBody } from './helpers'
 import { exportTeamsheet } from './teamsheet-export'
+import { draftOf, readUploadedTeamsheet, teamsheetBodyLimit } from './teamsheet-reading'
 
 type TeamRow = typeof team.$inferSelect
 
@@ -113,31 +109,11 @@ export function teamRoutes(db: Database) {
       })
       // Reads a Teamsheet PDF into a draft Team for the Team builder (ADR 24). Nothing is saved,
       // and the file is never stored or logged.
-      .post(
-        '/read',
-        bodyLimit({
-          // Room for the multipart wrapping around the file itself.
-          maxSize: MAX_TEAMSHEET_BYTES + 64 * 1024,
-          onError: (c) => c.json({ error: TEAMSHEET_TOO_LARGE }, 413),
-        }),
-        async (c) => {
-          const form = await c.req.parseBody().catch(() => undefined)
-          const file = form?.file
-          if (!(file instanceof File))
-            return c.json({ error: 'Choose a Teamsheet PDF to read.' }, 400)
-          if (file.size > MAX_TEAMSHEET_BYTES) return c.json({ error: TEAMSHEET_TOO_LARGE }, 413)
-
-          const read = await readTeamsheet(new Uint8Array(await file.arrayBuffer()))
-          if (!read.ok) return c.json({ error: read.error }, 422)
-          const draft: ReadTeamView = {
-            name: read.name,
-            replicaTeamId: '',
-            pokemon: read.pokemon.map(nameBuild),
-            flags: read.flags,
-          }
-          return c.json(draft)
-        },
-      )
+      .post('/read', teamsheetBodyLimit, async (c) => {
+        const read = await readUploadedTeamsheet(c, 'Choose a Teamsheet PDF to read.')
+        if (!read.ok) return read.response
+        return c.json(draftOf(read.data))
+      })
       // Judges unsaved Pokémon builds for the Team builder, which can't load the data (ADR 18).
       .post('/check', async (c) => {
         const input = await readBody(c, legalityCheckSchema)

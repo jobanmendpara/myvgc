@@ -25,16 +25,12 @@ import { noteEntryRoutes } from './routes/note-entries'
 import { opponentRoutes } from './routes/opponents'
 import { roundRoutes } from './routes/rounds'
 import { statisticsRoutes } from './routes/statistics'
-import { teamsheetAttachmentRoutes } from './routes/teamsheet-attachment'
 import { tournamentRoutes } from './routes/tournaments'
 import { mountWeb } from './static'
-import type { FileStorage } from './storage'
 
 export interface AppOptions {
   db: Database
   auth: Omit<AuthOptions, 'db'>
-  /** Where uploaded files are kept (ADR 27). */
-  storage: FileStorage
   /** Folder holding the generated web app. Leave out to serve only the API. */
   webDir?: string
   /** Reading Teams from images (ADR 24). Leave out when no model provider is set up. */
@@ -60,7 +56,6 @@ const PUBLIC_API = ['/api/health', '/api/auth']
 export function createApp({
   db,
   auth: authOptions,
-  storage,
   webDir,
   imageReading,
   releaseVersion = null,
@@ -70,8 +65,8 @@ export function createApp({
   const app = new Hono<AppEnv>()
 
   // API responses go out gzipped when the client accepts it, so the names list and other large
-  // JSON reach the web app small (ADR 17). Types that don't shrink, such as a Teamsheet
-  // attachment's PDF, are sent as they are.
+  // JSON reach the web app small (ADR 17). Types that don't shrink, such as a downloaded
+  // Teamsheet's PDF, are sent as they are.
   app.use('/api/*', compress({ encoding: 'gzip' }))
   app.use('/api/*', calendarMiddleware(db))
 
@@ -113,8 +108,7 @@ export function createApp({
   app.route('/api/teams/read', teamReadingRoutes(db, imageReading))
   app.route('/api/teams', teamRoutes(db))
   app.route('/api/tournaments/:tournamentId/rounds', roundRoutes(db))
-  app.route('/api/tournaments/:tournamentId/teamsheet', teamsheetAttachmentRoutes(db, storage))
-  app.route('/api/tournaments', tournamentRoutes(db, storage))
+  app.route('/api/tournaments', tournamentRoutes(db))
   app.route('/api/opponents', opponentRoutes(db))
   app.route('/api/note-entries', noteEntryRoutes(db))
   app.route('/api/dashboard', dashboardRoutes(db))

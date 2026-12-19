@@ -247,7 +247,6 @@ export function addedTournament(write: OutboxWrite): TournamentView | undefined 
     rounds: [],
     opponentTeams: [],
     opponentAgeDivisions: [],
-    teamsheet: null,
     record: recordOf([]),
     warnings: [],
     createdAt: write.createdAt,
@@ -345,7 +344,7 @@ function revertInTournament(tournament: TournamentView, write: OutboxWrite): Tou
   if (write.kind === 'edit-tournament') {
     const before = write.subject.before as TournamentView | undefined
     if (!before) return tournament
-    // Only the details go back: the Rounds, Team and Teamsheet are kept as they are now.
+    // Only the details go back: the Rounds and Team are kept as they are now.
     const details = { ...before } as Partial<TournamentView>
     for (const key of [
       'rounds',
@@ -353,7 +352,6 @@ function revertInTournament(tournament: TournamentView, write: OutboxWrite): Tou
       'opponentAgeDivisions',
       'record',
       'team',
-      'teamsheet',
     ] as const)
       delete details[key]
     return withTeam({ ...tournament, ...details }, tournament.team)

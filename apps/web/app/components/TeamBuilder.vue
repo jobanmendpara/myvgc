@@ -2,6 +2,7 @@
 import {
   MAX_TEAM_SIZE,
   type ReadTeamView,
+  type Regulation,
   type TeamBody,
   type TeamView,
   buildProblems,
@@ -28,10 +29,17 @@ import {
  */
 const props = defineProps<{
   initial?: TeamView
-  /** A draft read from a file (ADR 24), to review before it's saved. */
-  read?: ReadTeamView
+  /**
+   * A draft read from a file (ADR 24), to review before it's saved. One read from a Tournament's
+   * Teamsheet carries that Tournament's Regulation, which the form starts on and keeps.
+   */
+  read?: ReadTeamView & { regulation?: Regulation }
   save: (body: TeamBody) => Promise<string | undefined>
   cancelTo: string
+  /** What the save button says. */
+  saveLabel?: string
+  /** Where to go once saved, in place of the new Team's page. */
+  savedTo?: string
   /** What the server said about each field of a change it refused, shown until it is sent again. */
   serverErrors?: Record<string, string>
 }>()
@@ -42,12 +50,12 @@ const draft = reactive(
   props.initial
     ? teamToDraft(props.initial)
     : props.read
-      ? readTeamToDraft(props.read, current.value)
+      ? readTeamToDraft(props.read, props.read.regulation ?? current.value)
       : newTeamDraft(current.value),
 )
 // A draft read from a file isn't saved anywhere yet, so leaving it always asks.
 const savedBody = ref(props.read ? '' : JSON.stringify(draftToBody(draft)))
-if (!props.initial)
+if (!props.initial && !props.read?.regulation)
   followCurrentRegulation(draft, current, (regulation) => {
     // Moving along with the calendar isn't an edit of the User's.
     if (savedBody.value)
@@ -148,7 +156,7 @@ const save = useMutation({
     if (!id) return
     saved.value = true
     useImportWarnings(id).value = []
-    await navigateTo(teamPath(id))
+    await navigateTo(props.savedTo ?? teamPath(id))
   },
 })
 
@@ -313,7 +321,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
           ><NuxtLink :to="props.cancelTo">Cancel</NuxtLink></Button
         >
         <Button type="submit" size="lg" :disabled="save.isPending.value">
-          {{ save.isPending.value ? 'Saving…' : 'Save Team' }}
+          {{ save.isPending.value ? 'Saving…' : (saveLabel ?? 'Save Team') }}
         </Button>
       </div>
     </div>

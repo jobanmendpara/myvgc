@@ -3,11 +3,6 @@
 .env.*
 !.env.example
 
-# Local file storage and data volumes used in development
-/data/
-/storage/
-/uploads/
-
 # Editors and OS
 .DS_Store
 .idea/
