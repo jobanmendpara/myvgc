@@ -1,7 +1,7 @@
 # 27. Storing uploaded Teamsheets
 
 Date: 2026-11-09
-Status: Accepted (DEV-37), amended by DEV-74 and DEV-71. Settles ADR 6's storage interface for uploads.
+Status: Superseded by ADR 49. Accepted (DEV-37), amended by DEV-74 and DEV-71. Settled ADR 6's storage interface for uploads.
 
 ## Context
 ADR 6 and ADR 10 promise that a User can upload their own Teamsheet PDF and keep it as a reference attachment, behind one storage interface: a disk volume for self-hosting and S3-compatible storage for the hosted service. Until now MyVGC kept nothing outside Postgres, so `pg_dump` backed up everything (ADR 15), and self-hosting needed no configuration beyond the database (ADR 24). Reading a Team from a stored Teamsheet (DEV-65) builds on this.
