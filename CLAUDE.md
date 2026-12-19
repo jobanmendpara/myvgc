@@ -45,3 +45,17 @@
 - `pnpm smoke`: the Playwright smoke test against a running app (default `http://localhost:3000`).
 - `pnpm --filter @myvgc/e2e upgrade-check seed|check`: the two halves of the upgrade smoke test (`.github/workflows/upgrade-smoke.yml`, ADR 35), which a PR that changes `apps/api/drizzle` runs: seed an app on the published `:latest`, migrate with this PR's image, then check `:latest` still reads and writes.
 - Releases: pushing a tag such as `v0.1.0` runs the smoke test, then publishes `ghcr.io/jobanmendpara/myvgc:0.1.0` and `:latest`. Every merge into `main` releases the next patch version by itself, after CI's `check` passes on it (`.github/workflows/auto-release.yml`, ADR 43); only the maintainer moves the minor or major number, by pushing that tag. Data bumps are opened by the hourly `data-bump.yml` on the branch `data-bump/showdown`; to fix a failing one, see `docs/wiki/patch-day.md`. Missing Sprites and Item icons are filled by the six-hourly `image-bump.yml` on the branch `image-bump/pokeapi`, which releases when it merges (ADR 42). When a release, deploy or Data bump run fails, `report-failure.yml` comments on the open Orbit task titled "<workflow> workflow failed", or creates one labelled Bug.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tasks in the maintainer's Orbit `MYVGC` project, not GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, applied as Orbit labels; `wontfix` means Not planned with a comment. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
