@@ -14,7 +14,7 @@ import {
 } from '@myvgc/core/schema'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { refDebounced } from '@vueuse/core'
-import { type TournamentBody, defaultRegulation, formToBody } from '@/lib/tournament-form'
+import { type TournamentBody, followedRegulation, formToBody } from '@/lib/tournament-form'
 
 export interface TournamentFormValues {
   name: string
@@ -52,8 +52,8 @@ const emit = defineEmits<{ submit: [body: TournamentBody] }>()
 const form = reactive<TournamentFormValues>({ ...props.initial })
 
 // Leaving with unsaved edits asks first, except while saving, when the page moves on by itself.
-const startedWith = JSON.stringify(form)
-const dirty = computed(() => !props.pending && JSON.stringify(form) !== startedWith)
+const startedWith = ref(JSON.stringify(form))
+const dirty = computed(() => !props.pending && JSON.stringify(form) !== startedWith.value)
 const { DiscardDialog } = useDiscardGuard(dirty, 'this Tournament')
 
 // Amounts and counts are checked here first, since the API only sees them as numbers.
@@ -93,10 +93,18 @@ const regulationTouched = ref(props.regulationChosen ?? false)
 watch(
   () => form.startDate,
   (date) => {
-    if (!regulationTouched.value && /^\d{4}-\d{2}-\d{2}$/.test(date))
-      form.regulation = defaultRegulation(calendar.value, date)
+    const regulation = followedRegulation(calendar.value, date)
+    if (!regulationTouched.value && regulation !== undefined) form.regulation = regulation
   },
 )
+// It follows a calendar that reaches the open form too, such as the first one this device gets
+// (MYVGC-717). Moving along with the calendar isn't an edit of the User's.
+watch(calendar, (now) => {
+  const regulation = followedRegulation(now, form.startDate)
+  if (regulationTouched.value || regulation === undefined || regulation === form.regulation) return
+  startedWith.value = JSON.stringify({ ...JSON.parse(startedWith.value), regulation })
+  form.regulation = regulation
+})
 
 const COMMON_CURRENCIES = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'JPY', 'MXN', 'BRL', 'NZD']
 

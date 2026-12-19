@@ -6,6 +6,7 @@ import {
   multiplierLabel,
   ordinal,
   percent,
+  regulationLabel,
   roundLabel,
   roundOutcome,
 } from '../app/lib/format'
@@ -137,5 +138,15 @@ describe('multiplierLabel', () => {
       '¼×',
       '0×',
     ])
+  })
+})
+
+describe('A record’s Regulation', () => {
+  it('is named as Reg and its name', () => {
+    expect(regulationLabel('M-D')).toBe('Reg M-D')
+  })
+
+  it('says it is set when synced while the server has yet to fill it in (MYVGC-717)', () => {
+    expect(regulationLabel('')).toBe('Regulation set when synced')
   })
 })

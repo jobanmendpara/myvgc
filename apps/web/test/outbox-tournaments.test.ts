@@ -182,6 +182,17 @@ describe('A Tournament created with no signal', () => {
     )
   })
 
+  it('made before the device had the calendar, warns of no other Regulation (MYVGC-717)', () => {
+    const create = kept(addTournament({ ...FIELDS, regulation: undefined }))
+    const id = create.subject.tournamentId!
+    const made = applyPending(['tournament', id], undefined, [create]) as TournamentView
+    expect(made.regulation).toBe('')
+    const link = kept(linkTournamentTeam(made, TEAM))
+    const page = applyPending(['tournament', id], undefined, [create, link]) as TournamentView
+    expect(page.team).toMatchObject({ name: 'Fairy rain', regulation: 'M-B' })
+    expect(page.warnings).toEqual([])
+  })
+
   it('leaves the list when the create is discarded', () => {
     const create = kept(addTournament(FIELDS))
     const list = applyPending(['tournaments'], [SAVED], [create]) as TournamentView[]

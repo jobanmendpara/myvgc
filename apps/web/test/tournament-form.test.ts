@@ -1,6 +1,11 @@
 import { today } from '@myvgc/core/schema'
 import { describe, expect, it } from 'vitest'
-import { blankTournament, defaultRegulation, formToBody } from '../app/lib/tournament-form'
+import {
+  blankTournament,
+  defaultRegulation,
+  followedRegulation,
+  formToBody,
+} from '../app/lib/tournament-form'
 
 const calendar = {
   regulations: [
@@ -23,6 +28,15 @@ describe('A new Tournament’s Regulation', () => {
     expect(blank.regulation).toBe('')
     const result = formToBody({ ...blank, name: 'Vancouver Locals' })
     expect(result.ok && 'regulation' in result.body && result.body.regulation).toBeFalsy()
+  })
+
+  it('fills in from a calendar that reaches the open form, for its start date (MYVGC-717)', () => {
+    const blank = blankTournament(none)
+    expect(followedRegulation(calendar, '2026-11-04')).toBe('M-C')
+    expect(followedRegulation(calendar, blank.startDate)).toBe(defaultRegulation(calendar, today()))
+    // Still blank while the device has no calendar, and nothing to follow while the date is cleared.
+    expect(followedRegulation(none, '2026-11-04')).toBe('')
+    expect(followedRegulation(calendar, '')).toBeUndefined()
   })
 
   it('is sent as chosen otherwise', () => {

@@ -6,7 +6,7 @@ import {
   formatRecord,
   groupTournaments,
 } from '@myvgc/core/schema'
-import { formatDates, ordinal } from '@/lib/format'
+import { formatDates, ordinal, regulationLabel } from '@/lib/format'
 import { syncEdge, tournamentMarks } from '@/lib/outbox-view'
 import { tournamentPath } from '@/lib/paths'
 
@@ -86,7 +86,7 @@ const hasTopCut = ({ record }: TournamentView) =>
       >
         <span>{{ formatDates(item.startDate, item.endDate) }}</span>
         <span>{{ EVENT_TIER_LABELS[item.eventTier] }}</span>
-        <span>Reg {{ item.regulation }}</span>
+        <span>{{ regulationLabel(item.regulation) }}</span>
       </span>
       <span
         v-if="item.rounds.length || item.placement"

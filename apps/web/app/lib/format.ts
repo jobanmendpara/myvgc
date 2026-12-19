@@ -4,8 +4,16 @@ import {
   type CountedRound,
   ROUND_RESULT_LABELS,
   TOP_CUT_STAGE_LABELS,
+  type Regulation,
   type RoundView,
 } from '@myvgc/core/schema'
+
+/**
+ * A record's Regulation, such as "Reg M-D". One made with no signal before the device ever had the
+ * calendar has none until the server fills it in (MYVGC-717), and says so.
+ */
+export const regulationLabel = (regulation: Regulation) =>
+  regulation ? `Reg ${regulation}` : 'Regulation set when synced'
 
 /** A Round's place in its Tournament, such as "Round 3" or "Top 8". */
 export const roundLabel = (r: Pick<RoundView, 'phase' | 'roundNumber' | 'stage'>) =>
