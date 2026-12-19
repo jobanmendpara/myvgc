@@ -5,7 +5,6 @@ import { type Auth, createAuth } from '../src/auth'
 import type { GameDataSettings } from '../src/routes/game-data'
 import type { ImageReading } from '../src/routes/team-reading'
 import type { Database } from '../src/db/types'
-import { type FileStorage, memoryStorage } from '../src/storage'
 import { createTestDb } from './db'
 
 export const APP_URL = 'http://localhost:3000'
@@ -14,7 +13,6 @@ export interface TestApp {
   app: Hono<AppEnv>
   db: Database
   client: PGlite
-  storage: FileStorage
   /** Better Auth on the same database, for what only server-side code does, such as setting up
    * the Superadmin. */
   auth: Auth
@@ -78,7 +76,6 @@ export async function createTestApp(
   } = {},
 ): Promise<TestApp> {
   const { db, client } = await createTestDb()
-  const storage = memoryStorage()
   const authOptions = {
     secret: 'test-secret-that-is-at-least-32-characters-long',
     appUrl: APP_URL,
@@ -87,14 +84,13 @@ export async function createTestApp(
   }
   const app = createApp({
     db: options.slowWritesMs ? withSlowWrites(db, options.slowWritesMs) : db,
-    storage,
     webDir: options.webDir,
     imageReading: options.imageReading,
     gameData: options.gameData,
     releaseVersion: options.releaseVersion,
     auth: authOptions,
   })
-  return { app, db, client, storage, auth: createAuth({ db, ...authOptions }) }
+  return { app, db, client, auth: createAuth({ db, ...authOptions }) }
 }
 
 /** Sends a request the way the web app does, from the app's own origin, with an optional JSON body. */

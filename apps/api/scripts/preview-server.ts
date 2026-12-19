@@ -1,5 +1,5 @@
 // The API for `pnpm preview` (DEV-184): the app on a throwaway in-process Postgres (PGlite) with the
-// migrations applied, and uploads kept in memory. It never reads .env or DATABASE_URL, so it can't
+// migrations applied. It never reads .env or DATABASE_URL, so it can't
 // touch the dev database; everything is gone when it stops. scripts/preview.ts starts it with PORT,
 // APP_URL and SEED_FILE set. Before it listens, it seeds the database (preview-seed.ts) and writes
 // what it seeded to SEED_FILE as JSON. MYVGC_RELEASE_VERSION, if set and not blank, is the Release
@@ -11,7 +11,6 @@ import { serve } from '@hono/node-server'
 import { today } from '@myvgc/core'
 import { createApp } from '../src/app'
 import { createAuth } from '../src/auth'
-import { memoryStorage } from '../src/storage'
 import { createTestDb } from '../test/db'
 import { seedPreview } from './preview-seed'
 import { releaseVersionFromEnv } from './release-version'
@@ -34,7 +33,7 @@ const authOptions = {
   // Screenshots log in again on every run.
   rateLimit: false,
 }
-const app = createApp({ db, storage: memoryStorage(), auth: authOptions, releaseVersion })
+const app = createApp({ db, auth: authOptions, releaseVersion })
 // For the Superadmin, which only server-side code sets up.
 const auth = createAuth({ db, ...authOptions })
 
