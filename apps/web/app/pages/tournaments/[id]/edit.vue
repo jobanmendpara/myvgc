@@ -14,6 +14,7 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 
 const { query, tournament: cached } = useTournament(id)
+const { loading, waitingOffline } = useFirstLoad(query)
 const outbox = useOutbox()
 
 // A new or changed Tournament the server refused (DEV-204): the form opens with the Tournament as
@@ -84,7 +85,12 @@ const failure = computed(() =>
     <h1 class="text-2xl font-semibold">
       {{ rejected ? 'Fix Tournament' : 'Edit Tournament' }}
     </h1>
-    <p v-if="query.isPending.value && !tournament" class="text-muted-foreground">Loading…</p>
+    <TournamentFormSkeleton v-if="loading && !tournament" status="Loading this Tournament" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline && !tournament"
+      description="This Tournament will open for editing when you're back online."
+      data-testid="tournament-offline"
+    />
     <template v-else-if="tournament">
       <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
         <CircleAlertIcon aria-hidden="true" />

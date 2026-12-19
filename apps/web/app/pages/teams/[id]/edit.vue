@@ -12,6 +12,7 @@ const route = useRoute()
 const id = computed(() => String(route.params.id))
 
 const { query: teamQuery, team: cached } = useTeam(id)
+const { loading, waitingOffline } = useFirstLoad(teamQuery)
 const outbox = useOutbox()
 const names = useChampionsNames()
 const queryClient = useQueryClient()
@@ -77,7 +78,12 @@ async function save(body: TeamBody) {
 <template>
   <TeamBuilderPage>
     <h1 class="text-2xl font-semibold">{{ rejected ? 'Fix Team' : 'Edit Team' }}</h1>
-    <p v-if="teamQuery.isPending.value && !team" class="text-muted-foreground">Loading…</p>
+    <TeamEditorSkeleton v-if="loading && !team" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline && !team"
+      description="This Team will open for editing when you're back online."
+      data-testid="team-offline"
+    />
     <template v-else-if="team">
       <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
         <CircleAlertIcon aria-hidden="true" />

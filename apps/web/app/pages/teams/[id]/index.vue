@@ -11,6 +11,7 @@ const id = computed(() => String(route.params.id))
 const queryClient = useQueryClient()
 
 const { query: teamQuery, team, notFound } = useTeam(id)
+const { loading, waitingOffline } = useFirstLoad(teamQuery)
 const warnings = useImportWarnings(id.value)
 
 // Changes are kept on the phone first, so they work with no signal too, and sent when they can be
@@ -93,7 +94,12 @@ const remove = useMutation({
   <div class="flex flex-col gap-6">
     <ListBackLink to="/teams">Your Teams</ListBackLink>
 
-    <p v-if="teamQuery.isPending.value" class="text-muted-foreground">Loading…</p>
+    <TeamSkeleton v-if="loading" />
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="This Team will show when you're back online."
+      data-testid="team-offline"
+    />
 
     <Card v-else-if="notFound">
       <CardHeader>

@@ -28,10 +28,7 @@ const updatedAt = computed(() => {
   return at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
 })
 // Pending with the signal cut: the query is paused, nothing is coming, and nothing was saved.
-const waitingOffline = computed(
-  () => dashboard.isPending.value && dashboard.fetchStatus.value === 'paused',
-)
-const loading = computed(() => dashboard.isPending.value && !waitingOffline.value)
+const { loading, waitingOffline } = useFirstLoad(dashboard)
 // Whether the Latest Tournament card is likely to arrive, so its slot is held only then and a User
 // without one sees nothing move. It is the same whatever the filters, so a Dashboard saved on this
 // device says for sure; failing that, saved Tournaments that have started. With neither, no slot.
@@ -90,14 +87,11 @@ const playedNothing = computed(
     <DashboardFilters :query="query" :applied="filters" @change="setFilters" />
 
     <DashboardSkeleton v-if="loading" />
-    <Card v-else-if="waitingOffline" data-testid="dashboard-offline">
-      <CardHeader>
-        <CardTitle>Offline, nothing saved yet</CardTitle>
-        <CardDescription>
-          The Dashboard needs a signal the first time. It will fill in when you're back online.
-        </CardDescription>
-      </CardHeader>
-    </Card>
+    <OfflineNothingSaved
+      v-else-if="waitingOffline"
+      description="The Dashboard needs a signal the first time. It will fill in when you're back online."
+      data-testid="dashboard-offline"
+    />
     <Alert
       v-else-if="dashboard.isError.value && !dashboard.data.value"
       variant="destructive"

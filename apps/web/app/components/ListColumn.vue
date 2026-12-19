@@ -188,12 +188,10 @@ function clearSearch() {
         </div>
       </div>
       <div v-else-if="waitingOffline" :class="{ 'p-2': wide }">
-        <Card data-testid="list-offline">
-          <CardHeader>
-            <CardTitle>Offline, nothing saved yet</CardTitle>
-            <CardDescription>Your {{ noun }} will show when you're back online.</CardDescription>
-          </CardHeader>
-        </Card>
+        <OfflineNothingSaved
+          :description="`Your ${noun} will show when you're back online.`"
+          data-testid="list-offline"
+        />
       </div>
       <div v-else-if="loadFailed" :class="{ 'p-2': wide }">
         <Alert variant="destructive" role="alert">

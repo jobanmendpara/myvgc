@@ -617,6 +617,27 @@ test('a list shows skeleton rows while its items load', async ({ page }) => {
   await expect(skeleton).toHaveCount(0)
 })
 
+test('Statistics show skeleton tables while they load, then the tables', async ({ page }) => {
+  await signUp(page, 'smoke-statistics-skeleton')
+
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\/api\/statistics(\?|$)/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/statistics')
+
+  const skeleton = page.getByTestId('statistics-skeleton')
+  await expect(skeleton).toBeVisible()
+  await expect(skeleton.getByRole('status')).toHaveText('Loading your Statistics')
+  await expect(page.getByText('Loading…', { exact: true })).toHaveCount(0)
+
+  release()
+  await expect(skeleton).toHaveCount(0)
+  await expect(page.getByText('Loading your Statistics')).toHaveCount(0)
+})
+
 test('a list with no signal and nothing saved says so, not an endless skeleton', async ({
   context,
   page,
