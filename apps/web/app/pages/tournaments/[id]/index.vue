@@ -2,7 +2,7 @@
 import { EVENT_TIER_LABELS, canRefreshSnapshot, formatMoney, today } from '@myvgc/core/schema'
 import { useMutation } from '@tanstack/vue-query'
 import { saveFailureMessage } from '@/lib/api'
-import { formatDates, ordinal } from '@/lib/format'
+import { formatDates, ordinal, regulationLabel } from '@/lib/format'
 import { notYetCreated, tournamentMarks } from '@/lib/outbox-view'
 import { deleteTournament, editTournament } from '@/lib/outbox-writes'
 import { editTournamentPath } from '@/lib/paths'
@@ -98,7 +98,7 @@ useHead({
           </div>
           <div>
             <dt class="sr-only">Regulation</dt>
-            <dd>Reg {{ tournament.regulation }}</dd>
+            <dd>{{ regulationLabel(tournament.regulation) }}</dd>
           </div>
           <div>
             <dt class="sr-only">Where</dt>

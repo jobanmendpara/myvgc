@@ -2,6 +2,7 @@
 import { buildProblems, teamProblems, today } from '@myvgc/core/schema'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { saveFailureMessage } from '@/lib/api'
+import { regulationLabel } from '@/lib/format'
 import { teamMarks, teamNotYetCreated } from '@/lib/outbox-view'
 import { deleteTeam } from '@/lib/outbox-writes'
 import { editTeamPath } from '@/lib/paths'
@@ -119,7 +120,7 @@ const remove = useMutation({
           <h1 class="min-w-0 text-2xl font-semibold break-words" data-testid="team-name">
             {{ team.name }}
           </h1>
-          <Badge variant="secondary">Reg {{ team.regulation }}</Badge>
+          <Badge variant="secondary">{{ regulationLabel(team.regulation) }}</Badge>
           <LegalityBadge :legality="team.legality" />
         </div>
         <SyncMark v-if="mark" :mark="mark" />

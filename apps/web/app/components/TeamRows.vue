@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type ListStyle, type TeamView, groupTeams } from '@myvgc/core/schema'
+import { regulationLabel } from '@/lib/format'
 import { syncEdge, teamMarks } from '@/lib/outbox-view'
 import { teamPath } from '@/lib/paths'
 
@@ -57,7 +58,7 @@ const rowClass = (item: TeamView) => {
         </span>
         <SyncMark v-if="marks.get(item.id)" :mark="marks.get(item.id)!" />
       </span>
-      <span class="text-muted-foreground shrink-0">Reg {{ item.regulation }}</span>
+      <span class="text-muted-foreground shrink-0">{{ regulationLabel(item.regulation) }}</span>
     </template>
 
     <template #grouped="{ item }">
@@ -111,7 +112,7 @@ const rowClass = (item: TeamView) => {
         <span class="min-w-0 font-semibold break-words">{{ item.name }}</span>
         <span class="flex shrink-0 flex-wrap justify-end gap-1.5">
           <LegalityBadge :legality="item.legality" />
-          <Badge variant="secondary">Reg {{ item.regulation }}</Badge>
+          <Badge variant="secondary">{{ regulationLabel(item.regulation) }}</Badge>
         </span>
       </span>
       <ul
