@@ -22,6 +22,11 @@ const updatedAt = computed(() => {
   const at = dashboard.dataUpdatedAt.value
   return at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''
 })
+// Pending with the signal cut: the query is paused, nothing is coming, and nothing was saved.
+const waitingOffline = computed(
+  () => dashboard.isPending.value && dashboard.fetchStatus.value === 'paused',
+)
+const loading = computed(() => dashboard.isPending.value && !waitingOffline.value)
 const refreshing = computed(() => dashboard.isFetching.value && !dashboard.isPending.value)
 const refreshFailed = computed(() => dashboard.isError.value && !!dashboard.data.value)
 // Said only when it matters: offline, updating, or changes on this phone the numbers don't hold.
@@ -63,10 +68,19 @@ const playedNothing = computed(
       v-if="dashboard.data.value?.latestTournament"
       :tournament="dashboard.data.value.latestTournament"
     />
+    <LatestTournamentSkeleton v-else-if="loading" />
 
     <DashboardFilters :query="query" :applied="filters" @change="setFilters" />
 
-    <p v-if="dashboard.isPending.value" class="text-muted-foreground" role="status">Loading…</p>
+    <DashboardSkeleton v-if="loading" />
+    <Card v-else-if="waitingOffline" data-testid="dashboard-offline">
+      <CardHeader>
+        <CardTitle>Offline, nothing saved yet</CardTitle>
+        <CardDescription>
+          The Dashboard needs a signal the first time. It will fill in when you're back online.
+        </CardDescription>
+      </CardHeader>
+    </Card>
     <Alert
       v-else-if="dashboard.isError.value && !dashboard.data.value"
       variant="destructive"

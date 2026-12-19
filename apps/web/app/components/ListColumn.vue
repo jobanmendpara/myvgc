@@ -164,7 +164,23 @@ function clearSearch() {
     </div>
 
     <div :class="{ 'min-h-0 flex-1 overflow-y-auto pb-16': wide }">
-      <p v-if="loading" class="text-muted-foreground" :class="{ 'p-3 text-sm': wide }">Loading…</p>
+      <div
+        v-if="loading"
+        class="flex flex-col gap-2"
+        :class="{ 'p-2': wide }"
+        data-testid="list-skeleton"
+      >
+        <p role="status" class="sr-only">Loading your {{ noun }}</p>
+        <div
+          v-for="n in 5"
+          :key="n"
+          class="flex flex-col gap-2 rounded-lg border p-3"
+          aria-hidden="true"
+        >
+          <Skeleton class="my-0.5 h-4 w-2/3" />
+          <Skeleton class="my-0.5 h-3 w-1/3" />
+        </div>
+      </div>
       <div v-else-if="loadFailed" :class="{ 'p-2': wide }">
         <Alert variant="destructive" role="alert">
           <AlertDescription
