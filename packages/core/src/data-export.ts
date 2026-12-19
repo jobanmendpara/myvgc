@@ -171,8 +171,14 @@ const WHOLE_FILE = 'The file'
 export const importIssueText = (issue: Pick<ImportIssue, 'record' | 'message'>) =>
   issue.record === WHOLE_FILE ? issue.message : `${issue.record}: ${issue.message}`
 
+/**
+ * A read Data export, or why it can't be imported. A refused file whose only problem is a
+ * missing Regulation still comes with what was read, so the import can check the rest of it
+ * against the account and report every problem at once.
+ */
 export type ReadDataExportResult =
-  { ok: true; file: ReadDataExport } | { ok: false; issues: [ImportIssue, ...ImportIssue[]] }
+  | { ok: true; file: ReadDataExport }
+  | { ok: false; issues: [ImportIssue, ...ImportIssue[]]; file?: ReadDataExport }
 
 const headerSchema = z.object({
   format: z.literal(DATA_EXPORT_FORMAT),
@@ -254,7 +260,8 @@ export interface ReadDataExportOptions {
 /**
  * Reads a Data export from any version up to this install's, upgrading older ones. A file from a
  * newer version is refused, as this install can't know what it holds. So is one naming a
- * Regulation the install's calendar lacks, whole (ADR 39).
+ * Regulation the install's calendar lacks, whole (ADR 39); when that is its only problem, the
+ * file read is returned too.
  */
 export function readDataExport(
   input: unknown,
@@ -278,7 +285,12 @@ export function readDataExport(
 
   const missing = missingRegulations(file, calendar, options)
   const read = dataExportSchema.safeParse(file)
-  if (read.success && !missing.length) return { ok: true, file: read.data }
+  if (read.success) {
+    const [first, ...more] = missing
+    return first
+      ? { ok: false, issues: [first, ...more], file: read.data }
+      : { ok: true, file: read.data }
+  }
   const issues = [
     ...missing,
     ...(read.error?.issues ?? []).map((issue) => {
