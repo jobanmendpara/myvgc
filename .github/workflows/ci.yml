@@ -8,9 +8,12 @@ on:
 permissions:
   contents: read
 
-# A new push to a PR cancels its run still in progress. Runs on main always finish.
+# A new push to a PR cancels its run still in progress. Runs on main always finish, and each commit
+# on main gets a group of its own: GitHub keeps only the newest waiting run in a group and cancels
+# the rest, even with cancel-in-progress off, so merges close together left a commit with no
+# `check`, and auto-release.yml waited for it until it timed out (MYVGC-880).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
