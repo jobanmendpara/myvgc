@@ -21,6 +21,16 @@ On 2026-11-23 the DEV-180 agent shipped three Sprite styles without seeing them 
 - As of 2026-12-14 (`jobanmendpara/myvgc@cbc3d29`, #875) the preview can carry a Release version, so Settings shows "MyVGC 0.3.8" and the Admin page's Game data section reports it, instead of "Unreleased build". Set `MYVGC_RELEASE_VERSION` on the start command, as the bare number with no `v`: `MYVGC_RELEASE_VERSION=0.3.8 pnpm preview`. Unset or blank is an unreleased build. `pnpm preview` returns a preview that is already running as it is, so run `pnpm preview:stop` first to change the version; the start-up message says which version it reports. `pnpm screenshots` needs nothing set, since it reads only `.preview/state.json`. Since `jobanmendpara/myvgc@6282203` (#875) `scripts/preview.ts` and `preview-server.ts` read the variable through one helper, `releaseVersionFromEnv` in `apps/api/scripts/release-version.ts`, unit-tested in `apps/api/test/release-version.test.ts`; `/api/health` and Game data reporting the version are tested through `app.request()` in `health.test.ts` and `game-data.test.ts`.
 - Screenshots are taken at 375 and 1280 px wide and saved to `.preview/screenshots/`. Since DEV-199, `--dark` takes a shot in the dark theme (stored as `myvgc-mode`, as the theme Device setting is), `--2x` takes it at 2× pixel ratio, and `--help` prints the usage and exits 0.
 
+## UAT seed
+
+Added by MYVGC-891 (ADR 49): the hosted UAT install is seeded with the same data as the preview, by `apps/api/scripts/seed-uat.ts`, over HTTPS through UAT's public API. Run it once, from a machine that can reach UAT:
+
+1. Set `ALLOW_SIGNUPS=true` on UAT's Coolify application and restart it.
+2. Run `UAT_SEED_PASSWORD=<at least 12 characters> pnpm --filter @myvgc/api seed:uat https://uat.myvgc.app`.
+3. Set `ALLOW_SIGNUPS` back and restart.
+
+It signs up `preview@example.com` (the first sign-up, so an Admin, with the Teams, Tournament, Rounds and Opponents) and `plain@example.com`, both with `UAT_SEED_PASSWORD`, never the preview password, which is in the repo. It leaves the Superadmin alone, refuses any address whose first label isn't `uat`, and fails if the first account already exists. `apps/api/test/seed-uat.test.ts` runs it against a fresh PGlite. Its data is `seedAccount` in `preview-seed.ts`, shared with `pnpm preview`, so a change to the preview seed changes UAT's seed the next time it is loaded.
+
 ## Known gaps
 
 Filed on 2026-11-23:

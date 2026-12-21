@@ -197,6 +197,34 @@ const game = (
 
 const species = (ids: string[]) => ids.map((id) => ({ species: id }))
 
+/** Where the seed sends its requests: the app itself, or an installed app over HTTPS (MYVGC-891). */
+export interface Requester {
+  request(path: string, init?: RequestInit): Response | Promise<Response>
+}
+
+/** The cookie header a sign-up or log-in reply sets. */
+export function cookieOf(res: Response): string {
+  return res.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ')
+}
+
+/** Signs up `email` through `requester`, as the web app does. */
+export function signUpAs(
+  requester: Requester,
+  appUrl: string,
+  email: string,
+  name: string,
+  password: string,
+) {
+  return requester.request('/api/auth/sign-up/email', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: appUrl },
+    body: JSON.stringify({ email, password, name }),
+  })
+}
+
 /**
  * Signs up the preview User and fills their account through `app`, as of `today`. Everything is in
  * the Regulation in force on `today`, which is what Statistics shows without a query. The preview
@@ -209,24 +237,41 @@ export async function seedPreview(
   appUrl: string,
   today: CalendarDate,
 ): Promise<PreviewSeed> {
-  const signUpAs = (email: string, name: string) =>
-    app.request('/api/auth/sign-up/email', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', origin: appUrl },
-      body: JSON.stringify({ email, password: PREVIEW_PASSWORD, name }),
-    })
-  const signUp = await signUpAs(PREVIEW_EMAIL, 'Preview')
+  const signUp = await signUpAs(app, appUrl, PREVIEW_EMAIL, 'Preview', PREVIEW_PASSWORD)
   if (!signUp.ok) throw new Error(`Signing up the preview User failed: ${signUp.status}`)
   await setUpSuperadmin(auth, PREVIEW_PASSWORD)
-  const plain = await signUpAs(PREVIEW_PLAIN_EMAIL, 'Plain')
+  const plain = await signUpAs(app, appUrl, PREVIEW_PLAIN_EMAIL, 'Plain', PREVIEW_PASSWORD)
   if (!plain.ok) throw new Error(`Signing up the plain User failed: ${plain.status}`)
-  const cookie = signUp.headers
-    .getSetCookie()
-    .map((c) => c.split(';')[0])
-    .join('; ')
+  const pages = await seedAccount(app, appUrl, cookieOf(signUp), today)
+  return {
+    email: PREVIEW_EMAIL,
+    password: PREVIEW_PASSWORD,
+    logins: [
+      { label: 'the seeded User, an Admin', login: PREVIEW_EMAIL, password: PREVIEW_PASSWORD },
+      {
+        label: 'the Superadmin',
+        login: SUPERADMIN_USERNAME,
+        password: PREVIEW_PASSWORD,
+      },
+      { label: 'a plain User', login: PREVIEW_PLAIN_EMAIL, password: PREVIEW_PASSWORD },
+    ],
+    pages,
+  }
+}
 
+/**
+ * Fills the signed-in User's account through `requester`: Teams, a Tournament with Rounds and
+ * Opponents. `cookie` is the User's session; `appUrl` is the address the app knows itself by. It
+ * is what `pnpm preview` and the UAT loader (scripts/seed-uat.ts) both seed.
+ */
+export async function seedAccount(
+  requester: Requester,
+  appUrl: string,
+  cookie: string,
+  today: CalendarDate,
+): Promise<SeededPage[]> {
   async function send<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
-    const res = await app.request(path, {
+    const res = await requester.request(path, {
       method,
       headers: { 'content-type': 'application/json', origin: appUrl, cookie },
       body: JSON.stringify(body),
@@ -236,7 +281,7 @@ export async function seedPreview(
   }
 
   const calendar = (await (
-    await app.request('/api/calendar', { headers: { origin: appUrl, cookie } })
+    await requester.request('/api/calendar', { headers: { origin: appUrl, cookie } })
   ).json()) as CalendarView
   const regulation = currentRegulation(calendar, today)
   const addTeam = async (name: string, paste: string) =>
@@ -411,36 +456,23 @@ export async function seedPreview(
   await logRound({ bye: true })
 
   const opponentPath = (saved: SavedRound) => `/opponents/${saved.round.opponent!.id}`
-  return {
-    email: PREVIEW_EMAIL,
-    password: PREVIEW_PASSWORD,
-    logins: [
-      { label: 'the seeded User, an Admin', login: PREVIEW_EMAIL, password: PREVIEW_PASSWORD },
-      {
-        label: 'the Superadmin',
-        login: SUPERADMIN_USERNAME,
-        password: PREVIEW_PASSWORD,
-      },
-      { label: 'a plain User', login: PREVIEW_PLAIN_EMAIL, password: PREVIEW_PASSWORD },
-    ],
-    pages: [
-      { label: 'Team', path: `/teams/${worlds.id}` },
-      { label: 'Team with long species names', path: `/teams/${longNames.id}` },
-      { label: 'Team with the longest item names', path: `/teams/${longItems.id}` },
-      { label: 'Tournament', path: `/tournaments/${tournament.id}` },
-      { label: 'Opponent with a long name and long species names', path: opponentPath(first) },
-      { label: 'Opponent', path: opponentPath(second) },
-      {
-        label: 'Opponent with a full Opponent’s Team',
-        path: opponentPath(full),
-      },
-      {
-        label: 'Round with Games and a full Opponent’s Team',
-        path: `/tournaments/${tournament.id}/rounds/${full.round.id}`,
-      },
-      { label: 'Opponents', path: '/opponents' },
-      { label: 'Statistics', path: '/statistics' },
-      { label: 'Pokédex entry with forms and Megas', path: '/pokedex/species/charizard' },
-    ],
-  }
+  return [
+    { label: 'Team', path: `/teams/${worlds.id}` },
+    { label: 'Team with long species names', path: `/teams/${longNames.id}` },
+    { label: 'Team with the longest item names', path: `/teams/${longItems.id}` },
+    { label: 'Tournament', path: `/tournaments/${tournament.id}` },
+    { label: 'Opponent with a long name and long species names', path: opponentPath(first) },
+    { label: 'Opponent', path: opponentPath(second) },
+    {
+      label: 'Opponent with a full Opponent’s Team',
+      path: opponentPath(full),
+    },
+    {
+      label: 'Round with Games and a full Opponent’s Team',
+      path: `/tournaments/${tournament.id}/rounds/${full.round.id}`,
+    },
+    { label: 'Opponents', path: '/opponents' },
+    { label: 'Statistics', path: '/statistics' },
+    { label: 'Pokédex entry with forms and Megas', path: '/pokedex/species/charizard' },
+  ]
 }
