@@ -102,12 +102,16 @@ interface Run {
   sleeps: string[]
   /** The seconds of each "trying again in N seconds" line the script printed. */
   waits: string[]
+  /** What the script wrote to GITHUB_OUTPUT. */
+  outputs: string
 }
 
 function run(env: Record<string, string>): Promise<Run> {
   const n = runs++
   const calls = join(stub, `calls-${n}`)
   const sleeps = join(stub, `sleeps-${n}`)
+  const outputs = join(stub, `outputs-${n}`)
+  writeFileSync(outputs, '')
   writeFileSync(calls, '')
   writeFileSync(sleeps, '')
   return new Promise((resolve) => {
@@ -119,6 +123,7 @@ function run(env: Record<string, string>): Promise<Run> {
           PATH: `${stub}:${process.env.PATH}`,
           CURL_CALLS: calls,
           SLEEP_CALLS: sleeps,
+          GITHUB_OUTPUT: outputs,
           COOLIFY_POLL_INTERVAL: '0',
           DEPLOYS: deploy('200', QUEUED),
           STATUSES: 'finished',
@@ -133,6 +138,7 @@ function run(env: Record<string, string>): Promise<Run> {
           calls: readFileSync(calls, 'utf8').split('\n').filter(Boolean),
           sleeps: readFileSync(sleeps, 'utf8').split('\n').filter(Boolean),
           waits: [...output.matchAll(/trying again in (\S+) seconds/g)].map((match) => match[1]!),
+          outputs: readFileSync(outputs, 'utf8').trim(),
         })
       },
     )
@@ -148,7 +154,9 @@ describe('coolify-deploy.sh', () => {
       const result = await run({ ...SECRETS, [missing]: '' })
       expect(result.code).toBe(0)
       expect(result.output).toContain('::notice title=Deploy skipped::')
+      expect(result.output).toContain('COOLIFY_APP_UUID_UAT')
       expect(result.calls).toEqual([])
+      expect(result.outputs).toBe('')
     },
   )
 
@@ -162,6 +170,13 @@ describe('coolify-deploy.sh', () => {
     expect(result.calls[1]).toContain('https://coolify.example/api/v1/deployments/dep-1')
     expect(result.output).toContain('Deployment dep-1: in_progress')
     expect(result.output).toContain('Deployment dep-1: finished')
+    expect(result.outputs).toBe('deployed=true')
+  })
+
+  test('passes outside a workflow, where there is no GITHUB_OUTPUT', async () => {
+    const result = await run({ ...SECRETS, GITHUB_OUTPUT: '' })
+    expect(result.code).toBe(0)
+    expect(result.output).not.toContain('No such file')
   })
 
   test.each(['failed', 'cancelled-by-user', 'skipped'])(
@@ -172,6 +187,7 @@ describe('coolify-deploy.sh', () => {
       expect(result.output).toContain(
         `::error title=Deploy failed::Deployment dep-1 ended ${status}.`,
       )
+      expect(result.outputs).toBe('deployed=true')
     },
   )
 
@@ -185,6 +201,7 @@ describe('coolify-deploy.sh', () => {
     expect(result.code).toBe(1)
     expect(result.output).toContain('Coolify queued no deployment')
     expect(result.output).toContain('Unauthorized to deploy this application.')
+    expect(result.outputs).toBe('')
     expect(result.calls).toHaveLength(1)
     expect(result.waits).toEqual([])
   })

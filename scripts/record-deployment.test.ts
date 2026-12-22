@@ -1,0 +1,123 @@
+// Tests .github/scripts/record-deployment.sh, which writes a GitHub Deployments record for an
+// Environment (ADR 50), through its command line, with a stub `gh` first on PATH that keeps each
+// call's path and JSON body. Run with `pnpm test:scripts`.
+import { execFile } from 'node:child_process'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+
+const script = join(import.meta.dirname, '..', '.github', 'scripts', 'record-deployment.sh')
+
+// Appends `{path, body}` to GH_CALLS. The call number FAIL_AT fails as `gh api` does; otherwise it
+// answers the id of the record made, which is what the script's --jq asks for.
+const GH_STUB = `#!/usr/bin/env bash
+path=
+for arg in "$@"; do [[ $arg == repos/* ]] && path=$arg; done
+jq -c --arg path "$path" '{path: $path, body: .}' >>"$GH_CALLS"
+if [[ $(wc -l <"$GH_CALLS") == "\${FAIL_AT:-}" ]]; then
+  echo 'gh: Resource not accessible by integration (HTTP 403)' >&2
+  exit 1
+fi
+echo 42
+`
+
+const DEPLOYED = {
+  REPO: 'owner/myvgc',
+  ENVIRONMENT: 'UAT',
+  VERSION: '0.4.9',
+  RESULT: 'success',
+  RUN_URL: 'https://github.example/runs/1',
+  ENVIRONMENT_URL: 'https://uat.myvgc.example',
+}
+
+let stub: string
+let runs = 0
+
+beforeAll(() => {
+  stub = mkdtempSync(join(tmpdir(), 'record-deployment-'))
+  writeFileSync(join(stub, 'gh'), GH_STUB)
+  chmodSync(join(stub, 'gh'), 0o755)
+})
+afterAll(() => rmSync(stub, { recursive: true, force: true }))
+
+interface Call {
+  path: string
+  body: Record<string, unknown>
+}
+
+function run(env: Record<string, string>) {
+  const calls = join(stub, `calls-${runs++}`)
+  writeFileSync(calls, '')
+  return new Promise<{ code: number; output: string; calls: Call[] }>((resolve) => {
+    execFile(
+      script,
+      [],
+      { env: { PATH: `${stub}:${process.env.PATH}`, GH_CALLS: calls, ...env } },
+      (error, stdout, stderr) =>
+        resolve({
+          code: error ? Number(error.code) : 0,
+          output: stdout + stderr,
+          calls: readFileSync(calls, 'utf8')
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => JSON.parse(line) as Call),
+        }),
+    )
+  })
+}
+
+describe('record-deployment.sh', () => {
+  test("records the Release's tag on the Environment, then that it succeeded", async () => {
+    const result = await run(DEPLOYED)
+    expect(result.code).toBe(0)
+    expect(result.calls).toEqual([
+      {
+        path: 'repos/owner/myvgc/deployments',
+        body: {
+          ref: 'v0.4.9',
+          environment: 'UAT',
+          description: 'Release 0.4.9',
+          // GitHub would otherwise merge main into the tag, or refuse it over its checks.
+          auto_merge: false,
+          required_contexts: [],
+          production_environment: false,
+        },
+      },
+      {
+        path: 'repos/owner/myvgc/deployments/42/statuses',
+        body: {
+          state: 'success',
+          log_url: 'https://github.example/runs/1',
+          environment_url: 'https://uat.myvgc.example',
+        },
+      },
+    ])
+  })
+
+  test('records a deploy that failed as a failure', async () => {
+    const result = await run({ ...DEPLOYED, RESULT: 'failure' })
+    expect(result.code).toBe(0)
+    expect(result.calls[1]?.body.state).toBe('failure')
+  })
+
+  test('leaves the address out when it is not known', async () => {
+    const result = await run({ ...DEPLOYED, ENVIRONMENT_URL: '' })
+    expect(result.code).toBe(0)
+    expect(result.calls[1]?.body).not.toHaveProperty('environment_url')
+  })
+
+  test('records nothing, with a warning, when the version is not known', async () => {
+    const result = await run({ ...DEPLOYED, VERSION: '' })
+    expect(result.code).toBe(0)
+    expect(result.output).toContain('::warning title=Deployment not recorded::')
+    expect(result.calls).toEqual([])
+  })
+
+  test.each(['1', '2'])('fails, saying so, when GitHub refuses call %s', async (call) => {
+    const result = await run({ ...DEPLOYED, FAIL_AT: call })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain('::error title=Deployment not recorded::')
+    expect(result.calls).toHaveLength(Number(call))
+  })
+})

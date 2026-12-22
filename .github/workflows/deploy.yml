@@ -1,21 +1,27 @@
-# After a release publishes :latest, ask Coolify to redeploy the maintainer's hosted MyVGC and wait
-# for the deployment to finish (DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails,
-# cancels or skips fails this run, and the reporter opens a Bug in Orbit, "Deploy workflow failed".
-# Then the Hosted version check asks the public address for /api/health (#639,
-# scripts/check-deployed-version.sh) and fails the run too if the version served is older than the
-# one released, retrying for a 150 s window, ending within about 3 minutes, while the host switches
-# over. A run by hand has no release to compare, so it only needs an ok answer that names a version.
+# After a release publishes :latest, ask Coolify to redeploy UAT and wait for the deployment to finish
+# (ADR 49, DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails, cancels or skips fails
+# this run, and the reporter opens a Bug in Orbit, "Deploy workflow failed". Then the Hosted version
+# check asks UAT's public address for /api/health (#639, scripts/check-deployed-version.sh) and fails
+# the run too if the version served is older than the one released, retrying for a 150 s window,
+# ending within about 3 minutes, while the host switches over. A run by hand has no release to
+# compare, so it only needs an ok answer that names a version. Last, it writes a GitHub Deployments
+# record for UAT, passed or failed (ADR 50, .github/scripts/record-deployment.sh).
+#
+# It never touches Production, which gets a Release only by Promotion (ADR 49, ADR 50).
 #
 # It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
 # well, so a failed deploy is reported as the deploy's, not the release's. Every merge into main
 # releases (ADR 43), but a Release of a pre-release tag ends well too without moving :latest, so the
 # run deploys only when a version tag without a pre-release suffix (v0.4.1, not v0.5.0-rc.1) points
-# at the commit released. Run it by hand to redeploy whatever :latest is now.
+# at the commit released. Run it by hand to redeploy whatever UAT's image tag, :latest, is now.
 #
-# Without the variables COOLIFY_URL and COOLIFY_APP_UUID and the secret COOLIFY_TOKEN, as in a
-# self-hoster's fork, it skips with a notice. Without the variable MYVGC_URL (the public address, not
-# the Coolify panel) it deploys but skips the Hosted version check with a warning. Coolify setup: the
-# "Maintainer steps" of #635.
+# Settings (ADR 49), each a repository variable unless noted:
+#   COOLIFY_URL           the Coolify panel's address
+#   COOLIFY_TOKEN         (secret) a Coolify API token with the `deploy` and `read` abilities
+#   COOLIFY_APP_UUID_UAT  UAT's application in Coolify
+#   MYVGC_URL_UAT         UAT's public address, not the Coolify panel
+# Without any of the first three, as in a self-hoster's fork, it skips with a notice. Without
+# MYVGC_URL_UAT it deploys but skips the Hosted version check with a warning.
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
 name: Deploy
 
@@ -27,6 +33,8 @@ on:
 
 permissions:
   contents: read
+  # For the Deployments record.
+  deployments: write
 
 # One deploy at a time; a newer one waits rather than cancelling a deploy in progress.
 concurrency:
@@ -51,7 +59,7 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           if [[ $EVENT == workflow_dispatch ]]; then
-            echo "Run by hand: redeploying whatever :latest is now."
+            echo "Run by hand: redeploying whatever UAT's image tag is now."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -71,21 +79,37 @@ jobs:
       - uses: actions/checkout@v7
         if: steps.release.outputs.deploy == 'true'
 
-      - name: Redeploy on Coolify
+      - name: Redeploy UAT on Coolify
+        id: coolify
         if: steps.release.outputs.deploy == 'true'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: scripts/coolify-deploy.sh
 
       - name: Hosted version check
+        id: check
         if: steps.release.outputs.deploy == 'true'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
           # Only whether the secret is set (`true` or `false`): the check never needs the token.
           COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
-          MYVGC_URL: ${{ vars.MYVGC_URL }}
+          MYVGC_URL: ${{ vars.MYVGC_URL_UAT }}
           RELEASED_VERSION: ${{ steps.release.outputs.tag }}
         run: scripts/check-deployed-version.sh
+
+      # After a failed deploy or check too, but not when nothing was deployed. The version is the one
+      # UAT was seen serving, or else the one released.
+      - name: Record the deployment
+        if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ENVIRONMENT: UAT
+          VERSION: ${{ steps.check.outputs.version || steps.release.outputs.tag }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}
+        run: .github/scripts/record-deployment.sh
