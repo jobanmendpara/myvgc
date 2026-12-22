@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Asks Coolify to redeploy one Environment's MyVGC, then waits for the deployment to finish (DEV-380).
 # The Deploy workflow (.github/workflows/deploy.yml) runs it for UAT after each release, passing the
-# variable COOLIFY_APP_UUID_UAT as COOLIFY_APP_UUID (ADR 49); Coolify pulls the image that the tag
-# set on that application names now. Research: docs/research/coolify-redeploy.md on research/coolify-redeploy.
+# variable COOLIFY_APP_UUID_UAT as COOLIFY_APP_UUID (ADR 49), and the Promote workflow
+# (.github/workflows/promote.yml) for Production, with COOLIFY_APP_UUID_PROD, once
+# scripts/coolify-set-image-tag.sh has pinned its tag. Coolify pulls the image that the tag set on
+# that application names now. Research: docs/research/coolify-redeploy.md on research/coolify-redeploy.
 #
 #   COOLIFY_URL=https://coolify.example COOLIFY_TOKEN=… COOLIFY_APP_UUID=… scripts/coolify-deploy.sh
 #
