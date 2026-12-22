@@ -21,7 +21,8 @@
 #   COOLIFY_APP_UUID_UAT  UAT's application in Coolify
 #   MYVGC_URL_UAT         UAT's public address, not the Coolify panel
 # Without any of the first three, as in a self-hoster's fork, it skips with a notice. Without
-# MYVGC_URL_UAT it deploys but skips the Hosted version check with a warning.
+# MYVGC_URL_UAT it deploys but skips the Hosted version check with a warning, and records no
+# successful deploy, since nobody saw which version UAT serves.
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
 name: Deploy
 
@@ -100,15 +101,16 @@ jobs:
           RELEASED_VERSION: ${{ steps.release.outputs.tag }}
         run: scripts/check-deployed-version.sh
 
-      # After a failed deploy or check too, but not when nothing was deployed. The version is the one
-      # UAT was seen serving, or else the one released.
+      # After a failed deploy or check too, but not when nothing was deployed. The script
+      # decides which version to name, and records no success for a version nobody saw.
       - name: Record the deployment
         if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ENVIRONMENT: UAT
-          VERSION: ${{ steps.check.outputs.version || steps.release.outputs.tag }}
+          SEEN_VERSION: ${{ steps.check.outputs.version }}
+          RELEASED_VERSION: ${{ steps.release.outputs.tag }}
           RESULT: ${{ job.status }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}

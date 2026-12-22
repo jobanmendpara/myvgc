@@ -25,7 +25,8 @@ echo 42
 const DEPLOYED = {
   REPO: 'owner/myvgc',
   ENVIRONMENT: 'UAT',
-  VERSION: '0.4.9',
+  SEEN_VERSION: '0.4.9',
+  RELEASED_VERSION: '0.4.8',
   RESULT: 'success',
   RUN_URL: 'https://github.example/runs/1',
   ENVIRONMENT_URL: 'https://uat.myvgc.example',
@@ -68,7 +69,7 @@ function run(env: Record<string, string>) {
 }
 
 describe('record-deployment.sh', () => {
-  test("records the Release's tag on the Environment, then that it succeeded", async () => {
+  test('records the tag of the Release seen on the Environment, then that it succeeded', async () => {
     const result = await run(DEPLOYED)
     expect(result.code).toBe(0)
     expect(result.calls).toEqual([
@@ -95,9 +96,19 @@ describe('record-deployment.sh', () => {
     ])
   })
 
-  test('records a deploy that failed as a failure', async () => {
-    const result = await run({ ...DEPLOYED, RESULT: 'failure' })
+  test('marks a record on Production as a production one', async () => {
+    const result = await run({ ...DEPLOYED, ENVIRONMENT: 'Production' })
     expect(result.code).toBe(0)
+    expect(result.calls[0]?.body).toMatchObject({
+      environment: 'Production',
+      production_environment: true,
+    })
+  })
+
+  test('records a deploy that failed as a failure of the version released', async () => {
+    const result = await run({ ...DEPLOYED, RESULT: 'failure', SEEN_VERSION: '' })
+    expect(result.code).toBe(0)
+    expect(result.calls[0]?.body.ref).toBe('v0.4.8')
     expect(result.calls[1]?.body.state).toBe('failure')
   })
 
@@ -107,8 +118,14 @@ describe('record-deployment.sh', () => {
     expect(result.calls[1]?.body).not.toHaveProperty('environment_url')
   })
 
-  test('records nothing, with a warning, when the version is not known', async () => {
-    const result = await run({ ...DEPLOYED, VERSION: '' })
+  test.each([
+    ['a success whose version nobody saw', { SEEN_VERSION: '' }],
+    [
+      'a failure with no version seen or released',
+      { RESULT: 'failure', SEEN_VERSION: '', RELEASED_VERSION: '' },
+    ],
+  ])('records nothing, with a warning, for %s', async (_name, env) => {
+    const result = await run({ ...DEPLOYED, ...env })
     expect(result.code).toBe(0)
     expect(result.output).toContain('::warning title=Deployment not recorded::')
     expect(result.calls).toEqual([])
