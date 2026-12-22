@@ -35,7 +35,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Put the findings to the maintainer, then call the Skill tool with `fix-review` for the ones they admit. It runs a single fresh fixer, allows a DISAGREE, and stops after two cycles. Re-review before step 8.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Put the findings to the maintainer, then ask them to type `/fix-review` for the ones they admit: the Skill tool refuses it, because it is marked for the maintainer to type. It runs a single fresh fixer, allows a DISAGREE, and stops after two cycles. Re-review before step 8.
 
 8. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 

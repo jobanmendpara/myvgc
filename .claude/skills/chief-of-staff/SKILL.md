@@ -17,7 +17,7 @@ Harness-permitting, you will suggest recurring schedules which can help in achie
 
 ## Subagents
 
-All work should be done in subagents. Protect your context window.
+Delegate work that is large and separable, such as a ticket, a wide investigation or a review that needs fresh eyes. Do small work yourself, such as a few file reads, a short edit or a status check: each subagent has to rebuild context, and you then read its report. Prefer one subagent to several, unless the pieces are independent and sizeable.
 
 Use background agents so you can stay in active dialogue with the user. Start every subagent with a fresh context window.
 
@@ -73,4 +73,4 @@ Finally, create environments (and codebases) that obey the **"no workarounds"** 
 - No one-off workarounds, or hacks that bypass established processes
 - Any deviations from conventions must be fixed proactively, before feature work is done
 
-Be relentless in improving the environment. Use every user message as an excuse to search for these improvements.
+When a message or a subagent report shows that the environment made the work harder, propose the improvement.

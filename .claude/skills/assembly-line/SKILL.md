@@ -42,7 +42,7 @@ Run intake in one Sonnet subagent that returns its questions and drafts to you. 
 
 1. Fetch the ticket with `get_task` and `list_comments`, and state its title. Read its parent spec and the comments. A ticket's criteria appear as a `**Covers:** AC-x.y` line: read those criteria in the spec, which is their single source.
 2. If a ticket that blocks this one is still open, stop with `BLOCKED` and name it.
-3. Claim it: assign it to the maintainer (`update_task`, with their id from `list_members`) before any work, then move it to **In progress** (see "Status moves" below) so Orbit shows that someone has it.
+3. Claim it: assign it to the maintainer (`update_task`, with their id from `list_members`) before any work, then move it to **In progress** (see "Status moves" above) so Orbit shows that someone has it.
 4. Run the "plan-critic" skill on the ticket. A plan the repo contradicts is cheaper to correct now than after the build. Keep its `fix` findings as they are. Put each `ask` finding to the maintainer with its recommendation, and wait for the answers: the criteria depend on them.
 5. Settle the criteria. With a spec and a `Covers` line, they are already written. Otherwise draft Given/When/Then statements with `AC-1`, `AC-2`… IDs from the ticket's text, the `fix` findings and the `ask` answers. Mark each criterion that only a person looking at the page can verify with `(Seen)`, because station 4 grades those from screenshots. Show them to the maintainer for approval. Stations 4 and 5 grade against them, so the build never starts on criteria nobody approved.
 6. Post the **plan note**, a comment on the ticket titled "Plan" (`create_comment`), last, so it is final: the `fix` findings, the `ask` answers as decisions, and the approved criteria. The ticket's description stays as its author wrote it, and every later subagent receives the ticket ID, so the note travels as a pointer. Run plan-critic again only when an answer changed the ticket's scope.
@@ -114,7 +114,7 @@ pseudocode, a call tree, or a diff sketch.>
 maintainer still needs to decide; Merge Danger, one-way or two-way door>
 ```
 
-Show it in the session, and comment its Summary and Acceptance criteria sections on the ticket. Write it so those sections lift straight into the "pr" skill's body when the maintainer asks for the PR.
+Show it in the session, and comment its What changed and Acceptance criteria sections on the ticket. Write it so those sections lift straight into the "pr" skill's body when the maintainer asks for the PR.
 
 Done when every criterion in the ticket's `Covers` line has a row, and every non-PASS row says what would verify it.
 

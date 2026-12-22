@@ -9,7 +9,7 @@ Tidy what finished work leaves behind. Cleanup is the maintainer-run housekeepin
 ## Find
 
 1. `git fetch --prune origin`.
-2. `git worktree list`, and `git branch --list`. A work item's worktree and branch are named after its issue number (such as `491-short-title`).
+2. `git worktree list`, and `git branch --list`. A work item's worktree and branch are named after its task (such as `myvgc-491-short-title`; older ones start with the bare number).
 3. For each candidate, check it is finished: its PR is merged (`gh pr list --head <branch> --state merged --json number`) or the user named it. Skip any branch with an open PR. Skip the current branch and `main`.
 4. Look for leftovers from `pnpm preview`: run `pnpm preview:stop` for a worktree about to be removed.
 
@@ -20,7 +20,7 @@ List what will be removed, with any uncommitted files a worktree holds, and ask:
 For each approved item, from the main checkout:
 
 - `git worktree remove <path>` (add `--force` only when the user approved losing its uncommitted files), then `git worktree prune`.
-- `git branch -d <branch>`. Squash merges never satisfy `-d`'s check, so when the merged-PR check above found its PR, use `git branch -D <branch>`. When `-d` fails and no merged PR exists, warn and keep the branch.
+- `git branch -d <branch>`. PRs land as merge commits, but `-d` still fails while the local `main` is behind, so when the merged-PR check above found its PR, use `git branch -D <branch>`. When `-d` fails and no merged PR exists, warn and keep the branch.
 - Never delete a remote branch of an open or unmerged PR. Report a remaining `origin/<branch>` with its PR state instead.
 
 ## Resync main
