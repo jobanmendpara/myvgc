@@ -1,0 +1,176 @@
+# Promotes a Release to Production, by hand (ADR 49, ADR 50). Starting it with a version is the
+# maintainer's sign-off; the run records who started it and when.
+#
+#   1. Check the Release may be promoted (.github/scripts/check-promotion.sh): it is the Release UAT
+#      runs now, healthy, with a successful Deployments record on UAT, and a fresh backup was taken
+#      if the Releases since Production's change a migration. Promoting the previous Production
+#      Release is a rollback and skips the UAT checks, since it already ran on Production.
+#   2. Pin Production's image tag in Coolify to the version (scripts/coolify-set-image-tag.sh), then
+#      redeploy Production and wait for it (scripts/coolify-deploy.sh). A failed deploy leaves the
+#      old container running (ADR 35); if the deploy never finished, the old image tag is put back,
+#      so a later restart doesn't pull an unchecked Release.
+#   3. Check Production's /api/health serves the version (scripts/check-deployed-version.sh). This
+#      check only reads; the smoke test never runs on Production.
+#   4. Write a GitHub Deployments record on "Production", passed or failed
+#      (.github/scripts/record-deployment.sh).
+#   5. Once Production serves the version, re-tag that image as :latest, with no rebuild, since
+#      :latest is what Production runs (ADR 50).
+#
+# A failed run opens or comments on the Orbit Bug "Promote workflow failed" (report-failure.yml).
+#
+# Settings (ADR 49), each a repository variable unless noted. Unlike Deploy, a missing one fails
+# the run, since a Promotion was asked for:
+#   COOLIFY_URL            the Coolify panel's address
+#   COOLIFY_TOKEN          (secret) a Coolify API token with the `read`, `write` and `deploy`
+#                          abilities (`write` to set the image tag)
+#   COOLIFY_APP_UUID_PROD  Production's application in Coolify
+#   MYVGC_URL_PROD         Production's public address
+#   MYVGC_URL_UAT          UAT's public address, to check what UAT runs
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The Release version to promote, such as 0.4.9 (no v)
+        required: true
+        type: string
+      backup_taken:
+        description: >-
+          A fresh backup of Production's database was taken (needed when the Releases since
+          Production's change a migration)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  # For the Deployments records.
+  deployments: write
+  # To re-tag the image as :latest.
+  packages: write
+
+# One Promotion at a time; a newer one waits rather than cancelling one in progress.
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  promote:
+    # Only main's copy of the scripts promotes.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT); the Hosted version check's 150 s
+    # window ends within about 3 minutes.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the settings
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
+          COOLIFY_APP_UUID_PROD: ${{ vars.COOLIFY_APP_UUID_PROD }}
+          MYVGC_URL_PROD: ${{ vars.MYVGC_URL_PROD }}
+          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
+        run: |
+          missing=()
+          for name in COOLIFY_URL COOLIFY_APP_UUID_PROD MYVGC_URL_PROD MYVGC_URL_UAT; do
+            [[ -n ${!name} ]] || missing+=("$name")
+          done
+          [[ $COOLIFY_TOKEN_SET == true ]] || missing+=("COOLIFY_TOKEN (secret)")
+          if ((${#missing[@]})); then
+            echo "::error title=Promotion not started::Not set: ${missing[*]}."
+            exit 1
+          fi
+          echo "Promoting $VERSION, started by $GITHUB_TRIGGERING_ACTOR." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the Release may be promoted
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
+          BACKUP_TAKEN: ${{ inputs.backup_taken }}
+        run: .github/scripts/check-promotion.sh
+
+      - name: Pin Production's image tag
+        id: tag
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
+          IMAGE_TAG: ${{ inputs.version }}
+        run: scripts/coolify-set-image-tag.sh
+
+      - name: Redeploy Production on Coolify
+        id: coolify
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: scripts/coolify-deploy.sh
+
+      # Coolify still runs the old container, so put its tag back.
+      - name: Put the old image tag back
+        if: >-
+          failure() && steps.tag.outputs.previous != '' &&
+          steps.tag.outputs.previous != inputs.version && steps.coolify.outcome != 'success'
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
+          IMAGE_TAG: ${{ steps.tag.outputs.previous }}
+        run: scripts/coolify-set-image-tag.sh
+
+      - name: Hosted version check
+        id: hosted
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
+          # Only whether the secret is set (`true` or `false`): the check never needs the token.
+          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
+          MYVGC_URL: ${{ vars.MYVGC_URL_PROD }}
+          RELEASED_VERSION: ${{ inputs.version }}
+        run: scripts/check-deployed-version.sh
+
+      # After a failed deploy or check too, but not when nothing was deployed.
+      - name: Record the deployment
+        if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ENVIRONMENT: Production
+          SEEN_VERSION: ${{ steps.hosted.outputs.version }}
+          RELEASED_VERSION: ${{ inputs.version }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ENVIRONMENT_URL: ${{ vars.MYVGC_URL_PROD }}
+        run: .github/scripts/record-deployment.sh
+
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only once Production was seen serving exactly this version. The same image, both platforms,
+      # under one more tag.
+      - name: Re-tag the image as :latest
+        if: steps.hosted.outputs.version == inputs.version
+        env:
+          ROLLBACK: ${{ steps.check.outputs.rollback }}
+          FROM: ${{ steps.check.outputs.production }}
+        run: |
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$VERSION"
+          docker buildx imagetools inspect "$IMAGE:latest"
+          if [[ $ROLLBACK == true ]]; then
+            what="Rolled Production back from $FROM to $VERSION"
+          else
+            what="Promoted $VERSION to Production"
+          fi
+          echo "$what, and :latest now names it." >> "$GITHUB_STEP_SUMMARY"
