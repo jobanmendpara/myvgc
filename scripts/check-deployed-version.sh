@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# After Coolify reports a deploy `finished`, checks from outside that the hosted MyVGC answers and
+# After Coolify reports a deploy `finished`, checks from outside that the Environment answers and
 # serves the version just released (#639). That only proves the new container passed its health
 # check; this proves the public address reaches a working release. The Deploy workflow
-# (.github/workflows/deploy.yml) runs it after scripts/coolify-deploy.sh.
+# (.github/workflows/deploy.yml) runs it for UAT after scripts/coolify-deploy.sh, passing the variables
+# MYVGC_URL_UAT and COOLIFY_APP_UUID_UAT as MYVGC_URL and COOLIFY_APP_UUID (ADR 49).
 #
 #   MYVGC_URL=https://myvgc.example RELEASED_VERSION=0.4.1 COOLIFY_URL=… COOLIFY_APP_UUID=… \
 #     COOLIFY_TOKEN_SET=true scripts/check-deployed-version.sh
@@ -19,6 +20,8 @@
 # (0.4.10 is newer than 0.4.1). With no RELEASED_VERSION, as when Deploy is run by hand to
 # redeploy whatever `:latest` is, any non-empty version passes: it is logged and compared with
 # nothing.
+#
+# On a good answer it writes `version=<the version seen>` to GITHUB_OUTPUT, if set.
 #
 # Exit codes:
 #   0   a good answer came (the log names the version seen), or the check has nothing to ask:
@@ -38,11 +41,11 @@
 set -uo pipefail
 
 if [[ -z ${COOLIFY_URL:-} || ${COOLIFY_TOKEN_SET:-} != true || -z ${COOLIFY_APP_UUID:-} ]]; then
-  echo "::notice title=Hosted version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is not set, so nothing was deployed to check."
+  echo "::notice title=Hosted version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID (for UAT, the variable COOLIFY_APP_UUID_UAT) is not set, so nothing was deployed to check."
   exit 0
 fi
 if [[ -z ${MYVGC_URL:-} ]]; then
-  echo "::warning title=Hosted version check skipped::The variable MYVGC_URL (the public address of the hosted MyVGC) is not set, so the deployed version was not checked."
+  echo "::warning title=Hosted version check skipped::MYVGC_URL, the Environment's public address (for UAT, the variable MYVGC_URL_UAT), is not set, so the deployed version was not checked."
   exit 0
 fi
 
@@ -106,6 +109,7 @@ deadline=$((SECONDS + timeout))
 while :; do
   attempts=$((attempts + 1))
   if check; then
+    [[ -z ${GITHUB_OUTPUT:-} ]] || echo "version=$served" >>"$GITHUB_OUTPUT"
     if [[ -z $released ]]; then
       echo "MyVGC serves $served ($url answered ok); run by hand, so there is no release to compare."
     elif [[ $served == "$released" ]]; then

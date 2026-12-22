@@ -67,12 +67,16 @@ interface Run {
   output: string
   calls: string[]
   sleeps: string[]
+  /** What the script wrote to GITHUB_OUTPUT. */
+  outputs: string
 }
 
 function run(env: Record<string, string>): Promise<Run> {
   const n = runs++
   const calls = join(stub, `calls-${n}`)
   const sleeps = join(stub, `sleeps-${n}`)
+  const outputs = join(stub, `outputs-${n}`)
+  writeFileSync(outputs, '')
   writeFileSync(calls, '')
   writeFileSync(sleeps, '')
   return new Promise((resolve) => {
@@ -84,6 +88,7 @@ function run(env: Record<string, string>): Promise<Run> {
           PATH: `${stub}:${process.env.PATH}`,
           CURL_CALLS: calls,
           SLEEP_CALLS: sleeps,
+          GITHUB_OUTPUT: outputs,
           // Zero-second waits and a one-second window: the stub `sleep` takes no time, so the
           // script asks again at once until the window ends.
           VERSION_CHECK_TIMEOUT: '1',
@@ -97,6 +102,7 @@ function run(env: Record<string, string>): Promise<Run> {
           output: stdout + stderr,
           calls: readFileSync(calls, 'utf8').split('\n').filter(Boolean),
           sleeps: readFileSync(sleeps, 'utf8').split('\n').filter(Boolean),
+          outputs: readFileSync(outputs, 'utf8').trim(),
         })
       },
     )
@@ -120,7 +126,7 @@ describe('check-deployed-version.sh', () => {
     const result = await run({ ...HOSTED, MYVGC_URL: '', RELEASED_VERSION: '0.4.1' })
     expect(result.code).toBe(0)
     expect(result.output).toContain('::warning title=Hosted version check skipped::')
-    expect(result.output).toContain('MYVGC_URL')
+    expect(result.output).toContain('MYVGC_URL_UAT')
     expect(result.calls).toEqual([])
   })
 
@@ -143,6 +149,7 @@ describe('check-deployed-version.sh', () => {
       const result = await run({ ...HOSTED, RELEASED_VERSION: released, ANSWERS: health(served) })
       expect(result.code).toBe(0)
       expect(result.output).toContain(`MyVGC serves ${served}, newer than the ${released}`)
+      expect(result.outputs).toBe(`version=${served}`)
       expect(result.calls).toHaveLength(1)
     },
   )
@@ -167,6 +174,7 @@ describe('check-deployed-version.sh', () => {
     expect(result.code).toBe(1)
     expect(result.output).toContain('::error title=Hosted version check failed::')
     expect(result.output).toContain('version 0.4.1 or newer')
+    expect(result.outputs).toBe('')
     expect(result.output).toContain('it serves 0.4.0, older than the 0.4.1 just released')
     expect(result.calls.length).toBeGreaterThan(1)
   })
@@ -243,6 +251,7 @@ describe('check-deployed-version.sh', () => {
     expect(result.code).toBe(0)
     expect(result.output).toContain('MyVGC serves 0.3.2')
     expect(result.output).toContain('no release to compare')
+    expect(result.outputs).toBe('version=0.3.2')
     expect(result.calls).toHaveLength(1)
   })
 

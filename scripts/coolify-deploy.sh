@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Asks Coolify to redeploy MyVGC, then waits for the deployment to finish (DEV-380). The Deploy
-# workflow (.github/workflows/deploy.yml) runs it after each release; Coolify pulls the image that
-# `:latest` names now. Research: docs/research/coolify-redeploy.md on research/coolify-redeploy.
+# Asks Coolify to redeploy one Environment's MyVGC, then waits for the deployment to finish (DEV-380).
+# The Deploy workflow (.github/workflows/deploy.yml) runs it for UAT after each release, passing the
+# variable COOLIFY_APP_UUID_UAT as COOLIFY_APP_UUID (ADR 49); Coolify pulls the image that the tag
+# set on that application names now. Research: docs/research/coolify-redeploy.md on research/coolify-redeploy.
 #
 #   COOLIFY_URL=https://coolify.example COOLIFY_TOKEN=… COOLIFY_APP_UUID=… scripts/coolify-deploy.sh
+#
+# Once Coolify has queued the deployment it writes `deployed=true` to GITHUB_OUTPUT, if set, so the
+# workflow can tell a deploy, even one that then failed, from a skip.
 #
 # Exit codes:
 #   0   the deployment's status is `finished`, or COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is
@@ -28,7 +32,7 @@
 set -uo pipefail
 
 if [[ -z ${COOLIFY_URL:-} || -z ${COOLIFY_TOKEN:-} || -z ${COOLIFY_APP_UUID:-} ]]; then
-  echo "::notice title=Deploy skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is not set, so nothing was deployed."
+  echo "::notice title=Deploy skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID (for UAT, the variable COOLIFY_APP_UUID_UAT) is not set, so nothing was deployed."
   exit 0
 fi
 
@@ -89,6 +93,7 @@ fi
 deployment=$(jq -r '.deployments[0].deployment_uuid // empty' <<<"$reply" 2>/dev/null)
 [[ -n $deployment ]] || fail "Coolify queued no deployment: $reply"
 echo "Deployment $deployment queued."
+[[ -z ${GITHUB_OUTPUT:-} ]] || echo "deployed=true" >>"$GITHUB_OUTPUT"
 
 errors=0
 last=
