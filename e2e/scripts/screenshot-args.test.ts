@@ -59,6 +59,18 @@ describe('parseShots', () => {
     ])
   })
 
+  test('--open-build opens a Pokémon build by its slot, with no species named', () => {
+    expect(
+      parseShots(['/teams/abc/edit', '--open-build', '1', '--click', 'Change Held item']),
+    ).toEqual([
+      {
+        path: '/teams/abc/edit',
+        steps: [{ text: 'Pokémon 1', build: 1 }, { text: 'Change Held item' }],
+        settings: {},
+      },
+    ])
+  })
+
   test('picks the match of the click that follows --nth, with --within in either order', () => {
     expect(
       parseShots([
@@ -246,6 +258,13 @@ describe('parseShots', () => {
     [['--click'], /--click needs/],
     [['/teams', '--click', '--click', 'x'], /--click needs/],
     [['--click', ' '], /--click needs/],
+    [['--open-build'], /--open-build needs a slot from 1 to 6/],
+    [['--open-build', '7'], /--open-build needs a slot from 1 to 6/],
+    [['--open-build', 'Dragonite'], /--open-build needs a slot from 1 to 6/],
+    [
+      ['--within', 'main', '--open-build', '1'],
+      /--within main needs a --click or --hover right after/,
+    ],
     [['--within'], /--within needs the region/],
     [['--within', 'main'], /--within main needs a --click or --hover right after it/],
     [['--within', 'main', '--dark', '--click', 'x'], /needs a --click or --hover right after it/],
@@ -454,6 +473,12 @@ describe('shotStorage', () => {
 })
 
 describe('shotName', () => {
+  test('names an opened Pokémon build by its slot', () => {
+    expect(
+      shotName({ steps: [{ text: 'Pokémon 2', build: 2 }], settings: {} }, '/settings', 'phone'),
+    ).toBe('settings-open-pokemon-2-phone')
+  })
+
   test('names the page, its page settings (the defaults too), then each click, then the width', () => {
     expect(
       shotName(
