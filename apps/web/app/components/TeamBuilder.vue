@@ -9,7 +9,7 @@ import {
   teamProblems,
   teamSchema,
 } from '@myvgc/core/schema'
-import { useElementSize, useMediaQuery } from '@vueuse/core'
+import { createReusableTemplate, useElementSize, useMediaQuery } from '@vueuse/core'
 import { useMutation } from '@tanstack/vue-query'
 import { fieldErrorsOf, saveFailureMessage } from '@/lib/api'
 import { teamPath } from '@/lib/paths'
@@ -84,7 +84,8 @@ function add() {
 
 // On a wide screen the build opens in columns beside the Team form, with the species' Pokédex
 // entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1280 px the
-// entry has a column of its own; below that it folds into the top of the editor.
+// entry has a column of its own; below that it folds into the top of the editor, except under the
+// Slot strip, where the folded entry sits beside the 28 rem editor (MYVGC-655).
 const wide = useWideLayout()
 const roomForEntryColumn = useMediaQuery('(min-width: 1280px)')
 const docked = computed(() => wide.value && editing.value !== null)
@@ -109,13 +110,16 @@ const strip = computed(() => docked.value && editorLayout.value === 'slot-strip'
 const GRIDS = {
   'whole-form': ['grid-cols-[minmax(0,1fr)_26rem]', 'grid-cols-[minmax(0,1fr)_26rem_20rem]'],
   'slot-rail': ['grid-cols-[12rem_minmax(0,1fr)]', 'grid-cols-[12rem_28rem_minmax(0,1fr)]'],
-  'slot-strip': ['grid-cols-[minmax(0,1fr)]', 'grid-cols-[28rem_minmax(0,1fr)]'],
+  'slot-strip': ['grid-cols-[28rem_minmax(0,1fr)]', 'grid-cols-[28rem_minmax(0,1fr)]'],
 } as const
 const grid = computed(() =>
   docked.value
     ? ['grid items-start gap-5', GRIDS[editorLayout.value][roomForEntryColumn.value ? 1 : 0]]
     : '',
 )
+const entryBeside = computed(() => roomForEntryColumn.value || strip.value)
+// The folded entry is written once, for its two places.
+const [DefineFoldedEntry, FoldedEntry] = createReusableTemplate()
 // Under the Slot strip, the columns stick below it rather than slide under it.
 const stripBox = useTemplateRef('strip-box')
 const { height: stripHeight } = useElementSize(stripBox, undefined, { box: 'border-box' })
@@ -210,6 +214,13 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
 </script>
 
 <template>
+  <DefineFoldedEntry>
+    <details class="rounded-lg border p-3" data-testid="folded-entry">
+      <summary class="cursor-pointer text-sm font-medium">Pokédex entry</summary>
+      <BuildSpeciesEntry :species="editingSpecies" class="pt-3" />
+    </details>
+  </DefineFoldedEntry>
+
   <form :class="grid" novalidate @submit.prevent="submit">
     <div
       v-if="strip"
@@ -340,22 +351,16 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         :errors="errors"
         :problems="problemsOf(editing)"
       >
-        <details
-          v-if="docked && !roomForEntryColumn"
-          class="rounded-lg border p-3"
-          data-testid="folded-entry"
-        >
-          <summary class="cursor-pointer text-sm font-medium">Pokédex entry</summary>
-          <BuildSpeciesEntry :species="editingSpecies" class="pt-3" />
-        </details>
+        <FoldedEntry v-if="docked && !entryBeside" />
       </BuildEditor>
       <aside
-        v-if="docked && roomForEntryColumn"
-        :class="COLUMN"
+        v-if="docked && entryBeside"
+        :class="roomForEntryColumn ? COLUMN : 'sticky top-0 max-h-[100cqh] overflow-y-auto'"
         :style="columnStyle"
         aria-label="Pokédex entry"
       >
-        <BuildSpeciesEntry :species="editingSpecies" />
+        <BuildSpeciesEntry v-if="roomForEntryColumn" :species="editingSpecies" />
+        <FoldedEntry v-else />
       </aside>
     </template>
 
