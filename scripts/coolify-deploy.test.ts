@@ -252,6 +252,13 @@ describe('coolify-deploy.sh', () => {
       "Coolify didn't answer the deploy request: never connected from 203.0.113.7.",
     )
     expect(triggers(result)).toHaveLength(1)
+    expect(result.outputs).toBe('never_connected=true')
+  })
+
+  test('says nothing of never connecting when Coolify connected but sent no reply', async () => {
+    const result = await run({ ...SECRETS, DEPLOYS: deploy('000'), CONNECT: '0.042' })
+    expect(result.code).toBe(1)
+    expect(result.outputs).toBe('')
   })
 
   describe('when the deploy queue is full (429)', () => {

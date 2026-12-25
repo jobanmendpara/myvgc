@@ -9,7 +9,9 @@
 #   COOLIFY_URL=https://coolify.example COOLIFY_TOKEN=… COOLIFY_APP_UUID=… scripts/coolify-deploy.sh
 #
 # Once Coolify has queued the deployment it writes `deployed=true` to GITHUB_OUTPUT, if set, so the
-# workflow can tell a deploy, even one that then failed, from a skip.
+# workflow can tell a deploy, even one that then failed, from a skip. When the deploy request never
+# connected it writes `never_connected=true` instead, before failing, so the workflow can try once
+# more from another runner (MYVGC-872, MYVGC-915).
 #
 # Exit codes:
 #   0   the deployment's status is `finished`, or COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID is
@@ -87,6 +89,7 @@ retry_wait() {
 if ! trigger; then
   # A connection that was never made isn't a refusal, and its log needs the runner's address.
   if [[ $code == 000 && $connect =~ ^0*\.?0*$ ]]; then
+    [[ -z ${GITHUB_OUTPUT:-} ]] || echo "never_connected=true" >>"$GITHUB_OUTPUT"
     fail "Coolify didn't answer the deploy request: never connected$(runner_ip)."
   elif [[ $code == 429 ]]; then
     pause=$(retry_wait)
