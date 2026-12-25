@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { NameKind, PokemonBuild } from '@myvgc/core/schema'
+import { type NameKind, type PokemonBuild, speciesNameOf } from '@myvgc/core/schema'
 
 // An Opponent's Team (ADR 22), read-only: each build's species, held item, ability and moves,
 // leaving out what wasn't recorded.
@@ -41,7 +41,7 @@ const { style: spriteStyle } = useSpriteStyle()
             surface="opponent-team"
           />
           <span class="min-w-0 break-words"
-            >{{ nameOf('species', build.species) }}
+            >{{ speciesNameOf(names.data.value, build.species) }}
             <span v-if="build.item" class="text-muted-foreground font-normal"
               >@ {{ nameOf('items', build.item) }}</span
             ></span

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { movesItCanLearn, STAT_IDS, STAT_NAMES, type TypeId, weightPower } from '@myvgc/core/schema'
+import {
+  movesItCanLearn,
+  STAT_IDS,
+  STAT_NAMES,
+  type TypeId,
+  weightPower,
+  speciesNameOf,
+} from '@myvgc/core/schema'
 import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
 import {
   pokedexAbilityPath,
@@ -98,7 +105,7 @@ const textLinkClass =
     >
   </Alert>
   <p v-else-if="!name" class="text-muted-foreground" data-testid="pokedex-not-found">
-    The Pokédex has no Pokémon called “{{ species }}”.
+    The Pokédex has no Pokémon called “{{ speciesNameOf(names.data.value, species) }}”.
   </p>
   <article
     v-else

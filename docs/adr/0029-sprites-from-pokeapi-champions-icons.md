@@ -1,6 +1,6 @@
 # 29. Sprites come from PokeAPI's Champions icons
 
-Date: 2026-11-23 (amended 2026-11-23 for the gap a missing Sprite leaves, DEV-178; amended 2026-11-23 for the measured size, DEV-182)
+Date: 2026-11-23 (amended 2026-11-23 for the gap a missing Sprite leaves, DEV-178; amended 2026-11-23 for the measured size, DEV-182; amended 2026-12-25 for the table's size and the battle-only forms, MYVGC-435)
 Status: Accepted. Amended by ADR 42: a Data bump may merge with missing Sprites, coverage of every species and form is a scheduled report instead of a required test, and an automated image bump adds the rows and files. This replaces the "Upkeep" decision below.
 
 Item icons and Type icons come from the same pinned commit: see ADR 32.
