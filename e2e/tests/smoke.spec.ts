@@ -1089,6 +1089,9 @@ test.describe('Short cards', () => {
         'href',
         '/pokedex/moves/fakeout',
       )
+      // With its details there, the card says nothing about waiting for them.
+      await expect(fakeOut).toContainText('Hits first.')
+      await expect(fakeOut).not.toContainText('The details load once')
       await close()
       await expect(fakeOut).toBeHidden()
 
