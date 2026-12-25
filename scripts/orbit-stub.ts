@@ -167,7 +167,7 @@ export function orbitScript(script: string, base: Record<string, string> = {}) {
               ORBIT_TOKEN: 'orb_test',
               ORBIT_PROJECT_KEY: 'MYVGC',
               ORBIT_RETRIES: '0',
-              ORBIT_IP_URL: '',
+              RUNNER_IP_URL: '',
               ...base,
               ...env,
             },

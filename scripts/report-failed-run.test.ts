@@ -221,7 +221,7 @@ describe.concurrent('report-failed-run.sh', () => {
       const { port: lookupPort } = lookup.address() as { port: number }
       const result = await run({
         ORBIT_URL: `http://127.0.0.1:${port}`,
-        ORBIT_IP_URL: `http://127.0.0.1:${lookupPort}`,
+        RUNNER_IP_URL: `http://127.0.0.1:${lookupPort}`,
       })
       expect(result.code).toBe(1)
       expect(result.stderr).toContain('never connected from 203.0.113.7.')

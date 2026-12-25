@@ -38,6 +38,8 @@ if [[ -z ${COOLIFY_URL:-} || -z ${COOLIFY_TOKEN:-} || -z ${COOLIFY_APP_UUID:-} ]
   exit 0
 fi
 
+source "$(dirname "${BASH_SOURCE[0]}")/../.github/scripts/runner-ip.sh"
+
 timeout=${COOLIFY_DEPLOY_TIMEOUT:-900}
 interval=${COOLIFY_POLL_INTERVAL:-5}
 max_errors=${COOLIFY_POLL_ERRORS:-3}
@@ -52,16 +54,17 @@ fail() {
 headers=$(mktemp)
 trap 'rm -f "$headers"' EXIT
 
-# Asks Coolify to deploy and sets `reply` (the body) and `code` (the HTTP status; 000 when nothing
-# answered). Returns curl's own status: 0 only for a 2xx.
+# Asks Coolify to deploy and sets `reply` (the body), `code` (the HTTP status; 000 when nothing
+# answered) and `connect` (curl's seconds to connect; 0 when it never did). Returns curl's own status: 0 only for a 2xx.
 trigger() {
-  local out status
-  out=$(curl -sS --fail-with-body --max-time 30 -X POST -D "$headers" -w '%{http_code}' \
+  local out status trailer
+  out=$(curl -sS --fail-with-body --max-time 30 -X POST -D "$headers" -w '\n%{time_connect} %{http_code}' \
     -H "$auth" -H 'Accept: application/json' \
     "$base/api/v1/deploy?uuid=$COOLIFY_APP_UUID")
   status=$?
-  code=${out: -3}
-  reply=${out%???}
+  trailer=${out##*$'\n'}
+  reply=${out%$'\n'*}
+  read -r connect code <<<"$trailer"
   [[ $code =~ ^[0-9]{3}$ ]] || code=000
   return "$status"
 }
@@ -82,7 +85,10 @@ retry_wait() {
 }
 
 if ! trigger; then
-  if [[ $code == 429 ]]; then
+  # A connection that was never made isn't a refusal, and its log needs the runner's address.
+  if [[ $code == 000 && $connect =~ ^0*\.?0*$ ]]; then
+    fail "Coolify didn't answer the deploy request: never connected$(runner_ip)."
+  elif [[ $code == 429 ]]; then
     pause=$(retry_wait)
     echo "Coolify's deploy queue is full (429); trying again in $pause seconds."
     sleep "$pause"

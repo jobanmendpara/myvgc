@@ -12,8 +12,9 @@
 # failing server. ORBIT_CONNECT_TIMEOUT (10) and ORBIT_MAX_TIME (30) are the seconds one try may take
 # to connect and in all. A call that gets no answer says how far curl got, so a hang from a GitHub
 # runner shows whether it stuck at DNS, the connection, TLS or the reply (MYVGC-896). When it never
-# connected, the error also names the runner's public IP, asked of ORBIT_IP_URL (empty: don't ask),
-# so the hosting provider can be asked what became of that address's packets (MYVGC-872).
+# connected, the error also names the runner's public IP (runner-ip.sh).
+
+source "$(dirname "${BASH_SOURCE[0]}")/runner-ip.sh"
 
 : "${ORBIT_TOKEN:?ORBIT_TOKEN is not set}"
 : "${ORBIT_URL:?ORBIT_URL is not set}"
@@ -35,7 +36,7 @@ orbit_api() {
   if ((status != 0)); then
     local progress
     progress=$(orbit_progress "$status" "${dns:-0}" "${connect:-0}" "${tls:-0}" "${first:-0}")
-    [[ $progress != 'never connected' ]] || progress+=$(orbit_runner_ip)
+    [[ $progress != 'never connected' ]] || progress+=$(runner_ip)
     echo "Orbit didn't answer $method $path (curl exit $status): $progress." >&2
   elif [[ $code != 2?? ]]; then
     status=1
@@ -67,15 +68,6 @@ orbit_progress() {
   else
     echo "connected in $3 s, reply began at $5 s"
   fi
-}
-
-# orbit_runner_ip: " from <this machine's public IPv4>", or nothing when that can't be learned.
-orbit_runner_ip() {
-  local url=${ORBIT_IP_URL-https://checkip.amazonaws.com} ip
-  [[ -n $url ]] || return 0
-  ip=$(curl -s -4 --fail --max-time 5 "$url" 2>/dev/null) || return 0
-  [[ $ip =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 0
-  echo " from $ip"
 }
 
 # orbit_send <method> <path> <JSON body>: a write. The key makes a retried create safe: Orbit
