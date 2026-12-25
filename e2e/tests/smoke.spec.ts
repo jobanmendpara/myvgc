@@ -383,6 +383,7 @@ test('switch between Pokémon builds with the editor columns open', async ({ pag
   const shows = async (index: number, species: string, id: string) => {
     await expect(heading).toHaveText(`Pokémon ${index + 1}`)
     await expect(editorSpecies).toContainText(species)
+    await expect(entry.getByRole('article', { name: species })).toBeVisible()
     await expect(entry.getByRole('link', { name: 'Open the full entry ↗' })).toHaveAttribute(
       'href',
       `/pokedex/species/${id}`,
@@ -434,11 +435,13 @@ test('switch between Pokémon builds with the editor columns open', async ({ pag
   await open(0)
   const folded = page.getByTestId('folded-entry')
   const fullEntry = folded.getByRole('link', { name: 'Open the full entry ↗' })
-  await expect(entry).toHaveCount(0)
   await folded.getByText('Pokédex entry', { exact: true }).click()
+  await expect(folded.getByRole('article', { name: 'Floette-Eternal' })).toBeVisible()
   await expect(fullEntry).toHaveAttribute('href', '/pokedex/species/floetteeternal')
+  await expect(entry).toHaveCount(0)
   await open(1)
   await expect(heading).toHaveText('Pokémon 2')
+  await expect(folded.getByRole('article', { name: 'Basculegion' })).toBeVisible()
   await expect(fullEntry).toHaveAttribute('href', '/pokedex/species/basculegion')
 })
 
