@@ -176,13 +176,7 @@ const STEP_OPTIONS: Record<string, Pick<Step, 'hover' | 'width'>> = {
 
 /** The option that gives `step`, as `--help` and errors name it. */
 export const stepOption = (step: Step): string =>
-  step.build
-    ? '--open-build'
-    : step.hover
-      ? '--hover'
-      : step.width
-        ? `--${step.width}-click`
-        : '--click'
+  step.hover ? '--hover' : step.width ? `--${step.width}-click` : '--click'
 
 /** A shot's steps taken at `width`, in order. */
 export const stepsAt = (shot: Shot, width: Width): Step[] =>

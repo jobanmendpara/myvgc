@@ -270,7 +270,10 @@ async function target(page: Page, step: Step): Promise<Locator> {
 async function slotButton(page: Page, step: Step & { build: number }): Promise<Locator> {
   const slots = page.getByTestId('build-slot').filter({ visible: true })
   if (!(await firstMatch(page, [slots])))
-    throw new Error(`${page.url()} has no filled slot of the Team builder for --open-build.`)
+    throw new Error(
+      `${page.url()} shows no filled slot of the Team builder for --open-build. An open build ` +
+        'hides the slots, so give it once a shot, before any step that opens a build.',
+    )
   const count = await slots.count()
   if (step.build > count)
     throw new Error(
