@@ -14,6 +14,7 @@ const run = orbitScript('.github/scripts/report-failed-run.sh', {
   SHA: 'abcdef1234567890abcdef1234567890abcdef12',
   TAG: 'v0.3.1',
   TEST_RUN: 'false',
+  ORBIT_ASSIGNEE_ID: '',
 })
 
 describe.concurrent('report-failed-run.sh', () => {
@@ -40,6 +41,22 @@ describe.concurrent('report-failed-run.sh', () => {
           ].join('\n'),
         },
       },
+    ])
+  })
+
+  test('assigns a new Bug to ORBIT_ASSIGNEE_ID, so the maintainer is notified', async () => {
+    const result = await run({ ORBIT_ASSIGNEE_ID: 'u-maintainer' })
+    expect(result.code).toBe(0)
+    expect(result.writes[0]!.body.assignee_ids).toEqual(['u-maintainer'])
+  })
+
+  test('only comments on an open Bug, leaving its assignees', async () => {
+    const result = await run(
+      { ORBIT_ASSIGNEE_ID: 'u-maintainer' },
+      { tasks: [{ ...OPEN_BUG, status_id: 's-todo' }] },
+    )
+    expect(result.writes.map((write) => [write.method, write.path])).toEqual([
+      ['POST', '/tasks/MYVGC-800/comments'],
     ])
   })
 

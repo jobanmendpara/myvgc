@@ -149,14 +149,16 @@ comment_on_task() {
   orbit_send POST "$orbit_ws/tasks/$1/comments" "$(jq -n --arg body "$2" '{body: $body}')" >/dev/null
 }
 
-# create_task <title> <description> <label>: creates it at To Do and prints its identifier.
+# create_task <title> <description> <label> [assignee's user id]: creates it at To Do and prints its
+# identifier. With no id, or an empty one, it is assigned to nobody.
 create_task() {
   local status label body
   status=$(orbit_id "$orbit_statuses" 'To Do') || return 1
   label=$(orbit_id "$orbit_labels" "$3") || return 1
   body=$(jq -n --arg project "$orbit_project" --arg status "$status" --arg label "$label" \
-    --arg title "$1" --arg description "$2" \
-    '{project_id: $project, status_id: $status, label_ids: [$label], title: $title, description: $description}')
+    --arg title "$1" --arg description "$2" --arg assignee "${4:-}" \
+    '{project_id: $project, status_id: $status, label_ids: [$label], title: $title, description: $description}
+     + if $assignee == "" then {} else {assignee_ids: [$assignee]} end')
   body=$(orbit_send POST "$orbit_ws/tasks" "$body") || return 1
   jq -r '.identifier' <<<"$body"
 }

@@ -4,7 +4,8 @@
 # with a stub Orbit.
 #
 # Each workflow has one fixed title, "<workflow> workflow failed". When an open task has exactly
-# that title, the run is added to it as a comment; otherwise a new one is created, labelled Bug.
+# that title, the run is added to it as a comment; otherwise a new one is created, labelled Bug and
+# assigned to ORBIT_ASSIGNEE_ID, so Orbit tells that person (MYVGC-642).
 # This exits 1 when Orbit fails, and the reporter's run goes red.
 #
 # Reads from the environment:
@@ -15,6 +16,7 @@
 #   SHA             the failed run's commit
 #   TAG             the release tag, if any
 #   TEST_RUN        "true" when started by hand to try the reporter
+#   ORBIT_ASSIGNEE_ID  the maintainer's Orbit user id, if set
 # Prints the Bug's identifier, such as MYVGC-12.
 set -euo pipefail
 
@@ -46,5 +48,5 @@ $details"
 else
   create_task "$title" "$WORKFLOW failed.
 
-$details" Bug
+$details" Bug "${ORBIT_ASSIGNEE_ID:-}"
 fi
