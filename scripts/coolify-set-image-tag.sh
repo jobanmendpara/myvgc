@@ -2,7 +2,8 @@
 # Sets the image tag of one Coolify application, without deploying it, and checks that Coolify kept
 # it (ADR 49, ADR 50). The "Promote UAT version to PROD" workflow (.github/workflows/promote.yml) runs it to pin
 # Production to the Release being promoted, before scripts/coolify-deploy.sh deploys it, and again
-# to put the old tag back when that deploy never finished. Research:
+# to put the old tag back when that deploy never finished. The "Deploy UAT" workflow
+# (.github/workflows/deploy.yml) runs it to pin UAT to each Release before deploying it. Research:
 # docs/research/coolify-uat-prod-promotion.md (a pinned tag is two calls: save the tag, then deploy).
 #
 #   COOLIFY_URL=https://coolify.example COOLIFY_TOKEN=… COOLIFY_APP_UUID=… IMAGE_TAG=0.4.9 \

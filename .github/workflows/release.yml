@@ -1,5 +1,9 @@
 # On a version tag such as v0.1.0, pushed or called: run the smoke test, then build the image for amd64 and
-# arm64 and publish it to GHCR as ghcr.io/jobanmendpara/myvgc:0.1.0 and :latest (ADR 15).
+# arm64 and publish it to GHCR as ghcr.io/jobanmendpara/myvgc:0.1.0 and :edge (ADR 15, ADR 50). :edge
+# is the newest Release. A pre-release tag, such as a Hotfix's v0.4.7-hotfix.1 or v0.5.0-rc.1,
+# publishes only its own version tag. :latest isn't moved here: it names what Production runs, and
+# only the "Promote UAT version to PROD" workflow (promote.yml) moves it, once Production serves
+# the promoted Release.
 # Each platform builds on its own native runner and is pushed by digest; the publish job then
 # combines the two into one multi-arch image under the version tags.
 #
@@ -119,16 +123,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Decide whether :edge moves
+        id: kind
+        # Only a plain version (v0.4.1, not v0.4.7-hotfix.1 or v0.5.0-rc.1) moves :edge.
+        run: |
+          if [[ $VERSION_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "edge=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$VERSION_TAG is a pre-release, so :edge doesn't move."
+            echo "edge=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Work out the image tags
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
-          # v0.1.0 becomes 0.1.0, plus latest. Pre-releases (v0.2.0-rc.1) don't move latest.
+          # v0.1.0 becomes 0.1.0, plus edge. A pre-release (v0.4.7-hotfix.1, v0.2.0-rc.1) gets only
+          # its version. Never latest, which Promote moves (ADR 50).
           tags: |
             type=semver,pattern={{version}},value=${{ env.VERSION_TAG }}
+            type=raw,value=edge,enable=${{ steps.kind.outputs.edge }}
           flavor: |
-            latest=auto
+            latest=false
           annotations: |
             org.opencontainers.image.title=MyVGC
             org.opencontainers.image.description=Track your Pokémon VGC tournaments, Teams and opponents in Pokémon Champions.
