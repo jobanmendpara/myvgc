@@ -293,18 +293,20 @@ async function main(command = 'start') {
     process.on('SIGINT', () => void stop().then(() => process.exit(130)))
     console.log(summary(await start()))
   } else if (command === '--built') {
-    process.on('SIGINT', () => void built.stopBuilt().finally(() => process.exit(130)))
+    // Ctrl-C reaches docker too. Staying alive lets startBuilt clean up after it, once.
+    process.on('SIGINT', () => {})
     console.log('Building the image; a first build takes a few minutes. Log: .preview/built.log')
     console.log(built.builtSummary(await built.startBuilt()))
   } else if (command === 'stop') {
-    const stopped = [runningPreview() && (await stop()), await built.stopBuilt()].filter(Boolean)
+    const stopped = [readState() && (await stop()), await built.stopBuilt()].filter(Boolean)
     console.log(stopped.join('\n') || 'No preview is running.')
   } else if (command === 'status') {
     const state = runningPreview()
     const builtState = built.readBuiltState()
-    const running = [state && summary(state), builtState && built.builtSummary(builtState)].filter(
-      Boolean,
-    )
+    const running = [
+      state && summary(state),
+      builtState && (await built.builtStatus(builtState)),
+    ].filter(Boolean)
     console.log(running.join('\n\n') || 'No preview is running.')
   } else {
     console.error('Usage: pnpm preview [start|--built|status|stop]')

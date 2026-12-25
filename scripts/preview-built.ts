@@ -97,12 +97,14 @@ async function newState(root: string): Promise<BuiltState> {
 
 /**
  * Builds the image and starts it, returning once it's healthy. Run again, it rebuilds and restarts
- * the app at the same address on the same database. If it fails, nothing is left running.
+ * the app at the same address on the same database. A first start that fails leaves nothing
+ * behind; a rebuild that fails keeps the database, and the old app too if the build didn't finish.
  */
 export async function startBuilt(root = ROOT, docker: Docker = runDocker): Promise<BuiltState> {
   mkdirSync(previewDir(root), { recursive: true })
+  const before = readBuiltState(root)
   const state = {
-    ...(readBuiltState(root) ?? (await newState(root))),
+    ...(before ?? (await newState(root))),
     releaseVersion: releaseVersionFromEnv(),
   }
   // Written now, so `pnpm preview:stop` can clean up even if this is interrupted.
@@ -119,8 +121,15 @@ export async function startBuilt(root = ROOT, docker: Docker = runDocker): Promi
     await docker(composeArgs(root, state, ['logs']), composeEnv(state), logPath(root)).catch(
       () => {},
     )
-    await stopBuilt(root, docker)
-    throw new Error(`${(error as Error).message} See ${logPath(root)}.`, { cause: error })
+    const why = `${(error as Error).message} See ${logPath(root)}.`
+    if (before) {
+      throw new Error(`${why} Its database is kept; \`pnpm preview:stop\` removes it.`, {
+        cause: error,
+      })
+    }
+    // Should this fail too, the state file stays for `pnpm preview:stop`.
+    await stopBuilt(root, docker).catch(() => {})
+    throw new Error(why, { cause: error })
   }
   return state
 }
@@ -138,6 +147,20 @@ export async function stopBuilt(
   await docker(['image', 'rm', `myvgc:${state.project}`], env, logPath(root)).catch(() => {})
   rmSync(statePath(root), { force: true })
   return `Stopped the built preview at ${state.url}.`
+}
+
+/** The summary, or how to bring it back if the app no longer answers, say after a reboot. */
+export async function builtStatus(state: BuiltState, get: typeof fetch = fetch) {
+  const up = await get(`${state.url}/api/health`).then(
+    (res) => res.ok,
+    () => false,
+  )
+  if (up) return builtSummary(state)
+  return [
+    `The built app at ${state.url} isn't answering.`,
+    'Start it again: pnpm preview --built',
+    'Or remove it and its database: pnpm preview:stop',
+  ].join('\n')
 }
 
 export function builtSummary(state: BuiltState) {

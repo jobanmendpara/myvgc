@@ -3,6 +3,8 @@
 **/.nuxt
 **/.output
 **/.data
+# pnpm preview's state, logins and screenshots.
+.preview
 .git
 .github
 .scratch

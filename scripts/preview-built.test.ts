@@ -7,7 +7,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test } from 'vitest'
 import { PORT_RANGE, ROOT } from './preview'
-import { builtSummary, readBuiltState, startBuilt, stopBuilt, type Docker } from './preview-built'
+import {
+  builtStatus,
+  builtSummary,
+  readBuiltState,
+  startBuilt,
+  stopBuilt,
+  type Docker,
+} from './preview-built'
 
 const roots: string[] = []
 function checkout() {
@@ -74,6 +81,22 @@ describe('pnpm preview --built', () => {
     expect(readBuiltState(root)).toBeUndefined()
   })
 
+  test('keeps the database and address when a rebuild fails', async () => {
+    const root = checkout()
+    const first = await startBuilt(root, fakeDocker().docker)
+    const { calls, docker } = fakeDocker('up')
+    await expect(startBuilt(root, docker)).rejects.toThrow(/pnpm preview:stop/)
+    expect(calls.some(({ args }) => args.includes('down'))).toBe(false)
+    expect(readBuiltState(root)).toMatchObject({ url: first.url, dbPassword: first.dbPassword })
+  })
+
+  test('still says why it failed when the clean-up fails too', async () => {
+    const docker: Docker = async (args) => {
+      throw new Error(args.includes('up') ? 'the build broke' : 'no docker')
+    }
+    await expect(startBuilt(checkout(), docker)).rejects.toThrow(/the build broke.*built\.log/)
+  })
+
   test('stop removes the containers, the volumes and the image', async () => {
     const root = checkout()
     const { calls, docker } = fakeDocker()
@@ -98,6 +121,13 @@ describe('pnpm preview --built', () => {
     await startBuilt(root, fakeDocker().docker)
     await expect(stopBuilt(root, fakeDocker('down').docker)).rejects.toThrow()
     expect(readBuiltState(root)).toBeDefined()
+  })
+
+  test('status says when the app no longer answers', async () => {
+    const state = await startBuilt(checkout(), fakeDocker().docker)
+    const down = () => Promise.reject(new Error('ECONNREFUSED'))
+    expect(await builtStatus(state, down)).toContain("isn't answering")
+    expect(await builtStatus(state, async () => new Response('ok'))).toBe(builtSummary(state))
   })
 
   test('prints the address, how to smoke test it and how to stop it', async () => {
