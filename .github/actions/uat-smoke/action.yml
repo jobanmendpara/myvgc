@@ -1,0 +1,76 @@
+# Runs `pnpm smoke` against UAT, with the smoke test of the Release UAT serves (MYVGC-899, ADR 50).
+# The Deploy UAT workflow runs it after the Hosted version check and before it writes the
+# Deployments record, so a record says `success` only when the smoke test passed, and Promote, which
+# takes only a Release whose newest UAT record is a success (.github/scripts/check-promotion.sh),
+# refuses one whose smoke test failed.
+#
+# It checks out the tag of the version seen, not main, so the tests match the app they run against:
+# main may have moved on to tests for code UAT doesn't run yet.
+#
+# The smoke test signs up Users and imports a Team, so it runs on UAT only, never on Production.
+# UAT needs sign-ups on, and the maintainer's own account must already exist there, since the first
+# account on an install becomes an Admin and the smoke test's Admin has a password anyone can read.
+#
+# Every test reaches UAT from the one runner, and UAT's reverse proxy replaces a forwarded address,
+# so SMOKE_SHARED_CLIENT_ADDRESS has the tests queue for the app's sign-up and log-in rate limit
+# (e2e/tests/client.ts).
+name: Smoke test UAT
+description: Runs the Playwright smoke test of the Release UAT serves against UAT.
+
+inputs:
+  base-url:
+    description: UAT's public address (MYVGC_URL_UAT)
+    required: true
+  version:
+    description: The version UAT was seen serving, such as 0.4.9 (no v)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Check out the tests of the Release UAT serves
+      uses: actions/checkout@v7
+      with:
+        ref: v${{ inputs.version }}
+        path: uat-smoke
+
+    - uses: pnpm/action-setup@v6
+      with:
+        package_json_file: uat-smoke/package.json
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: uat-smoke/.nvmrc
+        cache: pnpm
+        cache-dependency-path: uat-smoke/pnpm-lock.yaml
+
+    - name: Install the smoke test
+      shell: bash
+      working-directory: uat-smoke
+      run: pnpm install --frozen-lockfile
+
+    # Without --with-deps, as in smoke.yml (DEV-90).
+    - name: Install Chromium for Playwright
+      shell: bash
+      working-directory: uat-smoke
+      run: pnpm --filter @myvgc/e2e exec playwright install chromium
+
+    - name: Run the smoke test against UAT
+      shell: bash
+      working-directory: uat-smoke
+      env:
+        BASE_URL: ${{ inputs.base-url }}
+        CI: 'true'
+        SMOKE_SHARED_CLIENT_ADDRESS: 'true'
+        VERSION: ${{ inputs.version }}
+      run: |
+        echo "Smoke testing ${BASE_URL%/}, which serves $VERSION."
+        pnpm smoke
+
+    - name: Upload the Playwright report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: uat-playwright-report
+        path: uat-smoke/e2e/playwright-report
+        retention-days: 7

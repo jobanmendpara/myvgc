@@ -4,8 +4,10 @@
 # check asks UAT's public address for /api/health (#639, scripts/check-deployed-version.sh) and fails
 # the run too if the version served is older than the one released, retrying for a 150 s window,
 # ending within about 3 minutes, while the host switches over. A run by hand has no release to
-# compare, so it only needs an ok answer that names a version. Last, it writes a GitHub Deployments
-# record for UAT, passed or failed (ADR 50, .github/scripts/record-deployment.sh).
+# compare, so it only needs an ok answer that names a version. Then it runs the smoke test of the
+# version seen against UAT (MYVGC-899, .github/actions/uat-smoke). Last, it writes a GitHub
+# Deployments record for UAT, passed or failed (ADR 50, .github/scripts/record-deployment.sh). A
+# failed smoke test fails the run, so the record says `failure`, and Promote refuses that Release.
 #
 # It never touches Production, which gets a Release only by Promotion (ADR 49, ADR 50).
 #
@@ -47,8 +49,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT); the Hosted version check's 150 s
-    # window ends within about 3 minutes.
-    timeout-minutes: 30
+    # window ends within about 3 minutes; the smoke test on UAT has up to 30 minutes.
+    timeout-minutes: 60
     steps:
       - name: Decide whether :latest moved
         id: release
@@ -101,7 +103,17 @@ jobs:
           RELEASED_VERSION: ${{ steps.release.outputs.tag }}
         run: scripts/check-deployed-version.sh
 
-      # After a failed deploy or check too, but not when nothing was deployed. The script
+      # Only once the Hosted version check saw which version UAT serves: without MYVGC_URL_UAT it
+      # passes with a warning and sees none, and then nothing is smoke tested or recorded.
+      - name: Smoke test UAT
+        if: steps.check.outcome == 'success' && steps.check.outputs.version != ''
+        timeout-minutes: 30
+        uses: ./.github/actions/uat-smoke
+        with:
+          base-url: ${{ vars.MYVGC_URL_UAT }}
+          version: ${{ steps.check.outputs.version }}
+
+      # After a failed deploy, check or smoke test too, but not when nothing was deployed. The script
       # decides which version to name, and records no success for a version nobody saw.
       - name: Record the deployment
         if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
