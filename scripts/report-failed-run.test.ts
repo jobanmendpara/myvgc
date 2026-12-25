@@ -50,6 +50,17 @@ describe.concurrent('report-failed-run.sh', () => {
     expect(result.writes[0]!.body.assignee_ids).toEqual(['u-maintainer'])
   })
 
+  test('still creates the Bug, unassigned, when Orbit refuses the assignee', async () => {
+    const result = await run(
+      { ORBIT_ASSIGNEE_ID: 'u-gone' },
+      { fail: { request: 'POST /tasks', status: 400, code: 'invalid_request', times: 1 } },
+    )
+    expect(result.code).toBe(0)
+    expect(result.stdout.trim()).toBe('MYVGC-900')
+    expect(result.writes.map((write) => write.body.assignee_ids)).toEqual([['u-gone'], undefined])
+    expect(result.stderr).toContain('::warning::')
+  })
+
   test('only comments on an open Bug, leaving its assignees', async () => {
     const result = await run(
       { ORBIT_ASSIGNEE_ID: 'u-maintainer' },

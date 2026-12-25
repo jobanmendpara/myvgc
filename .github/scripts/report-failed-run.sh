@@ -5,7 +5,7 @@
 #
 # Each workflow has one fixed title, "<workflow> workflow failed". When an open task has exactly
 # that title, the run is added to it as a comment; otherwise a new one is created, labelled Bug and
-# assigned to ORBIT_ASSIGNEE_ID, so Orbit tells that person (MYVGC-642).
+# assigned to ORBIT_ASSIGNEE_ID, so Orbit tells that person (MYVGC-642). If that create fails, it is created unassigned instead.
 # This exits 1 when Orbit fails, and the reporter's run goes red.
 #
 # Reads from the environment:
@@ -46,7 +46,14 @@ if [[ -n $found ]]; then
 $details"
   echo "$task"
 else
-  create_task "$title" "$WORKFLOW failed.
+  description="$WORKFLOW failed.
 
-$details" Bug "${ORBIT_ASSIGNEE_ID:-}"
+$details"
+  assignee=${ORBIT_ASSIGNEE_ID:-}
+  if ! create_task "$title" "$description" Bug "$assignee"; then
+    # A wrong or stale id mustn't cost the Bug itself, so try once more without it.
+    [[ -n $assignee ]] || exit 1
+    echo "::warning::Couldn't create the Bug assigned to ORBIT_ASSIGNEE_ID; creating it unassigned." >&2
+    create_task "$title" "$description" Bug
+  fi
 fi
