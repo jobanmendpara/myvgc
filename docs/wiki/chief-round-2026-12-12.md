@@ -63,4 +63,12 @@ Checked with `gh` on 2026-12-14. This adds to the 2026-12-13 list above and does
 - #875, #877, #878 and #879 are all open. #877 is also noted in [parallel agents](parallel-agents.md).
 - The out-of-order CI tag race has no issue cited on this page as of 2026-12-14, so it stays open here.
 
+## Still open (as of 2026-12-21)
+
+Checked with `gh` and `git log` on `origin/main` (`jobanmendpara/myvgc@14303cc`) on 2026-12-21. This adds to the lists above and does not replace them.
+
+- (Superseded 2026-12-21: the 2026-12-14 line "#875, #877, #878 and #879 are all open" no longer holds, see here.) All four closed as completed on 2026-12-16, each by a merged PR: #878 by PR #887 (`jobanmendpara/myvgc@a668681`), #879 by PR #888 (`jobanmendpara/myvgc@5d05efb`), #877 by PR #889 (`jobanmendpara/myvgc@56d6fc6`) and #875 by PR #890 (`jobanmendpara/myvgc@b4a46fb`).
+- (Superseded 2026-12-21: the 2026-12-14 line "#635 (Coolify hosting) is still open" no longer holds, see here.) #635 closed as Not planned on 2026-12-18, so the hosted version check (#639) has no #635 to wait for; whether it was ever run live is not visible in git history.
+- Tracking moved to Orbit on 2026-12-16 (ADR 48, see [Move to Orbit](move-to-orbit.md)), so the out-of-order CI tag race, if still wanted, needs an Orbit task, cited as `MYVGC-N`.
+
 Related: [shipping flow](shipping-flow.md), [parallel agents](parallel-agents.md), [preview](preview.md), [flaky tests](flaky-tests.md), [Move to GitHub Issues](move-to-github-issues.md).
