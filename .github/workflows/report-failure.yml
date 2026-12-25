@@ -10,6 +10,8 @@
 # real failure comments on it.
 #
 # Needs the secrets ORBIT_URL and ORBIT_TOKEN (a service account's API token with Tasks: Write).
+# A new Bug is assigned to the Orbit user in the repo variable ORBIT_ASSIGNEE_ID (the maintainer),
+# who is then notified of it; unset, it is assigned to nobody.
 name: Report a failed release
 
 on:
@@ -103,6 +105,7 @@ jobs:
         env:
           ORBIT_URL: ${{ secrets.ORBIT_URL }}
           ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
+          ORBIT_ASSIGNEE_ID: ${{ vars.ORBIT_ASSIGNEE_ID }}
         run: |
           set -euo pipefail
           task=$(.github/scripts/report-failed-run.sh)
