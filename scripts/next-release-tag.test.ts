@@ -2,7 +2,7 @@
 // (ADR 43), through its command line against real repositories: a clone with a bare repository
 // as its origin, so the push is real too. Run with `pnpm test:scripts`.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
@@ -16,9 +16,20 @@ let repo: string
 const git = (cwd: string, ...args: string[]) =>
   execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim()
 
-/** A new commit on the clone's main, pushed to origin so a tag can follow it there. */
+/** A new commit on the clone's main, pushed to origin's main as a merge would be. */
 function commit(message: string) {
   git(repo, 'commit', '--quiet', '--allow-empty', '-m', message)
+  git(repo, 'push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+  return git(repo, 'rev-parse', 'HEAD')
+}
+
+/** A new commit that changes a workflow file, pushed to origin's main. */
+function workflowChange(message: string) {
+  mkdirSync(join(repo, '.github', 'workflows'), { recursive: true })
+  writeFileSync(join(repo, '.github', 'workflows', 'ci.yml'), `name: ${message}\n`)
+  git(repo, 'add', '.github')
+  git(repo, 'commit', '--quiet', '-m', message)
+  git(repo, 'push', '--quiet', 'origin', 'HEAD:refs/heads/main')
   return git(repo, 'rev-parse', 'HEAD')
 }
 
@@ -99,6 +110,32 @@ describe('next-release-tag.sh', () => {
     git(repo, 'add', 'README.md')
     git(repo, 'commit', '--quiet', '-m', 'Docs only')
     expect(run(git(repo, 'rev-parse', 'HEAD')).output).toBe('tag=v0.4.1')
+  })
+
+  test('releases a push that changes a workflow file', () => {
+    tagged('v0.4.0')
+    expect(run(workflowChange('Change CI')).output).toBe('tag=v0.4.1')
+  })
+
+  // GitHub refuses GITHUB_TOKEN a tag whose commit's workflow files differ from main's (MYVGC-912).
+  test('tags nothing when main has moved on with a workflow change', () => {
+    tagged('v0.4.0')
+    const after = commit('a change')
+    const later = workflowChange('Change CI')
+    const result = run(after)
+
+    expect(result).toMatchObject({ ok: true, output: 'tag=' })
+    expect(result.stdout).toContain('Release skipped')
+    expect(remoteTags()).toEqual([])
+    expect(run(later).output).toBe('tag=v0.4.1')
+  })
+
+  test('still tags when main has moved on without a workflow change', () => {
+    tagged('v0.4.0')
+    const after = workflowChange('Change CI')
+    commit('a later change')
+    expect(run(after).output).toBe('tag=v0.4.1')
+    expect(git(repo, 'rev-list', '-n', '1', 'v0.4.1')).toBe(after)
   })
 
   test('reuses the version tag a commit already carries, as on a re-run', () => {
