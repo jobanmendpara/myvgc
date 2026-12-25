@@ -84,10 +84,10 @@ const entryPath = computed(() => {
           }}{{ move.details.value.priority }}</span
         >
       </p>
-      <p v-if="described">{{ described.shortDesc }}</p>
-      <template v-if="full && described">
+      <template v-if="described">
+        <p>{{ described.shortDesc }}</p>
         <p
-          v-if="moveDetails"
+          v-if="full && moveDetails"
           class="text-muted-foreground text-xs"
           data-testid="short-card-move-target"
         >
@@ -95,7 +95,7 @@ const entryPath = computed(() => {
           {{ moveDetails.contact ? 'Makes contact' : 'No contact' }}
         </p>
         <p
-          v-if="described.desc !== described.shortDesc"
+          v-if="full && described.desc !== described.shortDesc"
           class="text-muted-foreground text-xs leading-relaxed"
           data-testid="short-card-long-description"
         >

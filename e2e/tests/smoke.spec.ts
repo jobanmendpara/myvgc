@@ -1211,6 +1211,34 @@ test.describe('Short cards', () => {
     await expect(
       page.getByRole('option').filter({ has: page.getByText('Fake Out', { exact: true }) }),
     ).toContainText(fakeOutDesc)
+
+    // Full card with a mouse: the card sits beside the list. In a window with no room on either
+    // side, the Short card pane at the bottom of the list shows instead, so nothing covers it.
+    if (!touch) {
+      const sideCard = page.getByTestId('picker-full-card')
+      const pane = page.getByTestId('picker-details')
+      const openMovePicker = async () => {
+        // The editor's layout follows the window's width, so each width starts a new build.
+        await page.goto('/teams/new/build')
+        await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+        await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
+        await page
+          .getByRole('option')
+          .filter({ has: page.getByText('Incineroar', { exact: true }) })
+          .click()
+        await page.getByRole('combobox', { name: 'Move 1' }).fill('Fake Out')
+      }
+      await pickDetailsStyle('Teams', 'Full card')
+      await openMovePicker()
+      await expect(sideCard).toContainText('Fake Out')
+      await expect(pane).toBeHidden()
+
+      await page.setViewportSize({ width: 700, height: 800 })
+      await openMovePicker()
+      await expect(pane).toContainText(fakeOutDesc)
+      await expect(pane).not.toContainText('The details load once')
+      await expect(sideCard).toBeHidden()
+    }
   })
 })
 
