@@ -27,6 +27,8 @@ export type NamesTable = Record<string, string>
  * hard-coded in `stat-alignment.ts` and `pokemon-type.ts` instead.
  */
 export type ChampionsNames = Record<NameKind, NamesTable> & {
+  /** Names for species no longer accepted that a saved build can hold. Pickers leave them out. */
+  removedSpecies: NamesTable
   abilitiesBySpecies: Record<string, string[]>
   baseStats: Record<string, BaseStats>
   /** Each species' or form's one or two types: a Mega has the Mega's. */
@@ -84,6 +86,15 @@ export function searchAbilities(
   return [...ownMatches, ...others].slice(0, limit)
 }
 
+/** A stored species ID's display name: the ID itself with no list, or if the list has no name. */
+export function speciesNameOf(
+  names:
+    (Pick<ChampionsNames, 'species'> & Partial<Pick<ChampionsNames, 'removedSpecies'>>) | undefined,
+  id: string,
+): string {
+  return names?.species[id] ?? names?.removedSpecies?.[id] ?? id
+}
+
 /**
  * Adds display names to a Pokémon build from the names list, as the API's `nameBuild` does from
  * the Champions data, so the web app can show a Team it built with no signal before the server
@@ -91,14 +102,15 @@ export function searchAbilities(
  */
 export function nameBuildFrom(
   build: PokemonBuild,
-  names: Pick<ChampionsNames, NameKind> | undefined,
+  names:
+    (Pick<ChampionsNames, NameKind> & Partial<Pick<ChampionsNames, 'removedSpecies'>>) | undefined,
 ): NamedPokemonBuild {
   const nameOf = (kind: NameKind, id: string) => names?.[kind][id] ?? id
   const nature = build.nature && STAT_ALIGNMENTS.find(({ id }) => id === build.nature)
   return {
     ...build,
     names: {
-      species: nameOf('species', build.species),
+      species: speciesNameOf(names, build.species),
       ...(build.item ? { item: nameOf('items', build.item) } : {}),
       ...(build.ability ? { ability: nameOf('abilities', build.ability) } : {}),
       ...(build.nature ? { nature: nature ? nature.name : build.nature } : {}),

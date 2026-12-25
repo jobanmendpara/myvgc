@@ -13,6 +13,7 @@ import {
   statAlignmentLabel,
   totalStatPoints,
   wholeBuildProblems,
+  speciesNameOf,
 } from '@myvgc/core/schema'
 import { MinusIcon, PlusIcon } from '@lucide/vue'
 import { createReusableTemplate } from '@vueuse/core'
@@ -52,9 +53,7 @@ const values = useStatValues(build)
 const { style: spriteStyle } = useSpriteStyle()
 const names = useChampionsNames()
 const speciesName = computed(() =>
-  build.value.species
-    ? (names.data.value?.species[build.value.species] ?? build.value.species)
-    : '',
+  build.value.species ? speciesNameOf(names.data.value, build.value.species) : '',
 )
 
 // The column stays open from slot to slot, so each build starts at the top, with the keyboard

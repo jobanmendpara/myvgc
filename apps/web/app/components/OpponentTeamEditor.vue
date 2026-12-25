@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ScanSearchIcon } from '@lucide/vue'
-import { MAX_MOVES, MAX_TEAM_SIZE } from '@myvgc/core/schema'
+import { MAX_MOVES, MAX_TEAM_SIZE, speciesNameOf } from '@myvgc/core/schema'
 import { type OpponentBuildDraft, newOpponentBuild } from '@/lib/opponent-team'
 
 /**
@@ -15,7 +15,7 @@ const props = defineProps<{
 }>()
 
 const names = useChampionsNames()
-const nameOf = (species: string) => names.data.value?.species[species] ?? species
+const nameOf = (species: string) => speciesNameOf(names.data.value, species)
 
 const opened = ref<string | null>(null)
 const adding = ref<string | null>(null)

@@ -8,8 +8,8 @@ import { readStored, removeStored, writeStored } from './storage'
 // release); with no signal, the copy is used whatever its age or data version.
 
 // Bump when the shape of the names list changes, so old copies on devices are ignored.
-export const NAMES_STORAGE_KEY = 'myvgc-names-v4'
-const OLD_STORAGE_KEYS = ['myvgc-names-v1', 'myvgc-names-v2', 'myvgc-names-v3']
+export const NAMES_STORAGE_KEY = 'myvgc-names-v5'
+const OLD_STORAGE_KEYS = ['myvgc-names-v1', 'myvgc-names-v2', 'myvgc-names-v3', 'myvgc-names-v4']
 
 interface StoredNames extends DeviceCopy {
   names: ChampionsNames
@@ -22,6 +22,7 @@ function readStoredNames(): StoredNames | undefined {
     const complete =
       typeof parsed?.savedAt === 'number' &&
       typeof parsed.names?.abilitiesBySpecies === 'object' &&
+      typeof parsed.names?.removedSpecies === 'object' &&
       typeof parsed.names?.baseStats === 'object' &&
       typeof parsed.names?.typesBySpecies === 'object' &&
       typeof parsed.names?.moveTypes === 'object' &&

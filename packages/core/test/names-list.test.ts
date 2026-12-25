@@ -69,6 +69,7 @@ describe('championsNames', () => {
       'moveTypes',
       'moves',
       'powerAndAccuracy',
+      'removedSpecies',
       'species',
       'typesBySpecies',
     ])
