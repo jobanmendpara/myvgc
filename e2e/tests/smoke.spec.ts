@@ -313,6 +313,15 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     await options.getByText('Slot strip', { exact: true }).click()
     await expect(page.getByTestId('slot-strip')).toBeVisible()
     await options.getByRole('button', { name: 'Close' }).click()
+    // Below 1280 px the Slot strip's editor stays 28 rem, with the folded entry beside it.
+    await page.setViewportSize({ width: 1100, height: 800 })
+    const editor = page.getByTestId('build-editor')
+    const entry = page.getByTestId('folded-entry')
+    await expect(entry).toBeVisible()
+    const editorBox = (await editor.boundingBox())!
+    expect(editorBox.width).toBe(448)
+    expect((await entry.boundingBox())!.x).toBeGreaterThan(editorBox.x + editorBox.width)
+    await page.setViewportSize({ width: 1280, height: 800 })
     const slots = page.getByRole('navigation', { name: 'Pokémon' })
     await expect(slots.getByRole('button', { name: 'Incineroar' })).toHaveAttribute(
       'aria-current',
