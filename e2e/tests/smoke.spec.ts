@@ -359,6 +359,92 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   if (wide) await expect(page.getByText('Select a Team')).toBeVisible()
 })
 
+test('switch between Pokémon builds with the editor columns open', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'The editor columns need a wide screen.')
+  await signUp(page, 'smoke-switch')
+
+  await page.goto('/teams/new/paste')
+  await page.getByLabel('Name', { exact: true }).fill('Switching Team')
+  await page.getByLabel('Regulation').selectOption('M-B')
+  await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+  await page.getByRole('button', { name: 'Save Team' }).click()
+  await expect(page.getByTestId('team-name')).toHaveText('Switching Team')
+  await page.getByRole('link', { name: 'Edit' }).click()
+  await expect(page.getByRole('heading', { name: 'Edit Team' })).toBeVisible()
+
+  const slots = page.getByTestId('build-slot')
+  const open = (index: number) => slots.nth(index).getByRole('button').first().click()
+  const current = page.locator('[data-testid="build-slot"][aria-current="true"]')
+  const editor = page.getByTestId('build-editor')
+  const heading = page.locator('#build-editor-title')
+  const editorSpecies = page.getByTestId('build-editor-species')
+  const entry = page.getByRole('complementary', { name: 'Pokédex entry' })
+  // The editor and the Pokédex entry are on this Pokémon, and only its slot is marked.
+  const shows = async (index: number, species: string, id: string) => {
+    await expect(heading).toHaveText(`Pokémon ${index + 1}`)
+    await expect(editorSpecies).toContainText(species)
+    await expect(entry.getByRole('article', { name: species })).toBeVisible()
+    await expect(entry.getByRole('link', { name: 'Open the full entry ↗' })).toHaveAttribute(
+      'href',
+      `/pokedex/species/${id}`,
+    )
+    await expect(current).toHaveCount(1)
+    await expect(slots.nth(index)).toHaveAttribute('aria-current', 'true')
+  }
+
+  // Another slot opens without pressing Done.
+  await open(0)
+  await shows(0, 'Floette-Eternal', 'floetteeternal')
+  await open(1)
+  await shows(1, 'Basculegion', 'basculegion')
+
+  // The editor stays on the same Pokémon as its slot moves down and back up.
+  const move = async (from: number, direction: 'Move up' | 'Move down') => {
+    await page.getByRole('button', { name: `Options for Pokémon ${from + 1}` }).click()
+    await page.getByRole('menuitem', { name: direction }).click()
+  }
+  await move(1, 'Move down')
+  await shows(2, 'Basculegion', 'basculegion')
+  await move(2, 'Move up')
+  await shows(1, 'Basculegion', 'basculegion')
+
+  // Enter in a Stat Points field doesn't save the Team. A browser submits a form as the key is
+  // pressed, so there is nothing to wait for. The mark goes on the page, which outlives the form.
+  await page.evaluate(() => {
+    document.addEventListener('submit', () => (document.documentElement.dataset.submitted = 'yes'))
+  })
+  await editor.getByLabel('HP', { exact: true }).press('Enter')
+  await expect(page.locator('html')).not.toHaveAttribute('data-submitted')
+
+  // Escape in an open picker closes only its list. Escape again closes the columns.
+  await editor.getByRole('button', { name: 'Change Move 1' }).click()
+  const picker = editor.getByRole('combobox', { name: 'Move 1' })
+  await picker.fill('Protect')
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await picker.press('Escape')
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await shows(1, 'Basculegion', 'basculegion')
+  await picker.press('Escape')
+  await expect(editor).toBeHidden()
+  await expect(entry).toBeHidden()
+  await expect(current).toHaveCount(0)
+  await expect(page.getByRole('complementary', { name: 'Teams' })).toBeVisible()
+
+  // From 1024 to 1279 px the entry folds into the top of the editor, and follows the slot too.
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await open(0)
+  const folded = page.getByTestId('folded-entry')
+  const fullEntry = folded.getByRole('link', { name: 'Open the full entry ↗' })
+  await folded.getByText('Pokédex entry', { exact: true }).click()
+  await expect(folded.getByRole('article', { name: 'Floette-Eternal' })).toBeVisible()
+  await expect(fullEntry).toHaveAttribute('href', '/pokedex/species/floetteeternal')
+  await expect(entry).toHaveCount(0)
+  await open(1)
+  await expect(heading).toHaveText('Pokémon 2')
+  await expect(folded.getByRole('article', { name: 'Basculegion' })).toBeVisible()
+  await expect(fullEntry).toHaveAttribute('href', '/pokedex/species/basculegion')
+})
+
 test('log a Tournament and a Round against a new Opponent', async ({ page }) => {
   await signUp(page, 'smoke-round')
 
