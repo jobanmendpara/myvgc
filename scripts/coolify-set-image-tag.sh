@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets the image tag of one Coolify application, without deploying it, and checks that Coolify kept
-# it (ADR 49, ADR 50). The Promote workflow (.github/workflows/promote.yml) runs it to pin
+# it (ADR 49, ADR 50). The "Promote UAT version to PROD" workflow (.github/workflows/promote.yml) runs it to pin
 # Production to the Release being promoted, before scripts/coolify-deploy.sh deploys it, and again
 # to put the old tag back when that deploy never finished. Research:
 # docs/research/coolify-uat-prod-promotion.md (a pinned tag is two calls: save the tag, then deploy).

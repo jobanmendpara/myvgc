@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decides whether a Release may be promoted to Production, before anything is changed (ADR 49,
-# ADR 50). The Promote workflow (.github/workflows/promote.yml) runs it first; tested by
+# ADR 50). The "Promote UAT version to PROD" workflow (.github/workflows/promote.yml) runs it first; tested by
 # scripts/check-promotion.test.ts.
 #
 # Reads from the environment:
@@ -47,7 +47,7 @@ refuse() {
 }
 
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+-hotfix\.[0-9]+$ ]] &&
-  refuse "$VERSION is a Hotfix version, and Promote takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906)."
+  refuse "$VERSION is a Hotfix version, and "Promote UAT version to PROD" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906)."
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "'$VERSION' is not a Release version such as 0.4.9."
 tag="v$VERSION"
 gh api "repos/$REPO/git/ref/tags/$tag" --silent || refuse "There is no tag $tag, so $VERSION isn't a Release."
@@ -98,7 +98,7 @@ for ((try = 1; ; try++)); do
   served=$(jq -r '.version // empty' <<<"$body" 2>/dev/null)
   if [[ $code == 200 && $(jq -r '.status' <<<"$body" 2>/dev/null) == ok ]]; then
     [[ $served == "$VERSION" ]] ||
-      refuse "UAT serves ${served:-no version}, not $VERSION. Promote takes only the Release UAT runs now (ADR 50)."
+      refuse "UAT serves ${served:-no version}, not $VERSION. \"Promote UAT version to PROD\" takes only the Release UAT runs now (ADR 50)."
     echo "UAT serves $VERSION and answers ok."
     break
   fi
@@ -133,7 +133,7 @@ else
     echo "The Releases from $production to $VERSION change migrations:"
     echo "$migrations"
     [[ ${BACKUP_TAKEN:-} == true ]] ||
-      refuse "The Releases from $production to $VERSION change a migration, so take a fresh backup of Production's database first, then run Promote again with \"backup taken\" ticked (ADR 50)."
+      refuse "The Releases from $production to $VERSION change a migration, so take a fresh backup of Production's database first, then run \"Promote UAT version to PROD\" again with \"backup taken\" ticked (ADR 50)."
     echo "A fresh backup of Production's database was taken, the run says."
   fi
 fi

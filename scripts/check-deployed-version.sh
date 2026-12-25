@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # After Coolify reports a deploy `finished`, checks from outside that the Environment answers and
 # serves the version just released (#639). That only proves the new container passed its health
-# check; this proves the public address reaches a working release. The Deploy workflow
+# check; this proves the public address reaches a working release. The "Deploy UAT" workflow
 # (.github/workflows/deploy.yml) runs it for UAT after scripts/coolify-deploy.sh, passing the variables
 # MYVGC_URL_UAT and COOLIFY_APP_UUID_UAT as MYVGC_URL and COOLIFY_APP_UUID (ADR 49).
 #
@@ -17,7 +17,7 @@
 # RELEASED_VERSION is the version just released, without the `v`. A good answer is HTTP 200 with
 # status `ok` and a version that is the same or newer: `:latest` may have moved on after a later
 # merge, so a newer version passes (the log says so), and versions compare number by number
-# (0.4.10 is newer than 0.4.1). With no RELEASED_VERSION, as when Deploy is run by hand to
+# (0.4.10 is newer than 0.4.1). With no RELEASED_VERSION, as when "Deploy UAT" is run by hand to
 # redeploy whatever `:latest` is, any non-empty version passes: it is logged and compared with
 # nothing.
 #

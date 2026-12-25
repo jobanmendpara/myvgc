@@ -1,5 +1,5 @@
 // Tests scripts/coolify-set-image-tag.sh, which pins a Coolify application's image tag for the
-// Promote workflow (ADR 49, ADR 50), through its command line, with a stub `curl` first on PATH. The
+// "Promote UAT version to PROD" workflow (ADR 49, ADR 50), through its command line, with a stub `curl` first on PATH. The
 // stub keeps the application's tag in a file: a GET answers it, a PATCH saves the tag in its body.
 // Run with `pnpm test:scripts`.
 import { execFile } from 'node:child_process'

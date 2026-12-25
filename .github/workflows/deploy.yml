@@ -1,6 +1,6 @@
 # After a release publishes :latest, ask Coolify to redeploy UAT and wait for the deployment to finish
 # (ADR 49, DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails, cancels or skips fails
-# this run, and the reporter opens a Bug in Orbit, "Deploy workflow failed". Then the Hosted version
+# this run, and the reporter opens a Bug in Orbit, "Deploy UAT workflow failed". Then the Hosted version
 # check asks UAT's public address for /api/health (#639, scripts/check-deployed-version.sh) and fails
 # the run too if the version served is older than the one released, retrying for a 150 s window,
 # ending within about 3 minutes, while the host switches over. A run by hand has no release to
@@ -24,7 +24,7 @@
 # MYVGC_URL_UAT it deploys but skips the Hosted version check with a warning, and records no
 # successful deploy, since nobody saw which version UAT serves.
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
-name: Deploy
+name: Deploy UAT
 
 on:
   workflow_run:
