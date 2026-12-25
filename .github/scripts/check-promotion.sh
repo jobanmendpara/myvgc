@@ -47,7 +47,7 @@ refuse() {
 }
 
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+-hotfix\.[0-9]+$ ]] &&
-  refuse "$VERSION is a Hotfix version, and "Promote UAT version to PROD" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906)."
+  refuse "$VERSION is a Hotfix version, and \"Promote UAT version to PROD\" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906)."
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "'$VERSION' is not a Release version such as 0.4.9."
 tag="v$VERSION"
 gh api "repos/$REPO/git/ref/tags/$tag" --silent || refuse "There is no tag $tag, so $VERSION isn't a Release."
