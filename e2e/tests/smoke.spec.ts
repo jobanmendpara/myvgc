@@ -55,15 +55,25 @@ async function createTournament(page: Page, name: string) {
   await submitNewTournament(page, name)
 }
 
-const NO_SERVICE_WORKER =
-  'No service worker: the offline tests need the built app (`pnpm preview --built`); `nuxt dev` and `pnpm preview` have none.'
+const DEV_SERVER =
+  'Skipped from here: `nuxt dev` (so `pnpm preview`) has no service worker, which the offline steps need. Run them with `pnpm preview --built`.'
+
+// Skips the rest of the test under `nuxt dev`, which registers no service worker and fetches a
+// page's code only as it opens, so a page not opened yet can't open offline (MYVGC-662). The dev
+// server is told by the Vite client in its page, not by the missing worker: a built app that
+// registers none still fails (DEV-235).
+async function skipOnDevServer(page: Page) {
+  if ((await page.locator('script[src$="/@vite/client"]').count()) === 0) return
+  // The list reporter doesn't print a skip's reason.
+  console.log(`${test.info().title}: ${DEV_SERVER}`)
+  test.skip(true, DEV_SERVER)
+}
 
 // Waits until the service worker has kept the app's files on the device. It installs in the
 // background after the first page load, fetching some 700 files; cut off before it finishes, it
 // never becomes active, and a page whose code it hadn't reached yet can't open (DEV-231).
-// `nuxt dev` registers none, and waiting on `ready` then hangs until the test times out, so a page
-// with no registration a few seconds after it loaded stops the test and says why (DEV-235).
 async function serviceWorkerReady(page: Page) {
+  await skipOnDevServer(page)
   const registered = await page.evaluate(async () => {
     for (let tries = 0; tries < 50; tries++) {
       if (await navigator.serviceWorker.getRegistration()) return true
@@ -71,7 +81,7 @@ async function serviceWorkerReady(page: Page) {
     }
     return false
   })
-  if (!registered) throw new Error(NO_SERVICE_WORKER)
+  if (!registered) throw new Error('The app registered no service worker.')
   await page.evaluate(() => navigator.serviceWorker.ready)
 }
 
@@ -85,7 +95,8 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
   // Each step waits for its page's heading before using the form: the route guard checks the
   // session before every page change, so the previous page can still be on screen.
   await page.goto('/')
-  await expect(page).toHaveURL(/\/login/)
+  // A freshly started `nuxt dev` compiles the app on this first visit, which takes a while.
+  await expect(page).toHaveURL(/\/login/, { timeout: 30_000 })
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Create an account' }).click()
@@ -729,6 +740,7 @@ test('a list with no signal and nothing saved says so, not an endless skeleton',
   page,
 }) => {
   await signUp(page, 'smoke-list-offline')
+  await skipOnDevServer(page)
 
   // Nothing about the Tournaments is saved on this phone yet, and the signal is gone. The page's
   // own files are fetched first, as the service worker would have them.
@@ -1719,6 +1731,7 @@ test('on a first visit, the app says when it is ready to use offline, and never 
 
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
+  await skipOnDevServer(page)
   // Busy while the service worker downloads the app's files, then ready (DEV-246).
   await expect(notice).toContainText('Ready to use offline', { timeout: 30_000 })
   await serviceWorkerReady(page)
