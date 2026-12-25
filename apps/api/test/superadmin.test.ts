@@ -75,6 +75,25 @@ describe('the Superadmin account', () => {
     expect(await json(await me(t.app, second.cookie))).toMatchObject({ role: 'user' })
   })
 
+  it('gives one login error for a wrong username and for one that could never be one', async () => {
+    t = await createTestApp()
+    await setUpSuperadmin(t.auth, SUPERADMIN_PASSWORD)
+
+    // A mistyped email without its "@" is read as a username.
+    const attempts = ['ash', 'ash ketchum', 'ash.example,com', 'as', 'a'.repeat(31)]
+    for (const username of attempts) {
+      const res = await signInByUsername(t.app, username, SUPERADMIN_PASSWORD)
+      expect(res.ok, username).toBe(false)
+      expect(await json(res), username).toMatchObject({
+        message: 'Invalid email, username or password',
+      })
+    }
+    const wrongPassword = await signInByUsername(t.app, 'superadmin', 'not the password')
+    expect(await json(wrongPassword)).toMatchObject({
+      message: 'Invalid email, username or password',
+    })
+  })
+
   it('is set up even with sign-ups off, and leaves the first account to a real sign-up', async () => {
     t = await createTestApp({ allowSignups: false })
     expect(await setUpSuperadmin(t.auth, SUPERADMIN_PASSWORD)).toBe('created')

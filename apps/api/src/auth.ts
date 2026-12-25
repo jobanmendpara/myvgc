@@ -54,6 +54,14 @@ const ADMIN_PLUGIN_PATHS = Object.values(adminPlugin.endpoints).map((endpoint) =
 const usernamePlugin = username({ immutableUsername: true, displayUsername: false })
 const CLOSED_USERNAME_PATHS = ['/is-username-available']
 
+// The login form signs in by username with any value that has no `@`, so a mistyped email lands
+// here too. A wrong username or password (401) and a value that could never be a username (422,
+// "Username is invalid") both answer with this (MYVGC-711).
+const FAILED_USERNAME_SIGN_IN = {
+  code: 'INVALID_USERNAME_OR_PASSWORD',
+  message: 'Invalid email, username or password',
+}
+
 // The HTTP paths where Better Auth would take a username from the request body.
 const PATHS_THAT_SET_A_USERNAME = ['/sign-up/email', '/update-user']
 
@@ -92,6 +100,14 @@ export function createAuth({ db, secret, appUrl, allowSignups, rateLimit }: Auth
         }
         if (ctx.path === '/sign-up/email' && !allowSignups && (await hasUsers())) {
           throw new APIError('FORBIDDEN', { message: 'Sign-ups are turned off on this install.' })
+        }
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/sign-in/username') return
+        const { returned } = ctx.context
+        if (returned instanceof APIError && [401, 422].includes(returned.statusCode)) {
+          // Better Auth keeps the failed request's status, so only the body changes.
+          throw new APIError(returned.status, FAILED_USERNAME_SIGN_IN)
         }
       }),
     },
