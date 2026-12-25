@@ -823,8 +823,8 @@ test('on a phone, the type chart scrolls its box to where the picked types cross
   const crossing = box.locator('[data-picked="crossing"]')
   await expect(crossing).toHaveAttribute('title', 'Normal on Ghost: 0×')
 
-  // How far the cell sticks out of what can be seen of the box: inside the screen and clear of
-  // the sticky headers. Polled, since the scroll is smooth. Playwright's toBeInViewport would
+  // How far the cell sticks out of what can be seen of the box: within the screen's width and
+  // clear of the sticky headers. Polled, since the scroll is smooth. Playwright's toBeInViewport would
   // also need the page scrolled down to the chart, which picking a type doesn't do.
   await expect
     .poll(() =>
@@ -845,6 +845,8 @@ test('on a phone, the type chart scrolls its box to where the picked types cross
     )
     // Cell edges can land on fractions of a pixel.
     .toBeLessThan(1)
+  // Without this, a chart that fitted the screen would pass with nothing scrolling.
+  expect(await box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
 })
 
 test("switch the Types page's Types layout, and go from List to the Fire entry and a Fire move", async ({
