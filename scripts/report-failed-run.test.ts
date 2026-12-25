@@ -180,6 +180,28 @@ describe.concurrent('report-failed-run.sh', () => {
     expect(result.stderr).not.toContain(`${port}`)
   })
 
+  test("names the runner's IP when it never connected", async () => {
+    const lookup = createServer((socket) =>
+      socket.end('HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n203.0.113.7\n'),
+    )
+    await new Promise<void>((resolve) => lookup.listen(0, '127.0.0.1', resolve))
+    const closed = createServer()
+    await new Promise<void>((resolve) => closed.listen(0, '127.0.0.1', resolve))
+    const { port } = closed.address() as { port: number }
+    await new Promise((resolve) => closed.close(resolve))
+    try {
+      const { port: lookupPort } = lookup.address() as { port: number }
+      const result = await run({
+        ORBIT_URL: `http://127.0.0.1:${port}`,
+        ORBIT_IP_URL: `http://127.0.0.1:${lookupPort}`,
+      })
+      expect(result.code).toBe(1)
+      expect(result.stderr).toContain('never connected from 203.0.113.7.')
+    } finally {
+      lookup.close()
+    }
+  })
+
   test.each(['ORBIT_TOKEN', 'ORBIT_URL'])(
     'exits without a request when %s is missing',
     async (name) => {
