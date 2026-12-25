@@ -16,9 +16,9 @@
 #   5. Once Production serves the version, re-tag that image as :latest, with no rebuild, since
 #      :latest is what Production runs (ADR 50).
 #
-# A failed run opens or comments on the Orbit Bug "Promote workflow failed" (report-failure.yml).
+# A failed run opens or comments on the Orbit Bug "Promote UAT version to PROD workflow failed" (report-failure.yml).
 #
-# Settings (ADR 49), each a repository variable unless noted. Unlike Deploy, a missing one fails
+# Settings (ADR 49), each a repository variable unless noted. Unlike Deploy UAT, a missing one fails
 # the run, since a Promotion was asked for:
 #   COOLIFY_URL            the Coolify panel's address
 #   COOLIFY_TOKEN          (secret) a Coolify API token with the `read`, `write` and `deploy`
@@ -26,7 +26,7 @@
 #   COOLIFY_APP_UUID_PROD  Production's application in Coolify
 #   MYVGC_URL_PROD         Production's public address
 #   MYVGC_URL_UAT          UAT's public address, to check what UAT runs
-name: Promote
+name: Promote UAT version to PROD
 
 on:
   workflow_dispatch:

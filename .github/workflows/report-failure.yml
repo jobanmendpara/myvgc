@@ -1,4 +1,4 @@
-# When Release, Auto-release, Release notes, Deploy, Promote, Data bump, Image bump or the daily report of missing Sprites and Item icons
+# When Release, Auto-release, Release notes, Deploy UAT, Promote UAT version to PROD, Data bump, Image bump or the daily report of missing Sprites and Item icons
 # fails, open a Bug in Orbit, or comment on the one already open (DEV-379, as the research in
 # DEV-368 suggests; DEV-487; ADR 48). Auto-release calls release.yml, and that run belongs to Auto-release, so both are listed; a new workflow to watch goes in `workflows:`
 # and the dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under
@@ -21,8 +21,8 @@ on:
         Release,
         Auto-release,
         Release notes,
-        Deploy,
-        Promote,
+        Deploy UAT,
+        Promote UAT version to PROD,
         Data bump,
         Image bump,
         Report missing Sprites and Item icons,
@@ -38,8 +38,8 @@ on:
             Release,
             Auto-release,
             Release notes,
-            Deploy,
-            Promote,
+            Deploy UAT,
+            Promote UAT version to PROD,
             Data bump,
             Image bump,
             Report missing Sprites and Item icons,
@@ -80,13 +80,13 @@ jobs:
       # the tag itself, so look for a tag on the failed commit (none if it failed before tagging).
       # Only detail for the Bug, so a failed lookup leaves the tag empty rather than stopping the
       # report. A Data bump and the report of missing Sprites and Item icons release nothing
-      # themselves, Promote runs on main with the version as an input, and Release notes follows
+      # themselves, Promote UAT version to PROD runs on main with the version as an input, and Release notes follows
       # Auto-release on whatever commit main is at by then, so for those the commit's tag isn't the
       # Release concerned (their run pages name it).
       - name: Find the release tag
         if: >-
           env.WORKFLOW != 'Data bump' && env.WORKFLOW != 'Report missing Sprites and Item icons' &&
-          env.WORKFLOW != 'Promote' && env.WORKFLOW != 'Release notes'
+          env.WORKFLOW != 'Promote UAT version to PROD' && env.WORKFLOW != 'Release notes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

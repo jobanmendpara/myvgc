@@ -1,5 +1,5 @@
 // Tests scripts/check-deployed-version.sh through its command line, with a stub `curl` (and a
-// `sleep` that returns at once) first on PATH. It runs the script itself, as the Deploy workflow
+// `sleep` that returns at once) first on PATH. It runs the script itself, as the "Deploy UAT" workflow
 // does, not `bash <script>`, so every case fails if the script loses its executable bit. Each case checks the exit code, the output and the
 // requests made. Run with `pnpm test:scripts`.
 import { execFile } from 'node:child_process'

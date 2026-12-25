@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes a GitHub Deployments record saying that a Release was deployed to an Environment, and how
-# that ended, so what an Environment has run can be looked up (ADR 50). The Deploy workflow runs it
+# that ended, so what an Environment has run can be looked up (ADR 50). The "Deploy UAT" workflow runs it
 # for UAT after each deploy; tested by scripts/record-deployment.test.ts.
 #
 # The record points at the Release's tag. GitHub makes the Environment on its first record, and
