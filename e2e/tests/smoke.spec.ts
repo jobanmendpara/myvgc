@@ -2057,7 +2057,7 @@ test('an Admin adds a Regulation on the Admin page, and a Team can be in it with
   await page.getByRole('menuitem', { name: 'Log out' }).click()
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
 
-  // The Admin: the first account on a fresh install (see global-setup.ts).
+  // The Admin: the Superadmin, or the first account on a fresh install (see global-setup.ts).
   await page.getByLabel('Email or username').fill(ADMIN.login)
   await page.getByLabel('Password').fill(ADMIN.password)
   await page.getByRole('button', { name: 'Log in' }).click()
@@ -2068,7 +2068,7 @@ test('an Admin adds a Regulation on the Admin page, and a Team can be in it with
   const { role, username } = (session?.user ?? {}) as { role?: string; username?: string }
   test.skip(
     role !== 'admin' && username !== 'superadmin',
-    `${ADMIN.login} isn't an Admin: it is one only as the first account on a fresh install, as in CI. Set SMOKE_ADMIN_LOGIN and SMOKE_ADMIN_PASSWORD to an Admin's.`,
+    `${ADMIN.login} isn't an Admin: it is one only as the first account on a fresh install. Set SMOKE_SUPERADMIN_COMMAND so the test can set up the Superadmin, or SMOKE_ADMIN_LOGIN and SMOKE_ADMIN_PASSWORD to an Admin's.`,
   )
   await page.getByRole('button', { name: 'Account' }).click()
   await page.getByRole('menuitem', { name: 'Admin' }).click()

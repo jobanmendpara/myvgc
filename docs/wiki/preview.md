@@ -26,7 +26,7 @@ On 2026-11-23 the DEV-180 agent shipped three Sprite styles without seeing them 
 Added by MYVGC-402 (2026-12-25). `nuxt dev` has no service worker, so the offline smoke tests can't run against `pnpm preview`, and `pnpm up:local` uses ports 3000/3001 and the dev database.
 
 - `pnpm preview --built` builds this checkout's image and starts it with Postgres, using `compose.yaml`, `compose.build.yaml` and `compose.preview.yaml`, in a Compose project named for the worktree (`myvgc-preview-<hash>`). It reads no `.env`, publishes the app on a free port from 3100 to 3999 on `127.0.0.1` only, and publishes no database port.
-- `BASE_URL=<printed address> pnpm smoke` runs the whole smoke test against it, offline tests included. On 2026-12-25, 84 of 84 passed in 4.5 minutes, so run only the tests you changed (`-g`) where a command's time limit is shorter.
+- The printed `Smoke test it:` command runs the whole smoke test against it, offline tests included, with the Admin steps run as the Superadmin (`SMOKE_SUPERADMIN_COMMAND`, MYVGC-719). On 2026-12-25, 84 of 84 passed in 4.5 minutes, so run only the tests you changed (`-g`) where a command's time limit is shorter.
 - Run it again after a change: it rebuilds and keeps the address and the database. `MYVGC_RELEASE_VERSION` works as it does for `pnpm preview`.
 - `pnpm preview status` and `pnpm preview:stop` cover it and `pnpm preview` alike. Stopping removes its containers, volume and image; Docker's build cache stays.
 - State is in `.preview/built.json` and Docker's output in `.preview/built.log`, including the app's log when it fails to start. It is tested by `scripts/preview-built.test.ts`.

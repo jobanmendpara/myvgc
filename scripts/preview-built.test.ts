@@ -134,7 +134,9 @@ describe('pnpm preview --built', () => {
     const state = await startBuilt(checkout(), fakeDocker().docker)
     const text = builtSummary(state)
     expect(text).toContain(state.url)
-    expect(text).toContain(`BASE_URL=${state.url} pnpm smoke`)
+    expect(text).toContain(
+      `BASE_URL=${state.url} SMOKE_SUPERADMIN_COMMAND='docker exec -i ${state.project}-app-1 node apps/api/dist/superadmin.js' pnpm smoke`,
+    )
     expect(text).toContain('pnpm preview:stop')
   })
 })

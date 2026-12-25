@@ -1,11 +1,20 @@
+import { execSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import { request } from '@playwright/test'
 import { ADMIN, adminFromEnvironment } from './admin'
 
 /**
- * Signs up the smoke test's Admin before any test runs. On a fresh install, as in CI, the first
- * account becomes an Admin (ADR 38), so this one must come first. Against an install that already
- * has Users it is a plain User, or already exists; the Admin test then skips, unless
- * SMOKE_ADMIN_LOGIN and SMOKE_ADMIN_PASSWORD name an Admin to use instead.
+ * Sets up the smoke test's Admin before any test runs, unless SMOKE_ADMIN_LOGIN and
+ * SMOKE_ADMIN_PASSWORD name one.
+ *
+ * First it signs up an account of its own. On a fresh install, as in CI, the first account becomes
+ * an Admin (ADR 38), so this keeps that role from a User the tests expect to be plain.
+ *
+ * Then, if SMOKE_SUPERADMIN_COMMAND says how to run the `superadmin` command on the app under
+ * test, it pipes a new password into it and the Admin steps log in as the Superadmin, on a used
+ * database as on a fresh one. That resets the install's Superadmin password. Without the command
+ * the Admin steps use the first account, and skip where it isn't an Admin.
  */
 export default async function globalSetup() {
   if (adminFromEnvironment()) return
@@ -21,4 +30,19 @@ export default async function globalSetup() {
   } finally {
     await api.dispose()
   }
+  const command = process.env.SMOKE_SUPERADMIN_COMMAND
+  if (command) setUpSuperadmin(command)
+}
+
+/** Runs the command from the repository's root, then names the Superadmin to the workers. */
+function setUpSuperadmin(command: string) {
+  const password = randomBytes(24).toString('base64url')
+  execSync(command, {
+    cwd: fileURLToPath(new URL('../..', import.meta.url)),
+    input: password,
+    stdio: ['pipe', 'inherit', 'inherit'],
+    timeout: 60_000,
+  })
+  process.env.SMOKE_ADMIN_LOGIN = 'superadmin'
+  process.env.SMOKE_ADMIN_PASSWORD = password
 }
