@@ -94,8 +94,11 @@ onUnmounted(() => (wholeWidth.value = false))
 const editingSpecies = computed(() =>
   editing.value === null ? null : (draft.pokemon[editing.value]?.species ?? null),
 )
-/** Classes for the editor and entry columns: bordered, in view, each scrolling on its own. */
-const COLUMN = 'sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-lg border p-4'
+/**
+ * Classes for the editor and entry columns: bordered, in view, each scrolling on its own. 100cqh is
+ * the height inside the pane's padding (see ListDetail), whatever the header's height.
+ */
+const COLUMN = 'sticky top-0 max-h-[100cqh] overflow-y-auto rounded-lg border p-4'
 
 // The Editor layout (DEV-304), a Device setting picked in Display options: the Team form beside
 // the columns (Whole form), or in its place the slots, down the side (Slot rail) or across the top
@@ -120,7 +123,7 @@ const GAP = 20
 const columnStyle = computed(() => {
   if (!strip.value) return undefined
   const below = stripHeight.value + GAP
-  return { top: `${below}px`, maxHeight: `calc(100dvh - 9rem - ${below}px)` }
+  return { top: `${below}px`, maxHeight: `calc(100cqh - ${below}px)` }
 })
 
 function reorder(from: number, to: number) {
@@ -223,7 +226,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         @back="editingKey = null"
       />
     </div>
-    <div v-if="rail" class="sticky top-0 max-h-[calc(100dvh-9rem)] overflow-y-auto">
+    <div v-if="rail" class="sticky top-0 max-h-[100cqh] overflow-y-auto">
       <EditorSlotNav
         layout="rail"
         :builds="draft.pokemon"
