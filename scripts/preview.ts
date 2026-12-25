@@ -9,8 +9,9 @@
 //                         MYVGC_RELEASE_VERSION=0.3.8 pnpm preview gives it that Release version (no
 //                         `v`); without it the app is an unreleased build. A preview already running
 //                         is returned as it is, so `pnpm preview:stop` first to change the version.
-//   pnpm preview status   print the address if it's running
-//   pnpm preview:stop     stop it; the database goes with it
+//   pnpm preview --built  build this checkout's image and run it instead (preview-built.ts)
+//   pnpm preview status   print the address of whatever is running
+//   pnpm preview:stop     stop it all; the databases go with it
 //
 // What's running is kept in .preview/state.json, which `pnpm screenshots` reads. Logs are in
 // .preview/api.log and .preview/web.log. Tested by scripts/preview.test.ts (`pnpm test:scripts`).
@@ -286,16 +287,29 @@ export function summary(state: PreviewState) {
 }
 
 async function main(command = 'start') {
+  // Imported here because preview-built.ts imports this file.
+  const built = await import('./preview-built.ts')
   if (command === 'start') {
     process.on('SIGINT', () => void stop().then(() => process.exit(130)))
     console.log(summary(await start()))
+  } else if (command === '--built') {
+    // Ctrl-C reaches docker too. Staying alive lets startBuilt clean up after it, once.
+    process.on('SIGINT', () => {})
+    console.log('Building the image; a first build takes a few minutes. Log: .preview/built.log')
+    console.log(built.builtSummary(await built.startBuilt()))
   } else if (command === 'stop') {
-    console.log(await stop())
+    const stopped = [readState() && (await stop()), await built.stopBuilt()].filter(Boolean)
+    console.log(stopped.join('\n') || 'No preview is running.')
   } else if (command === 'status') {
     const state = runningPreview()
-    console.log(state ? summary(state) : 'No preview is running.')
+    const builtState = built.readBuiltState()
+    const running = [
+      state && summary(state),
+      builtState && (await built.builtStatus(builtState)),
+    ].filter(Boolean)
+    console.log(running.join('\n\n') || 'No preview is running.')
   } else {
-    console.error('Usage: pnpm preview [start|status|stop]')
+    console.error('Usage: pnpm preview [start|--built|status|stop]')
     process.exit(64)
   }
 }
