@@ -465,6 +465,30 @@ test('switch between Pokémon builds with the editor columns open', async ({ pag
   await expect(fullEntry).toHaveAttribute('href', '/pokedex/species/basculegion')
 })
 
+test('a half-built Team stays through a resize across the desktop breakpoint', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'One project is enough: it resizes both ways.')
+  await signUp(page, 'smoke-resize')
+  await page.goto('/teams/new/build')
+  const name = page.getByLabel('Name', { exact: true })
+  await name.fill('Half-built Team')
+  await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+  const editor = page.getByTestId('build-editor')
+  await expect(editor).toBeVisible()
+
+  // Narrow: the build moves from its column into a sheet, over the Team form.
+  await page.setViewportSize({ width: 700, height: 800 })
+  await expect(page.getByRole('complementary', { name: 'Teams' })).toHaveCount(0)
+  await expect(editor).toBeVisible()
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(name).toHaveValue('Half-built Team')
+  await expect(page.getByTestId('build-slot')).toHaveCount(1)
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByRole('complementary', { name: 'Teams' })).toBeVisible()
+  await expect(name).toHaveValue('Half-built Team')
+  await expect(page.getByTestId('build-slot')).toHaveCount(1)
+})
+
 test('log a Tournament and a Round against a new Opponent', async ({ page }) => {
   await signUp(page, 'smoke-round')
 
