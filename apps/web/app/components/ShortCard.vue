@@ -84,23 +84,25 @@ const entryPath = computed(() => {
           }}{{ move.details.value.priority }}</span
         >
       </p>
-      <p v-if="described">{{ described.shortDesc }}</p>
-      <template v-if="full && described">
-        <p
-          v-if="moveDetails"
-          class="text-muted-foreground text-xs"
-          data-testid="short-card-move-target"
-        >
-          {{ moveTargetLabel(moveDetails.target) }} ·
-          {{ moveDetails.contact ? 'Makes contact' : 'No contact' }}
-        </p>
-        <p
-          v-if="described.desc !== described.shortDesc"
-          class="text-muted-foreground text-xs leading-relaxed"
-          data-testid="short-card-long-description"
-        >
-          {{ described.desc }}
-        </p>
+      <template v-if="described">
+        <p>{{ described.shortDesc }}</p>
+        <template v-if="full">
+          <p
+            v-if="moveDetails"
+            class="text-muted-foreground text-xs"
+            data-testid="short-card-move-target"
+          >
+            {{ moveTargetLabel(moveDetails.target) }} ·
+            {{ moveDetails.contact ? 'Makes contact' : 'No contact' }}
+          </p>
+          <p
+            v-if="described.desc !== described.shortDesc"
+            class="text-muted-foreground text-xs leading-relaxed"
+            data-testid="short-card-long-description"
+          >
+            {{ described.desc }}
+          </p>
+        </template>
       </template>
       <p v-else-if="pokedex.isPending.value" class="text-muted-foreground text-xs">Loading…</p>
       <p v-else class="text-muted-foreground text-xs">

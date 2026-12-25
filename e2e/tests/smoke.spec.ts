@@ -324,6 +324,15 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     await options.getByText('Slot strip', { exact: true }).click()
     await expect(page.getByTestId('slot-strip')).toBeVisible()
     await options.getByRole('button', { name: 'Close' }).click()
+    // Below 1280 px the Slot strip's editor stays 28 rem, with the folded entry beside it.
+    await page.setViewportSize({ width: 1100, height: 800 })
+    const editor = page.getByTestId('build-editor')
+    const entry = page.getByTestId('folded-entry')
+    await expect(entry).toBeVisible()
+    const editorBox = (await editor.boundingBox())!
+    expect(editorBox.width).toBe(448)
+    expect((await entry.boundingBox())!.x).toBeGreaterThan(editorBox.x + editorBox.width)
+    await page.setViewportSize({ width: 1280, height: 800 })
     const slots = page.getByRole('navigation', { name: 'Pokémon' })
     await expect(slots.getByRole('button', { name: 'Incineroar' })).toHaveAttribute(
       'aria-current',
@@ -1092,6 +1101,9 @@ test.describe('Short cards', () => {
         'href',
         '/pokedex/moves/fakeout',
       )
+      // With its details there, the card says nothing about waiting for them.
+      await expect(fakeOut).toContainText('Hits first.')
+      await expect(fakeOut).not.toContainText('The details load once')
       await close()
       await expect(fakeOut).toBeHidden()
 
@@ -1120,6 +1132,41 @@ test.describe('Short cards', () => {
     await expect(builds).toHaveCount(6)
     await shows()
     await page.context().setOffline(false)
+  })
+
+  test("on a phone, a picker's details pane shows only once the User types or moves to an option", async ({
+    page,
+  }) => {
+    const touch = test.info().project.name === 'phone'
+    await signUp(page, 'picker-pane')
+    await page.goto('/teams/new/build')
+    await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+    await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
+    await page
+      .getByRole('option')
+      .filter({ has: page.getByText('Incineroar', { exact: true }) })
+      .click()
+    const move = page.getByRole('combobox', { name: 'Move 1' })
+    const pane = page.getByTestId('picker-details')
+
+    // A desktop shows the pane as soon as the list opens; a phone keeps the room for options.
+    await move.click()
+    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
+    await expect(pane).toBeVisible({ visible: !touch })
+
+    await move.press('ArrowDown')
+    await expect(pane).toBeVisible()
+
+    // Closing the list forgets the move.
+    await move.press('Escape')
+    await move.blur()
+    await move.click()
+    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
+    await expect(pane).toBeVisible({ visible: !touch })
+
+    await move.fill('Fake Out')
+    await expect(pane).toContainText('Hits first. First turn out only. 100% flinch chance.')
+    await expect(pane).not.toContainText('The details load once')
   })
 
   test("Teams' Details style changes its build cards and pickers, leaves Opponents' alone and stays after a reload", async ({

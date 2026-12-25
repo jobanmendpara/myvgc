@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { InfoIcon, SlidersHorizontalIcon } from '@lucide/vue'
-import type { TypeId } from '@myvgc/core/schema'
+import { movePowerAccuracy, type MovePowerAccuracy, type TypeId } from '@myvgc/core/schema'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import {
   BADGE_MOVE_TYPE_ICON_SIZE,
@@ -57,9 +57,9 @@ const title = computed(() =>
 const SAMPLE = { species: 'incineroar', name: 'Incineroar', item: 'Sitrus Berry' }
 // Basculegion, Water/Ghost, and its moves.
 const SAMPLE_TYPES: TypeId[] = ['water', 'ghost']
-const SAMPLE_MOVES: { name: string; type: TypeId; powerAccuracy: string }[] = [
-  { name: 'Wave Crash', type: 'water', powerAccuracy: '120/100' },
-  { name: 'Last Respects', type: 'ghost', powerAccuracy: '50/100' },
+const SAMPLE_MOVES: { name: string; type: TypeId; numbers: MovePowerAccuracy }[] = [
+  { name: 'Wave Crash', type: 'water', numbers: { power: 120, accuracy: 100 } },
+  { name: 'Last Respects', type: 'ghost', numbers: { power: 50, accuracy: 100 } },
 ]
 const DETAILS_STYLE_HINTS: Record<DetailsStyle, string> = {
   'short-card': 'on hover, or tap the name',
@@ -260,7 +260,7 @@ const CHOICE =
                     <span
                       v-if="value === 'one-column'"
                       class="text-muted-foreground text-xs tabular-nums"
-                      >{{ move.powerAccuracy }}</span
+                      >{{ movePowerAccuracy(move.numbers).short }}</span
                     >
                   </span>
                 </span>
