@@ -156,6 +156,11 @@ export interface Step {
   hover?: true
   /** Taken at this width only, such as a tap on an ⓘ that a phone alone shows. */
   width?: Width
+  /**
+   * Opens the Pokémon build in this slot of the Team builder, counting from 1, whatever its
+   * species (MYVGC-756). `text` then only says which slot, for errors and file names.
+   */
+  build?: number
 }
 
 /**
@@ -171,7 +176,13 @@ const STEP_OPTIONS: Record<string, Pick<Step, 'hover' | 'width'>> = {
 
 /** The option that gives `step`, as `--help` and errors name it. */
 export const stepOption = (step: Step): string =>
-  step.hover ? '--hover' : step.width ? `--${step.width}-click` : '--click'
+  step.build
+    ? '--open-build'
+    : step.hover
+      ? '--hover'
+      : step.width
+        ? `--${step.width}-click`
+        : '--click'
 
 /** A shot's steps taken at `width`, in order. */
 export const stepsAt = (shot: Shot, width: Width): Step[] =>
@@ -241,6 +252,9 @@ export const USAGE = [
   '                          width only, such as the name a phone taps to open a Short card. Steps',
   '                          run in the order given, each at its widths. A Short card at each width:',
   '                          /teams/<id> --hover "Fake Out" --phone-click "Fake Out details"',
+  '  --open-build <n>        open the Pokémon build in slot n (1 to 6) of the Team builder, whatever',
+  '                          its species, such as --editor-layout slot-rail /teams/<id>/edit',
+  '                          --open-build 1. The Slot rail and Slot strip show only with one open',
   'Page settings, stored before the page loads; every shot of a page that has one names it in',
   'its file name, the default too. Given after one path, give it for every path that has it:',
   ...FLAGS.flatMap((flag) => {
@@ -289,7 +303,12 @@ export function parseShots(args: string[]): Shot[] | typeof HELP {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!
     if (arg === '--') continue
-    if (Object.hasOwn(STEP_OPTIONS, arg) || arg === '--within' || arg === '--nth') {
+    if (arg === '--open-build') {
+      const value = args[++i]
+      if (value === undefined || !/^[1-6]$/.test(value))
+        throw new Error('--open-build needs a slot from 1 to 6, such as --open-build 1.')
+      part.steps.push({ text: `Pokémon ${value}`, build: Number(value) })
+    } else if (Object.hasOwn(STEP_OPTIONS, arg) || arg === '--within' || arg === '--nth') {
       // `--within` and `--nth`, in either order, go before the step they're for.
       const step: Partial<Step> = {}
       let option = arg
@@ -514,7 +533,13 @@ export function shotName(shot: Shot, path: string, width: Width): string {
     shot.double && '2x',
     ...steps.map((step) =>
       slug(
-        [step.hover && 'hover', step.within, step.nth && `nth ${step.nth}`, step.text]
+        [
+          step.build && 'open',
+          step.hover && 'hover',
+          step.within,
+          step.nth && `nth ${step.nth}`,
+          step.text,
+        ]
           .filter(Boolean)
           .join(' '),
       ),

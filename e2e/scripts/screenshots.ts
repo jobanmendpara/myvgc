@@ -265,6 +265,23 @@ async function target(page: Page, step: Step): Promise<Locator> {
   return found
 }
 
+// The button that opens the Pokémon build in a slot of the Team builder, whatever its species
+// (MYVGC-756): the first button in the slot, which holds its name.
+async function slotButton(page: Page, step: Step & { build: number }): Promise<Locator> {
+  const slots = page.getByTestId('build-slot').filter({ visible: true })
+  if (!(await firstMatch(page, [slots])))
+    throw new Error(`${page.url()} has no filled slot of the Team builder for --open-build.`)
+  const count = await slots.count()
+  if (step.build > count)
+    throw new Error(
+      `--open-build ${step.build}: the Team on ${page.url()} has only ${count} Pokémon.`,
+    )
+  return slots
+    .nth(step.build - 1)
+    .getByRole('button')
+    .first()
+}
+
 // Long enough for a hover card's open delay (up to 450 ms for a Short card, DEV-303) and its
 // fetch.
 const HOVER_WAIT = 1_000
@@ -273,7 +290,9 @@ const HOVER_WAIT = 1_000
 // as a User would: the input itself may be visually hidden, as each List style's is behind its
 // icon. Returns the element a hover was over, for `hoverAgain`.
 async function take(page: Page, step: Step): Promise<Locator | undefined> {
-  const element = await target(page, step)
+  const element = step.build
+    ? await slotButton(page, { ...step, build: step.build })
+    : await target(page, step)
   try {
     if (step.hover) {
       await hoverOver(page, element)
