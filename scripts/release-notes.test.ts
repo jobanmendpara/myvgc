@@ -94,7 +94,9 @@ function world() {
     )
     return git('rev-parse', 'HEAD')
   }
-  const tag = (name: string) => git('tag', '-a', name, '-m', name)
+  /** A tag as Auto-release makes it, or with `by`, as a person does. */
+  const tag = (name: string, by = BOT) =>
+    git('-c', `user.name=${by}`, 'tag', '-a', name, '-m', name)
 
   write({ [COMMITS]: commitsJson(OLD), [CORRECTIONS]: 'none' })
   git('commit', '--quiet', '-m', 'Start')
@@ -133,7 +135,7 @@ function world() {
     }
   }
 
-  return { git, merge, tag, run }
+  return { git, write, merge, tag, run }
 }
 
 const releases = (...rows: [string, string][]) =>
@@ -155,6 +157,7 @@ describe('release-notes.sh', () => {
     expect(result.notes).toContain('## Changes since v0.3.0')
     expect(result.notes).toContain('- Add a page (MYVGC-2) (#13)')
     expect(result.notes).toContain('- Fix the picker (MYVGC-1) (#12)')
+    expect(result.notes).toContain('**Merged work.**')
     expect(result.notes).not.toContain('Data bump')
     expect(result.notes).not.toContain('Balance-corrections')
   })
@@ -212,11 +215,9 @@ describe('release-notes.sh', () => {
   })
 
   test('names the commit that changed the Balance corrections without a pull request', () => {
-    const { git, tag, run } = world()
-    execFileSync('sh', ['-c', `echo x > ${CORRECTIONS}`], {
-      cwd: git('rev-parse', '--show-toplevel'),
-    })
-    git('commit', '--quiet', '-am', 'Correct a number')
+    const { git, write, tag, run } = world()
+    write({ [CORRECTIONS]: 'x' })
+    git('commit', '--quiet', '-m', 'Correct a number')
     tag('v0.3.1')
 
     const sha = git('rev-parse', 'HEAD')
@@ -304,7 +305,25 @@ describe('release-notes.sh', () => {
     const result = run({ SHA: sha })
 
     expect(result).toMatchObject({ code: 0, created: null })
-    expect(result.output).toContain('No release tag')
+    expect(result.output).toContain('made no release tag')
+  })
+
+  // Auto-release reuses a tag the maintainer pushed on the commit first.
+  test('writes nothing for a release the maintainer tagged', () => {
+    const { merge, tag, run } = world()
+    const sha = merge(12, 'A change')
+    tag('v0.4.0', 'A person')
+
+    expect(run({ SHA: sha })).toMatchObject({ code: 0, created: null })
+  })
+
+  test("takes Auto-release's tag over one the maintainer added to the same commit", () => {
+    const { merge, tag, run } = world()
+    const sha = merge(12, 'A change')
+    tag('v0.3.1')
+    tag('v0.4.0', 'A person')
+
+    expect(run({ SHA: sha }).created?.[2]).toBe('v0.3.1')
   })
 
   test.each(['api', 'release create'])('fails when GitHub refuses %s', (GH_FAIL) => {
