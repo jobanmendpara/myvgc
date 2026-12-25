@@ -9,6 +9,7 @@ import {
 import { InfoIcon } from '@lucide/vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { NO_HOVER_QUERY } from '@/lib/details'
+import { SIDE_CARD_WIDTH, sideCardLeft } from '@/lib/side-card'
 
 /**
  * Picks one species, move, item or ability from the names list, which works with no signal
@@ -57,8 +58,8 @@ watch(options, () => (active.value = 0))
 //   fewer, it shows only once the User has typed or moved with the arrow keys; a tap picks at
 //   once, so it shows the first match until they move.
 // - Full card: with a mouse, the highlighted option's Full card beside the list, outside the build
-//   editor; on a phone, an ⓘ on each option shows its short description under it, without
-//   picking it.
+//   editor, or in the Short card pane when neither side has room; on a phone, an ⓘ on each option
+//   shows its short description under it, without picking it.
 // - Inline: each option shows its short description under its name.
 // None links to the Pokédex entry, which would leave the build being edited.
 const detailKind = computed(() => (props.kind === 'species' ? undefined : props.kind))
@@ -69,9 +70,6 @@ const pokedex = useChampionsPokedex()
 const shortDesc = (id: string) =>
   detailKind.value ? pokedex.data.value?.[detailKind.value][id]?.shortDesc : undefined
 const moved = ref(false)
-const showsPane = computed(
-  () => detailsStyle.value === 'short-card' && (!noHover.value || text.value !== '' || moved.value),
-)
 const showsSideCard = computed(() => detailsStyle.value === 'full-card' && !noHover.value)
 const showsInfo = computed(() => detailsStyle.value === 'full-card' && noHover.value)
 const expandedOption = ref<string | null>(null)
@@ -84,24 +82,25 @@ const showsDesc = (id: string) =>
   detailsStyle.value === 'inline' || (showsInfo.value && expandedOption.value === id)
 
 // The Full card goes to <body> with fixed coordinates, because the build editor's sheet clips
-// what overflows it. It sits left of the list, or right of it when there's no room on the left.
-const SIDE_CARD_WIDTH = 320
-const SIDE_CARD_GAP = 8
+// what overflows it. It sits beside the list (see `sideCardLeft`).
 const listbox = useTemplateRef<HTMLElement>('listbox')
 const sideCard = ref<{ top: number; left: number } | null>(null)
+const noRoomBeside = ref(false)
+const showsPane = computed(
+  () =>
+    (detailsStyle.value === 'short-card' && (!noHover.value || text.value !== '' || moved.value)) ||
+    (showsSideCard.value && noRoomBeside.value),
+)
 function placeSideCard() {
   const rect = listbox.value?.getBoundingClientRect()
   if (!rect || !showsSideCard.value) {
     sideCard.value = null
+    noRoomBeside.value = false
     return
   }
-  const leftOfList = rect.left - SIDE_CARD_GAP - SIDE_CARD_WIDTH
-  const rightOfList = rect.right + SIDE_CARD_GAP
-  const left =
-    leftOfList >= SIDE_CARD_GAP
-      ? leftOfList
-      : Math.min(rightOfList, window.innerWidth - SIDE_CARD_WIDTH - SIDE_CARD_GAP)
-  sideCard.value = { top: rect.top, left }
+  const left = sideCardLeft(rect, window.innerWidth)
+  noRoomBeside.value = left === undefined
+  sideCard.value = left === undefined ? null : { top: rect.top, left }
 }
 watch([open, activeId, listbox, showsSideCard], placeSideCard, { flush: 'post' })
 useEventListener('resize', placeSideCard, { passive: true })
