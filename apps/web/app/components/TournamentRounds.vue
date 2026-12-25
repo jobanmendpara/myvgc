@@ -7,6 +7,7 @@ import {
   formatRecord,
   opponentAgeDivisionOf,
   opponentTeamOf,
+  speciesNameOf,
 } from '@myvgc/core/schema'
 import { roundLabel } from '@/lib/format'
 import { roundRows, syncEdge } from '@/lib/outbox-view'
@@ -20,7 +21,7 @@ const resultClass: Record<RoundView['result'], string> = {
   tie: 'bg-muted text-foreground',
 }
 const names = useChampionsNames()
-const nameOf = (species: string) => names.data.value?.species[species] ?? species
+const nameOf = (species: string) => speciesNameOf(names.data.value, species)
 // One line per Game, such as "Game 1 · Win · Incineroar + Rillaboom vs Kingambit + Sneasler".
 // It shows Leads, or the Brought Pokémon when no Leads were recorded.
 const sideText = (leads: string[], brought: string[]) =>

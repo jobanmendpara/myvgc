@@ -8,6 +8,7 @@ import {
   ROUND_RESULT_LABELS,
   type Game,
   type RoundResult,
+  speciesNameOf,
 } from '@myvgc/core/schema'
 
 type Side = (typeof GAME_SIDES)[number]
@@ -32,7 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'pick-opponent': [species: string] }>()
 
 const names = useChampionsNames()
-const nameOf = (species: string) => names.data.value?.species[species] ?? species
+const nameOf = (species: string) => speciesNameOf(names.data.value, species)
 
 const sides: { side: Side; label: string; offered: () => string[] }[] = [
   { side: GAME_SIDES[0], label: 'You', offered: () => props.yours },

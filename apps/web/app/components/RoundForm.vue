@@ -25,6 +25,7 @@ import {
   latestOpponentTeam,
   opponentAgeDivisionOf,
   opponentTeamOf,
+  speciesNameOf,
 } from '@myvgc/core/schema'
 import { useQuery } from '@tanstack/vue-query'
 import { TEAM_FILE_TYPES } from '@/composables/useTeamReader'
@@ -264,7 +265,7 @@ const reader = useTeamReader((read) => {
     addToOpponentTeam(species)
     if (!opponentSpecies.value.includes(species))
       leftOut.push(
-        `${names.data.value?.species[species] ?? species}, picked for a Game, wasn't added: their Team already has ${MAX_TEAM_SIZE} Pokémon.`,
+        `${speciesNameOf(names.data.value, species)}, picked for a Game, wasn't added: their Team already has ${MAX_TEAM_SIZE} Pokémon.`,
       )
   }
   leftOutOfRead.value = leftOut

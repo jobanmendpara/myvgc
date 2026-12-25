@@ -8,6 +8,8 @@ import { readStored, removeStored, writeStored } from './storage'
 // release); with no signal, the copy is used whatever its age or data version.
 
 // Bump when the shape of the names list changes, so old copies on devices are ignored.
+// `removedSpecies` didn't bump it: every read allows for its absence, and an older copy keeps the
+// pickers working with no signal.
 export const NAMES_STORAGE_KEY = 'myvgc-names-v4'
 const OLD_STORAGE_KEYS = ['myvgc-names-v1', 'myvgc-names-v2', 'myvgc-names-v3']
 

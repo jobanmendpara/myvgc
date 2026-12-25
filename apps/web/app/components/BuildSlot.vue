@@ -16,7 +16,7 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import type { LegalityProblem } from '@myvgc/core/schema'
+import { type LegalityProblem, speciesNameOf } from '@myvgc/core/schema'
 import type { BuildDraft } from '@/lib/team-form'
 
 /**
@@ -39,11 +39,11 @@ const emit = defineEmits<{ edit: []; remove: []; reorder: [to: number] }>()
 
 const finePointer = useMediaQuery('(pointer: fine)')
 const names = useChampionsNames()
-const nameOf = (kind: 'species' | 'items', id: string) => names.data.value?.[kind][id] ?? id
+const itemName = (id: string) => names.data.value?.items[id] ?? id
 
 const title = computed(() => {
   if (!props.build.species) return 'No species yet'
-  const species = nameOf('species', props.build.species)
+  const species = speciesNameOf(names.data.value, props.build.species)
   return props.build.nickname ? `${props.build.nickname} (${species})` : species
 })
 const moveCount = computed(() => props.build.moves.filter(Boolean).length)
@@ -88,7 +88,7 @@ const MENU_ITEM =
         <span class="min-w-0 break-words">{{ title }}</span>
       </span>
       <span v-if="props.build.species" class="text-muted-foreground text-sm">
-        <template v-if="props.build.item">{{ nameOf('items', props.build.item) }} · </template>
+        <template v-if="props.build.item">{{ itemName(props.build.item) }} · </template>
         {{ moveCount === 1 ? '1 move' : `${moveCount} moves` }}
       </span>
       <span v-if="props.error" class="text-destructive text-sm">{{ props.error }}</span>

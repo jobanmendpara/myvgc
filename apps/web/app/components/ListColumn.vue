@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { XIcon } from '@lucide/vue'
-import { DEFAULT_LIST_STYLES, type ListStyle, type ListStyles } from '@myvgc/core/schema'
+import {
+  DEFAULT_LIST_STYLES,
+  type ListStyle,
+  type ListStyles,
+  speciesNameOf,
+} from '@myvgc/core/schema'
 import { LIST_STYLE_LOOKS } from '@/lib/list-style-look'
 
 // The list of Tournaments, Teams or Opponents, as ListDetail's `#list`: a header with the title,
@@ -54,7 +59,7 @@ const width = computed(
 )
 
 const names = useChampionsNames()
-const nameOf = (species: string) => names.data.value?.species[species] ?? species
+const nameOf = (species: string) => speciesNameOf(names.data.value, species)
 const pickerId = computed(() => `pick-pokemon-${props.list}`)
 const picking = ref(false)
 // The species picker's choice: each one is added to the picks, and the picker clears for the

@@ -9,6 +9,7 @@ const DAY = 24 * 60 * 60 * 1000
 const names = (protect: string): ChampionsNames =>
   ({
     species: {},
+    removedSpecies: {},
     moves: { protect },
     items: {},
     abilities: {},

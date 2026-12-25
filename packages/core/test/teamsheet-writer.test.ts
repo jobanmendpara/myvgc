@@ -153,7 +153,7 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
     const fields = await fieldsOf(
       await exported([
         build('charizardmegay', { item: 'charizarditey', moves: ['heatwave'] }),
-        build('ogerponhearthflametera'),
+        build('floettemega'),
       ]),
     )
 
@@ -164,7 +164,7 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
       f23: 'Heat Wave',
       f24: '',
       f20: '',
-      f41: 'Ogerpon-Hearthflame',
+      f41: 'Floette-Eternal',
       f63: '',
       f77: '',
     })
@@ -214,7 +214,7 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
 
   it('writes the longest names in the data whole, in the embedded font', async () => {
     const pdf = await exported([
-      build('ogerponcornerstonetera', {
+      build('alcremiecaramelswirl', {
         ability: 'embodyaspectcornerstone',
         item: 'terrainextender',
         moves: ['firstimpression', 'burningjealousy', 'chillyreception'],
@@ -224,7 +224,7 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
     const fields = await fieldsOf(pdf)
 
     expect(fields).toMatchObject({
-      f19: 'Ogerpon-Cornerstone',
+      f19: 'Alcremie-Caramel-Swirl',
       f21: 'Embody Aspect (Cornerstone)',
       f22: 'Terrain Extender',
       f25: 'Chilly Reception',

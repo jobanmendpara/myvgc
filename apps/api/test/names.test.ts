@@ -23,6 +23,7 @@ describe('GET /api/names', () => {
       'moveTypes',
       'moves',
       'powerAndAccuracy',
+      'removedSpecies',
       'species',
       'typesBySpecies',
     ])

@@ -4,6 +4,7 @@ import {
   type NameKind,
   searchAbilities,
   searchNames,
+  speciesNameOf,
 } from '@myvgc/core/schema'
 import { InfoIcon } from '@lucide/vue'
 import { useEventListener, useMediaQuery } from '@vueuse/core'
@@ -98,9 +99,11 @@ watch([open, activeId, listbox, showsSideCard], placeSideCard, { flush: 'post' }
 useEventListener('resize', placeSideCard, { passive: true })
 useEventListener('scroll', placeSideCard, { capture: true, passive: true })
 
-const chosenName = computed(() =>
-  choice.value ? (table.value?.[choice.value] ?? choice.value) : undefined,
-)
+const chosenName = computed(() => {
+  if (!choice.value) return undefined
+  if (props.kind === 'species') return speciesNameOf(names.data.value, choice.value)
+  return table.value?.[choice.value] ?? choice.value
+})
 const errorId = computed(() => `${props.id}-error`)
 const listId = computed(() => `${props.id}-options`)
 

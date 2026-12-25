@@ -1,6 +1,6 @@
 # 29. Sprites come from PokeAPI's Champions icons
 
-Date: 2026-11-23 (amended 2026-11-23 for the gap a missing Sprite leaves, DEV-178; amended 2026-11-23 for the measured size, DEV-182)
+Date: 2026-11-23 (amended 2026-11-23 for the gap a missing Sprite leaves, DEV-178; amended 2026-11-23 for the measured size, DEV-182; amended 2026-12-25 for the table's size and the battle-only forms, MYVGC-435)
 Status: Accepted. Amended by ADR 42: a Data bump may merge with missing Sprites, coverage of every species and form is a scheduled report instead of a required test, and an automated image bump adds the rows and files. This replaces the "Upkeep" decision below.
 
 Item icons and Type icons come from the same pinned commit: see ADR 32.
@@ -12,7 +12,7 @@ v0.3.0 shows a Sprite next to every species (map DEV-168). Until now `docs/risks
 
 ## Decision
 - **Source.** PokeAPI's Champions icons only, from a pinned commit of `PokeAPI/sprites`. No Showdown Sprites, so the two styles never mix.
-- **The table.** `packages/core` holds a table from each Champions species or form's Showdown ID to its PokeAPI file, about 392 rows, most of them generated and about 25 written by hand. Every Alcremie uses the Strawberry Sweet icon for its cream, because Showdown doesn't record the sweet. The 10 battle-only forms that `packages/core` accepts but Champions lacks (DEV-173) get no row.
+- **The table.** `packages/core` holds a table from each Champions species or form's Showdown ID to its PokeAPI file, about 382 rows, most of them generated and about 25 written by hand. Every Alcremie uses the Strawberry Sweet icon for its cream, because Showdown doesn't record the sweet. A battle-only form is a species only if a form it changes from is in Champions (DEV-173), so the 10 that fail this, such as Cramorant-Gulping, get no row.
 - **Committed files.** A script, `pnpm sprites:update`, reads the table, downloads the icons from the pinned commit, converts them to 96 × 96 WebP and writes them to `apps/web/public/sprites/<showdown-id>.webp`. The output is committed, with a NOTICE saying the images belong to The Pokémon Company and are not covered by the AGPL (ADR 1). Building the image and running the app never fetch Sprites, so a self-hosted install with no internet access has every one.
 - **Served from MyVGC's own origin.** The files are part of the generated web app, so Hono serves them like the rest of the web app's files. The browser never asks a third party for a Sprite.
 - **No mapping in the web app.** The web app builds a Sprite's URL from the species ID it already has, and still imports only `@myvgc/core/schema` (ADR 17). A Sprite is shown at 48 CSS px or smaller. If there is no file, or it fails to load, a gap of the Sprite's size keeps rows aligned and the name shows as usual.

@@ -81,10 +81,8 @@ describe('judgeTeam', () => {
   })
 
   it('does not ban Sub-Legendary Pokémon as a category', () => {
-    // Not in Champions, so not allowed, but not banned as a category either.
-    expect(judgeTeam([build('ogerpontealtera')], 'M-C').problems).toEqual([
-      { path: ['pokemon', 0, 'species'], message: "Ogerpon-Teal-Tera isn't allowed in Reg M-C." },
-    ])
+    // Heatran is in Champions from Reg M-D.
+    expect(judgeTeam([build('heatran')], 'M-D')).toMatchObject({ status: 'legal', problems: [] })
   })
 
   it.each(['meloettapirouette', 'terapagosterastal', 'cramorantgulping'])(

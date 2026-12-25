@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MAX_TEAM_SIZE } from '@myvgc/core/schema'
+import { MAX_TEAM_SIZE, speciesNameOf } from '@myvgc/core/schema'
 import type { BuildDraft } from '@/lib/team-form'
 
 /**
@@ -18,9 +18,7 @@ const emit = defineEmits<{ edit: [index: number]; add: []; back: [] }>()
 
 const names = useChampionsNames()
 const nameOf = (build: BuildDraft, index: number) =>
-  build.species
-    ? (names.data.value?.species[build.species] ?? build.species)
-    : `Pokémon ${index + 1}`
+  build.species ? speciesNameOf(names.data.value, build.species) : `Pokémon ${index + 1}`
 const rail = computed(() => props.layout === 'rail')
 const surface = computed(() => (rail.value ? 'slot-rail' : 'slot-strip'))
 const TILE =

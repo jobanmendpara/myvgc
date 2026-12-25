@@ -74,9 +74,27 @@ export function unknownName(kind: ChampionsKind, name: string): string {
   return `"${name}" is not ${KIND_NOUNS[kind]} in Pokémon Champions.`
 }
 
+// Core accepted these battle-only forms as species until DEV-173, so a saved Pokémon build can
+// still hold one. It keeps its name, but no picker or paste offers it.
+const REMOVED_SPECIES: NamesTable = Object.fromEntries(
+  [
+    'meloettapirouette',
+    'miniormeteor',
+    'cramorantgulping',
+    'cramorantgorging',
+    'eiscuenoice',
+    'ogerpontealtera',
+    'ogerponwellspringtera',
+    'ogerponhearthflametera',
+    'ogerponcornerstonetera',
+    'terapagosterastal',
+  ].map((id) => [id, dex.species.get(id).name]),
+)
+
 /** The display name for a stored ID, falling back to the ID if the data doesn't have it. */
 export function displayName(kind: ChampionsKind, id: string): string {
-  return champions[kind](id)?.name ?? id
+  const removed = kind === 'species' ? REMOVED_SPECIES[id] : undefined
+  return champions[kind](id)?.name ?? removed ?? id
 }
 
 function table(entries: (modDex: ModDex) => readonly DexEntry[]): NamesTable {
@@ -165,6 +183,7 @@ export function championsNames(
 ): ChampionsNames {
   const build = (): ChampionsNames => ({
     species: table((modDex) => modDex.species.all()),
+    removedSpecies: REMOVED_SPECIES,
     moves: table((modDex) => modDex.moves.all()),
     items: table((modDex) => modDex.items.all()),
     abilities: table((modDex) => modDex.abilities.all()),

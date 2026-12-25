@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { speciesNameOf } from '@myvgc/core/schema'
 import type { TeamView } from '@myvgc/core/schema'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { fetchStatistics } from '@/lib/statistics-fetch'
@@ -21,7 +22,7 @@ const teams = useQuery({ queryKey: ['teams'], queryFn: () => $fetch<TeamView[]>(
 
 // The response holds species IDs; names come from the cached names list (ADR 14, ADR 17).
 const names = useChampionsNames()
-const speciesName = (id: string) => names.data.value?.species[id] ?? id
+const speciesName = (id: string) => speciesNameOf(names.data.value, id)
 const tables = computed(() => stats.value && statisticsTables(stats.value, speciesName))
 </script>
 
