@@ -1,0 +1,50 @@
+# After an automatic release, write its GitHub release, so the Releases page says what each version
+# brought and why it happened (MYVGC-627). The work is in .github/scripts/release-notes.sh. Manual
+# releases get none, since the maintainer writes their notes: this follows Auto-release only, and
+# the script skips a commit whose tag Auto-release didn't make.
+#
+# It runs on its own, after Auto-release ends well, as Deploy does, rather than as a job there:
+# Deploy follows Auto-release only when that succeeds, so notes that failed would hold back the
+# deploy. A failed run opens or comments on the Orbit Bug "Release notes workflow failed"
+# (report-failure.yml). To write the missed notes, run it by hand with the tag.
+name: Release notes
+
+on:
+  workflow_run:
+    workflows: [Auto-release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: A released version tag to write the GitHub release for, such as v0.3.1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # One at a time. GitHub keeps only the newest waiting job, whose notes cover a cancelled one's
+    # changes. On the job, not the workflow, so a run that skips never pushes a waiting one out.
+    concurrency:
+      group: release-notes
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every tag and the commits between them.
+          fetch-depth: 0
+
+      - name: Write the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          TAG: ${{ inputs.tag }}
+        run: .github/scripts/release-notes.sh
