@@ -56,7 +56,7 @@ async function createTournament(page: Page, name: string) {
 }
 
 const NO_SERVICE_WORKER =
-  'No service worker: the offline tests need the built app (`pnpm up:local`); `nuxt dev` and `pnpm preview` have none.'
+  'No service worker: the offline tests need the built app (`pnpm preview --built`); `nuxt dev` and `pnpm preview` have none.'
 
 // Waits until the service worker has kept the app's files on the device. It installs in the
 // background after the first page load, fetching some 700 files; cut off before it finishes, it

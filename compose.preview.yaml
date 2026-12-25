@@ -1,0 +1,19 @@
+# What `pnpm preview --built` (scripts/preview-built.ts) changes on top of compose.yaml and
+# compose.build.yaml: no .env, an image tag of the worktree's own, the port only on this machine,
+# and nothing that restarts by itself. The script sets every variable.
+services:
+  app:
+    image: ${PREVIEW_IMAGE:?Run this through `pnpm preview --built`}
+    restart: 'no'
+    # So the checkout's .env, with its real keys and dev settings, never reaches the container.
+    env_file: !reset []
+    ports: !override
+      - '127.0.0.1:${PORT}:${PORT}'
+    environment:
+      PORT: ${PORT}
+    build:
+      args:
+        MYVGC_RELEASE_VERSION: ${MYVGC_RELEASE_VERSION:-}
+
+  db:
+    restart: 'no'
