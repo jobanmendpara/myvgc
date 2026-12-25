@@ -229,7 +229,11 @@ describe('check-promotion.sh', () => {
   })
 
   test.each([
-    ['a Hotfix version', '0.4.9-hotfix.1', 'is a Hotfix version'],
+    [
+      'a Hotfix version',
+      '0.4.9-hotfix.1',
+      '0.4.9-hotfix.1 is a Hotfix version, and "Promote UAT version to PROD" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906).',
+    ],
     ['a version with a v', 'v0.4.12', 'is not a Release version'],
     ['a version with no tag', '0.4.13', 'There is no tag v0.4.13'],
   ])('refuses %s', async (_name, version, message) => {
