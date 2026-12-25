@@ -45,8 +45,16 @@ watch(
 </script>
 
 <template>
-  <div v-if="wide" class="grid h-full" :class="wholeWidth ? 'grid-cols-1' : 'grid-cols-[auto_1fr]'">
+  <!-- The page in the default slot stays at one place in the tree at both widths, so crossing the
+       breakpoint doesn't remount it and throw away what's typed into it (MYVGC-918). On phones the
+       wrappers around it take no box. -->
+  <div
+    :class="
+      wide ? ['grid h-full', wholeWidth ? 'grid-cols-1' : 'grid-cols-[auto_1fr]'] : 'contents'
+    "
+  >
     <aside
+      v-if="wide"
       v-show="!wholeWidth"
       ref="column"
       :aria-label="label"
@@ -54,11 +62,18 @@ watch(
     >
       <slot name="list" :wide="true" />
     </aside>
+    <section v-else-if="atBase" :aria-label="label">
+      <slot name="list" :wide="false" />
+    </section>
     <!-- A size container, so what's in the pane can be as tall as it with `cqh` units, such as
          the Team builder's columns. -->
-    <div ref="pane" class="min-h-0 overflow-y-auto p-4 pb-16 [container-type:size]">
+    <div
+      v-if="wide || !atBase"
+      ref="pane"
+      :class="wide ? 'min-h-0 overflow-y-auto p-4 pb-16 [container-type:size]' : 'contents'"
+    >
       <div
-        v-if="atBase"
+        v-if="wide && atBase"
         class="text-muted-foreground flex h-full items-center justify-center"
         data-testid="list-detail-placeholder"
       >
@@ -67,8 +82,4 @@ watch(
       <slot v-else />
     </div>
   </div>
-  <section v-else-if="atBase" :aria-label="label">
-    <slot name="list" :wide="false" />
-  </section>
-  <slot v-else />
 </template>
