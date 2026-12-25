@@ -1119,6 +1119,41 @@ test.describe('Short cards', () => {
     await page.context().setOffline(false)
   })
 
+  test("on a phone, a picker's details pane shows only once the User types or moves to an option", async ({
+    page,
+  }) => {
+    const touch = test.info().project.name === 'phone'
+    await signUp(page, 'picker-pane')
+    await page.goto('/teams/new/build')
+    await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+    await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
+    await page
+      .getByRole('option')
+      .filter({ has: page.getByText('Incineroar', { exact: true }) })
+      .click()
+    const move = page.getByRole('combobox', { name: 'Move 1' })
+    const pane = page.getByTestId('picker-details')
+
+    // A desktop shows the pane as soon as the list opens; a phone keeps the room for options.
+    await move.click()
+    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
+    await expect(pane).toBeVisible({ visible: !touch })
+
+    await move.press('ArrowDown')
+    await expect(pane).toBeVisible()
+
+    // Closing the list forgets the move.
+    await move.press('Escape')
+    await move.blur()
+    await move.click()
+    await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible()
+    await expect(pane).toBeVisible({ visible: !touch })
+
+    await move.fill('Fake Out')
+    await expect(pane).toContainText('Hits first. First turn out only. 100% flinch chance.')
+    await expect(pane).not.toContainText('The details load once')
+  })
+
   test("Teams' Details style changes its build cards and pickers, leaves Opponents' alone and stays after a reload", async ({
     page,
   }) => {
