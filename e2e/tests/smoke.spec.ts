@@ -806,6 +806,47 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   await page.context().setOffline(false)
 })
 
+test('on a phone, the type chart scrolls its box to where the picked types cross', async ({
+  page,
+}) => {
+  // Desktop shows the whole chart, so there's nothing to scroll there.
+  test.skip(test.info().project.name !== 'phone', 'phone width only')
+  await signUp(page, 'pokedex-types-scroll')
+  await page.goto('/pokedex/types')
+  await expect(page.getByRole('heading', { name: 'Types', level: 1 })).toBeVisible()
+
+  // Ghost's column is far to the right, out of view until the box scrolls (MYVGC-649).
+  const picker = page.getByRole('group', { name: 'Pick one or two types' })
+  await picker.getByRole('button', { name: 'Ghost' }).click()
+  await picker.getByRole('button', { name: 'Normal' }).click()
+  const box = page.getByTestId('type-chart')
+  const crossing = box.locator('[data-picked="crossing"]')
+  await expect(crossing).toHaveAttribute('title', 'Normal on Ghost: 0×')
+
+  // How far the cell sticks out of what can be seen of the box: inside the screen and clear of
+  // the sticky headers. Polled, since the scroll is smooth. Playwright's toBeInViewport would
+  // also need the page scrolled down to the chart, which picking a type doesn't do.
+  await expect
+    .poll(() =>
+      box.evaluate((el) => {
+        const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect()
+        const cell = rect('[data-picked="crossing"]')
+        const bounds = el.getBoundingClientRect()
+        const left = bounds.left + el.clientLeft
+        const top = bounds.top + el.clientTop
+        return Math.max(
+          0,
+          rect('tbody th').right - cell.left,
+          rect('thead th').bottom - cell.top,
+          cell.right - Math.min(left + el.clientWidth, document.documentElement.clientWidth),
+          cell.bottom - (top + el.clientHeight),
+        )
+      }),
+    )
+    // Cell edges can land on fractions of a pixel.
+    .toBeLessThan(1)
+})
+
 test("switch the Types page's Types layout, and go from List to the Fire entry and a Fire move", async ({
   page,
 }) => {
