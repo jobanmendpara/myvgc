@@ -54,7 +54,9 @@ watch(
     >
       <slot name="list" :wide="true" />
     </aside>
-    <div ref="pane" class="min-h-0 overflow-y-auto p-4 pb-16">
+    <!-- A size container, so what's in the pane can be as tall as it with `cqh` units, such as
+         the Team builder's columns. -->
+    <div ref="pane" class="min-h-0 overflow-y-auto p-4 pb-16 [container-type:size]">
       <div
         v-if="atBase"
         class="text-muted-foreground flex h-full items-center justify-center"
