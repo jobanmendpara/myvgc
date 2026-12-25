@@ -53,8 +53,9 @@ watch(options, () => (active.value = 0))
 // A move, item or ability shows its details in the page's Details style (DEV-303, DEV-306). The
 // chosen one shows them on hover, or on a phone from a tap on its name. In the open list:
 // - Short card: the highlighted option's Short card in a pane at the bottom of the list, which
-//   follows the mouse and the arrow keys. On a phone a tap picks at once, so it shows the first
-//   match.
+//   follows the mouse and the arrow keys. On a phone, where the pane leaves room for two options
+//   fewer, it shows only once the User has typed or moved with the arrow keys; a tap picks at
+//   once, so it shows the first match until they move.
 // - Full card: with a mouse, the highlighted option's Full card beside the list, outside the build
 //   editor; on a phone, an ⓘ on each option shows its short description under it, without
 //   picking it.
@@ -67,11 +68,18 @@ const noHover = useMediaQuery(NO_HOVER_QUERY)
 const pokedex = useChampionsPokedex()
 const shortDesc = (id: string) =>
   detailKind.value ? pokedex.data.value?.[detailKind.value][id]?.shortDesc : undefined
-const showsPane = computed(() => detailsStyle.value === 'short-card')
+const moved = ref(false)
+const showsPane = computed(
+  () => detailsStyle.value === 'short-card' && (!noHover.value || text.value !== '' || moved.value),
+)
 const showsSideCard = computed(() => detailsStyle.value === 'full-card' && !noHover.value)
 const showsInfo = computed(() => detailsStyle.value === 'full-card' && noHover.value)
 const expandedOption = ref<string | null>(null)
-watch(open, () => (expandedOption.value = null))
+watch(open, (isOpen) => {
+  expandedOption.value = null
+  // Only on closing: the arrow key that opens the list has already moved.
+  if (!isOpen) moved.value = false
+})
 const showsDesc = (id: string) =>
   detailsStyle.value === 'inline' || (showsInfo.value && expandedOption.value === id)
 
@@ -116,6 +124,7 @@ function pick(index: number) {
 }
 
 function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') moved.value = true
   if (event.key === 'ArrowDown') {
     open.value = true
     active.value = Math.min(active.value + 1, options.value.length - 1)
