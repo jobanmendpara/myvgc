@@ -11,12 +11,17 @@ const script = join(import.meta.dirname, 'coolify-deploy.sh')
 
 // Each trigger (a POST) takes the next line of DEPLOYS (past the last line, it repeats it), written
 // as `status|header|body` by `deploy()`: it writes the extra header line, if any, to the -D file,
-// prints the body and then the status (what -w '%{http_code}' adds), and exits as curl does (22
-// for an HTTP error under --fail-with-body; 7 with status 000 when nothing answered).
+// prints the body and then, on a new line, CONNECT (the seconds it took to connect) and the status
+// (what -w adds), and exits as curl does (22 for an HTTP error under --fail-with-body; 7 with status
+// 000 when nothing answered). The lookup of the runner's IP, at RUNNER_IP_URL, answers 203.0.113.7.
 // Each status poll takes the next line of STATUSES: `!` fails the call, anything else is
 // printed as the deployment's status. Past the last line it repeats the last one.
 const CURL_STUB = `#!/usr/bin/env bash
 echo "$*" >>"$CURL_CALLS"
+if [[ " $* " == *" https://ip.example "* ]]; then
+  echo 203.0.113.7
+  exit 0
+fi
 if [[ " $* " == *" POST "* ]]; then
   headers=
   args=("$@")
@@ -35,7 +40,7 @@ if [[ " $* " == *" POST "* ]]; then
     [[ -z $header ]] || printf '%s\\r\\n' "$header" >>"$headers"
     printf '\\r\\n' >>"$headers"
   fi
-  printf '%s%s' "$body" "$status"
+  printf '%s\\n%s %s' "$body" "\${CONNECT:-0.05}" "$status"
   if [[ $status == 000 ]]; then exit 7; fi
   if ((status >= 400)); then exit 22; fi
   exit 0
@@ -125,6 +130,7 @@ function run(env: Record<string, string>): Promise<Run> {
           SLEEP_CALLS: sleeps,
           GITHUB_OUTPUT: outputs,
           COOLIFY_POLL_INTERVAL: '0',
+          RUNNER_IP_URL: 'https://ip.example',
           DEPLOYS: deploy('200', QUEUED),
           STATUSES: 'finished',
           ...env,
@@ -237,6 +243,15 @@ describe('coolify-deploy.sh', () => {
     expect(result.output).toContain('::error title=Deploy failed::Coolify refused the deploy')
     expect(triggers(result)).toHaveLength(1)
     expect(result.waits).toEqual([])
+  })
+
+  test("names the runner's IP when it never connected to Coolify", async () => {
+    const result = await run({ ...SECRETS, DEPLOYS: deploy('000'), CONNECT: '0.000000' })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain(
+      "Coolify didn't answer the deploy request: never connected from 203.0.113.7.",
+    )
+    expect(triggers(result)).toHaveLength(1)
   })
 
   describe('when the deploy queue is full (429)', () => {
