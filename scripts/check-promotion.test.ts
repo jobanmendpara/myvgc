@@ -229,11 +229,8 @@ describe('check-promotion.sh', () => {
   })
 
   test.each([
-    [
-      'a Hotfix version',
-      '0.4.9-hotfix.1',
-      '0.4.9-hotfix.1 is a Hotfix version, and "Promote UAT version to PROD" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906).',
-    ],
+    ['another pre-release', '0.5.0-rc.1', 'is not a Release version'],
+    ['a Hotfix with no number', '0.4.9-hotfix', 'is not a Release version'],
     ['a version with a v', 'v0.4.12', 'is not a Release version'],
     ['a version with no tag', '0.4.13', 'There is no tag v0.4.13'],
   ])('refuses %s', async (_name, version, message) => {
@@ -241,6 +238,63 @@ describe('check-promotion.sh', () => {
     expect(result.code).toBe(1)
     expect(result.output).toContain(refused)
     expect(result.output).toContain(message)
+  })
+
+  describe('a Hotfix', () => {
+    const HOTFIX = '0.4.9-hotfix.1'
+    const fixtures = (status: string): Fixtures => ({
+      ...BASE,
+      ...tags(HOTFIX),
+      ...deployments('UAT', [{ id: 53, version: HOTFIX, states: ['success'] }]),
+      ...compare('0.4.9', HOTFIX, status, ['apps/web/app/pages/index.vue']),
+    })
+
+    test('built on the Release Production runs passes once UAT runs it', async () => {
+      const result = await run({
+        version: HOTFIX,
+        fixtures: fixtures('ahead'),
+        answers: [health(HOTFIX)],
+      })
+      expect(result.code).toBe(0)
+      expect(result.outputs).toBe('rollback=false\nproduction=0.4.9\n')
+      expect(result.output).toContain(`UAT serves ${HOTFIX} and answers ok.`)
+    })
+
+    test.each(['diverged', 'behind'])(
+      'not built on the Release Production runs (%s) is refused',
+      async (status) => {
+        const result = await run({
+          version: HOTFIX,
+          fixtures: fixtures(status),
+          answers: [health(HOTFIX)],
+        })
+        expect(result.code).toBe(1)
+        expect(result.output).toContain(`${refused}The Hotfix ${HOTFIX} isn't built on 0.4.9`)
+        expect(result.curl).toEqual([])
+      },
+    )
+
+    test('UAT doesn’t run is refused', async () => {
+      const result = await run({ version: HOTFIX, fixtures: fixtures('ahead') })
+      expect(result.code).toBe(1)
+      expect(result.output).toContain(`${refused}UAT serves 0.4.12, not ${HOTFIX}.`)
+    })
+
+    test('that was the previous Production Release is a rollback', async () => {
+      const result = await run({
+        version: HOTFIX,
+        fixtures: {
+          ...BASE,
+          ...tags(HOTFIX),
+          ...deployments('Production', [
+            { id: 21, version: '0.4.12', states: ['success'] },
+            { id: 20, version: HOTFIX, states: ['inactive', 'success'] },
+          ]),
+        },
+      })
+      expect(result.code).toBe(0)
+      expect(result.outputs).toBe('rollback=true\nproduction=0.4.12\n')
+    })
   })
 
   test('refuses a Release UAT doesn’t run now', async () => {
