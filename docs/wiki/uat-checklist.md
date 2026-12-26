@@ -25,7 +25,7 @@ A Release that fails any line is not promoted. The fix is a new Release.
 
 ## Hotfix
 
-**"Promote UAT version to PROD" does not accept a Hotfix version yet** (`.github/scripts/check-promotion.sh` refuses it), so a Hotfix can be checked on UAT but not promoted with the workflow.
+Check these, then start "Promote UAT version to PROD" with the Hotfix version, such as `0.4.7-hotfix.1`. The workflow refuses a Hotfix that isn't built on the Release Production runs. Merge the Hotfix's PR into `main` before promoting a later Release: the workflow doesn't refuse a Release that lacks the fix.
 
 - [ ] Settings shows the Hotfix version, such as `0.4.7-hotfix.1`, and the Environment name once UAT has one.
 - [ ] Log in with your own account.
