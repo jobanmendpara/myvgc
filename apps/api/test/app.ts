@@ -70,6 +70,8 @@ export async function createTestApp(
     gameData?: GameDataSettings
     /** The Release version the app reports; null or left out for a build with no release tag. */
     releaseVersion?: string | null
+    /** The Environment's name; null or left out for an install without one. */
+    environment?: string | null
     /** Holds every write the app makes back by this many milliseconds, to test races. `db` stays
      * undelayed, for setting up and reading back. */
     slowWritesMs?: number
@@ -88,6 +90,7 @@ export async function createTestApp(
     imageReading: options.imageReading,
     gameData: options.gameData,
     releaseVersion: options.releaseVersion,
+    environment: options.environment,
     auth: authOptions,
   })
   return { app, db, client, auth: createAuth({ db, ...authOptions }) }

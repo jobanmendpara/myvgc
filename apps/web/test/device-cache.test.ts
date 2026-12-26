@@ -17,6 +17,7 @@ import {
   DATABASE_VERSION,
   deviceStore,
 } from '../app/lib/device-database'
+import { HEALTH_KEY } from '../app/lib/release-version'
 
 const ash = { id: 'u1', email: 'ash@example.com', name: 'Ash' }
 const misty = { id: 'u2', email: 'misty@example.com', name: 'Misty' }
@@ -198,10 +199,10 @@ describe('The saved query cache', () => {
     expect(after.getQueryData(['admin-game-data'])).toBeUndefined()
   })
 
-  it('leaves out the Release version, which a copy from before an update would get wrong', async () => {
+  it('leaves out the health answer, whose Release version would be wrong after an update', async () => {
     const before = freshClient()
     await persistCacheFor(before, ash.id)
-    before.setQueryData(['release-version'], '0.3.8')
+    before.setQueryData([HEALTH_KEY], { status: 'ok', version: '0.3.8', environment: null })
     before.setQueryData(['opponents', 'list'], opponents)
     await saved()
     stopPersisting()
@@ -209,7 +210,7 @@ describe('The saved query cache', () => {
     const after = freshClient()
     await persistCacheFor(after, ash.id)
     expect(after.getQueryData(['opponents', 'list'])).toEqual(opponents)
-    expect(after.getQueryData(['release-version'])).toBeUndefined()
+    expect(after.getQueryData([HEALTH_KEY])).toBeUndefined()
   })
 
   it('keeps a list whose refetch failed, and shows its data after a restart (DEV-209)', async () => {

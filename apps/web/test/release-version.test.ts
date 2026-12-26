@@ -10,4 +10,10 @@ describe('releaseVersionCaption', () => {
   it('has no caption until the version is known, as when the device has no signal', () => {
     expect(releaseVersionCaption(undefined)).toBeNull()
   })
+
+  it('names the Environment after the version, when the install has one', () => {
+    expect(releaseVersionCaption('0.3.8', 'UAT')).toBe('MyVGC 0.3.8 · UAT')
+    expect(releaseVersionCaption(null, 'UAT')).toBe('Unreleased build · UAT')
+    expect(releaseVersionCaption('0.3.8', null)).toBe('MyVGC 0.3.8')
+  })
 })

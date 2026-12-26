@@ -29,6 +29,7 @@ const app = createApp({
   webDir,
   // Baked into the image from the release tag; unset on a build with no release tag.
   releaseVersion: config.MYVGC_RELEASE_VERSION ?? null,
+  environment: config.MYVGC_ENVIRONMENT ?? null,
   // Off unless an operator sets a key (ADR 2, ADR 24).
   imageReading: config.ANTHROPIC_API_KEY
     ? {

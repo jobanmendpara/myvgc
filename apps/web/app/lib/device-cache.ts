@@ -5,7 +5,7 @@ import {
 } from '@tanstack/query-persist-client-core'
 import type { Query, QueryClient } from '@tanstack/vue-query'
 import { ADMIN_GAME_DATA_KEY } from './admin-game-data'
-import { RELEASE_VERSION_KEY } from './release-version'
+import { HEALTH_KEY } from './release-version'
 import { ADMIN_USERS_KEY } from './admin-users'
 import { deviceStore } from './device-database'
 import { forgetPokedex } from './device-pokedex'
@@ -108,13 +108,7 @@ function shouldSaveQuery(query: Query): boolean {
  * their own code, the Admin page's list of Users and the Game data, never kept, and the Release
  * version, which a copy from before an update would get wrong.
  */
-const NOT_SAVED: unknown[] = [
-  'names',
-  'pokedex',
-  ADMIN_USERS_KEY,
-  ADMIN_GAME_DATA_KEY,
-  RELEASE_VERSION_KEY,
-]
+const NOT_SAVED: unknown[] = ['names', 'pokedex', ADMIN_USERS_KEY, ADMIN_GAME_DATA_KEY, HEALTH_KEY]
 
 let persisting: { userId: string; stop: () => void; restored: Promise<void> } | undefined
 

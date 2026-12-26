@@ -21,6 +21,13 @@ describe('loadConfig', () => {
     )
   })
 
+  it('has no Environment name unless one is set, blank counting as unset', () => {
+    for (const env of [valid, { ...valid, MYVGC_ENVIRONMENT: ' ' }]) {
+      expect(loadConfig(env).MYVGC_ENVIRONMENT).toBeUndefined()
+    }
+    expect(loadConfig({ ...valid, MYVGC_ENVIRONMENT: ' UAT ' }).MYVGC_ENVIRONMENT).toBe('UAT')
+  })
+
   it('ignores MYVGC_VERSION, which `.env` uses to pick the image to pull', () => {
     expect(loadConfig({ ...valid, MYVGC_VERSION: 'latest' }).MYVGC_RELEASE_VERSION).toBeUndefined()
   })

@@ -65,6 +65,7 @@ All settings come from `.env`.
 | `ALLOW_SIGNUPS`      | `true`                  | Set to `false` to refuse new accounts. The first account can always be created.                                                    |
 | `PORT`               | `3000`                  | Port the app listens on, and the port Compose publishes.                                                                           |
 | `MYVGC_VERSION`      | `latest`                | Which published image to run, such as `0.1.0`.                                                                                     |
+| `MYVGC_ENVIRONMENT`  | none                    | A name such as `UAT`, shown in Settings and the header, to tell this install from another.                                         |
 | `DATABASE_URL`       | none                    | Only used outside Compose (development, or running the image on its own). Compose builds it from the `POSTGRES_*` values.          |
 
 To serve MyVGC over HTTPS, put a reverse proxy such as Caddy or nginx in front of port 3000 and set `APP_URL` to the `https://` address. The copy-paste button needs HTTPS or `localhost`; elsewhere it shows the paste for you to copy by hand.
