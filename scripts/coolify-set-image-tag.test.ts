@@ -15,24 +15,35 @@ const script = join(import.meta.dirname, 'coolify-set-image-tag.sh')
 // PATCH answer well without saving the tag.
 const CURL_STUB = `#!/usr/bin/env bash
 method=GET url=
+if [[ " $* " == *" https://ip.example "* ]]; then
+  echo 203.0.113.7
+  exit 0
+fi
 args=("$@")
 for i in "\${!args[@]}"; do
   [[ \${args[$i]} == -X ]] && method=\${args[$((i + 1))]}
   [[ \${args[$i]} == https://* ]] && url=\${args[$i]}
 done
 echo "$method $url" >>"$CURL_CALLS"
+if [[ $method == "\${UNREACHABLE:-}" ]]; then
+  printf '\\n0.000000'
+  exit 7
+fi
 if [[ $method == "\${FAIL:-}" ]]; then
-  printf '{"message":"Unauthenticated."}'
+  printf '{"message":"Unauthenticated."}\\n0.05'
   exit 22
 fi
 if [[ $method == PATCH ]]; then
-  body=$(cat)
+  for i in "\${!args[@]}"; do
+    [[ \${args[$i]} == --data ]] && body=\${args[$((i + 1))]}
+  done
   echo "$body" >>"$CURL_CALLS"
   [[ -n \${IGNORE:-} ]] || jq -r .docker_registry_image_tag <<<"$body" >"$TAG_FILE"
-  printf '{"uuid":"app-1"}'
+  printf '{"uuid":"app-1"}\\n0.05'
   exit 0
 fi
 jq -nc --arg tag "$(cat "$TAG_FILE")" '{uuid: "app-1", docker_registry_image_tag: $tag}'
+echo -n 0.05
 `
 
 const SETTINGS = {
@@ -142,6 +153,20 @@ describe('coolify-set-image-tag.sh', () => {
     expect(result.output).toContain(`${error}${message}`)
     expect(result.output).toContain('Unauthenticated.')
   })
+
+  test.each(['GET', 'PATCH'])(
+    'says it never connected, for another runner to try, when the %s does not',
+    async (method) => {
+      const result = await run({
+        ...SETTINGS,
+        UNREACHABLE: method,
+        RUNNER_IP_URL: 'https://ip.example',
+      })
+      expect(result.code).toBe(1)
+      expect(result.output).toContain(`${error}Coolify never connected from 203.0.113.7.`)
+      expect(result.outputs).toContain('never_connected=true\n')
+    },
+  )
 
   test('fails when Coolify answers well but keeps the old tag', async () => {
     const result = await run({ ...SETTINGS, IGNORE: '1' })
