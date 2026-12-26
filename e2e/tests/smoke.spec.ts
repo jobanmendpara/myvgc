@@ -267,6 +267,11 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await expect(
     page.getByRole('option').filter({ hasText: 'Fake Out' }).getByRole('img', { name: 'Normal' }),
   ).toBeVisible()
+  // A screen reader hears the Type and name, then the short description, shown or not (MYVGC-673).
+  const fakeOut = page.getByRole('option', { name: 'Normal Fake Out', exact: true })
+  await expect(fakeOut).toHaveAccessibleDescription(
+    'Hits first. First turn out only. 100% flinch chance.',
+  )
   await pick('Move 1', 'Fake Out')
   await expect(
     page.getByTestId('build-move-1-choice').getByRole('img', { name: 'Normal' }),
@@ -1285,6 +1290,29 @@ test.describe('Short cards', () => {
     await expect(
       page.getByRole('option').filter({ has: page.getByText('Fake Out', { exact: true }) }),
     ).toContainText(fakeOutDesc)
+    const fakeOut = page.getByRole('option', { name: 'Normal Fake Out', exact: true })
+    await expect(fakeOut).toHaveAccessibleDescription(fakeOutDesc)
+
+    // Full card on a phone: an ⓘ beside each option, not inside it, shows the description.
+    if (touch) {
+      // The open build covers Display options, so the Style is picked before a new one.
+      await page.goto('/teams/new/build')
+      await pickDetailsStyle('Teams', 'Full card')
+      await page.getByRole('button', { name: 'Add a Pokémon' }).first().click()
+      await page.getByRole('combobox', { name: 'Species' }).fill('Incineroar')
+      await page
+        .getByRole('option')
+        .filter({ has: page.getByText('Incineroar', { exact: true }) })
+        .click()
+      await page.getByRole('combobox', { name: 'Move 1' }).fill('Fake Out')
+      await expect(fakeOut).toHaveAccessibleDescription(fakeOutDesc)
+      await expect(fakeOut.getByRole('button')).toHaveCount(0)
+      await expect(fakeOut).not.toContainText(fakeOutDesc)
+      await page.getByRole('button', { name: 'Fake Out details' }).tap()
+      await expect(fakeOut).toContainText(fakeOutDesc)
+      await expect(fakeOut).toHaveAccessibleName('Normal Fake Out')
+      await expect(fakeOut).toHaveAccessibleDescription(fakeOutDesc)
+    }
 
     // Full card with a mouse: the card sits beside the list. In a window with no room on either
     // side, the Short card pane at the bottom of the list shows instead, so nothing covers it.
