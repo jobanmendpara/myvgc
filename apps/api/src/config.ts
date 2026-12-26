@@ -55,6 +55,9 @@ const schema = z.object({
   // the Admin page calls an unreleased build. Not MYVGC_VERSION, which `.env` uses to pick the
   // image to pull and which `env_file` would pass in over this.
   MYVGC_RELEASE_VERSION: unsetIfBlank(z.string().trim().optional()),
+  // The name of the Environment this install is, such as UAT, shown in the app (ADR 50). A
+  // self-hoster leaves it unset and sees nothing.
+  MYVGC_ENVIRONMENT: unsetIfBlank(z.string().trim().optional()),
   TEAM_READER_DAILY_LIMIT: unsetIfBlank(
     z.coerce
       .number({ error: 'must be a whole number of reads, such as 20' })

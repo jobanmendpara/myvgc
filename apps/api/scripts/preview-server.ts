@@ -4,7 +4,8 @@
 // APP_URL and SEED_FILE set. Before it listens, it seeds the database (preview-seed.ts) and writes
 // what it seeded to SEED_FILE as JSON. MYVGC_RELEASE_VERSION, if set and not blank, is the Release
 // version the app reports (a bare number such as 0.3.8, as in config.ts); otherwise it is an
-// unreleased build, as in a checkout. `pnpm preview` passes it on from its own environment (#875).
+// unreleased build, as in a checkout. `pnpm preview` passes it on from its own environment (#875),
+// and MYVGC_ENVIRONMENT, the Environment's name, the same way.
 import { randomBytes } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { serve } from '@hono/node-server'
@@ -24,6 +25,7 @@ if (!Number.isInteger(port) || !appUrl || !seedFile) {
 }
 
 const releaseVersion = releaseVersionFromEnv()
+const environment = process.env.MYVGC_ENVIRONMENT?.trim() || null
 
 const { db, client } = await createTestDb()
 const authOptions = {
@@ -33,7 +35,7 @@ const authOptions = {
   // Screenshots log in again on every run.
   rateLimit: false,
 }
-const app = createApp({ db, auth: authOptions, releaseVersion })
+const app = createApp({ db, auth: authOptions, releaseVersion, environment })
 // For the Superadmin, which only server-side code sets up.
 const auth = createAuth({ db, ...authOptions })
 

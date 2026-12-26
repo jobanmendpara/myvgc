@@ -42,6 +42,11 @@ export interface AppOptions {
    */
   releaseVersion?: string | null
   /**
+   * The Environment's name, such as `UAT`: null or left out for an install without one, such as a
+   * self-hoster's. `GET /api/health` reports it.
+   */
+  environment?: string | null
+  /**
    * What the Admin page's Game data section reports beyond the data itself: the Balance
    * corrections in force (`BALANCE_CORRECTIONS` unless a test injects its own).
    */
@@ -59,6 +64,7 @@ export function createApp({
   webDir,
   imageReading,
   releaseVersion = null,
+  environment = null,
   gameData,
 }: AppOptions): Hono<AppEnv> {
   const auth = createAuth({ db, ...authOptions })
@@ -70,15 +76,16 @@ export function createApp({
   app.use('/api/*', compress({ encoding: 'gzip' }))
   app.use('/api/*', calendarMiddleware(db))
 
-  // Public, and carries the Release version so the web app can show it in Settings; the 503 body
-  // carries it too. The shape is `healthSchema` in packages/core.
+  // Public, and carries the Release version and the Environment's name so the web app can show them;
+  // the 503 body carries them too. The shape is `healthSchema` in packages/core.
+  const about = { version: releaseVersion, environment }
   app.get('/api/health', async (c) => {
     try {
       await db.execute(sql`select 1`)
-      return c.json({ status: 'ok', version: releaseVersion } satisfies Health)
+      return c.json({ status: 'ok', ...about } satisfies Health)
     } catch (error) {
       console.error('Health check failed:', error)
-      return c.json({ status: 'error', version: releaseVersion } satisfies Health, 503)
+      return c.json({ status: 'error', ...about } satisfies Health, 503)
     }
   })
 
