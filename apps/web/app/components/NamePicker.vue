@@ -114,6 +114,12 @@ const chosenName = computed(() => {
 const errorId = computed(() => `${props.id}-error`)
 const listId = computed(() => `${props.id}-options`)
 
+// A move's option is also named by its Type icon, such as "Fire Flare Blitz" (DEV-225).
+function optionLabelledBy(index: number) {
+  const id = `${props.id}-option-${index}`
+  return props.kind === 'moves' ? `${id}-type ${id}-name` : `${id}-name`
+}
+
 function pick(index: number) {
   const option = options.value[index]
   if (!option) return
@@ -223,43 +229,69 @@ function onKeydown(event: KeyboardEvent) {
         role="listbox"
         class="bg-popover absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border p-1 shadow-md"
       >
+        <!-- A screen reader reads an option's content as one label, so the ⓘ sits beside the
+             option, and the option is named and described by id. -->
         <li
           v-for="(option, index) in options"
-          :id="`${props.id}-option-${index}`"
           :key="option.id"
-          role="option"
-          :aria-selected="index === active"
-          class="flex min-h-11 cursor-pointer items-center gap-2 rounded px-3 py-1 text-sm aria-selected:bg-muted"
-          @mousedown.prevent="pick(index)"
+          role="presentation"
+          class="flex min-h-11 rounded text-sm has-aria-selected:bg-muted"
           @mouseenter="active = index"
         >
-          <Sprite
-            v-if="props.kind === 'species'"
-            :species="option.id"
-            surface="species-picker-option"
-          />
-          <ItemIcon v-else-if="props.kind === 'items'" :item="option.id" :size="PICKER_ICON_SIZE" />
-          <TypeIcon
-            v-else-if="props.kind === 'moves'"
-            :type="moveType(option.id)"
-            :size="PICKER_ICON_SIZE"
-          />
-          <span class="flex min-w-0 flex-1 flex-col">
-            <span>{{ option.name }}</span>
+          <div
+            :id="`${props.id}-option-${index}`"
+            role="option"
+            :aria-selected="index === active"
+            :aria-labelledby="optionLabelledBy(index)"
+            :aria-describedby="
+              shortDesc(option.id) ? `${props.id}-option-${index}-desc` : undefined
+            "
+            class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1 pl-3"
+            :class="detailKind && showsInfo ? 'pr-2' : 'pr-3'"
+            @mousedown.prevent="pick(index)"
+          >
+            <Sprite
+              v-if="props.kind === 'species'"
+              :species="option.id"
+              surface="species-picker-option"
+            />
+            <ItemIcon
+              v-else-if="props.kind === 'items'"
+              :item="option.id"
+              :size="PICKER_ICON_SIZE"
+            />
             <span
-              v-if="detailKind && showsDesc(option.id) && shortDesc(option.id)"
-              class="text-muted-foreground text-xs"
-              :class="{ 'line-clamp-2': detailsStyle === 'inline' }"
-              data-testid="picker-option-description"
-              >{{ shortDesc(option.id) }}</span
+              v-else-if="props.kind === 'moves'"
+              :id="`${props.id}-option-${index}-type`"
+              class="flex shrink-0"
             >
-          </span>
+              <TypeIcon :type="moveType(option.id)" :size="PICKER_ICON_SIZE" />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span :id="`${props.id}-option-${index}-name`">{{ option.name }}</span>
+              <span
+                v-if="showsDesc(option.id) && shortDesc(option.id)"
+                :id="`${props.id}-option-${index}-desc`"
+                class="text-muted-foreground text-xs"
+                :class="{ 'line-clamp-2': detailsStyle === 'inline' }"
+                data-testid="picker-option-description"
+                >{{ shortDesc(option.id) }}</span
+              >
+            </span>
+          </div>
+          <!-- A description that isn't on show is still read with its option. -->
+          <span
+            v-if="!showsDesc(option.id) && shortDesc(option.id)"
+            :id="`${props.id}-option-${index}-desc`"
+            hidden
+            >{{ shortDesc(option.id) }}</span
+          >
           <!-- Full card, on a phone: shows the description without picking the option. -->
           <button
             v-if="detailKind && showsInfo"
             type="button"
             tabindex="-1"
-            class="text-muted-foreground -my-1 -mr-3 shrink-0 self-stretch px-3"
+            class="text-muted-foreground shrink-0 px-3"
             :aria-label="`${option.name} details`"
             :aria-expanded="expandedOption === option.id"
             data-testid="picker-option-info"
