@@ -9,6 +9,12 @@
 # compare, so it only needs an ok answer that names a version. Last, it writes a GitHub Deployments
 # record for UAT, passed or failed (ADR 50, .github/scripts/record-deployment.sh).
 #
+# Now and then a GitHub runner can't connect to the server at all, while another runner gets through
+# within seconds (MYVGC-872). So when pinning the tag or the deploy request never connects, the `deploy` job passes with
+# a warning and the `retry` job does the deploy, the check and the record again on a new runner
+# (MYVGC-915). A second deploy that never connects fails the run, with the runner's IP in the error.
+# Any other failure fails the run at once, as before.
+#
 # It never touches Production, which gets a Release only by Promotion (ADR 49, ADR 50).
 #
 # It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
@@ -56,6 +62,10 @@ jobs:
     # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT); the Hosted version check's 150 s
     # window ends within about 3 minutes.
     timeout-minutes: 30
+    outputs:
+      # `true` when the deploy request never connected to Coolify, so `retry` tries from another runner.
+      retry: ${{ steps.pin.outputs.never_connected || steps.coolify.outputs.never_connected }}
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
 
@@ -83,7 +93,10 @@ jobs:
       # without the Coolify settings. A failed deploy leaves the tag on the new version; UAT is
       # disposable, and the next Release pins it again.
       - name: Pin UAT's image tag
+        id: pin
         if: steps.release.outputs.tag != ''
+        # "Fail, or leave the deploy to another runner" decides whether a failure fails the job.
+        continue-on-error: true
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
@@ -98,16 +111,29 @@ jobs:
 
       - name: Redeploy UAT on Coolify
         id: coolify
-        if: steps.release.outputs.deploy == 'true'
+        if: steps.release.outputs.deploy == 'true' && steps.pin.outcome != 'failure'
+        # The next step decides whether a failure here fails the job.
+        continue-on-error: true
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: scripts/coolify-deploy.sh
 
+      - name: Fail, or leave the deploy to another runner
+        if: steps.pin.outcome == 'failure' || steps.coolify.outcome == 'failure'
+        env:
+          NEVER_CONNECTED: ${{ steps.pin.outputs.never_connected || steps.coolify.outputs.never_connected }}
+        run: |
+          if [[ $NEVER_CONNECTED == true ]]; then
+            echo "::warning title=Deploy retried::This runner never connected to Coolify, so the retry job deploys from another runner."
+            exit 0
+          fi
+          exit 1
+
       - name: Hosted version check
         id: check
-        if: steps.release.outputs.deploy == 'true'
+        if: steps.release.outputs.deploy == 'true' && steps.coolify.outcome == 'success'
         env:
           COOLIFY_URL: ${{ vars.COOLIFY_URL }}
           COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
@@ -127,6 +153,56 @@ jobs:
           ENVIRONMENT: UAT
           SEEN_VERSION: ${{ steps.check.outputs.version }}
           RELEASED_VERSION: ${{ steps.release.outputs.tag }}
+          RESULT: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}
+        run: .github/scripts/record-deployment.sh
+
+  # The same deploy, Hosted version check and record on a new runner, when the first runner never
+  # connected to Coolify (MYVGC-915). Keep these steps in step with the ones above.
+  retry:
+    needs: deploy
+    if: needs.deploy.outputs.retry == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pin UAT's image tag
+        if: needs.deploy.outputs.tag != ''
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          IMAGE_TAG: ${{ needs.deploy.outputs.tag }}
+        run: scripts/coolify-set-image-tag.sh
+
+      - name: Redeploy UAT on Coolify
+        id: coolify
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        run: scripts/coolify-deploy.sh
+
+      - name: Hosted version check
+        id: check
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_UAT }}
+          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
+          MYVGC_URL: ${{ vars.MYVGC_URL_UAT }}
+          RELEASED_VERSION: ${{ needs.deploy.outputs.tag }}
+        run: scripts/check-deployed-version.sh
+
+      - name: Record the deployment
+        if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ENVIRONMENT: UAT
+          SEEN_VERSION: ${{ steps.check.outputs.version }}
+          RELEASED_VERSION: ${{ needs.deploy.outputs.tag }}
           RESULT: ${{ job.status }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}
