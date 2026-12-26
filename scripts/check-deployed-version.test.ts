@@ -266,6 +266,58 @@ describe('check-deployed-version.sh', () => {
     expect(untagged.output).toContain('a version after')
   })
 
+  test('passes on the Hotfix just released (MYVGC-906)', async () => {
+    const result = await run({
+      ...HOSTED,
+      RELEASED_VERSION: '0.4.7-hotfix.1',
+      ANSWERS: health('0.4.7-hotfix.1'),
+    })
+    expect(result.code).toBe(0)
+    expect(result.output).toContain('MyVGC serves 0.4.7-hotfix.1, the version just released')
+    expect(result.outputs).toBe('version=0.4.7-hotfix.1')
+  })
+
+  test.each([
+    ['the Release it was cut from', '0.4.7'],
+    ['a newer Release', '0.4.12'],
+    ['an earlier Hotfix', '0.4.7-hotfix.1'],
+  ])('fails when it serves %s (%s) after a Hotfix was released', async (_name, served) => {
+    const result = await run({
+      ...HOSTED,
+      RELEASED_VERSION: '0.4.7-hotfix.2',
+      ANSWERS: health(served),
+    })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain(`it serves ${served}, not the Hotfix 0.4.7-hotfix.2`)
+    expect(result.output).toContain('not serving the Hotfix 0.4.7-hotfix.2 after')
+  })
+
+  test('fails when it serves a Hotfix after a Release was released', async () => {
+    const result = await run({
+      ...HOSTED,
+      RELEASED_VERSION: '0.4.7',
+      ANSWERS: health('0.4.7-hotfix.1'),
+    })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain('it serves the Hotfix 0.4.7-hotfix.1, not 0.4.7 or newer')
+  })
+
+  test('run by hand, passes on a Hotfix version', async () => {
+    const result = await run({ ...HOSTED, ANSWERS: health('0.4.7-hotfix.1') })
+    expect(result.code).toBe(0)
+    expect(result.outputs).toBe('version=0.4.7-hotfix.1')
+  })
+
+  test.each(['0.5.0-rc.1', '0.4.7-hotfix'])(
+    'fails, without asking the host, when RELEASED_VERSION is the pre-release %s',
+    async (released) => {
+      const result = await run({ ...HOSTED, RELEASED_VERSION: released, ANSWERS: health(released) })
+      expect(result.code).toBe(1)
+      expect(result.output).toContain(`RELEASED_VERSION '${released}' is not a version`)
+      expect(result.calls).toEqual([])
+    },
+  )
+
   test('fails, without asking the host, when RELEASED_VERSION is not a version', async () => {
     const result = await run({ ...HOSTED, RELEASED_VERSION: 'v0.4.1', ANSWERS: health('0.4.1') })
     expect(result.code).toBe(1)
