@@ -6,12 +6,14 @@
 # The next version counts up from the highest `vX.Y.Z` tag, so `v0.4.0` (which only the maintainer
 # pushes, by hand) is followed by `v0.4.1`. Pre-release tags such as `v0.4.1-rc.1` are ignored. A
 # commit that already carries a version tag, as on a re-run, keeps it: the highest if it has more
-# than one. Fails, tagging nothing, when there is no version tag to count up from.
+# than one. Tags nothing, writing an empty `tag=`, when main has since moved on with a change to
+# .github/workflows (see below). Fails, tagging nothing, when there is no version tag to count up
+# from.
 #
 # Needs a checkout with every tag (`fetch-depth: 0`). Reads from the environment:
 #   AFTER          the commit to release
-#   GITHUB_OUTPUT  where `tag=<tag>` is written
-#   REMOTE         where the tag is pushed (default `origin`)
+#   GITHUB_OUTPUT  where `tag=<tag>` is written, or `tag=` when nothing is tagged
+#   REMOTE         where `main` is read from and the tag is pushed (default `origin`)
 set -euo pipefail
 
 : "${AFTER:?}" "${GITHUB_OUTPUT:?}"
@@ -24,6 +26,21 @@ existing=$(git tag --points-at "$AFTER" | release_tags | sort -V | tail -n 1)
 if [[ -n "$existing" ]]; then
   echo "$AFTER is already tagged $existing."
   echo "tag=$existing" >> "$GITHUB_OUTPUT"
+  exit 0
+fi
+
+# GitHub refuses a tag pushed with GITHUB_TOKEN when the tagged commit's workflow files differ from
+# main's, since the token has no `workflows` permission (MYVGC-912). That happens when a later merge
+# changes .github/workflows while this run waits for CI. The later merge's run releases a commit
+# that includes this one, so this run tags nothing and says so, as when GitHub cancels a waiting
+# release job.
+git fetch --quiet "$remote" main
+main=$(git rev-parse FETCH_HEAD)
+after=$(git rev-parse "$AFTER^{commit}")
+if [[ $main != "$after" ]] && git merge-base --is-ancestor "$after" "$main" &&
+  ! git diff --quiet "$after" "$main" -- .github/workflows; then
+  echo "::notice title=Release skipped::main has moved on to ${main:0:7}, which changes .github/workflows, so GitHub won't let this run tag $AFTER. The run for ${main:0:7} releases both."
+  echo "tag=" >> "$GITHUB_OUTPUT"
   exit 0
 fi
 
