@@ -17,9 +17,11 @@
 # RELEASED_VERSION is the version just released, without the `v`. A good answer is HTTP 200 with
 # status `ok` and a version that is the same or newer: `:latest` may have moved on after a later
 # merge, so a newer version passes (the log says so), and versions compare number by number
-# (0.4.10 is newer than 0.4.1). With no RELEASED_VERSION, as when "Deploy UAT" is run by hand to
-# redeploy whatever `:latest` is, any non-empty version passes: it is logged and compared with
-# nothing.
+# (0.4.10 is newer than 0.4.1). A Hotfix version (0.4.7-hotfix.1, MYVGC-906) sorts before the
+# Release it was cut from (ADR 50), so it must be served exactly, and a Hotfix served when a
+# Release was released doesn't pass. With no RELEASED_VERSION, as when "Deploy UAT" is run by hand
+# to redeploy whatever UAT's image tag is, any Release or Hotfix version passes: it is logged and
+# compared with nothing.
 #
 # On a good answer it writes `version=<the version seen>` to GITHUB_OUTPUT, if set.
 #
@@ -30,9 +32,9 @@
 #       happened and went unchecked).
 #   1   the window ended without a good answer: nothing answered, a status other than 200 (the
 #       API answers 503 when its database doesn't), a status other than `ok`, no version (an
-#       untagged build), or a version older than RELEASED_VERSION. The message names the last
-#       thing seen, and, for an older version, both versions. The failed run opens a Bug in GitHub
-#       Issues (report-failure.yml).
+#       untagged build), a version older than RELEASED_VERSION, or, for a Hotfix, any other
+#       version. The message names the last thing seen, and, for an older version, both
+#       versions. The failed run opens a Bug in GitHub Issues (report-failure.yml).
 #
 # VERSION_CHECK_TIMEOUT (default 150) is the window in seconds: the retries cover the host taking a
 # moment to switch to the new container. VERSION_CHECK_INTERVAL (default 10) is the wait between
@@ -54,6 +56,7 @@ interval=${VERSION_CHECK_INTERVAL:-10}
 released=${RELEASED_VERSION:-}
 url="${MYVGC_URL%/}/api/health"
 semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+hotfix='^[0-9]+\.[0-9]+\.[0-9]+-hotfix\.[0-9]+$'
 
 # True when version $1 is older than version $2, both `major.minor.patch`.
 older() {
@@ -68,8 +71,8 @@ older() {
   return 1
 }
 
-if [[ -n $released && ! $released =~ $semver ]]; then
-  echo "::error title=Hosted version check failed::RELEASED_VERSION '$released' is not a version such as 0.4.1."
+if [[ -n $released && ! $released =~ $semver && ! $released =~ $hotfix ]]; then
+  echo "::error title=Hosted version check failed::RELEASED_VERSION '$released' is not a version such as 0.4.1 or 0.4.1-hotfix.1."
   exit 1
 fi
 
@@ -93,8 +96,12 @@ check() {
     problem="$url answered status '$status': $body"
   elif [[ -z $served ]]; then
     problem="$url answered no version (an untagged build?): $body"
-  elif [[ ! $served =~ $semver ]]; then
+  elif [[ ! $served =~ $semver && ! $served =~ $hotfix ]]; then
     problem="$url answered the version '$served', which is not a version such as 0.4.1."
+  elif [[ $released =~ $hotfix && $served != "$released" ]]; then
+    problem="it serves $served, not the Hotfix $released just released."
+  elif [[ $released =~ $semver && $served =~ $hotfix ]]; then
+    problem="it serves the Hotfix $served, not $released or newer."
   elif [[ -n $released ]] && older "$served" "$released"; then
     problem="it serves $served, older than the $released just released."
   else
@@ -124,6 +131,10 @@ while :; do
   sleep "$interval"
 done
 want="a version"
-[[ -z $released ]] || want="version $released or newer"
+if [[ $released =~ $hotfix ]]; then
+  want="the Hotfix $released"
+elif [[ -n $released ]]; then
+  want="version $released or newer"
+fi
 echo "::error title=Hosted version check failed::Coolify finished the deploy, but the hosted MyVGC is not serving $want after $attempts requests in $timeout seconds: $problem"
 exit 1
