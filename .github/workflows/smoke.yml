@@ -49,6 +49,10 @@ jobs:
         run: pnpm smoke
         env:
           CI: 'true'
+          # The test pipes a new password into this and runs its Admin steps as the Superadmin.
+          SMOKE_SUPERADMIN_COMMAND: >-
+            docker compose -f compose.yaml -f compose.build.yaml exec -T app
+            node apps/api/dist/superadmin.js
 
       - name: Show app logs
         if: failure()

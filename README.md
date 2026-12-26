@@ -175,4 +175,12 @@ pnpm up:local   # docker compose with compose.build.yaml: builds and starts the 
 pnpm smoke      # Playwright: sign up, import a Team, check its six Pokémon
 ```
 
+To have the test run its Admin steps as the Superadmin on a database that already has Users, give it the command that sets the Superadmin up; it pipes a new password in, so **this resets that install's Superadmin password**:
+
+```bash
+SMOKE_SUPERADMIN_COMMAND='docker compose exec -T app node apps/api/dist/superadmin.js' pnpm smoke
+```
+
+Against `pnpm dev`, the command is `pnpm --filter @myvgc/api superadmin`.
+
 Pushing a version tag such as `v0.1.0` runs the smoke test, then publishes the image to GHCR as `ghcr.io/jobanmendpara/myvgc:0.1.0` and `:latest`.

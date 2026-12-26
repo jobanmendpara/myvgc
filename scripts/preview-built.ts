@@ -167,7 +167,8 @@ export function builtSummary(state: BuiltState) {
   return [
     `Built app running at ${state.url}, with a throwaway database.`,
     state.releaseVersion ? `Release version ${state.releaseVersion}.` : 'Unreleased build.',
-    `Smoke test it: BASE_URL=${state.url} pnpm smoke`,
+    // The command lets the smoke test run its Admin steps as the Superadmin.
+    `Smoke test it: BASE_URL=${state.url} SMOKE_SUPERADMIN_COMMAND='docker exec -i ${state.project}-app-1 node apps/api/dist/superadmin.js' pnpm smoke`,
     'Rebuild after a change: pnpm preview --built',
     'Stop and remove its database: pnpm preview:stop',
   ].join('\n')
