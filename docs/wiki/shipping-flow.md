@@ -145,6 +145,10 @@ From the claude-code-guide agent's report, 2026-11-25, citing code.claude.com/do
 - GitHub Issues stays open as a public inbox for outside reports; our own work is never filed there. "Closes #N" still closes such a report.
 - Screenshots go to the Orbit task with `scripts/orbit-attach.sh` (see [preview](preview.md)). The failure and picture-gaps reporters file Orbit tasks. The entries above that say GitHub issues, `#N` as an issue, Linear or `DEV-N` describe the flow as it was and stay as written. (Added 2026-12-18, MYVGC-873.)
 
+## Signing off a Release
+
+Before a Promotion the maintainer runs the [UAT sign-off checklist](uat-checklist.md), and signs off by starting "Promote UAT version to PROD" with the Release version (ADR 50).
+
 ## Releases
 
 - On 2026-11-19 v0.2.0 was released from `jobanmendpara/myvgc@8e8a992` (tag `v0.2.0`, published 16:25 UTC, [release notes](https://github.com/jobanmendpara/myvgc/releases/tag/v0.2.0)). The "Release" workflow on the tag passed, so the smoke test ran on code that has both DEV-148 and DEV-149. This closes, for that combination, the 2026-11-18 gap noted above. The notes carried DEV-151's `S3_REGION` note (see the [2026-11-17 Refactor round](refactor-round-2026-11-17.md)). The only earlier release was v0.1.0, a pre-release, on 2026-11-03.

@@ -30,6 +30,7 @@ Since 2026-12-10 work is tracked in GitHub Issues, not Linear (see [Move to GitH
 ## Preferences
 
 - [Shipping flow](shipping-flow.md): how the user wants agent work committed, reviewed and merged, and from 2026-11-15 branch protection with auto-merge on `main`, and from 2026-11-17 GitHub deleting merged branches; releases, from v0.2.0 on 2026-11-19; from 2026-11-23, a conflicting PR left pending silently under auto-merge (DEV-181), and starting a blocked issue's agent early; from 2026-11-24, "Closes DEV-N" in briefs for the finished issue after "Related to" left five issues open, and rerunning on GitHub GraphQL errors; from 2026-11-25, no screenshots in PRs, and DEV-223's PR caught going `DIRTY` by checking `mergeStateStatus` (a workaround for DEV-181), until DEV-181 made `scripts/wait-for-checks.sh` exit 4 on a conflicting PR, so briefs no longer need that check. (Added 2026-12-14: from 2026-12-02 `enforce_admins` is on for `main` and the required checks are `check`, `smoke / smoke`, `risky-change-gate` and `upgrade-smoke` (ADR 37); from #636 (2026-12-11) a release waits for CI on `main`; from #632 (2026-12-12) Deploy retries once when Coolify's queue is full; and from #855 (2026-12-12, ADR 43) every push to `main` releases, with no `decide` job. Earlier lines on releasing only a data bump or a Balance-corrections change are superseded.)
+- [UAT sign-off checklist](uat-checklist.md): what the maintainer checks on UAT before starting "Promote UAT version to PROD", with a shorter list for a Hotfix.
 
 ## Subsystems
 
