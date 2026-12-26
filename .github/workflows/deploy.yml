@@ -1,6 +1,8 @@
-# After a release publishes :latest, ask Coolify to redeploy UAT and wait for the deployment to finish
-# (ADR 49, DEV-380, scripts/coolify-deploy.sh). A deploy that Coolify fails, cancels or skips fails
-# this run, and the reporter opens a Bug in Orbit, "Deploy UAT workflow failed". Then the Hosted version
+# After a release, pin UAT's image tag in Coolify to the version released (scripts/coolify-set-image-tag.sh),
+# then ask Coolify to redeploy UAT and wait for the deployment to finish (ADR 49, ADR 50, DEV-380,
+# scripts/coolify-deploy.sh). UAT runs the exact Release, never a moving tag: :latest names what
+# Production runs and moves only on Promotion, and :edge may already name a newer merge. A deploy that Coolify
+# fails, cancels or skips fails this run, and the reporter opens a Bug in Orbit, "Deploy UAT workflow failed". Then the Hosted version
 # check asks UAT's public address for /api/health (#639, scripts/check-deployed-version.sh) and fails
 # the run too if the version served is older than the one released, retrying for a 150 s window,
 # ending within about 3 minutes, while the host switches over. A run by hand has no release to
@@ -22,7 +24,7 @@
 # Settings (ADR 49), each a repository variable unless noted:
 #   COOLIFY_URL           the Coolify panel's address
 #   COOLIFY_TOKEN         (secret) a Coolify API token with the `read`, `write` and `deploy`
-#                         abilities (`write` to set the image tag)
+#                         abilities (`write` to set the image tag; the same token as Promote's)
 #   COOLIFY_APP_UUID_UAT  UAT's application in Coolify
 #   MYVGC_URL_UAT         UAT's public address, not the Coolify panel
 # Without any of the first three, as in a self-hoster's fork, it skips with a notice. Without
