@@ -1,12 +1,15 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Runs against an app that is already running, normally the built image started with
-// Compose (see .github/workflows/smoke.yml). Set BASE_URL to point somewhere else.
+// Compose (see .github/workflows/smoke.yml). Set BASE_URL to point somewhere else; the Deploy UAT
+// workflow points it at UAT (MYVGC-899).
 export default defineConfig({
   testDir: './tests',
   // Signs up the Admin first, so on a fresh install it is the first account.
   globalSetup: './tests/global-setup.ts',
-  timeout: 60_000,
+  // Where every test shares one client address (see tests/client.ts), a test's sign-up or log-in
+  // may wait out the app's rate limit behind the others' first.
+  timeout: process.env.SMOKE_SHARED_CLIENT_ADDRESS === 'true' ? 120_000 : 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
