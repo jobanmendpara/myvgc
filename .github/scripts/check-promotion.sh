@@ -6,7 +6,8 @@
 # Reads from the environment:
 #   GH_TOKEN       for `gh`, able to read the repository's tags, comparisons and Deployments
 #   REPO           owner/name
-#   VERSION        the Release version to promote, such as 0.4.9, without the `v`
+#   VERSION        the Release version to promote, such as 0.4.9, or a Hotfix version, such as
+#                  0.4.7-hotfix.1, without the `v`
 #   MYVGC_URL_UAT  UAT's public address
 #   BACKUP_TAKEN   `true` when the maintainer has taken a fresh backup of Production's database
 #
@@ -15,12 +16,14 @@
 # Release Production runs now, and the newest other one is the previous Production Release.
 #
 # The checks, in order:
-#   1. VERSION is a Release version (X.Y.Z) whose tag `vX.Y.Z` exists. A Hotfix version
-#      (X.Y.Z-hotfix.N) is refused for now: UAT doesn't deploy one yet (MYVGC-906).
+#   1. VERSION is a Release version (X.Y.Z) or a Hotfix version (X.Y.Z-hotfix.N) whose tag
+#      `v$VERSION` exists. Every other pre-release is refused.
 #   2. If VERSION is the previous Production Release, this is a rollback: it already ran on
 #      Production, so the UAT checks are skipped (ADR 50) and so is the rest.
 #   3. Otherwise VERSION must not be older than the Release Production runs: going back further than
-#      the previous Production Release is a manual step that relies on a backup (ADR 50).
+#      the previous Production Release is a manual step that relies on a backup (ADR 50). A Hotfix
+#      must also be built on the Release Production runs (ADR 50): its number names the Release it
+#      was cut from, so one cut from an older Release would take Production back.
 #   4. UAT's `/api/health` answers `ok` with exactly VERSION (ADR 49).
 #   5. UAT's newest Deployments record is VERSION's tag, and its newest status is `success`. This is
 #      the result the smoke test on UAT gates (ADR 50, MYVGC-899).
@@ -46,9 +49,9 @@ refuse() {
   exit 1
 }
 
-[[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+-hotfix\.[0-9]+$ ]] &&
-  refuse "$VERSION is a Hotfix version, and \"Promote UAT version to PROD\" takes only a Release version such as 0.4.9 until UAT deploys Hotfix tags (MYVGC-906)."
-[[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || refuse "'$VERSION' is not a Release version such as 0.4.9."
+[[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-hotfix\.[0-9]+)?$ ]] ||
+  refuse "'$VERSION' is not a Release version such as 0.4.9 or a Hotfix version such as 0.4.7-hotfix.1."
+hotfix=${BASH_REMATCH[1]}
 tag="v$VERSION"
 gh api "repos/$REPO/git/ref/tags/$tag" --silent || refuse "There is no tag $tag, so $VERSION isn't a Release."
 
@@ -84,6 +87,8 @@ fi
 if [[ -n $production && $VERSION != "$production" ]]; then
   status=$(gh api "repos/$REPO/compare/v$production...$tag" --jq .status) ||
     refuse "GitHub didn't compare v$production with $tag."
+  [[ -z $hotfix || $status == ahead || $status == identical ]] ||
+    refuse "The Hotfix $VERSION isn't built on $production, which Production runs, so promoting it would take Production back. Cut the Hotfix from v$production (ADR 50)."
   [[ $status != behind ]] ||
     refuse "$VERSION is older than $production, which Production runs, and isn't the previous Production Release (${previous:-none yet}). Going back further is a manual step that relies on a backup (ADR 50)."
 fi
