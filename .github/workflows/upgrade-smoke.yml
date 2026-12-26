@@ -2,6 +2,8 @@
 # previous release, passes every test that starts from an empty database. For a PR that changes
 # apps/api/drizzle, this runs the published `:latest` image on a database it fills with data, runs
 # this PR's image on the same database, then runs `:latest` again and has it read and write.
+# `:latest` is the Release Production runs (ADR 50), the one whose container keeps serving while a
+# Promotion migrates, so that is the release to keep working. `:edge` may be newer than it.
 #
 # One job with no `paths` filter and no job-level `if:`, so it can be a required check on `main`:
 # a path-skipped required workflow stays pending, and a job whose steps are all skipped counts as

@@ -64,6 +64,20 @@ export default tseslint.config(
     rules: { 'vue/multi-word-component-names': 'off' },
   },
   {
+    // A Team builder outside TeamBuilderPage squeezes the columns of an open Pokémon build (DEV-357).
+    files: ['apps/web/app/pages/**/*.vue'],
+    rules: {
+      'vue/no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'VElement[rawName=/^(TeamBuilder|LazyTeamBuilder|team-builder|lazy-team-builder)$/]:not(VElement[rawName=/^(TeamBuilderPage|team-builder-page)$/] VElement)',
+          message: 'Put <TeamBuilder> inside <TeamBuilderPage>, which gives the page its width.',
+        },
+      ],
+    },
+  },
+  {
     // `@myvgc/core` loads Showdown's data (about 350 KB gzipped). The web app gets display
     // names from the API and imports only the light entry point.
     files: ['apps/web/**/*.{ts,vue}'],

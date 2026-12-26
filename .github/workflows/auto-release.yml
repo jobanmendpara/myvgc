@@ -73,8 +73,11 @@ jobs:
           AFTER: ${{ github.sha }}
         run: .github/scripts/next-release-tag.sh
 
+  # Skipped when the tag job tagged nothing because main had moved on with a change to
+  # .github/workflows (MYVGC-912): the run for that later push releases this commit with its own.
   release:
     needs: tag
+    if: needs.tag.outputs.tag != ''
     concurrency:
       group: auto-release
       cancel-in-progress: false
