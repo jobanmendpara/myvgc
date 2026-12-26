@@ -10,6 +10,8 @@ export default defineConfig({
   // Where every test shares one client address (see tests/client.ts), a test's sign-up or log-in
   // may wait out the app's rate limit behind the others' first.
   timeout: process.env.SMOKE_SHARED_CLIENT_ADDRESS === 'true' ? 120_000 : 60_000,
+  // And an assertion after a sign-up or log-in outlasts that wait: the window is 10 seconds.
+  expect: { timeout: process.env.SMOKE_SHARED_CLIENT_ADDRESS === 'true' ? 30_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {

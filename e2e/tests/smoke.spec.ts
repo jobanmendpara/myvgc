@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
 import { ADMIN } from './admin'
-import { expect, test } from './client'
+import { expect, sharedClientAddress, test } from './client'
 
 // The 2026 World Championships winner's open team list, a real paste also used by the
 // paste reader's tests.
@@ -104,13 +104,15 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Create an account' })).toBeVisible()
   await submitSignUp(page, 'smoke')
 
-  // With no ANTHROPIC_API_KEY, reading images is off and its upload is hidden (ADR 24).
+  // With no ANTHROPIC_API_KEY, reading images is off and its upload is hidden (ADR 24). UAT has
+  // a key, so there the upload shows.
   const reading = page.waitForResponse((res) => res.url().endsWith('/api/teams/read'))
   await page.goto('/teams/new')
   await expect(page.getByRole('heading', { name: 'New Team' })).toBeVisible()
-  expect(await (await reading).json()).toEqual({ images: false })
+  const { images } = (await (await reading).json()) as { images: boolean }
+  if (!sharedClientAddress) expect(images).toBe(false)
   await expect(page.getByRole('link', { name: /Read a Teamsheet/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Read screenshots/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Read screenshots/ })).toHaveCount(images ? 1 : 0)
   await page.getByRole('link', { name: /Import a paste/ }).click()
   await expect(page.getByRole('heading', { name: 'Import a Team' })).toBeVisible()
   await page.getByLabel('Name', { exact: true }).fill('Smoke test Team')
