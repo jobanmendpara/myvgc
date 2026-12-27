@@ -57,7 +57,7 @@ jobs:
     # One report per title at a time, so two failures can't both create a Bug. On the job, not the
     # workflow, so runs that succeeded never queue in the group and push a pending report out.
     concurrency:
-      group: report-failure-${{ github.event.workflow_run.name || inputs.workflow }}
+      group: report-failure-${{ github.event.workflow.name || inputs.workflow }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -65,7 +65,9 @@ jobs:
       contents: read
     env:
       REPO: ${{ github.repository }}
-      WORKFLOW: ${{ github.event.workflow_run.name || inputs.workflow }}
+      # The workflow's name, not the run's: `workflow_run.name` is the run's title where a workflow
+      # sets `run-name`.
+      WORKFLOW: ${{ github.event.workflow.name || inputs.workflow }}
       RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
       REF: ${{ github.event.workflow_run.head_branch || github.ref_name }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}

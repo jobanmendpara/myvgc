@@ -27,6 +27,8 @@
 #   MYVGC_URL_PROD         Production's public address
 #   MYVGC_URL_UAT          UAT's public address, to check what UAT runs
 name: Promote UAT version to PROD
+# The version in the run list (MYVGC-926).
+run-name: Promote ${{ inputs.version }} to PROD
 
 on:
   workflow_dispatch:
