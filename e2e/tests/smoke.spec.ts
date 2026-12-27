@@ -118,10 +118,14 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Smoke test Team')
   await page.getByLabel('Regulation').selectOption('M-B')
   await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+  await page.getByLabel('Replica Team ID').fill('9TCG84KWXK')
+  await page.getByLabel('Notes').fill('Lead Floette with Garchomp.')
   await page.getByRole('button', { name: 'Save Team' }).click()
 
   await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('team-name')).toHaveText('Smoke test Team')
+  await expect(page.getByTestId('team-replica-team-id')).toContainText('9TCG84KWXK')
+  await expect(page.getByTestId('team-notes')).toHaveText('Lead Floette with Garchomp.')
   const builds = page.getByTestId('pokemon-build')
   await expect(builds).toHaveCount(6)
   for (const [index, species] of SPECIES.entries()) {
