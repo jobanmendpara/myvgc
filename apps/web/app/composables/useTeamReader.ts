@@ -45,16 +45,24 @@ export function useTeamReader(onRead?: (draft: ReadTeamView) => void) {
   const online = useOnline()
   const fileInput = ref<HTMLInputElement | null>(null)
 
+  /** What a read of images is doing now, to show while it runs. */
+  const imagesProgress = ref('')
+
   async function readImages(chosen: File[]) {
+    imagesProgress.value = ''
     if (chosen.length > MAX_TEAM_IMAGES) throw new Error(TOO_MANY_TEAM_IMAGES)
-    // One at a time, so a phone holds one decoded screenshot at once. The size limit applies to
-    // what's sent, so a large photo that shrinks under it is read.
+    // One at a time, so a phone holds one decoded screenshot at once.
     const images: File[] = []
-    for (const image of chosen) images.push(await imageToUpload(image))
+    for (const image of chosen) {
+      imagesProgress.value = `Preparing image ${images.length + 1} of ${chosen.length}…`
+      images.push(await imageToUpload(image))
+    }
+    // The size limit applies to what's sent, so a large photo that shrinks under it is read.
     if (images.some((image) => image.size > MAX_TEAM_IMAGE_BYTES))
       throw new Error(TEAM_IMAGE_TOO_LARGE)
     const body = new FormData()
     for (const image of images) body.append('image', image)
+    imagesProgress.value = 'Uploading and reading…'
     return $fetch<ReadTeamView>('/api/teams/read/images', { method: 'POST', body })
   }
 
@@ -96,5 +104,5 @@ export function useTeamReader(onRead?: (draft: ReadTeamView) => void) {
     if (files.length > 0) read.mutate(files)
   }
 
-  return { online, fileInput, read, failure, choose, chooseImages }
+  return { online, fileInput, read, imagesProgress, failure, choose, chooseImages }
 }
