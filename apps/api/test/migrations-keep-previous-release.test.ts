@@ -10,6 +10,10 @@ const drizzleDir = fileURLToPath(new URL('../drizzle', import.meta.url))
 // check, including 0016, which renames the `event_tier` value `grassroots` to `local`.
 const LAST_UNCHECKED_MIGRATION = 17
 
+// ADR 51: from here the note names the Release that stopped using the old shape. The upgrade smoke
+// test compares it with what Production runs, which needs GitHub, so this test doesn't.
+const LAST_UNVERSIONED_MIGRATION = 21
+
 // What drizzle-kit writes for a change the previous release could trip over.
 const BREAKING: Array<[label: string, pattern: RegExp]> = [
   ['DROP TABLE', /\bDROP\s+TABLE\b/i],
@@ -65,6 +69,11 @@ function hasNote(sql: string): boolean {
   return NOTE.test(sql)
 }
 
+/** Whether a comment line names a Release, such as `v0.4.0`. */
+function namesVersion(sql: string): boolean {
+  return /^\s*--.*\bv\d+\.\d+\.\d+/m.test(sql)
+}
+
 describe('breakingStatements', () => {
   it('finds each statement ADR 35 says to split over two releases', () => {
     const cases = [
@@ -114,6 +123,14 @@ describe('hasNote', () => {
   })
 })
 
+describe('namesVersion', () => {
+  it('finds a Release in a comment only', () => {
+    expect(namesVersion('-- ADR 35: the Release\n-- v0.4.0 stopped using it.')).toBe(true)
+    expect(namesVersion('-- ADR 35: the previous release never writes it.')).toBe(false)
+    expect(namesVersion(`INSERT INTO "t" VALUES ('v0.4.0');`)).toBe(false)
+  })
+})
+
 describe('migrations', () => {
   const files = readdirSync(drizzleDir)
     .filter((name) => /^\d{4}_.*\.sql$/.test(name))
@@ -132,6 +149,11 @@ describe('migrations', () => {
       expect(
         hasNote(sql),
         `${name} has statements the previous release could trip over (ADR 35):\n  ${breaking.join('\n  ')}\nAdd an SQL comment to the file, such as "-- ADR 35: v0.4.0 stopped using tournament.old_column", or split the change over two releases.`,
+      ).toBe(true)
+      if (Number(name.slice(0, 4)) <= LAST_UNVERSIONED_MIGRATION) return
+      expect(
+        namesVersion(sql),
+        `${name}'s ADR 35 comment names no Release. Name one Production has run, such as v0.4.0 (ADR 51).`,
       ).toBe(true)
     })
   }

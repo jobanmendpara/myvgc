@@ -5,6 +5,9 @@
 # `:latest` is the Release Production runs (ADR 50), the one whose container keeps serving while a
 # Promotion migrates, so that is the release to keep working. `:edge` may be newer than it.
 #
+# First it checks the version each `-- ADR 35` comment in those migrations names against the Release
+# Production's Deployments records say it runs (ADR 51, .github/scripts/check-migration-notes.sh).
+#
 # One job with no `paths` filter and no job-level `if:`, so it can be a required check on `main`:
 # a path-skipped required workflow stays pending, and a job whose steps are all skipped counts as
 # passing. The first step looks at the PR's files and every later step runs only when one is a
@@ -19,6 +22,8 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  # For Production's Deployments records.
+  deployments: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
@@ -52,6 +57,13 @@ jobs:
 
       - if: steps.changes.outputs.migrations == 'true'
         uses: actions/checkout@v7
+      - name: Check the versions the ADR 35 comments name
+        if: steps.changes.outputs.migrations == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: .github/scripts/check-migration-notes.sh
       - if: steps.changes.outputs.migrations == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.changes.outputs.migrations == 'true'
