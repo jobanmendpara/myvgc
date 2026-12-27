@@ -26,6 +26,8 @@ export default defineNuxtConfig({
       icons: [
         { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
         { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
+        // Android launchers crop this one to their own shape.
+        { src: '/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
     generateSW: {
@@ -64,6 +66,9 @@ export default defineNuxtConfig({
       // In the static HTML, so Safari finds them before the app starts.
       link: [
         { rel: 'manifest', href: '/manifest.webmanifest' },
+        // A browser that can't draw the SVG takes the PNG.
+        { rel: 'icon', href: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
       script: [

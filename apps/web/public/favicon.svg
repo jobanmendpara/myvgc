@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="0" y="0" width="512" height="512" fill="#18181b"/>
+  <clipPath id="left"><circle cx="92" cy="420" r="230"/></clipPath><circle cx="92" cy="420" r="230" fill="#c62f2f"/><circle cx="58" cy="386" r="230" fill="#ef4444" clip-path="url(#left)"/>
+  <clipPath id="right"><circle cx="420" cy="92" r="230"/></clipPath><circle cx="420" cy="92" r="230" fill="#2563c9"/><circle cx="386" cy="58" r="230" fill="#3b82f6" clip-path="url(#right)"/>
+  <path d="M156 314H240A42 42 0 0 1 156 314Z" fill="#fafafa" transform="rotate(24 198 314)"/>
+  <path d="M272 198H356A42 42 0 0 1 272 198Z" fill="#fafafa" transform="rotate(-70 314 198)"/>
+</svg>
