@@ -5,7 +5,7 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "smoke": "playwright test",
+    "smoke": "PLAYWRIGHT_FORCE_TTY=0 playwright test",
     "typecheck": "tsc --noEmit",
     "upgrade-check": "node scripts/upgrade-check.ts",
     "reading-fixtures": "node scripts/make-reading-fixtures.ts"
