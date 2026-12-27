@@ -96,6 +96,26 @@ describe('record-deployment.sh', () => {
     ])
   })
 
+  test.each([
+    ['a success', {}, 'Deployed 0.4.9 to UAT'],
+    [
+      'a failure after the version was seen',
+      { RESULT: 'failure' },
+      'Deployed 0.4.9 to UAT, but the run failed',
+    ],
+    ['a failed deploy', { RESULT: 'failure', SEEN_VERSION: '' }, 'Deploying 0.4.8 to UAT failed'],
+    [
+      'a success whose version nobody saw',
+      { SEEN_VERSION: '' },
+      "Deployed to UAT, but the version wasn't seen",
+    ],
+  ])('names the version on the run page after %s', async (_name, env, headline) => {
+    const summary = join(stub, `summary-${runs}`)
+    const result = await run({ ...DEPLOYED, ...env, GITHUB_STEP_SUMMARY: summary })
+    expect(result.output).toContain(`::notice title=Version::${headline}\n`)
+    expect(readFileSync(summary, 'utf8')).toBe(`## ${headline}\n`)
+  })
+
   test('marks a record on Production as a production one', async () => {
     const result = await run({ ...DEPLOYED, ENVIRONMENT: 'Production' })
     expect(result.code).toBe(0)
