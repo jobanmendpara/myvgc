@@ -4,7 +4,7 @@
 # Production runs and moves only on Promotion, and :edge may already name a newer merge. A deploy that Coolify
 # fails, cancels or skips fails this run, and the reporter opens a Bug in Orbit, "Deploy UAT workflow failed". Then the Hosted version
 # check asks UAT's public address for /api/health (#639, scripts/check-deployed-version.sh) and fails
-# the run too if the version served is older than the one released, retrying for a 150 s window,
+# the run too unless the version served is exactly the one released, retrying for a 150 s window,
 # ending within about 3 minutes, while the host switches over. A run by hand has no release to
 # compare, so it only needs an ok answer that names a version. Then it runs the smoke test of the
 # version seen against UAT (MYVGC-899, .github/actions/uat-smoke). Last, it writes a GitHub

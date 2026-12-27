@@ -138,22 +138,6 @@ describe('check-deployed-version.sh', () => {
     expect(result.calls[0]).toContain('https://myvgc.example/api/health')
   })
 
-  test.each([
-    ['0.4.2', '0.4.1'],
-    ['0.5.0', '0.4.1'],
-    ['0.4.10', '0.4.1'],
-    ['1.0.0', '0.9.9'],
-  ])(
-    'passes when it serves %s and %s was released, logging the version seen',
-    async (served, released) => {
-      const result = await run({ ...HOSTED, RELEASED_VERSION: released, ANSWERS: health(served) })
-      expect(result.code).toBe(0)
-      expect(result.output).toContain(`MyVGC serves ${served}, newer than the ${released}`)
-      expect(result.outputs).toBe(`version=${served}`)
-      expect(result.calls).toHaveLength(1)
-    },
-  )
-
   test('keeps asking while the old version serves, and passes when the new one arrives', async () => {
     const result = await run({
       ...HOSTED,
@@ -165,7 +149,7 @@ describe('check-deployed-version.sh', () => {
     expect(result.code).toBe(0)
     expect(result.calls).toHaveLength(3)
     expect(result.sleeps).toEqual(['1', '1'])
-    expect(result.output).toContain('it serves 0.4.0, older than the 0.4.1 just released')
+    expect(result.output).toContain('it serves 0.4.0, not the 0.4.1 just released')
     expect(result.output).toContain('MyVGC serves 0.4.1, the version just released')
   })
 
@@ -173,17 +157,26 @@ describe('check-deployed-version.sh', () => {
     const result = await run({ ...HOSTED, RELEASED_VERSION: '0.4.1', ANSWERS: health('0.4.0') })
     expect(result.code).toBe(1)
     expect(result.output).toContain('::error title=Hosted version check failed::')
-    expect(result.output).toContain('version 0.4.1 or newer')
+    expect(result.output).toContain('not serving version 0.4.1 after')
     expect(result.outputs).toBe('')
-    expect(result.output).toContain('it serves 0.4.0, older than the 0.4.1 just released')
+    expect(result.output).toContain('it serves 0.4.0, not the 0.4.1 just released')
     expect(result.calls.length).toBeGreaterThan(1)
   })
 
-  test('compares numbers, not text: 0.4.9 is older than 0.4.10', async () => {
-    const result = await run({ ...HOSTED, RELEASED_VERSION: '0.4.10', ANSWERS: health('0.4.9') })
-    expect(result.code).toBe(1)
-    expect(result.output).toContain('it serves 0.4.9, older than the 0.4.10 just released')
-  })
+  test.each([
+    ['an older Release', '0.4.0', '0.4.1'],
+    ['a newer Release', '0.4.2', '0.4.1'],
+    ['the Release rolled back from', '0.4.14', '0.4.9'],
+  ])(
+    'fails when it serves %s (%s) and %s was deployed (MYVGC-898)',
+    async (_name, served, released) => {
+      const result = await run({ ...HOSTED, RELEASED_VERSION: released, ANSWERS: health(served) })
+      expect(result.code).toBe(1)
+      expect(result.output).toContain(`it serves ${served}, not the ${released} just released`)
+      expect(result.output).toContain(`not serving version ${released} after`)
+      expect(result.outputs).toBe('')
+    },
+  )
 
   test('fails when the host answers 503 until the window ends, showing the body', async () => {
     const result = await run({
@@ -288,8 +281,8 @@ describe('check-deployed-version.sh', () => {
       ANSWERS: health(served),
     })
     expect(result.code).toBe(1)
-    expect(result.output).toContain(`it serves ${served}, not the Hotfix 0.4.7-hotfix.2`)
-    expect(result.output).toContain('not serving the Hotfix 0.4.7-hotfix.2 after')
+    expect(result.output).toContain(`it serves ${served}, not the 0.4.7-hotfix.2 just released`)
+    expect(result.output).toContain('not serving version 0.4.7-hotfix.2 after')
   })
 
   test('fails when it serves a Hotfix after a Release was released', async () => {
@@ -299,7 +292,7 @@ describe('check-deployed-version.sh', () => {
       ANSWERS: health('0.4.7-hotfix.1'),
     })
     expect(result.code).toBe(1)
-    expect(result.output).toContain('it serves the Hotfix 0.4.7-hotfix.1, not 0.4.7 or newer')
+    expect(result.output).toContain('it serves 0.4.7-hotfix.1, not the 0.4.7 just released')
   })
 
   test('run by hand, passes on a Hotfix version', async () => {
