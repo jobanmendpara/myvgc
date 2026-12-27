@@ -52,12 +52,13 @@ const STAT_POINTS = (
 // up to 3 s against Vitest's default 5 s. The limit is there to catch a hang (DEV-101, and see
 // teamsheet-writer.test.ts).
 describe('readTeamsheet', { timeout: 30_000 }, () => {
-  it('reads every Pokémon build and the Battle Team name from a teamsheet.gg PDF', async () => {
+  it('reads every Pokémon build and the Replica Team ID from a teamsheet.gg PDF', async () => {
     const read = await readTeamsheet(await fixture())
 
     expect(read).toEqual({
       ok: true,
-      name: '9TCG84KWXK',
+      name: '',
+      replicaTeamId: '9TCG84KWXK',
       flags: [],
       hasStatValues: true,
       pokemon: [
@@ -181,6 +182,22 @@ describe('readTeamsheet', { timeout: 30_000 }, () => {
   it('takes the Battle Team name from the opponents page when the staff page has none', async () => {
     const read = await readTeamsheet(await teamsheetWith({ f10: '', f11: 'Sun' }))
     expect(read.ok && read.name).toBe('Sun')
+  })
+
+  it.each(['9TCG84KWXK', '9tcg84kwxk'])('takes %s in the box as a Replica Team ID', async (box) => {
+    const read = await readTeamsheet(await teamsheetWith({ f10: box }))
+    expect(read).toMatchObject({ name: '', replicaTeamId: '9TCG84KWXK' })
+  })
+
+  it.each([
+    'Trick Room 2', // spaces
+    'Sandstorms', // no digit
+    'RainTeam1', // 9 characters
+    'RainTeam123', // 11 characters
+    '9TCG-84KWXK',
+  ])('keeps %s in the box as the name', async (box) => {
+    const read = await readTeamsheet(await teamsheetWith({ f10: box }))
+    expect(read).toMatchObject({ name: box, replicaTeamId: '' })
   })
 
   it('reads the opponents page, without Stat Points, when the staff page is empty', async () => {

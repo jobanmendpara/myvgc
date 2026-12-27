@@ -40,7 +40,8 @@ describe('POST /api/teams/read', () => {
 
     expect(res.status).toBe(200)
     const body = await json(res)
-    expect(body.name).toBe('9TCG84KWXK')
+    // The sheet's Battle Team box holds a Replica Team ID, so there is no name.
+    expect(body.name).toBe('')
     expect(body.flags).toEqual([])
     expect(body.pokemon).toHaveLength(6)
     expect(body.pokemon[0]).toMatchObject({
@@ -55,8 +56,8 @@ describe('POST /api/teams/read', () => {
         moves: ['Heat Wave', 'Weather Ball', 'Solar Beam', 'Protect'],
       },
     })
-    // Nothing on the sheet's header but the Battle Team name comes back, and no Replica Team ID.
-    expect(body.replicaTeamId).toBe('')
+    // Nothing on the sheet's header but the Battle Team box comes back.
+    expect(body.replicaTeamId).toBe('9TCG84KWXK')
     expect(Object.keys(body).sort()).toEqual(['flags', 'name', 'pokemon', 'replicaTeamId'])
     expect(await t.db.select().from(team)).toEqual([])
   })
