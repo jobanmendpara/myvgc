@@ -7,6 +7,19 @@ export const PALETTES = [
   { value: 'neutral', label: 'Neutral' },
   { value: 'pikachu', label: 'Pikachu' },
   { value: 'lapras', label: 'Lapras' },
+  // The app icon's color schemes. Their tokens share one set of rules in main.css.
+  { value: 'mono', label: 'Mono' },
+  { value: 'ink', label: 'Ink' },
+  { value: 'volt', label: 'Volt' },
+  { value: 'ember', label: 'Ember' },
+  { value: 'ocean', label: 'Ocean' },
+  { value: 'grape', label: 'Grape' },
+  { value: 'forest', label: 'Forest' },
+  { value: 'sand', label: 'Sand' },
+  { value: 'red-blue', label: 'Red vs blue' },
+  { value: 'sun-moon', label: 'Sun vs moon' },
+  { value: 'pink-teal', label: 'Pink vs teal' },
+  { value: 'orange-purple', label: 'Orange vs purple' },
 ] as const
 
 export const MODES = [

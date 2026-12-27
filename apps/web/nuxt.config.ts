@@ -1,6 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
+import { DEFAULT_MODE, DEFAULT_PALETTE, MODE_KEY, PALETTE_KEY, PALETTES } from './app/lib/theme'
 
-const THEME_SCRIPT = `(function(){var d=document.documentElement,p='neutral',m='system';try{var a=localStorage.getItem('myvgc-palette'),b=localStorage.getItem('myvgc-mode');if(a==='pikachu'||a==='lapras')p=a;if(b==='light'||b==='dark')m=b}catch(e){}if(m==='system')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.palette=p;d.dataset.mode=m})()`
+// Sets the stored theme on <html> before first paint. It repeats app/lib/theme.ts's logic, with
+// the keys, palettes and defaults taken from there.
+const THEME_SCRIPT = `(function(){var d=document.documentElement,p='${DEFAULT_PALETTE}',m='${DEFAULT_MODE}';try{var a=localStorage.getItem('${PALETTE_KEY}'),b=localStorage.getItem('${MODE_KEY}');if(${JSON.stringify(PALETTES.map((x) => x.value))}.indexOf(a)>-1)p=a;if(b==='light'||b==='dark')m=b}catch(e){}if(m==='system')m=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.palette=p;d.dataset.mode=m})()`
 
 // The web app is a single-page app: `nuxt generate` writes static files that the
 // Hono API serves in production. All API code lives in apps/api, never in server/.
@@ -73,8 +76,7 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          // Sets the stored theme on <html> before first paint, so there is no flash. It repeats
-          // the logic in app/lib/theme.ts: keep the keys, values and fallbacks in step.
+          // Sets the stored theme before first paint, so there is no flash.
           innerHTML: THEME_SCRIPT,
           tagPriority: 'critical',
         },

@@ -33,9 +33,9 @@ const current = computed(() => PALETTES.find((p) => p.value === palette.value) ?
         <SelectContent
           position="popper"
           :side-offset="4"
-          class="bg-popover text-popover-foreground z-50 min-w-40 overflow-hidden rounded-md border shadow-md"
+          class="bg-popover text-popover-foreground z-50 max-h-(--reka-select-content-available-height) min-w-40 overflow-hidden rounded-md border shadow-md"
         >
-          <SelectViewport class="p-1">
+          <SelectViewport class="max-h-[inherit] p-1">
             <SelectItem
               v-for="p in PALETTES"
               :key="p.value"
