@@ -158,6 +158,7 @@ const remove = useMutation({
             v-if="!unsynced"
             :url="`/api/teams/${id}/teamsheet`"
             :team-name="team.name"
+            :replica-team-id="team.replicaTeamId"
             :legality="team.legality"
             :season-date="today()"
           />

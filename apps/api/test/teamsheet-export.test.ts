@@ -49,11 +49,16 @@ describe('Teamsheet export', () => {
     await t?.client.close()
   })
 
-  async function setUp() {
+  async function setUp(replicaTeamId = '') {
     t = await createTestApp()
     ash = (await signUp(t.app, 'ash@example.com')).cookie
     const created = await json(
-      await post(t.app, '/api/teams', { name: 'Fairy rain', regulation: 'M-C', paste: PASTE }, ash),
+      await post(
+        t.app,
+        '/api/teams',
+        { name: 'Fairy rain', regulation: 'M-C', paste: PASTE, replicaTeamId },
+        ash,
+      ),
     )
     return created.team.id as string
   }
@@ -78,6 +83,15 @@ describe('Teamsheet export', () => {
       team.pokemon[0].species,
       'charizard',
     ])
+  })
+
+  it('fills the Battle Team box with the Replica Team ID unless a value is sent', async () => {
+    const teamId = await setUp('9TCG84KWXK')
+    const box = async (body: object) =>
+      (await fieldsOf(await post(t.app, `/api/teams/${teamId}/teamsheet`, body, ash))).f10
+
+    expect(await box(PLAYER)).toBe('9TCG84KWXK')
+    expect(await box({ ...PLAYER, battleTeamName: 'Team 3' })).toBe('Team 3')
   })
 
   it('fills the Player details sent for this export', async () => {

@@ -181,7 +181,7 @@ export function teamRoutes(db: Database) {
         const id = c.req.param('id')
         if (!isId(id)) return notFound(c)
         const [row] = await db
-          .select({ name: team.name, pokemon: team.pokemon })
+          .select({ name: team.name, replicaTeamId: team.replicaTeamId, pokemon: team.pokemon })
           .from(team)
           .where(ownTeam(id, c.get('user').id))
         if (!row) return notFound(c)

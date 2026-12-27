@@ -18,7 +18,7 @@ import { contentDisposition, readBody } from './helpers'
  */
 export async function exportTeamsheet(
   c: Context<AppEnv>,
-  team: { name: string; pokemon: PokemonBuild[] },
+  team: { name: string; replicaTeamId?: string; pokemon: PokemonBuild[] },
   seasonDate: CalendarDate,
 ) {
   const input = await readBody(c, teamsheetExportSchema)
@@ -29,7 +29,8 @@ export async function exportTeamsheet(
     pokemon: team.pokemon,
     header: {
       ...input.data,
-      battleTeamName: input.data.battleTeamName || team.name,
+      // A Team snapshot keeps no Replica Team ID, so it always falls back to the name.
+      battleTeamName: input.data.battleTeamName || team.replicaTeamId || team.name,
       ageDivision: teamsheetAgeDivision(input.data, seasonDate, await c.var.calendar()),
     },
   })
