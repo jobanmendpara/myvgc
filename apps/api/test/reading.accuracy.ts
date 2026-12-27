@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type PokemonBuild, type TeamImageType, readSeenTeam } from '@myvgc/core'
 import { afterAll, describe, expect, test } from 'vitest'
-import { teamReaderModel } from '../src/config'
+import { type DEFAULT_TEAM_READER_MODEL, teamReaderModel } from '../src/config'
 import { type TeamImage, anthropicTeamReader } from '../src/team-reader'
 
 // The reading accuracy check (ADR 24, DEV-123), run by `pnpm accuracy`, never by `pnpm test` or
@@ -22,12 +22,23 @@ const FORMATS = { png: 'image/png', jpg: 'image/jpeg' } as const satisfies Recor
   TeamImageType
 >
 
-/** US dollars per million input and output tokens, for prompts under 100K tokens. */
-const PRICES: Record<string, { input: number; output: number }> = {
+interface Price {
+  input: number
+  output: number
+}
+/**
+ * US dollars per million input and output tokens, for prompts under 100K tokens. The default model
+ * must be listed, so changing it without adding its price fails the typecheck.
+ */
+const PRICES: Record<string, Price> = {
   'claude-haiku-5-5': { input: 0.1, output: 0.5 },
   'claude-sonnet-5-5': { input: 2, output: 10 },
   'claude-opus-5-5': { input: 4, output: 20 },
-}
+} satisfies Record<typeof DEFAULT_TEAM_READER_MODEL, Price> & Record<string, Price>
+
+const noPrice = (model: string) => `no price for ${model}: add it to PRICES in reading.accuracy.ts`
+// Before any read, so a model with no price costs nothing.
+if (!PRICES[MODEL]) throw new Error(`There's ${noPrice(MODEL)}`)
 
 /** The fields a case's images can't show, so its expected draft leaves them out. */
 type NotShown = 'replicaTeamId' | 'name' | Exclude<keyof PokemonBuild, 'species'>
@@ -172,7 +183,9 @@ async function readCase(
     problems = [`read failed: ${error}`]
   }
   const seconds = Math.round((performance.now() - started) / 100) / 10
+  // The model that answered can differ from the one asked for, such as after a refusal's fallback.
   const price = PRICES[servedModel ?? MODEL]
+  if (!price) problems.push(noPrice(servedModel!))
   return {
     ...base,
     passed: problems.length === 0,
