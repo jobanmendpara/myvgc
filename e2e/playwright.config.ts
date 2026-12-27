@@ -13,7 +13,11 @@ export default defineConfig({
   // And an assertion after a sign-up or log-in outlasts that wait: the window is 10 seconds.
   expect: { timeout: process.env.SMOKE_SHARED_CLIENT_ADDRESS === 'true' ? 30_000 : 5_000 },
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: [
+    ['list'],
+    ['./progress-reporter.ts'],
+    ...(process.env.CI ? [['html', { open: 'never' }] as const] : []),
+  ],
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
     trace: 'retain-on-failure',
