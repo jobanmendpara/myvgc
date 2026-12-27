@@ -1867,8 +1867,12 @@ test('on a first visit, the app says when it is ready to use offline, and never 
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
   await skipOnDevServer(page)
-  // Busy while the service worker downloads the app's files, then ready (DEV-246).
-  await expect(notice).toContainText('Ready to use offline', { timeout: 30_000 })
+  // Busy while the service worker downloads the app's files, then ready (DEV-246). On UAT, over
+  // the internet, keeping every file (Sprites and icons included) has taken from about 25 s to
+  // about 55 s, so 30 s failed about half its runs there (MYVGC-922).
+  await expect(notice).toContainText('Ready to use offline', {
+    timeout: sharedClientAddress ? 90_000 : 30_000,
+  })
   await serviceWorkerReady(page)
   const notices = await shown()
   expect(notices).toHaveLength(2)
