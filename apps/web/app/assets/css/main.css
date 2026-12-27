@@ -87,6 +87,11 @@
 /* Palettes apply to any element with data-palette and data-mode, not only <html>, so a
    swatch can preview a palette that is not the active one. */
 
+/* Only the color schemes set this; a swatch must not inherit the active palette's. */
+:where([data-palette]) {
+  --swatch-third: initial;
+}
+
 /* Pikachu: warm yellow. */
 [data-palette='pikachu'][data-mode='light'] {
   --background: oklch(0.995 0.008 95);
