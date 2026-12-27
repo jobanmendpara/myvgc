@@ -25,6 +25,8 @@ const props = defineProps<{
   /** The export route, such as `/api/teams/<id>/teamsheet`. */
   url: string
   teamName: string
+  /** The Team's Replica Team ID, which the Battle Team box starts with when there is one. */
+  replicaTeamId?: string
   legality: Legality
   /** A day in the Season to work Age Division out for: today, or the Tournament's start date. */
   seasonDate: CalendarDate
@@ -48,7 +50,9 @@ const playerDetails = useQuery({
 
 const draft = reactive<TeamsheetExport>(teamsheetExportSchema.parse({}))
 function reset() {
-  Object.assign(draft, playerDetails.data.value ?? {}, { battleTeamName: props.teamName })
+  Object.assign(draft, playerDetails.data.value ?? {}, {
+    battleTeamName: props.replicaTeamId || props.teamName,
+  })
 }
 watch(open, (isOpen) => {
   if (isOpen) {

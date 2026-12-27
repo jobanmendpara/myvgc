@@ -6,7 +6,7 @@ useHead({ title: 'Read screenshots · MyVGC' })
 const cancelTo = useNewTeamCancelTo()
 const imageReading = useImageReading()
 // Reading needs a connection (ADR 24); the Team read is then saved like one built by hand.
-const { online, fileInput, read, failure, chooseImages } = useTeamReader()
+const { online, fileInput, read, imagesProgress, failure, chooseImages } = useTeamReader()
 const save = useSaveNewTeam()
 </script>
 
@@ -59,7 +59,7 @@ const save = useSaveNewTeam()
             @change="chooseImages"
           />
           <Button size="lg" :disabled="!online || read.isPending.value" @click="fileInput?.click()">
-            {{ read.isPending.value ? 'Reading…' : 'Choose images' }}
+            {{ read.isPending.value ? imagesProgress : 'Choose images' }}
           </Button>
         </template>
       </div>

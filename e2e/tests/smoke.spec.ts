@@ -118,10 +118,14 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
   await page.getByLabel('Name', { exact: true }).fill('Smoke test Team')
   await page.getByLabel('Regulation').selectOption('M-B')
   await page.getByLabel('Paste', { exact: true }).fill(PASTE)
+  await page.getByLabel('Replica Team ID').fill('9TCG84KWXK')
+  await page.getByLabel('Notes').fill('Lead Floette with Garchomp.')
   await page.getByRole('button', { name: 'Save Team' }).click()
 
   await expect(page).toHaveURL(/\/teams\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('team-name')).toHaveText('Smoke test Team')
+  await expect(page.getByTestId('team-replica-team-id')).toContainText('9TCG84KWXK')
+  await expect(page.getByTestId('team-notes')).toHaveText('Lead Floette with Garchomp.')
   const builds = page.getByTestId('pokemon-build')
   await expect(builds).toHaveCount(6)
   for (const [index, species] of SPECIES.entries()) {
@@ -182,7 +186,7 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
   // Teamsheet export needs the bundled team list and font in the image (ADR 18, ADR 25).
   await page.getByTestId('export-teamsheet').click()
   await expect(page.getByRole('alertdialog', { name: 'Export Teamsheet' })).toBeVisible()
-  await expect(page.getByLabel('Battle Team Number / Name')).toHaveValue('Smoke test Team')
+  await expect(page.getByLabel('Battle Team Number / Name')).toHaveValue('9TCG84KWXK')
   await page.getByLabel('Player Name').fill('Smoke Tester')
   const download = page.waitForEvent('download')
   await page.getByTestId('export-teamsheet-submit').click()
@@ -1389,7 +1393,9 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page.getByTestId('teamsheet-draft-notice')).toContainText(
     'Saving this gives this Tournament a Team',
   )
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('9TCG84KWXK')
+  // The sheet's box holds a Replica Team ID, so the Team is named after the Tournament.
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Teamsheet Regional Team')
+  await expect(page.getByLabel('Replica Team ID')).toHaveValue('9TCG84KWXK')
   await expect(page.getByTestId('build-slot')).toHaveCount(6)
   await page.getByRole('link', { name: 'Cancel' }).click()
   await page
@@ -1409,7 +1415,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await upload.setInputFiles(TEAMSHEET)
   await page.getByRole('button', { name: 'Save and link to Tournament' }).click()
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
-  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('Teamsheet Regional Team')
 
   // Download that Team's Teamsheet, and upload it back: it matches the Team, nothing changes.
   const download = page.waitForEvent('download')
@@ -1421,7 +1427,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page.getByTestId('teamsheet-matches')).toHaveText(
     'This Teamsheet matches the Team on this Tournament. Nothing changed.',
   )
-  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('Teamsheet Regional Team')
 
   // A different sheet replaces the Team on the Tournament. The old Team stays in Teams.
   await upload.setInputFiles(differentSheet)
@@ -1432,7 +1438,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Paste Team')
   await page.goto('/teams')
-  await expect(page.getByTestId('teams-list')).toContainText('9TCG84KWXK')
+  await expect(page.getByTestId('teams-list')).toContainText('Teamsheet Regional Team')
   await expect(page.getByTestId('teams-list')).toContainText('Paste Team')
 })
 

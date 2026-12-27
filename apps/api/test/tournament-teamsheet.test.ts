@@ -178,8 +178,8 @@ describe('POST /api/tournaments/:id/teamsheet', { timeout: 30_000 }, () => {
         'replicaTeamId',
       ])
       expect(body.draft).toMatchObject({
-        name: '9TCG84KWXK',
-        replicaTeamId: '',
+        name: 'Lille Regional Team',
+        replicaTeamId: '9TCG84KWXK',
         regulation: 'M-B',
         flags: [],
       })

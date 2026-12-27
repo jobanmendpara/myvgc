@@ -46,7 +46,7 @@ export async function readUploadedTeamsheet(
 /** What a read Teamsheet gives the Team builder: a draft Team with what the reader flagged. */
 export const draftOf = (read: TeamsheetRead): ReadTeamView => ({
   name: read.name,
-  replicaTeamId: '',
+  replicaTeamId: read.replicaTeamId,
   pokemon: read.pokemon.map(nameBuild),
   flags: read.flags,
 })
