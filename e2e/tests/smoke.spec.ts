@@ -1393,7 +1393,9 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page.getByTestId('teamsheet-draft-notice')).toContainText(
     'Saving this gives this Tournament a Team',
   )
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('9TCG84KWXK')
+  // The sheet's box holds a Replica Team ID, so the Team is named after the Tournament.
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Teamsheet Regional Team')
+  await expect(page.getByLabel('Replica Team ID')).toHaveValue('9TCG84KWXK')
   await expect(page.getByTestId('build-slot')).toHaveCount(6)
   await page.getByRole('link', { name: 'Cancel' }).click()
   await page
@@ -1413,7 +1415,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await upload.setInputFiles(TEAMSHEET)
   await page.getByRole('button', { name: 'Save and link to Tournament' }).click()
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
-  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('Teamsheet Regional Team')
 
   // Download that Team's Teamsheet, and upload it back: it matches the Team, nothing changes.
   const download = page.waitForEvent('download')
@@ -1425,7 +1427,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page.getByTestId('teamsheet-matches')).toHaveText(
     'This Teamsheet matches the Team on this Tournament. Nothing changed.',
   )
-  await expect(page.getByTestId('team-snapshot-name')).toHaveText('9TCG84KWXK')
+  await expect(page.getByTestId('team-snapshot-name')).toHaveText('Teamsheet Regional Team')
 
   // A different sheet replaces the Team on the Tournament. The old Team stays in Teams.
   await upload.setInputFiles(differentSheet)
@@ -1436,7 +1438,7 @@ test('upload a Teamsheet to a Tournament: a new Team, a matching sheet, a differ
   await expect(page).toHaveURL(/\/tournaments\/[0-9a-f-]{36}$/)
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Paste Team')
   await page.goto('/teams')
-  await expect(page.getByTestId('teams-list')).toContainText('9TCG84KWXK')
+  await expect(page.getByTestId('teams-list')).toContainText('Teamsheet Regional Team')
   await expect(page.getByTestId('teams-list')).toContainText('Paste Team')
 })
 

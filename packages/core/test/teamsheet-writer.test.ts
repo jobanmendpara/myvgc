@@ -83,6 +83,7 @@ describe('writeTeamsheet', { timeout: 30_000 }, () => {
     expect(back).toEqual({
       ok: true,
       name: 'Sun and Shade',
+      replicaTeamId: '',
       pokemon: read.pokemon,
       flags: [],
       hasStatValues: true,

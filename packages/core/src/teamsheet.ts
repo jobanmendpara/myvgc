@@ -17,6 +17,8 @@ export type ReadTeamsheetResult =
   | {
       ok: true
       name: string
+      /** The Battle Team box's value when it is a Replica Team ID, in capitals; `name` is then blank. */
+      replicaTeamId: string
       pokemon: PokemonBuild[]
       flags: ReadFlag[]
       /**
@@ -29,6 +31,12 @@ export type ReadTeamsheetResult =
 
 const NOT_A_TEAMSHEET =
   "This isn't a recognised Teamsheet. MyVGC reads Teamsheets filled in on teamsheet.gg."
+
+/**
+ * A Battle Team box holds a Replica Team ID when it is 10 letters and digits, at least one a
+ * digit. Stricter than `replicaTeamIdSchema`, which would take most Team names for an ID.
+ */
+const REPLICA_TEAM_ID_IN_BOX = /^(?=.*\d)[A-Z0-9]{10}$/i
 
 /**
  * Reads a Teamsheet PDF filled in on teamsheet.gg into a draft Team (ADR 24). Names become
@@ -67,11 +75,19 @@ export async function readTeamsheet(pdf: Uint8Array): Promise<ReadTeamsheetResul
     .filter((first) => text(first + SPECIES))
     .map((first, index) => readBuild(boxText(text, first, page.stats), index, flags))
   // Players often fill in only one page's header.
-  const name =
+  const battleTeam =
     text(page.header.battleTeamName) ||
     TEAM_LIST_PAGES.map((other) => text(other.header.battleTeamName)).find(Boolean) ||
     ''
-  return { ok: true, name, pokemon, flags, hasStatValues: page.stats }
+  const isId = REPLICA_TEAM_ID_IN_BOX.test(battleTeam)
+  return {
+    ok: true,
+    name: isId ? '' : battleTeam,
+    replicaTeamId: isId ? battleTeam.toUpperCase() : '',
+    pokemon,
+    flags,
+    hasStatValues: page.stats,
+  }
 }
 
 /** The text of one Pokémon box, from the number of its first field, such as 19 for `f19`. */
