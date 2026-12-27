@@ -7,7 +7,7 @@
 // wave before it leaves.
 //
 // Colour: on the Neutral palette the whole name is in the accent colour (the theme's `--primary`).
-// On the Pikachu and Lapras palettes the name is in the text colour and one letter at a time, the
+// On every other palette the name is in the text colour and one letter at a time, the
 // one hopping, is in the accent colour. The windows are computed from the same timings as the hop,
 // in a second animation on the same span with the same duration and delay, so colour and hop
 // cannot drift apart and it is pure CSS. Reduced motion stops both animations: the name stays

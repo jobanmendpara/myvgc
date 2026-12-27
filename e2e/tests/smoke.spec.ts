@@ -1498,16 +1498,16 @@ test('the chosen palette and mode survive a reload, also before logging in', asy
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
   await page.getByRole('combobox', { name: 'Palette' }).click()
-  await page.getByRole('option', { name: 'Lapras' }).click()
+  await page.getByRole('option', { name: 'Red vs blue' }).click()
   await page.getByRole('radiogroup', { name: 'Mode' }).getByText('Dark').click()
   const html = page.locator('html')
-  await expect(html).toHaveAttribute('data-palette', 'lapras')
+  await expect(html).toHaveAttribute('data-palette', 'red-blue')
   await expect(html).toHaveAttribute('data-mode', 'dark')
 
   await page.reload()
-  await expect(html).toHaveAttribute('data-palette', 'lapras')
+  await expect(html).toHaveAttribute('data-palette', 'red-blue')
   await expect(html).toHaveAttribute('data-mode', 'dark')
-  await expect(page.getByRole('combobox', { name: 'Palette' })).toContainText('Lapras')
+  await expect(page.getByRole('combobox', { name: 'Palette' })).toContainText('Red vs blue')
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
 })
 
@@ -2421,8 +2421,10 @@ test.describe('Splash screen', () => {
       expect(letters).toEqual(Array(5).fill(accent))
     })
 
-    test('on Pikachu and Lapras the whole name is in the text colour', async ({ page }) => {
-      for (const palette of ['pikachu', 'lapras']) {
+    test('on palettes other than Neutral the whole name is in the text colour', async ({
+      page,
+    }) => {
+      for (const palette of ['pikachu', 'lapras', 'volt']) {
         await page.addInitScript((value) => localStorage.setItem('myvgc-palette', value), palette)
         await page.route(APP_SCRIPTS, (route) => route.abort())
         await page.goto('/')

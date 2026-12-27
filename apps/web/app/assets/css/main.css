@@ -3,7 +3,7 @@
 
 /* shadcn-vue theme tokens (neutral base colour). */
 /* The theme is a palette plus a mode, both set on <html> (see app/lib/theme.ts):
-   data-palette is neutral, pikachu or lapras; data-mode is the resolved light or dark. */
+   data-palette is one of PALETTES; data-mode is the resolved light or dark. */
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
 @theme inline {
@@ -171,6 +171,171 @@
   --border: oklch(0.9 0.05 220 / 12%);
   --input: oklch(0.9 0.05 220 / 16%);
   --ring: oklch(0.6 0.09 215);
+}
+
+/*
+ * The app icon's color schemes. Each gives six colors, and the rules below derive every token from
+ * them. The second color is the other face's on a two-face scheme, and the face's shadow on the
+ * others: it tints the accent and draws the focus ring.
+ */
+[data-palette='mono'] {
+  --light-bg: #ffffff;
+  --dark-bg: #18181b;
+  --light-primary: #27272a;
+  --dark-primary: #fafafa;
+  --light-second: #71717a;
+  --dark-second: #d4d4d8;
+}
+
+[data-palette='ink'] {
+  --light-bg: #fafafa;
+  --dark-bg: #27272a;
+  --light-primary: #3f3f46;
+  --dark-primary: #fafafa;
+  --light-second: #71717a;
+  --dark-second: #a1a1aa;
+}
+
+[data-palette='volt'] {
+  --light-bg: #fefdf3;
+  --dark-bg: #18181b;
+  --light-primary: oklch(0.51 0.11 85);
+  --dark-primary: #facc15;
+  --light-second: oklch(0.62 0.13 88);
+  --dark-second: #d4a106;
+}
+
+[data-palette='ember'] {
+  --light-bg: #fff7f4;
+  --dark-bg: #2a0f0f;
+  --light-primary: oklch(0.52 0.18 32);
+  --dark-primary: #ff6b4a;
+  --light-second: oklch(0.6 0.18 33);
+  --dark-second: #d9482b;
+}
+
+[data-palette='ocean'] {
+  --light-bg: #f4faff;
+  --dark-bg: #0b1f3a;
+  --light-primary: oklch(0.48 0.11 245);
+  --dark-primary: #7dd3fc;
+  --light-second: oklch(0.6 0.12 235);
+  --dark-second: #38a8dc;
+}
+
+[data-palette='grape'] {
+  --light-bg: #faf8ff;
+  --dark-bg: #24143d;
+  --light-primary: oklch(0.47 0.17 292);
+  --dark-primary: #c4b5fd;
+  --light-second: oklch(0.58 0.16 292);
+  --dark-second: #9d8be8;
+}
+
+[data-palette='forest'] {
+  --light-bg: #f4fcf6;
+  --dark-bg: #0f2a20;
+  --light-primary: oklch(0.47 0.11 155);
+  --dark-primary: #86efac;
+  --light-second: oklch(0.58 0.13 155);
+  --dark-second: #4cc57c;
+}
+
+[data-palette='sand'] {
+  --light-bg: #faf3e3;
+  --dark-bg: #342a20;
+  --light-primary: oklch(0.45 0.06 65);
+  --dark-primary: #f5e6c8;
+  --light-second: oklch(0.58 0.07 80);
+  --dark-second: #dcc79c;
+}
+
+[data-palette='red-blue'] {
+  --light-bg: #ffffff;
+  --dark-bg: #18181b;
+  --light-primary: oklch(0.52 0.2 27);
+  --dark-primary: #f15151;
+  --light-second: #2563c9;
+  --dark-second: #3b82f6;
+}
+
+[data-palette='sun-moon'] {
+  --light-bg: #fbfaff;
+  --dark-bg: #1e1b3a;
+  --light-primary: oklch(0.51 0.11 75);
+  --dark-primary: #fbbf24;
+  --light-second: #6366c9;
+  --dark-second: #a5b4fc;
+}
+
+[data-palette='pink-teal'] {
+  --light-bg: #ffffff;
+  --dark-bg: #18181b;
+  --light-primary: oklch(0.52 0.19 355);
+  --dark-primary: #f472b6;
+  --light-second: #0f8a7c;
+  --dark-second: #2dd4bf;
+}
+
+[data-palette='orange-purple'] {
+  --light-bg: #fdf6ec;
+  --dark-bg: #1c1612;
+  --light-primary: oklch(0.51 0.14 45);
+  --dark-primary: #f97316;
+  --light-second: #7c3aed;
+  --dark-second: #8b5cf6;
+}
+
+[data-palette]:not(
+    [data-palette='neutral'],
+    [data-palette='pikachu'],
+    [data-palette='lapras']
+  )[data-mode='light'] {
+  --background: var(--light-bg);
+  --foreground: color-mix(in oklab, var(--dark-bg) 55%, black);
+  --card: color-mix(in oklab, var(--light-bg), white 50%);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--light-primary);
+  --primary-foreground: white;
+  --secondary: color-mix(in oklab, var(--light-bg), var(--foreground) 6%);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, var(--light-bg));
+  --accent: color-mix(in oklab, var(--light-bg), var(--light-second) 14%);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.54 0.23 27.325);
+  --border: color-mix(in oklab, var(--light-bg), var(--foreground) 12%);
+  --input: color-mix(in oklab, var(--light-bg), var(--foreground) 14%);
+  --ring: var(--light-second);
+  --swatch-third: var(--light-second);
+}
+
+[data-palette]:not(
+    [data-palette='neutral'],
+    [data-palette='pikachu'],
+    [data-palette='lapras']
+  )[data-mode='dark'] {
+  --background: var(--dark-bg);
+  --foreground: color-mix(in oklab, var(--dark-bg) 4%, white);
+  --card: color-mix(in oklab, var(--dark-bg), white 4%);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--dark-primary);
+  --primary-foreground: var(--dark-bg);
+  --secondary: color-mix(in oklab, var(--dark-bg), var(--foreground) 11%);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, var(--dark-bg));
+  --accent: color-mix(in oklab, var(--dark-bg), var(--dark-second) 24%);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: color-mix(in oklab, var(--dark-bg), var(--foreground) 14%);
+  --input: color-mix(in oklab, var(--dark-bg), var(--foreground) 19%);
+  --ring: var(--dark-second);
+  --swatch-third: var(--dark-second);
 }
 
 @layer base {
