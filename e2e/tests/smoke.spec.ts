@@ -1169,6 +1169,50 @@ test.describe('Short cards', () => {
     await page.context().setOffline(false)
   })
 
+  test("the Pokédex's move, item and ability rows show their Short cards and still open their entries", async ({
+    page,
+  }) => {
+    const touch = test.info().project.name === 'phone'
+    await signUp(page, 'pokedex-short-cards')
+
+    for (const { tab, kind, search, name, id } of [
+      { tab: 'Moves', kind: 'moves', search: 'Find a move', name: 'Fake Out', id: 'fakeout' },
+      {
+        tab: 'Items',
+        kind: 'items',
+        search: 'Find an item',
+        name: 'Choice Scarf',
+        id: 'choicescarf',
+      },
+      {
+        tab: 'Abilities',
+        kind: 'abilities',
+        search: 'Find an ability',
+        name: 'Intimidate',
+        id: 'intimidate',
+      },
+    ]) {
+      await page.goto('/pokedex')
+      await page.getByRole('tab', { name: tab }).click()
+      await page.getByLabel(search).fill(name)
+      const row = page
+        .getByTestId(`pokedex-${kind}-list`)
+        .locator(`a[href="/pokedex/${kind}/${id}"]`)
+
+      // Hovering the row opens its card; on a phone, the ⓘ beside the row does.
+      if (touch) await page.getByRole('button', { name: `${name} details`, exact: true }).tap()
+      else await row.hover()
+      const card = page.getByTestId(`short-card-${kind}`)
+      await expect(card).toContainText(name)
+      if (touch) await page.keyboard.press('Escape')
+      else await page.mouse.move(0, 0)
+      await expect(card).toBeHidden()
+
+      await row.click()
+      await expect(page).toHaveURL(new RegExp(`/pokedex/${kind}/${id}$`))
+    }
+  })
+
   test("on a phone, a picker's details pane shows only once the User types or moves to an option", async ({
     page,
   }) => {
