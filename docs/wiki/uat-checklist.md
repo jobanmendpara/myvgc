@@ -1,5 +1,7 @@
 # UAT sign-off checklist
 
+Added 2026-12-26 (MYVGC-904), and amended the same day for Hotfixes (MYVGC-921, `jobanmendpara/myvgc@c51c6cd`). As of 2026-12-28 (`jobanmendpara/myvgc@f52838a`) the workflow it describes is `.github/workflows/promote.yml`, which runs each attempt through `promote-attempt.yml`; see [shipping flow](shipping-flow.md) for the checks the workflow makes itself.
+
 For the maintainer. Run it on [UAT](https://uat.myvgc.app) before a Promotion. Starting **"Promote UAT version to PROD"** ([workflow](https://github.com/jobanmendpara/myvgc/actions/workflows/promote.yml)) with the Release version is the sign-off (ADR 50).
 
 The workflow already refuses a Release that UAT isn't running, that isn't healthy or that failed the smoke test, so this list only covers what those can't see.
@@ -31,3 +33,5 @@ Check these, then start "Promote UAT version to PROD" with the Hotfix version, s
 - [ ] Log in with your own account.
 - [ ] The fault is gone, and the screen it was on still works.
 - [ ] If the Hotfix changes anything in `apps/api/drizzle/`: run both migration lines above.
+
+Related: [shipping flow](shipping-flow.md), [restoring a backup](restoring-a-backup.md) (the backup the checklist asks for before a migration Release).
