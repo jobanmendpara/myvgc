@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Named } from '@myvgc/core/schema'
 import type { PokedexTabKind } from '@/composables/usePokedexTab'
+import type { DetailKind } from '@/lib/details'
 import { LIST_STYLE_LOOKS } from '@/lib/list-style-look'
 
 /**
@@ -24,6 +25,8 @@ const props = defineProps<{
   filterNote: string
   /** The button that clears the search and filters, such as "Clear search and filters". */
   clearLabel: string
+  /** The kind of Short card each row has, if any. */
+  details?: DetailKind
 }>()
 const query = defineModel<string>('query', { required: true })
 const emit = defineEmits<{ clear: [] }>()
@@ -87,8 +90,25 @@ const filtering = computed(() => query.value.trim() !== '' || props.filterNote !
         </Button>
       </div>
       <ul v-else :class="look.list(wide)" :data-testid="`pokedex-${kind}-list`">
-        <li v-for="row in rows" :key="row.id">
+        <!-- With no hover the trigger wraps the link and its ⓘ, which fill the row. -->
+        <li
+          v-for="row in rows"
+          :key="row.id"
+          :class="details && '[&>span]:flex [&>span>a]:flex-1 [&>span>button]:mr-3'"
+        >
+          <ShortCardTrigger
+            v-if="details"
+            :id="row.id"
+            :kind="details"
+            :label="`${row.name} details`"
+            :to="to(row.id)"
+            :aria-current="route.path === to(row.id) ? 'page' : undefined"
+            :class="look.link(wide)"
+          >
+            <slot name="row" :row="row" />
+          </ShortCardTrigger>
           <NuxtLink
+            v-else
             :to="to(row.id)"
             :aria-current="route.path === to(row.id) ? 'page' : undefined"
             :class="look.link(wide)"
