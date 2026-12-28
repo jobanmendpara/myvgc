@@ -61,14 +61,14 @@ const TILE =
         />
         <span class="w-full min-w-0 truncate font-medium">{{ nameOf(build, index) }}</span>
       </button>
-      <SlotMenu
-        class="absolute right-1"
-        :class="rail ? 'top-1/2 -translate-y-1/2' : 'top-1'"
-        :index="index"
-        :count="props.builds.length"
-        @reorder="(to: number) => emit('reorder', index, to)"
-        @remove="emit('remove', index)"
-      />
+      <div class="absolute right-1" :class="rail ? 'top-1/2 -translate-y-1/2' : 'top-1'">
+        <SlotMenu
+          :index="index"
+          :count="props.builds.length"
+          @reorder="(to: number) => emit('reorder', index, to)"
+          @remove="emit('remove', index)"
+        />
+      </div>
     </div>
     <button
       v-if="props.builds.length < MAX_TEAM_SIZE"
