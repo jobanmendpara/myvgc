@@ -14,11 +14,16 @@ const typeChartHighlights = (...args: Parameters<typeof fullHighlights>) => {
 
 describe("the type chart's highlights", () => {
   it('highlights nothing with no type picked and nothing hovered', () => {
-    expect(typeChartHighlights([])).toEqual({ columns: [], rows: [] })
+    expect(typeChartHighlights([null, null])).toEqual({ columns: [], rows: [] })
   })
 
   it("highlights one picked type's column", () => {
-    expect(typeChartHighlights(['water'])).toEqual({ columns: ['water'], rows: [] })
+    expect(typeChartHighlights(['water', null])).toEqual({ columns: ['water'], rows: [] })
+  })
+
+  it('keeps a lone row picked as a row, once the column is unpicked', () => {
+    expect(typeChartHighlights([null, 'ground'])).toEqual({ columns: [], rows: ['ground'] })
+    expect(fullHighlights([null, 'ground']).crossing).toBeUndefined()
   })
 
   it("highlights the first picked type's column and the second's row, so they cross", () => {
@@ -33,7 +38,10 @@ describe("the type chart's highlights", () => {
       pickedColumn: 'water',
       pickedRow: 'ground',
     })
-    expect(fullHighlights(['water'])).toMatchObject({ pickedColumn: 'water', pickedRow: undefined })
+    expect(fullHighlights(['water', null])).toMatchObject({
+      pickedColumn: 'water',
+      pickedRow: undefined,
+    })
   })
 
   it('names the cell where the picked column and row cross: the second attacking the first', () => {
@@ -44,10 +52,10 @@ describe("the type chart's highlights", () => {
   })
 
   it('names no crossing cell with fewer than two types picked, whatever is hovered', () => {
-    expect(fullHighlights([]).crossing).toBeUndefined()
-    expect(fullHighlights(['water']).crossing).toBeUndefined()
+    expect(fullHighlights([null, null]).crossing).toBeUndefined()
+    expect(fullHighlights(['water', null]).crossing).toBeUndefined()
     expect(
-      fullHighlights(['water'], { attacker: 'fire', defender: 'grass' }).crossing,
+      fullHighlights(['water', null], { attacker: 'fire', defender: 'grass' }).crossing,
     ).toBeUndefined()
   })
 
@@ -61,7 +69,7 @@ describe("the type chart's highlights", () => {
     expect(
       typeChartHighlights(['water', 'ground'], { attacker: 'fire', defender: 'grass' }),
     ).toEqual({ columns: ['water', 'grass'], rows: ['ground', 'fire'] })
-    expect(typeChartHighlights([], { attacker: 'fire', defender: 'grass' })).toEqual({
+    expect(typeChartHighlights([null, null], { attacker: 'fire', defender: 'grass' })).toEqual({
       columns: ['grass'],
       rows: ['fire'],
     })
@@ -70,7 +78,7 @@ describe("the type chart's highlights", () => {
 
 describe("the type chart's lit cells", () => {
   // Fire hovered on Grass: Fire's row has 2s and ½s, Grass's column has ½s and 2s.
-  const highlights = fullHighlights([], { attacker: 'fire', defender: 'grass' })
+  const highlights = fullHighlights([null, null], { attacker: 'fire', defender: 'grass' })
 
   it('lights every cell in a lit row or column, the coloured 2, ½ and 0 cells too', () => {
     expect(typeChartCellLit(highlights, { attacker: 'fire', defender: 'normal' })).toBe(true) // 1×
