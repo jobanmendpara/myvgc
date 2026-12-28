@@ -105,7 +105,7 @@ services:
       com.centurylinklabs.watchtower.enable: 'true'
 
   watchtower:
-    image: nickfedor/watchtower:latest
+    image: nickfedor/watchtower:1.26.0
     restart: unless-stopped
     command: --label-enable --cleanup
     volumes:
@@ -117,6 +117,8 @@ Then start it:
 ```bash
 docker compose up -d
 ```
+
+The Watchtower version is pinned because it controls Docker, so a bad release can't reach you unasked. It doesn't update itself: to move to a newer [release](https://github.com/nicholas-fedor/watchtower/releases), change the tag (it has no `v` prefix) and run `docker compose up -d` again.
 
 Watchtower checks for a new image once a day; to check hourly, add `--interval 3600` to its `command`. `--cleanup` removes the old image after an update. `docker compose logs watchtower` shows what it did. It follows whatever `MYVGC_VERSION` names, so setting a version stops automatic updates; to turn them off altogether, delete `compose.override.yaml` and run `docker compose up -d --remove-orphans`.
 
