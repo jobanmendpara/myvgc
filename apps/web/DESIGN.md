@@ -172,7 +172,7 @@ The scale is small and tight because the screens are dense with data. Headings a
 
 ## Layout
 
-A centred column with a `max-w-7xl` (80rem) container and `1rem` (`p-4`) page padding. The header holds the brand and the Display options and account buttons, and the main navigation sits under it in a horizontally scrolling row.
+A centred column with a `max-w-7xl` (80rem) container and `1rem` (`p-4`) page padding. The header holds the brand (the app icon, `public/favicon.svg`, at 24px with `22%` corners, left of "MyVGC") and the Display options and account buttons, and the main navigation sits under it in a horizontally scrolling row.
 
 - **Breakpoints** are Tailwind's defaults. `lg` (1024px) is the one that changes the layout: Tournaments, Teams and Opponents become a list column (320 to 360px wide) beside a detail pane, each scrolling on its own. Below it, each is a full page.
 - **Spacing** follows Tailwind's 4px step. Cards use `p-4` and `gap-3`; rows use `gap-1.5` to `gap-3`; list rows use `py-2` to `py-3`.
