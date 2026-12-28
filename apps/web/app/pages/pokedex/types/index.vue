@@ -14,7 +14,8 @@ const { layout } = useTypesLayout()
 
 // The picks last for the browser tab's session, a reload included, like the Pokémon tab's type
 // filter, and carry over between layouts.
-const picked = usePickedTypes(PICKED_TYPES_KEYS.typesPage)
+const places = usePickedTypePlaces()
+const picked = computed(() => places.value.filter((type) => type !== null))
 
 // A Type icon elsewhere in the Pokédex opens this page as /pokedex/types?type=fire: pick that type
 // here and for the Pokémon tab's filter, show that tab, then drop the query so the same icon
@@ -28,7 +29,7 @@ watch(
     if (asked === undefined) return
     const type = pickedTypeFromQuery(asked)
     if (type) {
-      picked.value = [type]
+      places.value = [type, null]
       speciesFilter.value = [type]
       tab.value = 'species'
     }
@@ -56,7 +57,7 @@ watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
 
     <template v-if="layout === 'calculator'">
       <div class="bg-muted/40 flex flex-col gap-4 rounded-xl border p-4">
-        <TypesPicker v-model="picked" labelled />
+        <TypesPicker v-model="places" labelled />
         <section
           v-if="picked.length"
           aria-labelledby="types-picked-heading"
@@ -83,11 +84,11 @@ watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
       >
         {{ chartShown ? 'Hide the type chart' : 'Show the whole type chart' }}
       </Button>
-      <TypeChart v-if="chartShown" :picked="picked" />
+      <TypeChart v-if="chartShown" :picked="places" />
     </template>
 
     <template v-else>
-      <TypesPicker v-model="picked" :labelled="layout === 'list'" />
+      <TypesPicker v-model="places" :labelled="layout === 'list'" />
       <section
         v-if="picked.length"
         aria-labelledby="types-picked-heading"
@@ -103,7 +104,7 @@ watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
         <TypesResults :types="picked" :labelled="layout === 'list'" />
       </section>
       <TypesList v-if="layout === 'list'" />
-      <TypeChart v-else :picked="picked" />
+      <TypeChart v-else :picked="places" />
     </template>
   </div>
 </template>

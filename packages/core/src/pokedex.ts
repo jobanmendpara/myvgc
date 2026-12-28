@@ -121,15 +121,43 @@ export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeI
     : [...picked.slice(-1), type]
 }
 
+const isType = (type: unknown): type is TypeId =>
+  typeof type === 'string' && typeName(type) !== undefined
+
 /**
  * Picked types from a value saved earlier: the first two of the 18 types in the saved list,
  * without repeats. Anything that isn't a list picks nothing.
  */
 export function pickedTypesFrom(value: unknown): TypeId[] {
   if (!Array.isArray(value)) return []
-  const isType = (type: unknown): type is TypeId =>
-    typeof type === 'string' && typeName(type) !== undefined
   return [...new Set(value.filter(isType))].slice(0, 2)
+}
+
+/**
+ * The Types page's two picked types by place: the first takes the type chart's column and the
+ * second its row, and either can be empty.
+ */
+export type TypePlaces = readonly [column: TypeId | null, row: TypeId | null]
+
+/**
+ * The Types page's picks after a type is tapped. A picked type is unpicked and leaves its place
+ * empty, so the other stays where it is. Another takes the first empty place, and with both taken
+ * nothing changes.
+ */
+export function toggleTypePlace([column, row]: TypePlaces, type: TypeId): TypePlaces {
+  if (column === type) return [null, row]
+  if (row === type) return [column, null]
+  if (column === null) return [type, row]
+  return [column, row ?? type]
+}
+
+/**
+ * The Types page's picks from a value saved earlier: a list of the column's type then the row's.
+ * Anything that isn't one of the 18 types, or repeats the column's, leaves its place empty.
+ */
+export function typePlacesFrom(value: unknown): TypePlaces {
+  const [column, row] = Array.isArray(value) ? value : []
+  return [isType(column) ? column : null, isType(row) && row !== column ? row : null]
 }
 
 /**

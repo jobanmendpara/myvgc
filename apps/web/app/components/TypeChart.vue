@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { type Effectiveness, effectiveness, type TypeId, TYPES } from '@myvgc/core/schema'
+import {
+  type Effectiveness,
+  effectiveness,
+  type TypeId,
+  type TypePlaces,
+  TYPES,
+} from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
 import { scrollToReveal } from '@/lib/scroll-to-reveal'
 import {
@@ -21,7 +27,7 @@ import {
  */
 const props = defineProps<{
   /** The types picked on the Types page: the first's column and the second's row are highlighted. */
-  picked: readonly TypeId[]
+  picked: TypePlaces
 }>()
 
 const hovered = ref<TypeChartCell>()
@@ -66,17 +72,18 @@ const isHovered = (attacker: TypeId, defender: TypeId) => isCell(hovered.value, 
 
 // On a phone the chart is wider than its box, so a picked column far right (Ghost, Fairy) starts
 // out of view. When the picks change, and on load with kept picks, scroll the box (never the page)
-// to the crossing cell, or to the picked column's header with one type picked. Nothing moves when
+// to the crossing cell, or with one type picked to its header: a column's across, a row's down. Nothing moves when
 // it's already in view, on desktop where the whole chart fits, or when the picks are cleared.
 const box = useTemplateRef('box')
 const corner = useTemplateRef('corner')
 
 function revealPicked() {
   const pickedColumn = highlights.value.pickedColumn
-  if (!box.value || !corner.value || pickedColumn === undefined) return
+  if (!box.value || !corner.value) return
   const target =
     box.value.querySelector('[data-picked="crossing"]') ??
-    box.value.querySelector('[data-picked="column"]')
+    box.value.querySelector('[data-picked="column"]') ??
+    box.value.querySelector('[data-picked="row"]')
   if (!target) return
   const boxRect = box.value.getBoundingClientRect()
   const targetRect = target.getBoundingClientRect()
@@ -91,9 +98,13 @@ function revealPicked() {
       coveredTop: cornerRect.height,
     },
     {
-      left: targetRect.left - boxRect.left - box.value.clientLeft + box.value.scrollLeft,
+      // A row's header stays at the left edge, so with only a row picked nothing moves across.
+      left:
+        pickedColumn === undefined
+          ? box.value.scrollLeft + cornerRect.width
+          : targetRect.left - boxRect.left - box.value.clientLeft + box.value.scrollLeft,
       top: targetRect.top - boxRect.top - box.value.clientTop + box.value.scrollTop,
-      width: targetRect.width,
+      width: pickedColumn === undefined ? 0 : targetRect.width,
       height: targetRect.height,
     },
   )

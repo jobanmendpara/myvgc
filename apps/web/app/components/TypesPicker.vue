@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { togglePickedType, type TypeId, TYPES } from '@myvgc/core/schema'
+import { toggleTypePlace, type TypeId, type TypePlaces, TYPES } from '@myvgc/core/schema'
 import { focus } from '@/lib/list-style-look'
 
 /**
- * The Types page's picker for up to two types: a third replaces the first. Type icons in the
- * Chart layout; pills with each type's name (`labelled`) in List and Calculator.
+ * The Types page's picker for up to two types: with two picked the others can't be picked until
+ * one is deselected. Type icons in the Chart layout; pills with each type's name (`labelled`) in List and Calculator.
  */
 defineProps<{ labelled?: boolean }>()
-const picked = defineModel<TypeId[]>({ required: true })
+const picked = defineModel<TypePlaces>({ required: true })
 const labelId = useId()
+const fullId = useId()
+
+const isPicked = (type: TypeId) => picked.value.includes(type)
+const full = computed(() => picked.value.every((type) => type !== null))
 </script>
 
 <template>
@@ -16,11 +20,11 @@ const labelId = useId()
     <div class="flex items-center gap-3 text-sm">
       <span :id="labelId" class="text-muted-foreground">Pick one or two types</span>
       <button
-        v-if="picked.length"
+        v-if="picked.some((type) => type !== null)"
         type="button"
         class="text-primary rounded-sm text-sm hover:underline"
         :class="focus"
-        @click="picked = []"
+        @click="picked = [null, null]"
       >
         Clear
       </button>
@@ -40,17 +44,18 @@ const labelId = useId()
         :class="[
           focus,
           labelled ? 'rounded-full' : 'rounded-[26%] p-0.5',
-          picked.includes(type.id)
-            ? 'ring-primary ring-2'
-            : picked.length === 2
-              ? 'opacity-40 hover:opacity-100'
-              : '',
+          isPicked(type.id) ? 'ring-primary ring-2' : full ? 'cursor-not-allowed opacity-40' : '',
         ]"
-        :aria-pressed="picked.includes(type.id)"
-        @click="picked = togglePickedType(picked, type.id)"
+        :aria-pressed="isPicked(type.id)"
+        :aria-disabled="full && !isPicked(type.id) ? true : undefined"
+        :aria-describedby="full && !isPicked(type.id) ? fullId : undefined"
+        @click="picked = toggleTypePlace(picked, type.id)"
       >
         <TypeIcon :type="type.id" :size="labelled ? 22 : 28" :labelled="labelled" />
       </button>
     </div>
+    <p v-if="full" :id="fullId" role="status" class="text-muted-foreground text-sm">
+      Deselect a type to pick another.
+    </p>
   </div>
 </template>

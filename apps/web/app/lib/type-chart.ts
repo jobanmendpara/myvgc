@@ -1,4 +1,4 @@
-import type { TypeId } from '@myvgc/core/schema'
+import type { TypeId, TypePlaces } from '@myvgc/core/schema'
 
 /** A cell of the type chart: the attacking type's row and the defending type's column. */
 export interface TypeChartCell {
@@ -24,10 +24,11 @@ export interface TypeChartHighlights {
  * the first, and that crossing cell is named. Hovering a cell adds its row and column.
  */
 export function typeChartHighlights(
-  picked: readonly TypeId[],
+  [column, row]: TypePlaces,
   hovered?: TypeChartCell,
 ): TypeChartHighlights {
-  const [pickedColumn, pickedRow] = picked
+  const pickedColumn = column ?? undefined
+  const pickedRow = row ?? undefined
   return {
     pickedColumn,
     pickedRow,

@@ -6,6 +6,8 @@ import {
   searchPokedexMoves,
   searchPokedexSpecies,
   togglePickedType,
+  toggleTypePlace,
+  typePlacesFrom,
   weightPower,
 } from '../src/schema'
 
@@ -98,6 +100,40 @@ describe('pickedTypesFrom', () => {
 
   it('keeps at most two, like togglePickedType', () => {
     expect(pickedTypesFrom(['fire', 'dark', 'water'])).toEqual(['fire', 'dark'])
+  })
+})
+
+describe('toggleTypePlace', () => {
+  it("picks the column's type, then the row's", () => {
+    expect(toggleTypePlace([null, null], 'water')).toEqual(['water', null])
+    expect(toggleTypePlace(['water', null], 'ground')).toEqual(['water', 'ground'])
+  })
+
+  it('changes nothing when a third type is tapped', () => {
+    expect(toggleTypePlace(['water', 'ground'], 'fire')).toEqual(['water', 'ground'])
+  })
+
+  it('leaves the other type in its place when one is unpicked', () => {
+    expect(toggleTypePlace(['water', 'ground'], 'water')).toEqual([null, 'ground'])
+    expect(toggleTypePlace(['water', 'ground'], 'ground')).toEqual(['water', null])
+  })
+
+  it('gives the next pick the freed place', () => {
+    expect(toggleTypePlace([null, 'ground'], 'fire')).toEqual(['fire', 'ground'])
+  })
+})
+
+describe('typePlacesFrom', () => {
+  it('reads back the places it was saved as, an empty one included', () => {
+    expect(typePlacesFrom(['water', 'ground'])).toEqual(['water', 'ground'])
+    expect(typePlacesFrom([null, 'ground'])).toEqual([null, 'ground'])
+    expect(typePlacesFrom(['fire'])).toEqual(['fire', null])
+  })
+
+  it('leaves a place empty for anything but another of the 18 types', () => {
+    expect(typePlacesFrom(undefined)).toEqual([null, null])
+    expect(typePlacesFrom(['stellar', 'water'])).toEqual([null, 'water'])
+    expect(typePlacesFrom(['water', 'water', 'fire'])).toEqual(['water', null])
   })
 })
 

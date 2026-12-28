@@ -935,6 +935,16 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
     chart.getByTitle('Electric on Ground: 0×').locator('[aria-hidden="true"]'),
   ).toHaveText('0')
 
+  // With two picked, the others can't be picked until one is deselected (MYVGC-583).
+  const fire = picker.getByRole('button', { name: 'Fire' })
+  await expect(fire).toBeDisabled()
+  await expect(fire).toHaveAccessibleDescription('Deselect a type to pick another.')
+  // Unpicking Water leaves Ground its row, and the next pick takes the freed column.
+  await picker.getByRole('button', { name: 'Water' }).click()
+  await expect(chart.locator('[data-picked="row"]').getByRole('img')).toHaveAccessibleName('Ground')
+  await expect(chart.locator('[data-picked="column"]')).toHaveCount(0)
+  await picker.getByRole('button', { name: 'Water' }).click()
+
   // The picks last for the browser tab's session, so a reload keeps them.
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Water / Ground', level: 2 })).toBeVisible()
