@@ -38,10 +38,14 @@ useChampionsPokedex()
   <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
     <header class="shrink-0 border-b">
       <div
-        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
+        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3"
       >
         <div class="flex items-center gap-2">
-          <NuxtLink to="/dashboard" class="text-lg font-semibold">MyVGC</NuxtLink>
+          <NuxtLink to="/dashboard" class="flex items-center gap-1.5 text-lg font-semibold">
+            <!-- The app icon. Decorative, so the link's name stays "MyVGC". -->
+            <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
+            MyVGC
+          </NuxtLink>
           <EnvironmentBadge />
         </div>
         <!-- As tall as the Display options button, so the header keeps its height on the pages
