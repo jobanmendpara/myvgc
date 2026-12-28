@@ -1,6 +1,8 @@
 // Which of Pokémon Champions' item categories each item is in (ADR 52). No data source carries
 // them, so apart from Mega Stones and Berries they are kept here by hand. The rows came from
-// pokechamp.gg and thechampionspedia.com on 2026-12-28, which agree; neither is official.
+// pokechamp.gg and thechampionspedia.com on 2026-12-28, which agree; neither is official. The
+// maintainer confirmed Air Balloon, Assault Vest, Mental Herb, Rocky Helmet, Scope Lens and Wide
+// Lens, whose effects suggest another category.
 
 /** Champions' item categories, in the order the Pokédex's Items tab offers them. */
 export const ITEM_CATEGORIES = [

@@ -15,4 +15,4 @@ The Pokédex's Items tab filtered by All, Held items and Mega Stones, though a M
 ## Consequences
 - A wrong category is a code change, live with the next Release.
 - Unlike a missing Sprite or Item icon (ADR 42), a missing category holds back a Data bump.
-- The first rows came from two fan sites that agree with each other, not from an official source.
+- The first rows came from two fan sites that agree with each other, not from an official source. The maintainer confirmed the six rows whose item's effect suggests another category.
