@@ -430,13 +430,49 @@ test('switch between Pokémon builds with the editor columns open', async ({ pag
   await shows(1, 'Basculegion', 'basculegion')
 
   // The editor stays on the same Pokémon as its slot moves down and back up.
-  const move = async (from: number, direction: 'Move up' | 'Move down') => {
+  const move = async (
+    from: number,
+    direction: 'Move up' | 'Move down' | 'Move left' | 'Move right',
+  ) => {
     await page.getByRole('button', { name: `Options for Pokémon ${from + 1}` }).click()
     await page.getByRole('menuitem', { name: direction }).click()
   }
   await move(1, 'Move down')
   await shows(2, 'Basculegion', 'basculegion')
   await move(2, 'Move up')
+  await shows(1, 'Basculegion', 'basculegion')
+
+  // The Slot rail and Slot strip have the same menu, named for the way their slots run. Removing
+  // the open build leaves the editor on the one that takes its place.
+  const options = page.getByRole('dialog', { name: 'Display options for Teams' })
+  const layout = async (name: 'Whole form' | 'Slot rail' | 'Slot strip') => {
+    await page.getByRole('button', { name: 'Display options for Teams' }).click()
+    await options.getByText(name, { exact: true }).click()
+    await options.getByRole('button', { name: 'Close' }).click()
+  }
+  await layout('Slot strip')
+  await move(1, 'Move right')
+  await expect(heading).toHaveText('Pokémon 3')
+  await move(2, 'Move left')
+  await expect(heading).toHaveText('Pokémon 2')
+  await layout('Slot rail')
+  await move(1, 'Move down')
+  await expect(heading).toHaveText('Pokémon 3')
+  await move(2, 'Move up')
+  await expect(heading).toHaveText('Pokémon 2')
+  const filled = await page.getByRole('button', { name: /^Options for Pokémon/ }).count()
+  await page.getByRole('button', { name: 'Options for Pokémon 2' }).click()
+  await page.getByRole('menuitem', { name: 'Remove' }).click()
+  await expect(page.getByRole('button', { name: /^Options for Pokémon/ })).toHaveCount(filled - 1)
+  await expect(heading).toHaveText('Pokémon 2')
+  await expect(editorSpecies).not.toContainText('Basculegion')
+  // Back to the Team as it was, for what follows.
+  await page.getByRole('button', { name: '← Back to the Team' }).click()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: /Discard/ }).click()
+  await page.getByRole('link', { name: 'Edit' }).click()
+  await open(1)
+  await layout('Whole form')
   await shows(1, 'Basculegion', 'basculegion')
 
   // Enter in a Stat Points field doesn't save the Team. A browser submits a form as the key is

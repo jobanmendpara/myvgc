@@ -82,6 +82,14 @@ function add() {
   edit(draft.pokemon.length - 1)
 }
 
+// From the Slot rail or Slot strip. Removing the open build moves the editor to the one that
+// takes its place, so the User stays in the editor while any are left.
+function removeSlot(index: number) {
+  const open = editing.value === index
+  draft.pokemon.splice(index, 1)
+  if (open) edit(Math.min(index, draft.pokemon.length - 1))
+}
+
 // On a wide screen the build opens in columns beside the Team form, with the species' Pokédex
 // entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1280 px the
 // entry has a column of its own; below that it folds into the top of the editor, except under the
@@ -235,6 +243,8 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         @edit="edit"
         @add="add"
         @back="editingKey = null"
+        @remove="removeSlot"
+        @reorder="reorder"
       />
     </div>
     <div v-if="rail" class="sticky top-0 max-h-[100cqh] overflow-y-auto">
@@ -246,6 +256,8 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Team')
         @edit="edit"
         @add="add"
         @back="editingKey = null"
+        @remove="removeSlot"
+        @reorder="reorder"
       />
     </div>
     <!-- Hidden, not removed, under the slots, so the form keeps its state. -->
