@@ -215,20 +215,18 @@ describe('searchPokedexItems', () => {
     ])
   })
 
-  it('keeps only held items, or only Mega Stones', () => {
-    expect(ids(searchPokedexItems(names, pokedex, '', 'held'))).toEqual([
-      'choicescarf',
-      'sitrusberry',
-    ])
-    expect(ids(searchPokedexItems(names, pokedex, '', 'megaStones'))).toEqual([
+  it('keeps one category’s items', () => {
+    expect(ids(searchPokedexItems(names, pokedex, '', 'Stat Boost'))).toEqual(['choicescarf'])
+    expect(ids(searchPokedexItems(names, pokedex, '', 'Berry'))).toEqual(['sitrusberry'])
+    expect(ids(searchPokedexItems(names, pokedex, '', 'Mega Stone'))).toEqual([
       'charizarditex',
       'meowsticite',
     ])
-    expect(ids(searchPokedexItems(names, pokedex, 'char', 'megaStones'))).toEqual(['charizarditex'])
+    expect(ids(searchPokedexItems(names, pokedex, 'char', 'Mega Stone'))).toEqual(['charizarditex'])
   })
 
   it('finds nothing in a filter until the Pokédex’s details arrive', () => {
-    expect(searchPokedexItems(names, undefined, '', 'megaStones')).toEqual([])
+    expect(searchPokedexItems(names, undefined, '', 'Mega Stone')).toEqual([])
     expect(searchPokedexItems(names, undefined, 'sitrus')).toEqual([
       { id: 'sitrusberry', name: 'Sitrus Berry' },
     ])

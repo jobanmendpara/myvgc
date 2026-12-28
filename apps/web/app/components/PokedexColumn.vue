@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ITEM_CATEGORIES,
   type ItemFilter,
   MOVE_CATEGORIES,
   type MoveCategory,
@@ -108,11 +109,7 @@ const moveFilterNote = computed(() =>
 
 const itemQuery = useState('pokedex-items-query', () => '')
 const itemFilter = useState<ItemFilter>('pokedex-items-filter', () => 'all')
-const ITEM_FILTER_LABELS: Record<ItemFilter, string> = {
-  all: 'All',
-  held: 'Held items',
-  megaStones: 'Mega Stones',
-}
+const ITEM_FILTERS: ItemFilter[] = ['all', ...ITEM_CATEGORIES]
 const itemRows = computed(() =>
   names.data.value
     ? searchPokedexItems(names.data.value, pokedex.data.value, itemQuery.value, itemFilter.value)
@@ -294,14 +291,14 @@ const typeButton = (picked: boolean, any: boolean) => [
       :rows="itemRows"
       :to="pokedexItemPath"
       noun="items"
-      :filter-note="itemFilter === 'all' ? '' : ` among ${ITEM_FILTER_LABELS[itemFilter]}`"
+      :filter-note="itemFilter === 'all' ? '' : ` in the ${itemFilter} category`"
       clear-label="Clear search and filter"
       @clear="((itemQuery = ''), (itemFilter = 'all'))"
     >
       <template #filters>
         <div role="group" aria-label="Filter items" class="flex flex-wrap gap-1">
           <button
-            v-for="(label, filter) in ITEM_FILTER_LABELS"
+            v-for="filter in ITEM_FILTERS"
             :key="filter"
             type="button"
             :class="chip(itemFilter === filter)"
@@ -309,7 +306,7 @@ const typeButton = (picked: boolean, any: boolean) => [
             :disabled="filter !== 'all' && !pokedex.data.value"
             @click="itemFilter = filter"
           >
-            {{ label }}
+            {{ filter === 'all' ? 'All' : filter }}
           </button>
         </div>
       </template>

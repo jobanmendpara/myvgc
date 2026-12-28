@@ -2,6 +2,7 @@
 // the names list (ADR 17). This module holds only the shape and the look-ups, so the web app can
 // use it through `@myvgc/core/schema`; the data itself is built from Showdown's Champions data in
 // `pokedex-data.ts`, with Champions' corrections applied.
+import { type ItemCategory, itemCategory } from './item-categories'
 import { type ChampionsNames, type Named, searchNames } from './names-list'
 import { type TypeId, typeName } from './pokemon-type'
 
@@ -149,17 +150,13 @@ export function searchPokedexMoves(
   )
 }
 
-/** The Items tab's filter: every item, only held items, or only Mega Stones. */
-export const ITEM_FILTERS = ['all', 'held', 'megaStones'] as const
-export type ItemFilter = (typeof ITEM_FILTERS)[number]
-
-/** Whether an item is a Mega Stone: one that makes a Mega. */
-export const isMegaStone = (item: PokedexItem | undefined) => !!item?.megas?.length
+/** The Items tab's filter: every item, or one of Champions' item categories. */
+export type ItemFilter = 'all' | ItemCategory
 
 /**
  * The Pokédex's Items tab: the items whose name matches the query, as the pickers search, kept
- * to held items or Mega Stones. Which are Mega Stones comes from the Pokédex's details, so until
- * they arrive only `all` finds anything.
+ * to one category. Which are Mega Stones comes from the Pokédex's details, so until they arrive
+ * only `all` finds anything.
  */
 export function searchPokedexItems(
   names: Pick<ChampionsNames, 'items'>,
@@ -170,7 +167,7 @@ export function searchPokedexItems(
   const found = searchNames(names.items, query)
   if (filter === 'all') return found
   if (!pokedex) return []
-  return found.filter(({ id }) => isMegaStone(pokedex.items[id]) === (filter === 'megaStones'))
+  return found.filter(({ id }) => itemCategory(id, pokedex.items[id]) === filter)
 }
 
 const inNameOrder = (ids: Iterable<string>, table: Record<string, string>): Named[] =>

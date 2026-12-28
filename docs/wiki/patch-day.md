@@ -50,7 +50,8 @@ From 2026-12-04 ([DEV-483](https://linear.app/mendpara/issue/DEV-483), ADR 42), 
 1. **Push the fix to `data-bump/showdown`**, such as removing a Balance correction or Regulation correction its expiry test names. Auto-merge is still queued, so it merges once the checks pass.
 2. Once a person's commit is on the branch, "Update branch" included, the workflow leaves the PR alone until it merges or closes. The next bump brings anything newer.
 3. To start over, close the PR: the next run deletes the branch and opens a new one.
-4. A fix that belongs on `main` instead, such as to the extractor, goes in its own PR. Once it merges, close the bump PR so the next run opens one from the new `main`.
+4. A new item fails the item categories test, which names it: add its row to `packages/core/src/item-categories.ts` (ADR 52). Mega Stones and Berries need none.
+5. A fix that belongs on `main` instead, such as to the extractor, goes in its own PR. Once it merges, close the bump PR so the next run opens one from the new `main`.
 
 To hold bumps back, disable the workflow in the Actions tab. Closing the PR only gets it opened again. Converting the PR to a draft keeps the workflow from queuing auto-merge on it, but not from updating it.
 

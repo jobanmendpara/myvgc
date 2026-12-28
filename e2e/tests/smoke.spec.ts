@@ -1084,7 +1084,7 @@ test('go from Incineroar to Fake Out and Intimidate in the Pokédex, and find mo
   ).toBeVisible()
 
   await page.getByRole('tab', { name: 'Items' }).click()
-  await page.getByRole('button', { name: 'Mega Stones' }).click()
+  await page.getByRole('button', { name: 'Mega Stone' }).click()
   await page.getByRole('searchbox', { name: 'Find an item' }).fill('Charizardite X')
   await page.getByTestId('pokedex-items-list').getByRole('link', { name: 'Charizardite X' }).click()
   await expect(page).toHaveURL(/\/pokedex\/items\/charizarditex$/)
