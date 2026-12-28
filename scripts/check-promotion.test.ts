@@ -46,6 +46,11 @@ line=$(sed -n "\${n}p" <<<"$ANSWERS")
 status=\${line%%|*}
 body=\${line#*|}
 if [[ $status == 000 ]]; then
+  # A body of 'connected' stands for a request that connected and then got no reply.
+  if [[ $body == connected ]]; then
+    printf 'curl: (28) Operation timed out000'
+    exit 28
+  fi
   printf 'curl: (7) Failed to connect000'
   exit 7
 fi
@@ -316,16 +321,28 @@ describe('check-promotion.sh', () => {
     expect(result.sleeps).toEqual(['5', '5'])
   })
 
-  test("names the runner's IP when it never connected to UAT", async () => {
-    const result = await run({ answers: ['000|'] })
-    expect(result.code).toBe(1)
-    expect(result.output).toContain('(never connected from 203.0.113.7)')
-  })
-
   test('passes once UAT answers ok on a later try', async () => {
     const result = await run({ answers: ['000|', health('0.4.12')] })
     expect(result.code).toBe(0)
     expect(result.curl).toHaveLength(2)
+  })
+
+  test('says it never connected, for another runner to try, when no try connects', async () => {
+    const result = await run({ answers: ['000|'] })
+    expect(result.code).toBe(1)
+    expect(result.curl).toHaveLength(3)
+    expect(result.outputs).toBe('never_connected=true\n')
+    expect(result.output).toContain('(never connected from 203.0.113.7)')
+  })
+
+  test.each([
+    ['connected but got no reply', ['000|connected']],
+    ['was answered with an error', ['000|', '503|{}', '000|']],
+  ])('leaves it to no other runner when a try %s', async (_name, answers) => {
+    const result = await run({ answers })
+    expect(result.code).toBe(1)
+    expect(result.outputs).toBe('')
+    expect(result.output).toContain(`${refused}UAT didn't answer ok`)
   })
 
   test.each([
