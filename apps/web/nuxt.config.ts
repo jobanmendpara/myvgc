@@ -53,6 +53,9 @@ export default defineNuxtConfig({
       // pages not opened yet open with no signal without a reload (DEV-245). A new version still
       // waits for the User's Reload: with no `skipWaiting` it only activates once they tap it.
       clientsClaim: true,
+      // Downloads five files at a time. One by one, the default, a first visit waits a round trip to
+      // the server for each of some 780 files: nearly a minute on a far connection (MYVGC-927).
+      parallel: { enabled: true, concurrency: 5 },
     },
     // app/plugins/update-checks.client.ts checks for new versions instead.
     client: { installPrompt: false, periodicSyncForUpdates: 0 },
