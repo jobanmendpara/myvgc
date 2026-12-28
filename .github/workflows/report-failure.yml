@@ -4,6 +4,9 @@
 # and the dispatch `options:`. The work is in .github/scripts/report-failed-run.sh, kept under
 # .github/ so that the code that writes tasks stays behind the risky-path gate.
 #
+# Deploy UAT calls this itself when it fails, rather than being followed: Auto-release starts it with
+# GITHUB_TOKEN, and GitHub raises no `workflow_run` for such a run (MYVGC-932).
+#
 # `workflow_run` only runs this file from `main`, so it can't be tried in a PR. To try it, run it by
 # hand (workflow_dispatch) and pick a workflow: it reports this run as a test failure of that
 # workflow, under the same title a real failure gets. Close the test Bug afterwards, or the next
@@ -21,13 +24,28 @@ on:
         Release,
         Auto-release,
         Release notes,
-        Deploy UAT,
         Promote UAT version to PROD,
         Data bump,
         Image bump,
         Report missing Sprites and Item icons,
       ]
     types: [completed]
+  workflow_call:
+    inputs:
+      workflow:
+        description: The name of the workflow that failed, which is the caller's.
+        type: string
+        required: true
+      tag:
+        description: The version tag concerned, such as v0.4.9, if known.
+        type: string
+      # Never passed: it tells a call from a run by hand, since `github` here is the caller's.
+      called:
+        type: boolean
+        default: true
+    secrets:
+      ORBIT_URL:
+      ORBIT_TOKEN:
   workflow_dispatch:
     inputs:
       workflow:
@@ -52,12 +70,12 @@ permissions:
 jobs:
   report:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      inputs.called || github.event_name == 'workflow_dispatch' ||
       contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
     # One report per title at a time, so two failures can't both create a Bug. On the job, not the
     # workflow, so runs that succeeded never queue in the group and push a pending report out.
     concurrency:
-      group: report-failure-${{ github.event.workflow.name || inputs.workflow }}
+      group: report-failure-${{ inputs.workflow || github.event.workflow.name }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -67,11 +85,11 @@ jobs:
       REPO: ${{ github.repository }}
       # The workflow's name, not the run's: `workflow_run.name` is the run's title where a workflow
       # sets `run-name`.
-      WORKFLOW: ${{ github.event.workflow.name || inputs.workflow }}
-      RUN_URL: ${{ github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      WORKFLOW: ${{ inputs.workflow || github.event.workflow.name }}
+      RUN_URL: ${{ !inputs.called && github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
       REF: ${{ github.event.workflow_run.head_branch || github.ref_name }}
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-      TEST_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+      SHA: ${{ !inputs.called && github.event.workflow_run.head_sha || github.sha }}
+      TEST_RUN: ${{ !inputs.called && github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,8 +103,15 @@ jobs:
       # themselves, Promote UAT version to PROD runs on main with the version as an input, and Release notes follows
       # Auto-release on whatever commit main is at by then, so for those the commit's tag isn't the
       # Release concerned (their run pages name it).
+      - name: Take the caller's release tag
+        if: inputs.called
+        env:
+          GIVEN: ${{ inputs.tag }}
+        run: echo "TAG=$GIVEN" >> "$GITHUB_ENV"
+
       - name: Find the release tag
         if: >-
+          !inputs.called &&
           env.WORKFLOW != 'Data bump' && env.WORKFLOW != 'Report missing Sprites and Item icons' &&
           env.WORKFLOW != 'Promote UAT version to PROD' && env.WORKFLOW != 'Release notes'
         env:

@@ -5,8 +5,8 @@
 # It waits for CI's `check` job to pass on that commit first (#636): main doesn't require a PR to be
 # up to date, so two PRs that each passed can still break main together. A `check` that fails ends
 # this run red before anything is tagged, so nothing is released or deployed, and the failure
-# reporter opens a Bug. The wait is a job here rather than a `workflow_run` on CI so that Deploy and
-# the reporter keep following "Auto-release" itself.
+# reporter opens a Bug. The wait is a job here rather than a `workflow_run` on CI so that the
+# reporter and Release notes keep following "Auto-release" itself.
 #
 # data-bump.yml and image-bump.yml queue their PRs' auto-merge with their GitHub App's token, so
 # that merge is a push that starts this workflow.
@@ -14,6 +14,9 @@
 # A tag pushed with GITHUB_TOKEN starts no workflow, so release.yml doesn't run on the tag itself
 # and is called here instead. Its jobs run inside this workflow's run, as `release / …`: there is no
 # separate "Release" run for an automatic release.
+#
+# Once the Release is published it starts "Deploy UAT" with the version, so that run's title names
+# it (MYVGC-932). A dispatch is one of the few events GITHUB_TOKEN may start a workflow with.
 name: Auto-release
 
 on:
@@ -87,3 +90,18 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       tag: ${{ needs.tag.outputs.tag }}
+
+  # On the tag, so a failed deploy's Bug names the Release.
+  deploy-uat:
+    needs: [tag, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start Deploy UAT
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: gh workflow run deploy.yml --repo "$REPO" --ref "$TAG" -f version="${TAG#v}"
