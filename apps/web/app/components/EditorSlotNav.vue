@@ -65,6 +65,7 @@ const TILE =
         <SlotMenu
           :index="index"
           :count="props.builds.length"
+          :across="!rail"
           @reorder="(to: number) => emit('reorder', index, to)"
           @remove="emit('remove', index)"
         />
