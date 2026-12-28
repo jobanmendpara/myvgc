@@ -40,6 +40,8 @@
 # No -e: each failing call is checked where it happens, so its reply can be shown.
 set -uo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/../.github/scripts/runner-ip.sh"
+
 if [[ -z ${COOLIFY_URL:-} || ${COOLIFY_TOKEN_SET:-} != true || -z ${COOLIFY_APP_UUID:-} ]]; then
   echo "::notice title=Hosted version check skipped::COOLIFY_URL, COOLIFY_TOKEN or COOLIFY_APP_UUID (for UAT, the variable COOLIFY_APP_UUID_UAT) is not set, so nothing was deployed to check."
   exit 0
@@ -70,7 +72,7 @@ check() {
   code=${out: -3}
   body=${out%???}
   if [[ ! $code =~ ^[0-9]{3}$ || $code == 000 ]]; then
-    problem="$url didn't answer: $out"
+    problem="$url didn't answer: $out$(never_connected_note "$out")"
     return 1
   fi
   status=$(jq -re '.status' <<<"$body" 2>/dev/null)

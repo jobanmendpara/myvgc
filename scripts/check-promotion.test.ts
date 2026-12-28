@@ -35,6 +35,10 @@ fi
 // Each request takes the next line of ANSWERS (past the last, it repeats it), as \`status|body\`.
 // Status 000 stands for nothing answering.
 const CURL_STUB = `#!/usr/bin/env bash
+if [[ " $* " == *" https://ip.example "* ]]; then
+  echo 203.0.113.7
+  exit 0
+fi
 echo "$*" >>"$CURL_CALLS"
 n=$(wc -l <"$CURL_CALLS")
 line=$(sed -n "\${n}p" <<<"$ANSWERS")
@@ -162,6 +166,7 @@ function run({
         env: {
           PATH: `${stub}:${process.env.PATH}`,
           GH_CALLS: files.gh,
+          RUNNER_IP_URL: 'https://ip.example',
           CURL_CALLS: files.curl,
           SLEEP_CALLS: files.sleeps,
           GITHUB_OUTPUT: files.outputs,
@@ -309,6 +314,12 @@ describe('check-promotion.sh', () => {
     expect(result.output).toContain(`${refused}UAT didn't answer ok`)
     expect(result.curl).toHaveLength(3)
     expect(result.sleeps).toEqual(['5', '5'])
+  })
+
+  test("names the runner's IP when it never connected to UAT", async () => {
+    const result = await run({ answers: ['000|'] })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain('(never connected from 203.0.113.7)')
   })
 
   test('passes once UAT answers ok on a later try', async () => {

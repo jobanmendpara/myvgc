@@ -42,6 +42,8 @@
 # No -e: each failing call is checked where it happens, so its reply can be shown.
 set -uo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/runner-ip.sh"
+
 : "${REPO:?}" "${VERSION:?}"
 
 refuse() {
@@ -101,14 +103,15 @@ for ((try = 1; ; try++)); do
   code=${out: -3}
   body=${out%???}
   served=$(jq -r '.version // empty' <<<"$body" 2>/dev/null)
+  note=$(never_connected_note "$out")
   if [[ $code == 200 && $(jq -r '.status' <<<"$body" 2>/dev/null) == ok ]]; then
     [[ $served == "$VERSION" ]] ||
       refuse "UAT serves ${served:-no version}, not $VERSION. \"Promote UAT version to PROD\" takes only the Release UAT runs now (ADR 50)."
     echo "UAT serves $VERSION and answers ok."
     break
   fi
-  ((try < tries)) || refuse "UAT didn't answer ok at $url: $out"
-  echo "UAT didn't answer ok (try $try of $tries): $out"
+  ((try < tries)) || refuse "UAT didn't answer ok at $url: $out$note"
+  echo "UAT didn't answer ok (try $try of $tries): $out$note"
   sleep "${HEALTH_INTERVAL:-5}"
 done
 

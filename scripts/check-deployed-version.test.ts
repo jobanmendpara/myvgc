@@ -14,6 +14,10 @@ const script = join(import.meta.dirname, 'check-deployed-version.sh')
 // `status|body` by `answer()`: it prints the body and then the status (what -w '%{http_code}'
 // adds). Status 000 stands for nothing answering: curl prints its error and exits 7.
 const CURL_STUB = `#!/usr/bin/env bash
+if [[ " $* " == *" https://ip.example "* ]]; then
+  echo 203.0.113.7
+  exit 0
+fi
 echo "$*" >>"$CURL_CALLS"
 n=$(wc -l <"$CURL_CALLS")
 line=$(sed -n "\${n}p" <<<"$ANSWERS")
@@ -86,6 +90,7 @@ function run(env: Record<string, string>): Promise<Run> {
       {
         env: {
           PATH: `${stub}:${process.env.PATH}`,
+          RUNNER_IP_URL: 'https://ip.example',
           CURL_CALLS: calls,
           SLEEP_CALLS: sleeps,
           GITHUB_OUTPUT: outputs,
@@ -110,6 +115,12 @@ function run(env: Record<string, string>): Promise<Run> {
 }
 
 describe('check-deployed-version.sh', () => {
+  test("names the runner's IP when it never connected", async () => {
+    const result = await run({ ...HOSTED, RELEASED_VERSION: '0.4.1', ANSWERS: answer('000') })
+    expect(result.code).toBe(1)
+    expect(result.output).toContain('(never connected from 203.0.113.7)')
+  })
+
   test.each([
     ['COOLIFY_URL', ''],
     ['COOLIFY_TOKEN_SET', 'false'],
