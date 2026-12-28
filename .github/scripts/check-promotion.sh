@@ -32,7 +32,9 @@
 #      back up, skips this.
 #
 # On success it writes `rollback` (`true` or `false`) and `production` (the Release Production
-# runs now, empty before the first Promotion) to GITHUB_OUTPUT, if set.
+# runs now, empty before the first Promotion) to GITHUB_OUTPUT, if set. When no try ever connected to
+# UAT, it writes `never_connected=true` there before failing, so the workflow can try once more from
+# another runner (MYVGC-872).
 #
 # Exit codes: 0 when VERSION may be promoted, 1 when it may not or GitHub refused a call. The
 # message says which.
@@ -41,6 +43,8 @@
 # before it counts as not answering.
 # No -e: each failing call is checked where it happens, so its reply can be shown.
 set -uo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/runner-ip.sh"
 
 : "${REPO:?}" "${VERSION:?}"
 
@@ -96,19 +100,25 @@ fi
 [[ -n ${MYVGC_URL_UAT:-} ]] || refuse "The variable MYVGC_URL_UAT (UAT's public address) is not set, so UAT can't be checked."
 url="${MYVGC_URL_UAT%/}/api/health"
 tries=${HEALTH_TRIES:-3}
+connected=false
 for ((try = 1; ; try++)); do
   out=$(curl -sS --max-time 10 -w '%{http_code}' -H 'Accept: application/json' "$url" 2>&1)
   code=${out: -3}
   body=${out%???}
   served=$(jq -r '.version // empty' <<<"$body" 2>/dev/null)
+  note=$(never_connected_note "$out")
+  [[ -n $note ]] || connected=true
   if [[ $code == 200 && $(jq -r '.status' <<<"$body" 2>/dev/null) == ok ]]; then
     [[ $served == "$VERSION" ]] ||
       refuse "UAT serves ${served:-no version}, not $VERSION. \"Promote UAT version to PROD\" takes only the Release UAT runs now (ADR 50)."
     echo "UAT serves $VERSION and answers ok."
     break
   fi
-  ((try < tries)) || refuse "UAT didn't answer ok at $url: $out"
-  echo "UAT didn't answer ok (try $try of $tries): $out"
+  if ((try >= tries)); then
+    [[ $connected == true || -z ${GITHUB_OUTPUT:-} ]] || echo "never_connected=true" >>"$GITHUB_OUTPUT"
+    refuse "UAT didn't answer ok at $url: $out$note"
+  fi
+  echo "UAT didn't answer ok (try $try of $tries): $out$note"
   sleep "${HEALTH_INTERVAL:-5}"
 done
 

@@ -16,6 +16,12 @@
 #   5. Once Production serves the version, re-tag that image as :latest, with no rebuild, since
 #      :latest is what Production runs (ADR 50).
 #
+# Those steps are in promote-attempt.yml. Now and then a GitHub runner can't connect to the server at
+# all, while another gets through within seconds (MYVGC-872). So when UAT's health check, pinning the
+# tag or the deploy request never connects, the `promote` job passes with a warning and the `retry`
+# job runs the whole attempt again on a new runner. A second one that never connects fails the run,
+# with the runner's IP in the error. Any other failure fails the run at once.
+#
 # A failed run opens or comments on the Orbit Bug "Promote UAT version to PROD workflow failed" (report-failure.yml).
 #
 # Settings (ADR 49), each a repository variable unless noted. Unlike Deploy UAT, a missing one fails
@@ -56,123 +62,25 @@ concurrency:
   group: promote
   cancel-in-progress: false
 
-env:
-  IMAGE: ghcr.io/${{ github.repository }}
-  VERSION: ${{ inputs.version }}
-
 jobs:
   promote:
     # Only main's copy of the scripts promotes.
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    # The deploy waits up to 15 minutes (COOLIFY_DEPLOY_TIMEOUT); the Hosted version check's 150 s
-    # window ends within about 3 minutes.
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
+    uses: ./.github/workflows/promote-attempt.yml
+    with:
+      version: ${{ inputs.version }}
+      backup_taken: ${{ inputs.backup_taken }}
+      may_hand_over: true
+    secrets: inherit
 
-      - name: Check the settings
-        env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
-          COOLIFY_APP_UUID_PROD: ${{ vars.COOLIFY_APP_UUID_PROD }}
-          MYVGC_URL_PROD: ${{ vars.MYVGC_URL_PROD }}
-          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
-        run: |
-          missing=()
-          for name in COOLIFY_URL COOLIFY_APP_UUID_PROD MYVGC_URL_PROD MYVGC_URL_UAT; do
-            [[ -n ${!name} ]] || missing+=("$name")
-          done
-          [[ $COOLIFY_TOKEN_SET == true ]] || missing+=("COOLIFY_TOKEN (secret)")
-          if ((${#missing[@]})); then
-            echo "::error title=Promotion not started::Not set: ${missing[*]}."
-            exit 1
-          fi
-          echo "Promoting $VERSION, started by $GITHUB_TRIGGERING_ACTOR." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Check the Release may be promoted
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
-          BACKUP_TAKEN: ${{ inputs.backup_taken }}
-        run: .github/scripts/check-promotion.sh
-
-      - name: Pin Production's image tag
-        id: tag
-        env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
-          IMAGE_TAG: ${{ inputs.version }}
-        run: scripts/coolify-set-image-tag.sh
-
-      - name: Redeploy Production on Coolify
-        id: coolify
-        env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-        run: scripts/coolify-deploy.sh
-
-      # Coolify still runs the old container, so put its tag back.
-      - name: Put the old image tag back
-        if: >-
-          failure() && steps.tag.outputs.previous != '' &&
-          steps.tag.outputs.previous != inputs.version && steps.coolify.outcome != 'success'
-        env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
-          IMAGE_TAG: ${{ steps.tag.outputs.previous }}
-        run: scripts/coolify-set-image-tag.sh
-
-      - name: Hosted version check
-        id: hosted
-        env:
-          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
-          COOLIFY_APP_UUID: ${{ vars.COOLIFY_APP_UUID_PROD }}
-          # Only whether the secret is set (`true` or `false`): the check never needs the token.
-          COOLIFY_TOKEN_SET: ${{ secrets.COOLIFY_TOKEN != '' }}
-          MYVGC_URL: ${{ vars.MYVGC_URL_PROD }}
-          RELEASED_VERSION: ${{ inputs.version }}
-        run: scripts/check-deployed-version.sh
-
-      # After a failed deploy or check too, but not when nothing was deployed.
-      - name: Record the deployment
-        if: ${{ !cancelled() && steps.coolify.outputs.deployed == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          ENVIRONMENT: Production
-          SEEN_VERSION: ${{ steps.hosted.outputs.version }}
-          RELEASED_VERSION: ${{ inputs.version }}
-          RESULT: ${{ job.status }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ENVIRONMENT_URL: ${{ vars.MYVGC_URL_PROD }}
-        run: .github/scripts/record-deployment.sh
-
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      # Only once Production was seen serving exactly this version. The same image, both platforms,
-      # under one more tag.
-      - name: Re-tag the image as :latest
-        if: steps.hosted.outputs.version == inputs.version
-        env:
-          ROLLBACK: ${{ steps.check.outputs.rollback }}
-          FROM: ${{ steps.check.outputs.production }}
-        run: |
-          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$VERSION"
-          docker buildx imagetools inspect "$IMAGE:latest"
-          if [[ $ROLLBACK == true ]]; then
-            what="Rolled Production back from $FROM to $VERSION"
-          else
-            what="Promoted $VERSION to Production"
-          fi
-          echo "$what, and :latest now names it." >> "$GITHUB_STEP_SUMMARY"
+  # The whole attempt again on a new runner, when the first never connected to the server.
+  retry:
+    needs: promote
+    if: needs.promote.outputs.retry == 'true'
+    uses: ./.github/workflows/promote-attempt.yml
+    with:
+      version: ${{ inputs.version }}
+      backup_taken: ${{ inputs.backup_taken }}
+      # Production's tag before the first runner touched it, to put back if this attempt fails.
+      previous: ${{ needs.promote.outputs.previous }}
+    secrets: inherit

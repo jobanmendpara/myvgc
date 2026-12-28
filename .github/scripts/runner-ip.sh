@@ -10,3 +10,11 @@ runner_ip() {
   [[ $ip =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 0
   echo " from $ip"
 }
+
+# never_connected_note <what `curl -sS` printed>: " (never connected from <ip>)" when curl's own
+# message says the connection was never made (7, or 28 while still connecting), else nothing.
+never_connected_note() {
+  case $1 in
+    *'curl: (7) '* | *'curl: (28) Connection timed out'*) echo " (never connected$(runner_ip))" ;;
+  esac
+}
