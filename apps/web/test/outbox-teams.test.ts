@@ -118,6 +118,16 @@ describe('A Team built with no signal', () => {
     expect(JSON.parse(JSON.stringify(create.request.body))).not.toHaveProperty('regulation')
   })
 
+  it('keeps leaving the Regulation out when it is changed or fixed before it is sent', () => {
+    const create = kept(addTeam({ ...BODY, regulation: '' }, NAMES))
+    const shown = create.subject.after as TeamView
+    const change = editTeam(shown, { ...BODY, regulation: '' }, NAMES)
+    const fix = reviseTeam(create, { ...BODY, regulation: '' }, NAMES)
+
+    for (const body of [change.request.body, fix.request!.body])
+      expect(JSON.parse(JSON.stringify(body))).not.toHaveProperty('regulation')
+  })
+
   it('shows at once, first in the Teams list, named from the names on the phone and not checked', () => {
     const create = kept(addTeam(BODY, NAMES))
     const id = create.subject.teamId!
