@@ -2,20 +2,12 @@
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  EllipsisVerticalIcon,
   GripVerticalIcon,
   ScanSearchIcon,
   TriangleAlertIcon,
   XIcon,
 } from '@lucide/vue'
 import { useMediaQuery } from '@vueuse/core'
-import {
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuPortal,
-  DropdownMenuRoot,
-  DropdownMenuTrigger,
-} from 'reka-ui'
 import { type LegalityProblem, speciesNameOf } from '@myvgc/core/schema'
 import type { BuildDraft } from '@/lib/team-form'
 
@@ -48,9 +40,6 @@ const title = computed(() => {
 })
 const moveCount = computed(() => props.build.moves.filter(Boolean).length)
 const { style: spriteStyle } = useSpriteStyle()
-
-const MENU_ITEM =
-  'data-[highlighted]:bg-muted data-[disabled]:text-muted-foreground flex min-h-9 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none data-[disabled]:cursor-default [&_svg]:size-4'
 </script>
 
 <template>
@@ -112,43 +101,13 @@ const MENU_ITEM =
       </span>
     </button>
 
-    <DropdownMenuRoot v-if="finePointer">
-      <DropdownMenuTrigger as-child>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          :aria-label="`Options for Pokémon ${props.index + 1}`"
-        >
-          <EllipsisVerticalIcon aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuContent
-          align="end"
-          :side-offset="4"
-          class="bg-popover z-30 min-w-36 rounded-md border p-1 shadow-md"
-        >
-          <DropdownMenuItem
-            :class="MENU_ITEM"
-            :disabled="props.index === 0"
-            @select="emit('reorder', props.index - 1)"
-          >
-            <ArrowUpIcon aria-hidden="true" /> Move up
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            :class="MENU_ITEM"
-            :disabled="props.index === props.count - 1"
-            @select="emit('reorder', props.index + 1)"
-          >
-            <ArrowDownIcon aria-hidden="true" /> Move down
-          </DropdownMenuItem>
-          <DropdownMenuItem :class="MENU_ITEM" @select="emit('remove')">
-            <XIcon aria-hidden="true" /> Remove
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenuPortal>
-    </DropdownMenuRoot>
+    <SlotMenu
+      v-if="finePointer"
+      :index="props.index"
+      :count="props.count"
+      @reorder="(to: number) => emit('reorder', to)"
+      @remove="emit('remove')"
+    />
 
     <template v-else>
       <Button
