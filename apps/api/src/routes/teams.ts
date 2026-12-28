@@ -9,7 +9,7 @@ import {
   pickTeamFields,
   readPaste,
   teamPokemonSchema,
-  teamSchema,
+  teamChangeSchema,
   today,
   writePaste,
 } from '@myvgc/core'
@@ -133,7 +133,7 @@ export function teamRoutes(db: Database) {
       .put('/:id', async (c) => {
         const id = c.req.param('id')
         if (!isId(id)) return notFound(c)
-        const input = await readBody(c, teamSchema)
+        const input = await readBody(c, teamChangeSchema)
         if (!input.ok) return input.response
 
         const unknown = await unknownRegulation(c, input.data.regulation)

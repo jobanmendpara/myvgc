@@ -413,6 +413,17 @@ describe('Teams from the Team builder', () => {
       expect(await json(await get(t!.app, `/api/teams/${id}`, cookie))).toEqual(body)
     })
 
+    it('keeps the saved Regulation when none is sent', async () => {
+      const cookie = await asUser()
+      const { id } = await createTeam(cookie)
+      await put(t!.app, `/api/teams/${id}`, whole, cookie)
+
+      const res = await put(t!.app, `/api/teams/${id}`, { ...whole, regulation: undefined }, cookie)
+
+      expect(res.status).toBe(200)
+      expect((await json(res)).regulation).toBe('M-A')
+    })
+
     it('sets, normalises and clears the Replica Team ID', async () => {
       const cookie = await asUser()
       const { id } = await createTeam(cookie)

@@ -1,6 +1,13 @@
 import { BLANK_TEAM_FIELDS, type ReadTeamView, type TeamView } from '@myvgc/core/schema'
 import { describe, expect, it } from 'vitest'
-import { newTeamDraft, newTeamFields, readTeamToDraft, teamToDraft } from '../app/lib/team-form'
+import {
+  draftErrors,
+  newTeamDraft,
+  newTeamFields,
+  parseDraft,
+  readTeamToDraft,
+  teamToDraft,
+} from '../app/lib/team-form'
 
 const randomName = /^[A-Z][a-z]+ [A-Z][a-z]+ [A-Z][a-z]+$/
 
@@ -77,5 +84,42 @@ describe('A Team read from a file', () => {
 
   it('has no Team flags on a Team that was not read', () => {
     expect(newTeamDraft('M-C').readFlags).toEqual([])
+  })
+})
+
+describe('A Team form on a device that has never had the calendar', () => {
+  const unsent = () => {
+    const draft = readTeamToDraft(read('Sun'), '')
+    const statPoints = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }
+    draft.pokemon = readTeamToDraft(
+      {
+        ...read(''),
+        pokemon: [
+          {
+            species: 'charizard',
+            moves: [],
+            statPoints,
+            names: { species: 'Charizard', moves: [] },
+          },
+        ],
+      },
+      '',
+    ).pokemon
+    return draft
+  }
+
+  it('can be saved with its Regulation left blank, for the API to fill in', () => {
+    const draft = unsent()
+    expect(draftErrors(draft)).toEqual({})
+    expect(parseDraft(draft).data).toMatchObject({
+      regulation: '',
+      pokemon: [{ species: 'charizard' }],
+    })
+  })
+
+  it('still says what else is wrong', () => {
+    const draft = { ...unsent(), name: ' ' }
+    expect(draftErrors(draft)).toEqual({ name: 'Give the Team a name.' })
+    expect(parseDraft(draft).success).toBe(false)
   })
 })

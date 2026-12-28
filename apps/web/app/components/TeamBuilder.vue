@@ -7,7 +7,6 @@ import {
   type TeamView,
   buildProblems,
   teamProblems,
-  teamSchema,
 } from '@myvgc/core/schema'
 import { createReusableTemplate, useElementSize, useMediaQuery } from '@vueuse/core'
 import { useMutation } from '@tanstack/vue-query'
@@ -16,6 +15,7 @@ import { teamPath } from '@/lib/paths'
 import {
   blankBuild,
   draftErrors,
+  parseDraft,
   draftToBody,
   newTeamDraft,
   readTeamToDraft,
@@ -196,7 +196,7 @@ watch(draft, () => {
 
 function submit() {
   attempted.value = true
-  const body = teamSchema.safeParse(draftToBody(draft))
+  const body = parseDraft(draft)
   if (body.success) save.mutate(body.data)
 }
 

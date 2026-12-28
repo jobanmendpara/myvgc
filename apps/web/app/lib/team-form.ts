@@ -11,7 +11,7 @@ import {
   type TeamView,
   pickTeamFields,
   randomTeamName,
-  teamSchema,
+  teamChangeSchema,
 } from '@myvgc/core/schema'
 
 /** One slot's Pokémon build while it's being edited. Moves always has a place for each move. */
@@ -141,9 +141,21 @@ export function draftToLegalityCheck(draft: TeamDraft): LegalityCheck {
   }
 }
 
+/**
+ * The form as it would be saved, or what stops it. A blank Regulation, before the device has ever
+ * had the calendar, stops nothing: it stays blank here and isn't sent, for the API to fill in.
+ */
+export function parseDraft(draft: TeamDraft) {
+  const { regulation, ...rest } = draftToBody(draft)
+  const result = teamChangeSchema.safeParse({ ...rest, regulation: regulation || undefined })
+  if (!result.success) return result
+  const body: TeamBody = { ...result.data, regulation: result.data.regulation ?? '' }
+  return { success: true as const, data: body, error: undefined }
+}
+
 /** The first problem with each field of the form, keyed like the API's: `pokemon.2.moves.1`. */
 export function draftErrors(draft: TeamDraft): Record<string, string> {
-  const result = teamSchema.safeParse(draftToBody(draft))
+  const result = parseDraft(draft)
   const fields: Record<string, string> = {}
   for (const issue of result.error?.issues ?? []) {
     fields[issue.path.map(String).join('.')] ??= issue.message

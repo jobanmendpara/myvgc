@@ -561,12 +561,12 @@ export function addTeam(body: TeamBody, names: BuildNames): WriteDraft {
   return {
     id: newId(),
     kind: 'add-team',
-    // A blank Regulation, before the device has ever had the calendar, is left for the API to
-    // fill in with the current one.
+    // A Regulation is blank only before the device has ever had the calendar; the API then fills
+    // in the current one.
     request: {
       method: 'POST',
       url: '/api/teams',
-      body: { ...body, regulation: body.regulation || undefined, id },
+      body: { ...sentTeam(body), id },
     },
     series: [teamSeries(id)],
     creates: teamSeries(id),
@@ -578,6 +578,9 @@ export function addTeam(body: TeamBody, names: BuildNames): WriteDraft {
   }
 }
 
+/** A Team as it is sent: a blank Regulation is left out, for the API to fill in or keep. */
+const sentTeam = (body: TeamBody) => ({ ...body, regulation: body.regulation || undefined })
+
 /** Replaces a Team whole, as the API does: its fields and Pokémon builds. */
 export function editTeam(team: TeamView, body: TeamBody, names: BuildNames): WriteDraft {
   const after = teamAsSaved(team.id, body, names, {
@@ -587,7 +590,7 @@ export function editTeam(team: TeamView, body: TeamBody, names: BuildNames): Wri
   return {
     id: newId(),
     kind: 'edit-team',
-    request: { method: 'PUT', url: `/api/teams/${team.id}`, body },
+    request: { method: 'PUT', url: `/api/teams/${team.id}`, body: sentTeam(body) },
     series: [teamSeries(team.id)],
     subject: { teamId: team.id, before: team, after },
     label: changesLabel(after.name || team.name),
@@ -620,12 +623,12 @@ export function reviseTeam(write: OutboxWrite, body: TeamBody, names: BuildNames
   })
   if (write.kind === 'add-team')
     return {
-      request: { ...write.request, body: { ...body, id } },
+      request: { ...write.request, body: { ...sentTeam(body), id } },
       subject: { ...write.subject, after },
       label: newTeamLabel(body),
     }
   return {
-    request: { ...write.request, body },
+    request: { ...write.request, body: sentTeam(body) },
     subject: { ...write.subject, after },
     label: changesLabel(after.name),
   }

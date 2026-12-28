@@ -119,6 +119,12 @@ export const newTeamSchema = teamFieldsSchema
 /** The whole Team, which replaces what is saved. Nothing is left to a default. */
 export const teamSchema = teamFieldsSchema.extend({ pokemon: teamPokemonSchema })
 
+/**
+ * A change to a saved Team. As `teamSchema`, but a Regulation left out keeps the saved one: a Team
+ * built before the device had ever had the calendar has none there until the server's answer.
+ */
+export const teamChangeSchema = teamSchema.extend({ regulation: shape.regulation.optional() })
+
 export type TeamBody = z.infer<typeof teamSchema>
 export type NewTeam = z.input<typeof newTeamSchema>
 
