@@ -430,7 +430,10 @@ test('switch between Pokémon builds with the editor columns open', async ({ pag
   await shows(1, 'Basculegion', 'basculegion')
 
   // The editor stays on the same Pokémon as its slot moves down and back up.
-  const move = async (from: number, direction: 'Move up' | 'Move down') => {
+  const move = async (
+    from: number,
+    direction: 'Move up' | 'Move down' | 'Move left' | 'Move right',
+  ) => {
     await page.getByRole('button', { name: `Options for Pokémon ${from + 1}` }).click()
     await page.getByRole('menuitem', { name: direction }).click()
   }
