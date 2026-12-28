@@ -28,6 +28,27 @@ async function submitSignUp(page: Page, prefix: string) {
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
 }
 
+// A phone keeps the main areas and the account's actions in the Menu drawer (MYVGC-931).
+const onPhone = () => test.info().project.name === 'phone'
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true })
+
+async function openArea(page: Page, name: string) {
+  if (onPhone()) await menuButton(page).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click()
+}
+
+async function openAccountMenu(page: Page) {
+  if (onPhone()) await menuButton(page).click()
+  else await page.getByRole('button', { name: 'Account' }).click()
+}
+
+const accountItem = (page: Page, name: string) =>
+  onPhone()
+    ? page
+        .getByRole('dialog', { name: 'Menu' })
+        .getByRole(name === 'Log out' ? 'button' : 'link', { name })
+    : page.getByRole('menuitem', { name })
+
 async function signUp(page: Page, prefix: string) {
   await page.goto('/signup')
   await expect(page.getByRole('heading', { name: 'Create an account' })).toBeVisible()
@@ -201,7 +222,7 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
     await expect(row).toHaveAttribute('aria-current', 'page')
   }
 
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Teams' }).click()
+  await openArea(page, 'Teams')
   await expect(page.getByTestId('teams-list')).toContainText('Smoke test Team')
   if (wide) {
     await expect(page.getByText('Select a Team')).toBeVisible()
@@ -539,7 +560,7 @@ test('a half-built Team stays through a resize across the desktop breakpoint', a
 test('log a Tournament and a Round against a new Opponent', async ({ page }) => {
   await signUp(page, 'smoke-round')
 
-  await page.getByRole('link', { name: 'Tournaments' }).click()
+  await openArea(page, 'Tournaments')
   await expect(page.getByRole('heading', { name: 'Your Tournaments' })).toBeVisible()
   await page.getByRole('link', { name: 'Log your first Tournament' }).click()
   await submitNewTournament(page, 'Smoke test Regional')
@@ -579,10 +600,7 @@ test('log a Tournament and a Round against a new Opponent', async ({ page }) => 
 
   if (wide) {
     await expect(row).toHaveAttribute('aria-current', 'page')
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Tournaments' })
-      .click()
+    await openArea(page, 'Tournaments')
     await expect(page.getByText('Select a Tournament')).toBeVisible()
     await expect(row).toBeVisible()
     await expect(row).not.toHaveAttribute('aria-current')
@@ -605,10 +623,7 @@ test('log a Tournament and a Round against a new Opponent', async ({ page }) => 
   }
 
   // The new Opponent is in the Opponents list, with the Round against them.
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Opponents' })
-    .click()
+  await openArea(page, 'Opponents')
   const opponentRow = page
     .getByTestId('opponents-list')
     .getByRole('link', { name: /Smoke Opponent/ })
@@ -663,10 +678,7 @@ test('log a Tournament and a Round against a new Opponent', async ({ page }) => 
   }
 
   // Deleting the open Opponent goes back to the list, or on wide screens to the empty pane.
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Opponents' })
-    .click()
+  await openArea(page, 'Opponents')
   await page.getByRole('button', { name: 'Add Opponent' }).click()
   await page.getByLabel('Name', { exact: true }).fill('Short-lived Opponent')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
@@ -824,7 +836,10 @@ test('a list with no signal and nothing saved says so, not an endless skeleton',
 
   // Nothing about the Tournaments is saved on this phone yet, and the signal is gone. The page's
   // own files are fetched first, as the service worker would have them.
-  const link = page.getByRole('link', { name: 'Tournaments', exact: true }).first()
+  if (onPhone()) await menuButton(page).click()
+  const link = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Tournaments' })
   await link.hover()
   await page.waitForLoadState('networkidle')
   await context.setOffline(true)
@@ -846,10 +861,7 @@ test('find a Pokémon in the Pokédex by name or by type, and follow its forms, 
   page,
 }) => {
   await signUp(page, 'pokedex')
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Pokédex' })
-    .click()
+  await openArea(page, 'Pokédex')
   await expect(page).toHaveURL(/\/pokedex$/)
 
   // By name.
@@ -895,7 +907,7 @@ test('a Type icon on a species or move entry opens the Types page with that type
   const filter = () => page.getByRole('group', { name: 'Filter by type, up to two' })
   // The list sits beside the entry on a wide screen; on a phone, go back to it.
   const showList = async () => {
-    if (!wide) await page.getByRole('link', { name: 'Pokédex', exact: true }).click()
+    if (!wide) await openArea(page, 'Pokédex')
   }
 
   // From a species entry: Incineroar's Fire icon picks Fire for the chart and the Pokémon list.
@@ -1359,10 +1371,7 @@ test.describe('Short cards', () => {
     await showsFullCard()
 
     // Opponents keeps its own Details style: Short card until picked.
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Opponents' })
-      .click()
+    await openArea(page, 'Opponents')
     await page.getByRole('button', { name: 'Display options for Opponents' }).click()
     await expect(
       page
@@ -1713,10 +1722,9 @@ test('a cold start with no signal shows the saved Tournaments and Opponents, als
   await page.getByText('Win', { exact: true }).click()
   await page.getByRole('button', { name: 'Log Round' }).click()
   await expect(page.getByTestId('round')).toContainText('Cold Rival')
-  const nav = page.getByRole('navigation', { name: 'Main' })
-  await nav.getByRole('link', { name: 'Tournaments' }).click()
+  await openArea(page, 'Tournaments')
   await expect(page.getByText('Cold Open').first()).toBeVisible()
-  await nav.getByRole('link', { name: 'Opponents' }).click()
+  await openArea(page, 'Opponents')
   await expect(page.getByTestId('opponents-list')).toContainText('Cold Rival')
   await serviceWorkerReady(page)
   await expect
@@ -1735,10 +1743,7 @@ test('a cold start with no signal shows the saved Tournaments and Opponents, als
   await expect(offline.getByText('Cold Open').first()).toBeVisible()
   await expect(failed).toHaveCount(0)
 
-  await offline
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Opponents' })
-    .click()
+  await openArea(offline, 'Opponents')
   await expect(offline.getByTestId('opponents-list')).toContainText('Cold Rival')
   await offline.waitForTimeout(3000)
   await expect(offline.getByTestId('opponents-list')).toContainText('Cold Rival')
@@ -1834,10 +1839,7 @@ test('with no signal, the Round form suggests Opponents from the cached list', a
   await page.getByRole('button', { name: 'Log Round' }).click()
   await expect(page.getByTestId('round')).toContainText('Cached Rival')
   // Opening the Opponents list caches it on the device.
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Opponents' })
-    .click()
+  await openArea(page, 'Opponents')
   await expect(page.getByTestId('opponents-list')).toContainText('Cached Rival')
   await page.goBack()
   await expect(page.getByTestId('tournament-name')).toHaveText('Picker Open')
@@ -1861,10 +1863,7 @@ test('a Tournament created with no signal, and a Round logged in it, are sent wh
   await page.getByRole('link', { name: 'Log Round' }).click()
   await expect(page.getByRole('heading', { name: 'Log a Round' })).toBeVisible()
   // In the app, not by reloading: the cache reaches the device a moment after it loads.
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Tournaments' })
-    .click()
+  await openArea(page, 'Tournaments')
   await expect(page.getByRole('heading', { name: 'Your Tournaments' })).toBeVisible()
 
   await goOffline(page)
@@ -1884,10 +1883,7 @@ test('a Tournament created with no signal, and a Round logged in it, are sent wh
   await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')
 
   // The Tournaments list shows it, marked Not synced.
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Tournaments' })
-    .click()
+  await openArea(page, 'Tournaments')
   const row = page.getByTestId('tournaments-list').getByRole('link', { name: /Venue Open/ })
   await expect(row.getByTestId('sync-mark')).toHaveText('Not synced')
 
@@ -1908,10 +1904,7 @@ test('a Tournament created and deleted with no signal is never sent', async ({ c
   // Opened once with a signal, so the form is on the phone.
   await page.goto('/tournaments/new')
   await expect(page.getByRole('heading', { name: 'New Tournament' })).toBeVisible()
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Tournaments' })
-    .click()
+  await openArea(page, 'Tournaments')
   await expect(page.getByRole('heading', { name: 'Your Tournaments' })).toBeVisible()
 
   await goOffline(page)
@@ -1987,10 +1980,7 @@ test('on a first visit, pages not opened yet open with no signal once the servic
   // The device's first visit: the page loaded before the service worker existed, and every later
   // page is opened by tapping, never loaded anew.
   await signUp(page, 'smoke-first-visit')
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Tournaments' })
-    .click()
+  await openArea(page, 'Tournaments')
   await expect(page.getByRole('heading', { name: 'Your Tournaments' })).toBeVisible()
   // Gone after a reload, so the page must open in the page already loaded.
   await page.evaluate(() => Object.assign(window, { firstVisitPage: true }))
@@ -2018,14 +2008,13 @@ test('an Opponent changed and another deleted with no signal are sent when the s
   }
   await addOpponent('Delete Me')
   await addOpponent('Rename Me')
-  const nav = page.getByRole('navigation', { name: 'Main' })
   const list = page.getByTestId('opponents-list')
   // Each page opened once with a signal, in the app rather than by reloading, so it is on the
   // phone.
-  await nav.getByRole('link', { name: 'Opponents' }).click()
+  await openArea(page, 'Opponents')
   await list.getByRole('link', { name: /Delete Me/ }).click()
   await expect(page.getByTestId('opponent-name')).toHaveText('Delete Me')
-  await nav.getByRole('link', { name: 'Opponents' }).click()
+  await openArea(page, 'Opponents')
   await list.getByRole('link', { name: /Rename Me/ }).click()
   await expect(page.getByTestId('opponent-name')).toHaveText('Rename Me')
 
@@ -2037,7 +2026,7 @@ test('an Opponent changed and another deleted with no signal are sent when the s
   await expect(page.getByTestId('opponent-name')).toHaveText('Renamed Rival')
   await expect(page.locator('header').getByTestId('sync-mark')).toHaveText('Not synced')
 
-  await nav.getByRole('link', { name: 'Opponents' }).click()
+  await openArea(page, 'Opponents')
   const renamed = list.getByRole('link', { name: /Renamed Rival/ })
   await expect(renamed.getByTestId('sync-mark')).toHaveText('Not synced')
   await list.getByRole('link', { name: /Delete Me/ }).click()
@@ -2081,15 +2070,14 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
 }) => {
   await signUp(page, 'smoke-outbox-team')
   await createTournament(page, 'Team Open')
-  const nav = page.getByRole('navigation', { name: 'Main' })
   // Built once with a signal, in the app rather than by reloading, so the Team builder and the
   // names for its pickers are on the phone.
-  await nav.getByRole('link', { name: 'Teams' }).click()
+  await openArea(page, 'Teams')
   await page.getByRole('link', { name: 'Add your first Team' }).click()
   await page.getByRole('link', { name: /Build/ }).click()
   await startTeam(page, 'Online Team', 'Garchomp')
   await saveTeam(page, 'Online Team')
-  await nav.getByRole('link', { name: 'Teams' }).click()
+  await openArea(page, 'Teams')
   await expect(page.getByRole('heading', { name: 'Your Teams' })).toBeVisible()
   const current = await currentRegulation(page)
 
@@ -2109,11 +2097,11 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
   await expect(page.getByTestId('checked-on-sync')).toBeVisible()
   await expect(page.getByTestId('team-pokemon')).toContainText('Incineroar')
   const row = page.getByTestId('teams-list').getByRole('link', { name: /Venue Team/ })
-  await nav.getByRole('link', { name: 'Teams' }).click()
+  await openArea(page, 'Teams')
   await expect(row.getByTestId('sync-mark')).toHaveText('Not synced')
 
   // It can be set as a Tournament's Team, which waits for it.
-  await nav.getByRole('link', { name: 'Tournaments' }).click()
+  await openArea(page, 'Tournaments')
   await page
     .getByTestId('tournaments-list')
     .getByRole('link', { name: /Team Open/ })
@@ -2132,7 +2120,7 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
   await expect(page.getByTestId('sync-bar')).toContainText('All 2 changes sent')
   await page.reload()
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Venue Team')
-  await nav.getByRole('link', { name: 'Teams' }).click()
+  await openArea(page, 'Teams')
   await expect(row).toBeVisible()
   await expect(page.getByTestId('sync-mark')).toHaveCount(0)
 })
@@ -2242,14 +2230,14 @@ test('the Settings page shows one section at a time, picked from its menu or the
 test('an Admin adds a Regulation on the Admin page, and a Team can be in it with no release; a plain User has no Admin page', async ({
   page,
 }) => {
-  // A plain User: no Admin item in the Account menu, and /admin goes to the Dashboard.
+  // A plain User: no Admin item in the Account menu or drawer, and /admin goes to the Dashboard.
   await signUp(page, 'plain')
   await page.goto('/admin')
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole('button', { name: 'Account' }).click()
-  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible()
-  await expect(page.getByRole('menuitem', { name: 'Admin' })).toHaveCount(0)
-  await page.getByRole('menuitem', { name: 'Log out' }).click()
+  await openAccountMenu(page)
+  await expect(accountItem(page, 'Settings')).toBeVisible()
+  await expect(accountItem(page, 'Admin')).toHaveCount(0)
+  await accountItem(page, 'Log out').click()
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
 
   // The Admin: the Superadmin, or the first account on a fresh install (see global-setup.ts).
@@ -2265,8 +2253,8 @@ test('an Admin adds a Regulation on the Admin page, and a Team can be in it with
     role !== 'admin' && username !== 'superadmin',
     `${ADMIN.login} isn't an Admin: it is one only as the first account on a fresh install. Set SMOKE_SUPERADMIN_COMMAND so the test can set up the Superadmin, or SMOKE_ADMIN_LOGIN and SMOKE_ADMIN_PASSWORD to an Admin's.`,
   )
-  await page.getByRole('button', { name: 'Account' }).click()
-  await page.getByRole('menuitem', { name: 'Admin' }).click()
+  await openAccountMenu(page)
+  await accountItem(page, 'Admin').click()
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Admin', level: 1 })).toBeVisible()
 
@@ -2457,15 +2445,9 @@ test.describe('Splash screen', () => {
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
     await expect(splash(page)).toHaveCount(0)
 
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Teams' })
-      .click()
+    await openArea(page, 'Teams')
     await expect(page).toHaveURL(/\/teams$/)
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Dashboard' })
-      .click()
+    await openArea(page, 'Dashboard')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
     await expect(splash(page)).toHaveCount(0)
     expect((await seenSplash(page)).addedAgain).toBe(false)
@@ -2578,4 +2560,42 @@ test.describe('Splash screen', () => {
     expect(Math.max(...counts)).toBe(1)
     expect(counts).toContain(0)
   })
+})
+
+test('the main areas sit in a Menu drawer on a phone and in a row on a wider screen', async ({
+  page,
+}) => {
+  await signUp(page, 'menu')
+  await page.goto('/teams')
+  const areas = page.getByRole('navigation', { name: 'Main' })
+  if (!onPhone()) {
+    await expect(areas.getByRole('link', { name: 'Teams' })).toHaveAttribute('aria-current', 'page')
+    await expect(menuButton(page)).toBeHidden()
+    return
+  }
+  await expect(areas).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Account' })).toBeHidden()
+  await menuButton(page).click()
+  const drawer = page.getByRole('dialog', { name: 'Menu' })
+  await expect(areas.getByRole('link')).toHaveText([
+    'Dashboard',
+    'Tournaments',
+    'Teams',
+    'Opponents',
+    'Statistics',
+    'Pokédex',
+  ])
+  await expect(areas.getByRole('link', { name: 'Teams' })).toHaveAttribute('aria-current', 'page')
+
+  // Escape closes it, back to its button.
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(menuButton(page)).toBeFocused()
+
+  // So does picking a page, even the one already open.
+  await openArea(page, 'Teams')
+  await expect(drawer).toBeHidden()
+  await openArea(page, 'Statistics')
+  await expect(page).toHaveURL(/\/statistics$/)
+  await expect(drawer).toBeHidden()
 })

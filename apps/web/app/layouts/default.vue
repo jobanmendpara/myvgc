@@ -1,18 +1,8 @@
 <script setup lang="ts">
 import { CloudOffIcon } from '@lucide/vue'
+import { AREAS, isInArea } from '@/lib/areas'
 
-// The main areas of the app: the Dashboard is home, then the order a User reaches for the rest
-// at an event, and last the Pokédex, for looking things up.
-const areas = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/tournaments', label: 'Tournaments' },
-  { to: '/teams', label: 'Teams' },
-  { to: '/opponents', label: 'Opponents' },
-  { to: '/statistics', label: 'Statistics' },
-  { to: '/pokedex', label: 'Pokédex' },
-]
 const route = useRoute()
-const isCurrent = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 
 // An area in the list and detail layout fills the height below the header, so its list and
 // pane scroll on their own (see ListDetail).
@@ -41,6 +31,7 @@ useChampionsPokedex()
         class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3"
       >
         <div class="flex items-center gap-2">
+          <MainMenuDrawer />
           <NuxtLink to="/dashboard" class="flex items-center gap-1.5 text-lg font-semibold">
             <!-- The app icon. Decorative, so the link's name stays "MyVGC". -->
             <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
@@ -59,15 +50,18 @@ useChampionsPokedex()
             <CloudOffIcon class="size-3.5" aria-hidden="true" /> Offline
           </span>
           <DisplayOptionsButton />
-          <AccountMenu />
+          <!-- On a phone the drawer holds these instead (MYVGC-931). -->
+          <div class="hidden md:block">
+            <AccountMenu />
+          </div>
         </div>
       </div>
-      <nav aria-label="Main" class="mx-auto w-full max-w-7xl overflow-x-auto px-2">
+      <nav aria-label="Main" class="mx-auto hidden w-full max-w-7xl overflow-x-auto px-2 md:block">
         <ul class="flex gap-1">
-          <li v-for="area in areas" :key="area.to">
+          <li v-for="area in AREAS" :key="area.to">
             <NuxtLink
               :to="area.to"
-              :aria-current="isCurrent(area.to) ? 'page' : undefined"
+              :aria-current="isInArea(route.path, area.to) ? 'page' : undefined"
               class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 block border-b-2 border-transparent px-2 py-2 sm:px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3"
             >
               {{ area.label }}

@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { useMediaQuery, useOnline } from '@vueuse/core'
+import { LogOutIcon, MenuIcon, SettingsIcon, ShieldIcon } from '@lucide/vue'
+import { AREAS, isInArea } from '@/lib/areas'
+
+// On a phone (below `md`), the header's burger button and the drawer it opens: the main areas,
+// then what the Account menu holds on wider screens (MYVGC-931). As there, Admin shows to an
+// Admin or the Superadmin, and only online, since the role comes from the live session (DEV-452).
+const user = useCurrentUser()
+const logOut = useLogOut()
+const sessionAdmin = useSessionAdmin()
+const online = useOnline()
+const route = useRoute()
+
+const open = ref(false)
+const close = () => (open.value = false)
+// The drawer also closes when the page changes under it, such as with Back, and when the screen
+// grows past a phone's, where the button that opens it is gone.
+watch(() => route.fullPath, close)
+const wider = useMediaQuery('(min-width: 768px)')
+watch(wider, close)
+
+function leave() {
+  close()
+  logOut()
+}
+
+const LINK =
+  'text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-3 [&_svg]:size-4'
+</script>
+
+<template>
+  <Sheet v-model:open="open">
+    <SheetTrigger as-child>
+      <Button variant="ghost" size="icon" class="md:hidden" aria-label="Menu">
+        <MenuIcon class="size-5" aria-hidden="true" />
+      </Button>
+    </SheetTrigger>
+    <SheetContent
+      side="left"
+      :aria-describedby="undefined"
+      class="w-72 max-w-[85vw] gap-2 overflow-y-auto px-2 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+    >
+      <SheetTitle class="px-3">Menu</SheetTitle>
+      <nav aria-label="Main" class="pt-2">
+        <ul class="flex flex-col gap-1">
+          <li v-for="area in AREAS" :key="area.to">
+            <NuxtLink
+              :to="area.to"
+              :aria-current="isInArea(route.path, area.to) ? 'page' : undefined"
+              :class="LINK"
+              @click="close"
+            >
+              {{ area.label }}
+            </NuxtLink>
+          </li>
+        </ul>
+      </nav>
+      <div class="mt-auto flex flex-col gap-1 border-t pt-2">
+        <p v-if="user" class="text-muted-foreground truncate px-3 py-1 text-xs">
+          {{ user.email }}
+        </p>
+        <NuxtLink
+          to="/settings"
+          :aria-current="isInArea(route.path, '/settings') ? 'page' : undefined"
+          :class="LINK"
+          @click="close"
+        >
+          <SettingsIcon aria-hidden="true" /> Settings
+        </NuxtLink>
+        <NuxtLink
+          v-if="sessionAdmin && online"
+          to="/admin"
+          :aria-current="isInArea(route.path, '/admin') ? 'page' : undefined"
+          :class="LINK"
+          @click="close"
+        >
+          <ShieldIcon aria-hidden="true" /> Admin
+        </NuxtLink>
+        <button type="button" :class="LINK" @click="leave">
+          <LogOutIcon aria-hidden="true" /> Log out
+        </button>
+      </div>
+    </SheetContent>
+  </Sheet>
+</template>

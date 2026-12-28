@@ -9,7 +9,8 @@ import {
   DropdownMenuTrigger,
 } from 'reka-ui'
 
-// The header's menu for the logged-in User: Settings, Admin and Log out. With no connection, the
+// The header's menu for the logged-in User: Settings, Admin and Log out. On a phone
+// MainMenuDrawer holds them instead. With no connection, the
 // User is the last known one saved on the device (ADR 17). Admin shows to an Admin or the
 // Superadmin, and only online, since the role comes from the live session (DEV-452).
 const user = useCurrentUser()
@@ -26,7 +27,7 @@ const MENU_ITEM =
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" size="sm" class="min-w-0" aria-label="Account">
         <UserIcon aria-hidden="true" />
-        <span v-if="user" class="hidden max-w-56 truncate sm:inline" data-testid="current-user">
+        <span v-if="user" class="max-w-56 truncate" data-testid="current-user">
           {{ user.email }}
         </span>
         <ChevronDownIcon class="text-muted-foreground" aria-hidden="true" />
