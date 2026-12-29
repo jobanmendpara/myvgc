@@ -453,3 +453,52 @@
   line-height: 1;
   text-transform: uppercase;
 }
+
+/*
+ * A button's slanted face (Turbo, MYVGC-941). The face is drawn behind the label, so only the
+ * face leans. A variant sets --face, --edge (the solid bottom edge) and, for a bordered one,
+ * --line and --face-border. Here and not in the utilities, so a utility such as `absolute` still
+ * wins.
+ */
+@layer components {
+  .btn-face {
+    position: relative;
+    isolation: isolate;
+    transition: transform 90ms;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 8px;
+      transform: skewX(-12deg);
+      background: var(--face, transparent);
+      border: var(--face-border, 0px) solid var(--line, transparent);
+      box-shadow: 0 4px 0 var(--edge, transparent);
+      transition: box-shadow 90ms;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled, .btn-flat) {
+        transform: translate(3px, -1px);
+      }
+    }
+
+    &:active:not(:disabled, .btn-flat) {
+      transform: translateY(4px);
+
+      &::before {
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &::before {
+        transition: none;
+      }
+    }
+  }
+}

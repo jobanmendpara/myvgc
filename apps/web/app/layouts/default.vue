@@ -58,7 +58,7 @@ useChampionsPokedex()
         </div>
         <!-- As tall as the Display options button, so the header keeps its height on the pages
              without it (DEV-192). -->
-        <div class="flex min-h-9 items-center gap-1">
+        <div class="flex min-h-11 items-center gap-1">
           <span
             v-if="!online"
             class="text-muted-foreground inline-flex items-center gap-1 px-1 text-xs"
