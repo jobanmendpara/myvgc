@@ -93,7 +93,9 @@ const hasTopCut = ({ record }: TournamentView) =>
         class="flex flex-wrap"
         :class="wide ? 'gap-x-2' : 'gap-x-3 text-sm'"
       >
-        <span v-if="item.rounds.length">{{ record(item) }}</span>
+        <span v-if="item.rounds.length" class="font-heading text-lg leading-tight font-bold">{{
+          record(item)
+        }}</span>
         <span v-if="hasTopCut(item)">Top cut {{ formatRecord(item.record.topCut) }}</span>
         <span v-if="item.placement" class="font-medium"
           >{{ ordinal(item.placement)

@@ -9,17 +9,13 @@ import {
   opponentTeamOf,
   speciesNameOf,
 } from '@myvgc/core/schema'
+import { RESULT_SLANT } from '@/lib/controls'
 import { roundLabel } from '@/lib/format'
 import { roundRows, syncEdge } from '@/lib/outbox-view'
 import { newRoundPath, roundPath } from '@/lib/paths'
 
 const props = defineProps<{ tournament: TournamentView }>()
 
-const resultClass: Record<RoundView['result'], string> = {
-  win: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
-  loss: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
-  tie: 'bg-muted text-foreground',
-}
 const names = useChampionsNames()
 const nameOf = (species: string) => speciesNameOf(names.data.value, species)
 // One line per Game, such as "Game 1 · Win · Incineroar + Rillaboom vs Kingambit + Sneasler".
@@ -74,7 +70,7 @@ const NuxtLink = resolveComponent('NuxtLink')
     <p v-if="rows.length === 0" class="text-muted-foreground text-sm">No Rounds logged yet.</p>
     <ol
       v-else
-      class="flex flex-col divide-y overflow-hidden rounded-lg border"
+      class="bg-card flex flex-col divide-y overflow-hidden rounded-lg border"
       data-testid="rounds"
     >
       <li v-for="{ round: r, mark } in rows" :key="r.id" :class="syncEdge(mark)">
@@ -86,7 +82,7 @@ const NuxtLink = resolveComponent('NuxtLink')
           data-testid="round"
         >
           <span
-            class="text-muted-foreground w-16 shrink-0 text-sm"
+            class="font-heading text-muted-foreground w-16 shrink-0 text-sm font-semibold tracking-[0.06em] uppercase"
             :class="{ 'line-through': mark?.status === 'deleting' }"
             >{{ roundLabel(r) }}</span
           >
@@ -121,12 +117,10 @@ const NuxtLink = resolveComponent('NuxtLink')
             <SyncMark v-if="mark" :mark="mark" class="mt-1" />
           </span>
           <span class="flex shrink-0 flex-col items-end gap-1">
-            <span
-              class="rounded px-2 py-0.5 text-xs font-semibold"
-              :class="resultClass[r.result]"
-              >{{ ROUND_RESULT_LABELS[r.result] }}</span
-            >
-            <span v-if="r.gameScore" class="text-muted-foreground text-xs"
+            <span class="mx-1 px-2.5 py-0.5" :class="RESULT_SLANT[r.result]">{{
+              ROUND_RESULT_LABELS[r.result]
+            }}</span>
+            <span v-if="r.gameScore" class="font-heading text-lg leading-tight font-bold"
               >{{ r.gameScore.won }}-{{ r.gameScore.lost }}</span
             >
           </span>

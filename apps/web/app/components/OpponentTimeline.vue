@@ -10,6 +10,7 @@ import {
 import { useMutation } from '@tanstack/vue-query'
 import { createReusableTemplate } from '@vueuse/core'
 import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
+import { RESULT_SLANT } from '@/lib/controls'
 import { formatDates, roundLabel, roundOutcome } from '@/lib/format'
 import { type ItemMark, noteEntryRows, syncEdge } from '@/lib/outbox-view'
 import { addNoteEntry, deleteNoteEntry, editNoteEntry } from '@/lib/outbox-writes'
@@ -152,7 +153,7 @@ function confirmDelete(entry: NoteEntryView) {
       >
     </div>
 
-    <ol class="flex flex-col divide-y rounded-lg border" data-testid="opponent-timeline">
+    <ol class="bg-card flex flex-col divide-y rounded-lg border" data-testid="opponent-timeline">
       <li v-if="editingId === 'new'" class="p-3">
         <ReuseForm />
       </li>
@@ -207,7 +208,9 @@ function confirmDelete(entry: NoteEntryView) {
                 >{{ item.round.tournament.name }}, {{ roundLabel(item.round) }}</NuxtLink
               >
             </p>
-            <span class="shrink-0 text-xs font-semibold">{{ roundOutcome(item.round) }}</span>
+            <span class="mx-1 shrink-0 px-2.5 py-0.5" :class="RESULT_SLANT[item.round.result]">{{
+              roundOutcome(item.round)
+            }}</span>
           </div>
           <p class="max-w-prose text-sm whitespace-pre-wrap">{{ item.round.notes }}</p>
         </template>

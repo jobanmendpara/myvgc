@@ -47,13 +47,17 @@ const rounds = ({ roundCount }: OpponentView) =>
         <span class="truncate">{{ item.displayName }}</span>
         <SyncMark v-if="marks.get(item.id)" :mark="marks.get(item.id)!" />
       </span>
-      <span class="text-muted-foreground shrink-0">{{ formatRecord(item.headToHead) }}</span>
+      <span class="font-heading text-lg leading-tight font-bold shrink-0">{{
+        formatRecord(item.headToHead)
+      }}</span>
     </template>
 
     <template #grouped="{ item }">
       <span class="flex justify-between gap-2">
         <span class="truncate font-medium">{{ item.displayName }}</span>
-        <span class="shrink-0">{{ formatRecord(item.headToHead) }}</span>
+        <span class="font-heading text-lg leading-tight font-bold shrink-0">{{
+          formatRecord(item.headToHead)
+        }}</span>
       </span>
       <span class="text-muted-foreground truncate text-xs">{{
         [...item.aliases, rounds(item)].join(' · ')
@@ -71,7 +75,9 @@ const rounds = ({ roundCount }: OpponentView) =>
           <SyncMark v-if="marks.get(item.id)" :mark="marks.get(item.id)!" />
         </span>
         <span class="shrink-0 text-right text-sm">
-          <span class="font-medium">{{ formatRecord(item.headToHead) }}</span>
+          <span class="font-heading text-lg leading-tight font-bold text-xl">{{
+            formatRecord(item.headToHead)
+          }}</span>
           <span class="text-muted-foreground block text-xs">{{ rounds(item) }}</span>
         </span>
       </span>
