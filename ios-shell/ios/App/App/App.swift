@@ -5,12 +5,14 @@ import Capacitor
 struct CapacitorApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
+    @State private var pageColor = UIColor.systemBackground
+
     var body: some Scene {
         WindowGroup {
-            CapacitorView()
+            CapacitorView(pageColor: $pageColor)
                 // Stay inside the safe area, as the installed web app does.
                 .ignoresSafeArea(.keyboard)
-                .background(Color(.systemBackground).ignoresSafeArea())
+                .background(Color(pageColor).ignoresSafeArea())
                 .onOpenURL { url in
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }
