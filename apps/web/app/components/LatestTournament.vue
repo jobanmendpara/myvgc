@@ -18,11 +18,13 @@ const last = computed(() => props.tournament.lastRound)
 <template>
   <section
     aria-labelledby="latest-title"
-    class="flex flex-col gap-2 rounded-lg border p-4"
+    class="bg-card flex flex-col gap-2 rounded-lg border p-4"
     data-testid="latest-tournament"
   >
-    <div class="flex items-baseline justify-between gap-3">
-      <h2 id="latest-title" class="text-muted-foreground text-xs">Latest Tournament</h2>
+    <div
+      class="bg-secondary -mx-4 -mt-4 flex items-baseline justify-between gap-3 rounded-t-[2px] border-b px-4 py-2"
+    >
+      <h2 id="latest-title" class="text-muted-foreground text-sm">Latest Tournament</h2>
       <span class="text-muted-foreground text-xs">
         {{ formatDates(tournament.startDate) }} · {{ EVENT_TIER_LABELS[tournament.eventTier] }}
       </span>
@@ -36,7 +38,7 @@ const last = computed(() => props.tournament.lastRound)
     </NuxtLink>
 
     <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm tabular-nums">
-      <span class="text-2xl font-semibold" data-testid="latest-record">
+      <span class="font-heading text-4xl leading-none font-bold" data-testid="latest-record">
         {{ formatRecord(tournament.record.swiss) }}
       </span>
       <span v-if="played(tournament.record.topCut)" class="text-muted-foreground">
