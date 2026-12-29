@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleAlertIcon, ClockIcon, LockIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
+import { ClockIcon, LockIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
 import { useOnline } from '@vueuse/core'
 import type { OutboxWrite } from '@/lib/outbox-rules'
 import {
@@ -65,8 +65,7 @@ const discarding = ref<OutboxWrite | null>(null)
         </SheetDescription>
       </SheetHeader>
 
-      <Alert v-if="state.waitingForLogin && waiting" variant="destructive">
-        <LockIcon aria-hidden="true" />
+      <Alert :icon="LockIcon" v-if="state.waitingForLogin && waiting" variant="destructive">
         <AlertTitle>Log in again to send {{ changes(waiting) }}</AlertTitle>
         <AlertDescription>
           <span

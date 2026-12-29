@@ -695,3 +695,55 @@
   line-height: 1.2;
   text-transform: uppercase;
 }
+
+/*
+ * A message (Ruled, MYVGC-950): a strong outline, and its icon in a solid cell. The cell's colour
+ * says what it is: red for errors, amber while changes wait, green when done, and the foreground
+ * colour for information. These are fixed, whatever the palette.
+ */
+@layer components {
+  .message-box {
+    display: flex;
+    overflow: hidden;
+    min-height: 3.375rem;
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .message-cell {
+    display: flex;
+    width: 3rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--foreground);
+    color: var(--background);
+
+    &[data-tone='error'] {
+      background: #dc2626;
+      color: white;
+    }
+
+    &[data-tone='waiting'] {
+      background: #b45309;
+      color: white;
+    }
+
+    &[data-tone='done'] {
+      background: #047857;
+      color: white;
+    }
+  }
+}
+
+/* A message's title: condensed capitals. */
+@utility message-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}

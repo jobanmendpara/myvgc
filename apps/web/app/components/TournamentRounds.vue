@@ -66,7 +66,12 @@ const NuxtLink = resolveComponent('NuxtLink')
       </Button>
     </div>
 
-    <p v-if="rows.length === 0" class="text-muted-foreground text-sm">No Rounds logged yet.</p>
+    <p
+      v-if="rows.length === 0"
+      class="border-foreground bg-card rounded-lg border-[1.5px] p-3 text-sm"
+    >
+      No Rounds logged yet.
+    </p>
     <ol
       v-else
       class="bg-card flex flex-col divide-y overflow-hidden rounded-lg border"

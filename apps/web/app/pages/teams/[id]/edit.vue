@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CircleAlertIcon } from '@lucide/vue'
 import type { TeamBody, TeamView } from '@myvgc/core/schema'
 import { useQueryClient } from '@tanstack/vue-query'
 import { withTeamWrite } from '@/lib/outbox-apply'
@@ -86,7 +85,6 @@ async function save(body: TeamBody) {
     />
     <template v-else-if="team">
       <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
-        <CircleAlertIcon aria-hidden="true" />
         <AlertTitle>This change wasn't saved</AlertTitle>
         <AlertDescription>
           The server said: {{ rejectedMessage }} Change the Pokémon marked below and save, or

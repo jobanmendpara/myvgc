@@ -29,20 +29,18 @@ const raised = useSyncBarShown()
       <div
         v-if="notice !== 'none'"
         data-testid="offline-ready"
-        class="bg-popover text-popover-foreground pointer-events-auto flex w-full items-start gap-3 rounded-lg border p-3 shadow-lg"
+        class="message-box pointer-events-auto w-full shadow-lg"
       >
-        <CloudCheckIcon
-          v-if="notice === 'ready'"
-          class="text-primary mt-0.5 size-5 shrink-0"
-          aria-hidden="true"
-        />
-        <LoaderCircleIcon
-          v-else
-          class="text-muted-foreground mt-0.5 size-5 shrink-0 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-        <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <p class="text-sm font-medium">
+        <span class="message-cell" :data-tone="notice === 'ready' ? 'done' : undefined">
+          <CloudCheckIcon v-if="notice === 'ready'" class="size-5" aria-hidden="true" />
+          <LoaderCircleIcon
+            v-else
+            class="size-5 animate-spin motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        </span>
+        <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2.5">
+          <p class="message-title">
             {{ notice === 'ready' ? 'Ready to use offline' : 'Getting ready for offline…' }}
           </p>
           <p v-if="notice === 'busy'" class="text-muted-foreground text-xs">
@@ -51,7 +49,7 @@ const raised = useSyncBarShown()
         </div>
         <button
           type="button"
-          class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -m-1 rounded p-1 outline-none focus-visible:ring-3"
+          class="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mr-2 self-center rounded p-2 outline-none focus-visible:ring-3"
           aria-label="Close"
           @click="notice = 'none'"
         >

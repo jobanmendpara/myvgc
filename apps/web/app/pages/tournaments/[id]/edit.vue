@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CircleAlertIcon } from '@lucide/vue'
 import { newTournamentSchema } from '@myvgc/core/schema'
 import { useMutation } from '@tanstack/vue-query'
 import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
@@ -93,7 +92,6 @@ const failure = computed(() =>
     />
     <template v-else-if="tournament">
       <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
-        <CircleAlertIcon aria-hidden="true" />
         <AlertTitle>This change wasn't saved</AlertTitle>
         <AlertDescription>
           The server said: {{ rejectedMessage }} Change the field below and save, or discard the

@@ -45,17 +45,15 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
         </template>
 
         <template #empty>
-          <Card data-testid="teams-empty">
-            <CardHeader>
-              <CardTitle>No Teams yet</CardTitle>
-              <CardDescription>Import a Team from Showdown or build one here.</CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button as-child size="lg" class="w-full sm:w-auto">
-                <NuxtLink to="/teams/new">Add your first Team</NuxtLink>
-              </Button>
-            </CardFooter>
-          </Card>
+          <EmptyState
+            data-testid="teams-empty"
+            title="No Teams yet"
+            description="Import a Team from Showdown or build one here."
+          >
+            <Button as-child size="lg" class="w-full sm:w-auto">
+              <NuxtLink to="/teams/new">Add your first Team</NuxtLink>
+            </Button>
+          </EmptyState>
         </template>
 
         <template #default="{ listStyle }">
