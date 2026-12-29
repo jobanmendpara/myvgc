@@ -1,13 +1,15 @@
 #!/bin/bash
 # Rebuild the iOS shell, sign it again and install it, which restarts the free account's 7 days.
-# Usage: ./renew.sh "<your iPhone's name>"   (list names with: xcrun devicectl list devices)
+# Usage, from the repository root: pnpm renew:ios "<your iPhone's name>"
+# The name is remembered, so later runs are just: pnpm renew:ios
+# List names with: xcrun devicectl list devices
 # Run the app from Xcode once first, so signing and Developer Mode are already set up.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-device="${1:-${IPHONE_NAME:-}}"
+device="${1:-${IPHONE_NAME:-$(cat .device 2>/dev/null || true)}}"
 if [ -z "$device" ]; then
-  echo "Usage: ./renew.sh \"<your iPhone's name>\"" >&2
+  echo "First run: pnpm renew:ios \"<your iPhone's name>\"" >&2
   xcrun devicectl list devices >&2
   exit 1
 fi
@@ -33,4 +35,5 @@ xcodebuild -quiet -project "$project" -scheme App -configuration Debug \
 xcrun devicectl device install app --device "$device" build/Build/Products/Debug-iphoneos/App.app
 xcrun devicectl device process launch --device "$device" "$bundle_id" ||
   echo "Installed. Unlock your iPhone and open MyVGC yourself."
+echo "$device" >.device
 echo "Done. It now works for another 7 days."
