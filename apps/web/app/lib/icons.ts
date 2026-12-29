@@ -147,3 +147,25 @@ export const detailsStyleOf = (
   styles: DetailsStyles,
   page: BuildCardPage | undefined,
 ): DetailsStyle => (page && styles[page]) || DEFAULT_DETAILS_STYLE
+
+/** Each type's colour, as its Type icon is filled. */
+export const TYPE_COLOURS: Record<TypeId, string> = {
+  normal: '#9fa29f',
+  fire: '#e72728',
+  water: '#2a80f0',
+  electric: '#fac000',
+  grass: '#3fa029',
+  ice: '#41d7ff',
+  fighting: '#ff8101',
+  poison: '#9141cc',
+  ground: '#93501e',
+  flying: '#82b9ef',
+  psychic: '#ef427b',
+  bug: '#92a118',
+  rock: '#ada97f',
+  ghost: '#704271',
+  dragon: '#5060e1',
+  dark: '#514140',
+  steel: '#62a2ba',
+  fairy: '#f071f0',
+}

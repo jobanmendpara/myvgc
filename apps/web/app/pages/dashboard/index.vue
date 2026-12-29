@@ -76,7 +76,7 @@ const playedNothing = computed(
 
 <template>
   <div class="flex flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Dashboard</h1>
+    <h1 class="page-title">Dashboard</h1>
 
     <LatestTournament
       v-if="dashboard.data.value?.latestTournament"
@@ -103,17 +103,13 @@ const playedNothing = computed(
       </AlertDescription>
     </Alert>
 
-    <Card v-else-if="playedNothing" data-testid="dashboard-empty">
-      <CardHeader>
-        <CardTitle>Nothing to show yet</CardTitle>
-        <CardDescription>
-          No Tournaments match these filters. Try another Regulation or Season, or
-          <NuxtLink to="/tournaments/new" class="text-foreground underline"
-            >log a Tournament</NuxtLink
-          >.
-        </CardDescription>
-      </CardHeader>
-    </Card>
+    <EmptyState v-else-if="playedNothing" data-testid="dashboard-empty" title="Nothing to show yet">
+      <p class="text-muted-foreground text-sm">
+        No Tournaments match these filters. Try another Regulation or Season, or
+        <NuxtLink to="/tournaments/new" class="text-foreground underline">log a Tournament</NuxtLink
+        >.
+      </p>
+    </EmptyState>
 
     <div v-else-if="s" class="flex flex-col gap-6" :aria-busy="refreshing">
       <p
@@ -143,22 +139,22 @@ const playedNothing = computed(
           class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
           data-testid="dashboard-tiles"
         >
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Tournaments</dt>
-            <dd class="text-2xl font-semibold tabular-nums">{{ s.tournamentsPlayed }}</dd>
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Tournaments</dt>
+            <dd class="figure text-4xl">{{ s.tournamentsPlayed }}</dd>
           </div>
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Round win rate</dt>
-            <dd class="text-2xl font-semibold tabular-nums" data-testid="round-win-rate">
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Round win rate</dt>
+            <dd class="figure text-4xl" data-testid="round-win-rate">
               {{ percent(s.rounds.winRate) }}
             </dd>
             <dd class="text-muted-foreground text-xs tabular-nums">
               {{ formatRecord(s.rounds) }}{{ roundsNote }}
             </dd>
           </div>
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Game win rate</dt>
-            <dd class="text-2xl font-semibold tabular-nums">
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Game win rate</dt>
+            <dd class="figure text-4xl">
               {{ s.games ? percent(s.games.winRate) : '—' }}
             </dd>
             <dd class="text-muted-foreground text-xs tabular-nums">
@@ -169,25 +165,25 @@ const playedNothing = computed(
               }}
             </dd>
           </div>
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Top cut rate</dt>
-            <dd class="text-2xl font-semibold tabular-nums">{{ percent(s.topCut.rate) }}</dd>
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Top cut rate</dt>
+            <dd class="figure text-4xl">{{ percent(s.topCut.rate) }}</dd>
             <dd class="text-muted-foreground text-xs tabular-nums">
               {{ s.topCut.made }} of {{ tournamentCount(s.topCut.of)
               }}{{ s.topCut.of < SMALL_SAMPLE.tournaments ? ' · early read' : '' }}
             </dd>
           </div>
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Championship Points</dt>
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Championship Points</dt>
             <template v-if="s.championshipPoints.length === 1">
-              <dd class="text-2xl font-semibold tabular-nums">
+              <dd class="figure text-4xl">
                 {{ s.championshipPoints[0]!.points }}
               </dd>
               <dd class="text-muted-foreground text-xs">
                 {{ s.championshipPoints[0]!.season?.name ?? 'Before Champions' }}
               </dd>
             </template>
-            <dd v-else-if="s.championshipPoints.length === 0" class="text-2xl font-semibold">—</dd>
+            <dd v-else-if="s.championshipPoints.length === 0" class="figure text-4xl">—</dd>
             <template v-else>
               <dd
                 v-for="row in s.championshipPoints"
@@ -201,13 +197,13 @@ const playedNothing = computed(
               </dd>
             </template>
           </div>
-          <div class="rounded-lg border p-3">
-            <dt class="text-muted-foreground text-xs">Entry fees</dt>
-            <dd v-if="s.entryFees.length === 0" class="text-2xl font-semibold">—</dd>
+          <div class="data-box p-3">
+            <dt class="text-muted-foreground text-sm font-bold">Entry fees</dt>
+            <dd v-if="s.entryFees.length === 0" class="figure text-4xl">—</dd>
             <dd
               v-for="fee in s.entryFees"
               :key="fee.currency"
-              :class="s.entryFees.length === 1 ? 'text-2xl font-semibold' : 'text-sm font-semibold'"
+              :class="s.entryFees.length === 1 ? 'figure text-4xl' : 'text-sm font-semibold'"
               class="tabular-nums"
             >
               {{ formatMoney(fee) }}
@@ -216,9 +212,12 @@ const playedNothing = computed(
         </dl>
 
         <div class="grid items-start gap-6 lg:grid-cols-2">
-          <section aria-labelledby="splits-title" class="flex flex-col gap-4 rounded-lg border p-4">
-            <div class="flex items-baseline justify-between gap-3">
-              <h2 id="splits-title" class="font-semibold">Win rate by Round</h2>
+          <section
+            aria-labelledby="splits-title"
+            class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
+          >
+            <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
+              <h2 id="splits-title" class="text-lg">Win rate by Round</h2>
               <NuxtLink
                 :to="statisticsTo"
                 class="text-muted-foreground -my-1 py-1 text-xs underline"
@@ -235,10 +234,10 @@ const playedNothing = computed(
           <section
             v-if="s.byTeam.length"
             aria-labelledby="teams-title"
-            class="flex flex-col gap-4 rounded-lg border p-4"
+            class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
           >
-            <div class="flex items-baseline justify-between gap-3">
-              <h2 id="teams-title" class="font-semibold">By Team</h2>
+            <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
+              <h2 id="teams-title" class="text-lg">By Team</h2>
               <NuxtLink
                 :to="statisticsTo"
                 class="text-muted-foreground -my-1 py-1 text-xs underline"
@@ -259,10 +258,12 @@ const playedNothing = computed(
           <section
             v-if="s.opponents.length"
             aria-labelledby="opponents-title"
-            class="flex flex-col gap-2"
+            class="data-box self-start overflow-hidden"
           >
-            <h2 id="opponents-title" class="font-semibold">Most-played Opponents</h2>
-            <table class="w-full text-sm">
+            <h2 id="opponents-title" class="data-band px-2.5 py-2 text-lg">
+              Most-played Opponents
+            </h2>
+            <table class="data-table text-sm">
               <thead class="text-muted-foreground text-xs">
                 <tr>
                   <th scope="col" class="py-1 text-left font-medium">Opponent</th>
@@ -276,7 +277,7 @@ const playedNothing = computed(
                       o.displayName
                     }}</NuxtLink>
                   </td>
-                  <td class="py-2 text-right tabular-nums">{{ formatRecord(o) }}</td>
+                  <td class="figure py-2 text-right text-lg">{{ formatRecord(o) }}</td>
                 </tr>
               </tbody>
             </table>
@@ -285,10 +286,10 @@ const playedNothing = computed(
           <section
             v-if="s.bestPlacements.length"
             aria-labelledby="placements-title"
-            class="flex flex-col gap-2"
+            class="data-box self-start overflow-hidden"
           >
-            <h2 id="placements-title" class="font-semibold">Best Placements</h2>
-            <ol class="divide-y text-sm">
+            <h2 id="placements-title" class="data-band px-2.5 py-2 text-lg">Best Placements</h2>
+            <ol class="divide-y px-2.5 text-sm">
               <li
                 v-for="p in s.bestPlacements"
                 :key="p.tournamentId"
@@ -304,7 +305,7 @@ const playedNothing = computed(
                     formatDates(p.startDate)
                   }}</span>
                 </span>
-                <span class="shrink-0 font-semibold tabular-nums"
+                <span class="figure shrink-0 text-lg"
                   >{{ ordinal(p.placement)
                   }}<span v-if="p.playerCount" class="text-muted-foreground font-normal">
                     of {{ p.playerCount }}</span

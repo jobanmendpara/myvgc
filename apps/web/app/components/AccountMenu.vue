@@ -18,8 +18,7 @@ const logOut = useLogOut()
 const sessionAdmin = useSessionAdmin()
 const online = useOnline()
 
-const MENU_ITEM =
-  'data-[highlighted]:bg-muted flex min-h-9 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none [&_svg]:size-4'
+const MENU_ITEM = 'menu-item'
 </script>
 
 <template>
@@ -27,7 +26,11 @@ const MENU_ITEM =
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" size="sm" class="min-w-0" aria-label="Account">
         <UserIcon aria-hidden="true" />
-        <span v-if="user" class="max-w-56 truncate" data-testid="current-user">
+        <span
+          v-if="user"
+          class="font-sans max-w-56 truncate text-sm font-medium tracking-normal normal-case not-italic"
+          data-testid="current-user"
+        >
           {{ user.email }}
         </span>
         <ChevronDownIcon class="text-muted-foreground" aria-hidden="true" />
@@ -37,7 +40,7 @@ const MENU_ITEM =
       <DropdownMenuContent
         align="end"
         :side-offset="4"
-        class="bg-popover text-popover-foreground z-30 min-w-40 rounded-md border p-1 shadow-md"
+        class="overlay-box z-30 min-w-40 overflow-hidden"
       >
         <DropdownMenuItem :class="MENU_ITEM" @select="navigateTo('/settings')">
           <SettingsIcon aria-hidden="true" /> Settings

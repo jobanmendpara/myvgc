@@ -70,7 +70,7 @@ function showLine(line: number) {
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <div>
-      <h1 class="text-2xl font-semibold">Import a Team</h1>
+      <h1 class="page-title">Import a Team</h1>
       <p class="text-muted-foreground text-sm">
         Paste a Pokémon Champions Team exported from Showdown. The EVs line holds Stat Points.
       </p>

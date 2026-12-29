@@ -326,7 +326,7 @@ const error = (field: string) => localErrors.value[field] ?? props.fieldErrors?.
         />
       </div>
       <label class="flex min-h-9 items-center gap-2 text-sm font-medium">
-        <input v-model="form.dropped" type="checkbox" class="size-5" />
+        <input v-model="form.dropped" type="checkbox" class="check-slant" />
         I Dropped
       </label>
       <p v-if="error('placement')" id="placement-error" class="text-destructive col-span-2 text-sm">

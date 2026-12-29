@@ -1,0 +1,25 @@
+
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul{display:flex!important;flex-direction:column;padding:0!important;list-style:none}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>h2{font-family:'Barlow Condensed',sans-serif;font-size:.95rem!important;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin:0}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a{box-shadow:none!important;text-decoration:none;color:var(--t-fg)}
+body [data-testid=rounds],body [data-testid=opponent-timeline]{list-style:none;padding:0;margin:0}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul>li,body [data-testid=rounds]>li,body [data-testid=opponent-timeline]>li{border-width:0}
+body .ls-num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.3rem;line-height:1.15;color:var(--t-fg);letter-spacing:.02em}
+body [data-testid=rounds] a>span:first-child{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+body [data-testid=rounds] a>span:last-child>span:first-child{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:.9rem}
+body [data-testid=rounds] a>span:last-child>span+span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.15rem;color:var(--t-fg)}
+body [data-testid=rounds] a>span:last-child>span:first-child[data-res=win]{--res:#047857} body [data-testid=rounds] a>span:last-child>span:first-child[data-res=loss]{--res:#b91c1c} body [data-testid=rounds] a>span:last-child>span:first-child[data-res=tie]{--res:#52525b}
+body [data-testid=rounds] li[data-res=win]{--res:#047857} body [data-testid=rounds] li[data-res=loss]{--res:#b91c1c} body [data-testid=rounds] li[data-res=tie]{--res:#52525b}
+
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]):has(section>h2){border:1px solid var(--t-line)!important;border-radius:3px!important;overflow:clip;background:var(--t-card)}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>h2{background:var(--t-sec)!important;color:var(--t-mut);padding:6px 14px;border-block:1px solid var(--t-line)}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section:first-child>h2{border-top:0}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul{gap:0!important;background:var(--t-card);border:1px solid var(--t-line)!important;border-radius:3px!important;overflow:hidden}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]):has(section>h2) section>ul{border:0!important;border-radius:0!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li+li{border-top:1px solid var(--t-line)!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a{border:0!important;border-radius:0!important;background:none;padding:12px 14px!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a[aria-current=page]{background:var(--t-sec);box-shadow:inset 4px 0 0 #dc2626!important}
+body [data-testid=rounds],body [data-testid=opponent-timeline]{border:1px solid var(--t-line)!important;border-radius:3px!important;background:var(--t-card);overflow:hidden}
+body [data-testid=rounds]>li+li,body [data-testid=opponent-timeline]>li+li{border-top:1px solid var(--t-line)}
+body [data-testid=rounds] a>span:last-child>span:first-child{background:none!important;color:#fff!important;position:relative;isolation:isolate;padding:2px 12px!important;border-radius:0!important}
+body [data-testid=rounds] a>span:last-child>span:first-child::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--res);transform:skewX(-12deg);border-radius:2px}

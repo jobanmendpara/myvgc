@@ -17,7 +17,7 @@ function tryAgain() {
 
 <template>
   <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 p-4">
-    <p class="text-center text-xl font-semibold">MyVGC</p>
+    <p class="wordmark text-center">MyVGC</p>
     <Card>
       <CardHeader>
         <CardTitle class="text-2xl">

@@ -18,13 +18,6 @@ import { type SyncBar, syncBarText } from '@/lib/outbox-view'
 const props = defineProps<{ bar: SyncBar; online: boolean }>()
 const sheet = useChangesSheet()
 const text = computed(() => syncBarText(props.bar))
-const tone = computed(() =>
-  props.bar.kind === 'sent'
-    ? 'border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-    : props.bar.kind === 'rejected' || props.bar.kind === 'login'
-      ? 'border-destructive/40 bg-red-50 dark:bg-red-950'
-      : 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950',
-)
 const icon = computed(() => {
   switch (props.bar.kind) {
     case 'login':
@@ -39,12 +32,12 @@ const icon = computed(() => {
       return props.online ? ClockIcon : CloudOffIcon
   }
 })
-const iconTone = computed(() =>
-  props.bar.kind === 'rejected' || props.bar.kind === 'login'
-    ? 'text-destructive'
-    : props.bar.kind === 'sent'
-      ? ''
-      : 'text-amber-700 dark:text-amber-400',
+const tone = computed(() =>
+  props.bar.kind === 'sent'
+    ? 'done'
+    : props.bar.kind === 'rejected' || props.bar.kind === 'login'
+      ? 'error'
+      : 'waiting',
 )
 const element = computed(() =>
   props.bar.kind === 'sent'
@@ -69,31 +62,30 @@ const attributes = computed(() =>
     <component
       :is="element"
       v-bind="attributes"
-      class="focus-visible:ring-ring/50 pointer-events-auto mx-auto flex w-full max-w-md items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left shadow-lg outline-none focus-visible:ring-3"
-      :class="tone"
+      class="message-box focus-visible:ring-ring/50 pointer-events-auto mx-auto w-full max-w-md items-center text-left shadow-lg outline-none focus-visible:ring-3"
       :data-kind="bar.kind"
       data-testid="sync-bar"
     >
-      <component
-        :is="icon"
-        class="size-4 shrink-0"
-        :class="[iconTone, { 'animate-spin motion-reduce:animate-none': bar.kind === 'sending' }]"
-        aria-hidden="true"
-      />
-      <span class="flex min-w-0 flex-1 flex-col text-xs">
-        <strong class="text-sm font-semibold" :class="{ 'text-foreground': bar.kind !== 'sent' }">{{
-          text.title
-        }}</strong>
+      <span class="message-cell self-stretch" :data-tone="tone">
+        <component
+          :is="icon"
+          class="size-5"
+          :class="{ 'animate-spin motion-reduce:animate-none': bar.kind === 'sending' }"
+          aria-hidden="true"
+        />
+      </span>
+      <span class="flex min-w-0 flex-1 flex-col px-3 py-2 text-xs">
+        <strong class="message-title">{{ text.title }}</strong>
         <span v-if="text.detail" class="text-muted-foreground">{{ text.detail }}</span>
       </span>
       <ChevronUpIcon
         v-if="bar.kind !== 'sent' && bar.kind !== 'login'"
-        class="text-muted-foreground size-4 shrink-0"
+        class="text-muted-foreground mr-3 size-4 shrink-0"
         aria-hidden="true"
       />
       <ChevronRightIcon
         v-if="bar.kind === 'login'"
-        class="text-muted-foreground size-4 shrink-0"
+        class="text-muted-foreground mr-3 size-4 shrink-0"
         aria-hidden="true"
       />
     </component>

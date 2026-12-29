@@ -61,40 +61,47 @@ const LINK =
 
       <div class="flex flex-col gap-2">
         <h3 id="data-source-heading" class="text-base font-semibold">Data source</h3>
-        <table class="w-full text-left text-sm" aria-labelledby="data-source-heading">
-          <thead class="text-muted-foreground border-b text-xs">
-            <tr>
-              <th scope="col" class="py-2 pr-3 font-medium">Regulation</th>
-              <th scope="col" class="py-2 pr-3 font-medium">Commit</th>
-              <th scope="col" class="py-2 font-medium">Date</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="row in rows.regulations" :key="row.regulation">
-              <th scope="row" class="py-3 pr-3 align-top font-medium">
-                {{ row.regulation }}
-                <Badge v-if="row.frozen" variant="secondary" class="-my-1 ml-1 align-middle"
-                  >Frozen</Badge
-                >
-              </th>
-              <template v-if="row.commit">
-                <td class="py-3 pr-3 align-top">
-                  <a :href="row.commit.url" target="_blank" rel="noopener noreferrer" :class="LINK">
-                    {{ row.commit.shortSha }}
-                    <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
-                    <span class="sr-only">on GitHub (opens in a new tab)</span>
-                  </a>
+        <div class="data-box overflow-x-auto">
+          <table class="data-table text-left text-sm" aria-labelledby="data-source-heading">
+            <thead class="text-muted-foreground text-xs">
+              <tr>
+                <th scope="col" class="py-2 pr-3 font-medium">Regulation</th>
+                <th scope="col" class="py-2 pr-3 font-medium">Commit</th>
+                <th scope="col" class="py-2 font-medium">Date</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-for="row in rows.regulations" :key="row.regulation">
+                <th scope="row" class="py-3 pr-3 align-top font-medium">
+                  {{ row.regulation }}
+                  <Badge v-if="row.frozen" variant="secondary" class="-my-1 ml-1 align-middle"
+                    >Frozen</Badge
+                  >
+                </th>
+                <template v-if="row.commit">
+                  <td class="py-3 pr-3 align-top">
+                    <a
+                      :href="row.commit.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      :class="LINK"
+                    >
+                      {{ row.commit.shortSha }}
+                      <ExternalLinkIcon class="size-3.5" aria-hidden="true" />
+                      <span class="sr-only">on GitHub (opens in a new tab)</span>
+                    </a>
+                  </td>
+                  <td class="text-muted-foreground py-3 align-top whitespace-nowrap tabular-nums">
+                    {{ row.commit.dateLabel }}
+                  </td>
+                </template>
+                <td v-else colspan="2" class="text-muted-foreground py-3 align-top">
+                  No rules in MyVGC
                 </td>
-                <td class="text-muted-foreground py-3 align-top whitespace-nowrap tabular-nums">
-                  {{ row.commit.dateLabel }}
-                </td>
-              </template>
-              <td v-else colspan="2" class="text-muted-foreground py-3 align-top">
-                No rules in MyVGC
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <div v-if="rows.otherCommits.length" class="flex flex-col gap-1 pt-2">
           <h4 id="other-commits-heading" class="text-muted-foreground text-xs font-medium">

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cards: L1 Ruled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut)}
+.top{padding-bottom:14px}.cd-build>header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.cd-build header p{font-size:14px;color:var(--mut)}
+.type{color:#fff;border-radius:2px;padding:2px 8px;margin-left:4px;font:700 13px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+dl{display:flex;flex-direction:column}.cd-info>div{display:flex;justify-content:space-between}dd{margin:0}
+.cd-moves{display:flex;flex-direction:column}.cd-moves>li{display:flex;justify-content:space-between}.cd-moves small{color:var(--mut);font-size:13px}
+.cd-stats{display:grid;grid-template-columns:repeat(6,1fr);text-align:center}.cd-stats>div{padding:4px 0}.cd-stats dt{font-size:13px}.cd-stats dd+dd{color:var(--mut);font-size:13px}
+.cd-card{display:flex;flex-direction:column;gap:6px}.cd-card>*{padding-inline:14px}.cd-head{display:flex;justify-content:space-between;align-items:baseline}
+.cd-num{font-size:34px;line-height:1.1}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small{font-size:13px;color:var(--mut)}
+ul.slots{list-style:none;display:flex;flex-direction:column;gap:8px}.cd-slot{display:flex;align-items:center;gap:10px;padding:8px 10px}
+.cd-slot button{background:none;border:0;color:var(--fg);text-align:left;flex:1;cursor:pointer;font:600 15px Barlow,sans-serif}.cd-slot span.sub{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.dot{width:34px;height:34px;border-radius:50%;flex:none}
+
+body .cd-build,body .cd-card,body .cd-slot{position:relative;background:var(--t-card);box-shadow:none;color:var(--t-fg)}
+body .cd-build{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden}
+body .cd-build>header{margin:0}
+body .cd-build h2{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700;font-size:1.5rem;color:var(--t-fg)}
+body .cd-slot.on,body .cd-slot[aria-current=true]{background:var(--t-sec);border-color:var(--t-fg);box-shadow:inset 4px 0 0 #dc2626}
+body .cd-info{margin:0;gap:0}
+body .cd-info>div{padding:7px 14px;border-bottom:1px solid var(--t-line)}
+body .cd-info dt,body .cd-stats dt,body .cd-card .cd-lab{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--t-mut)}
+body .cd-moves{gap:0;margin:0!important;padding:0;list-style:none}
+body .cd-moves>li{background:none;border-radius:0;border-bottom:1px solid var(--t-line);padding:9px 14px!important}
+body .cd-statwrap{padding:10px 14px 12px}
+body .cd-stats{gap:0;margin:0}
+body .cd-stats>div{border:0;border-radius:0}
+body .cd-stats dd:first-of-type{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.35rem;line-height:1.2}
+body .cd-statwrap>h3{display:none}
+body .cd-build>button{margin:0 14px 12px}
+body .cd-card{padding:12px 0;gap:6px}
+body .cd-card>*{padding-inline:14px;margin:0}
+body .cd-num{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+
+body .cd-build,body .cd-card,body .cd-slot{border:1px solid var(--t-line);border-radius:3px}
+body .cd-build>header{padding:10px 14px;background:var(--t-sec);border-bottom:1px solid var(--t-line)}
+body .cd-moves.grid-cols-2>li:nth-child(odd){border-right:1px solid var(--t-line)}
+
+</style>
+</helmet>
+<div style="width:390px;height:1090px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+</header>
+<div class="page"><h1>L1. Ruled</h1><p style="color:var(--mut)">A thin box with a shaded name band and ruled rows, as G2 showed them.</p>
+<h2>Pok&eacute;mon build card</h2>
+<article class="cd-build"><header><div style="display:flex;gap:10px;align-items:center"><span class="dot" style="background:#5060e1" aria-hidden="true"></span><div><h2>Garchomp</h2><p>@ Choice Scarf</p></div></div><div><span class="type" style="background:#4f60e1">Dragon</span><span class="type" style="background:#915121">Ground</span></div></header>
+<dl class="cd-info"><div><dt>Ability</dt><dd>Rough Skin</dd></div><div><dt>Stat Alignment</dt><dd>Adamant</dd></div></dl>
+<ul class="cd-moves" aria-label="Moves"><li>Dragon Claw <small>80 / 100</small></li><li>Stomping Tantrum <small>75 / 100</small></li><li>Earthquake <small>100 / 100</small></li><li>Rock Slide <small>75 / 90</small></li></ul>
+<div class="cd-statwrap"><dl class="cd-stats"><sc-for list="{{ stats }}" as="s" hint-placeholder-count="6"><div><dt>{{ s.k }}</dt><dd>{{ s.v }}</dd><dd>{{ s.p }}</dd></div></sc-for></dl></div></article>
+<h2>Dashboard cards</h2>
+<div class="cd-card"><div class="cd-head"><span class="cd-lab">Latest Tournament</span><span class="small">Regional</span></div><div style="font-weight:600">Preview Regional Championships</div><div class="cd-num">4-1-0</div></div>
+<div class="tiles"><div class="cd-card"><div class="cd-head"><span class="cd-lab">Round win rate</span></div><div class="cd-num">75%</div><div class="small">3-1-0</div></div><div class="cd-card"><div class="cd-head"><span class="cd-lab">Game win rate</span></div><div class="cd-num">67%</div><div class="small">6-3 in Games</div></div></div>
+<h2>Build slots</h2>
+<ul class="slots"><sc-for list="{{ slots }}" as="o" hint-placeholder-count="2"><li class="cd-slot {{ o.cls }}"><span class="dot" style="background:{{ o.color }}" aria-hidden="true"></span><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">{{ o.name }}<span class="sub">{{ o.sub }}</span></button></li></sc-for></ul>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1090}}'>
+class Component extends DCLogic {
+state = { dark: false, slot: 0 };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+return Object.assign(base, { stats: [['HP',183,0],['Atk',200,32],['Def',115,0],['SpA',90,0],['SpD',105,0],['Spe',154,32]].map(([k, v, p]) => ({ k, v, p })),
+slots: [['Pelipper','Focus Sash · 4 moves','#2980ef'],['Incineroar','Sitrus Berry · 4 moves','#e62829']].map(([name, sub, color], i) => ({ name, sub, color, on: s.slot === i, cls: s.slot === i ? 'on' : '', pick: () => this.setState({ slot: i }) })) });
+}
+}
+</script>
+</body>
+</html>

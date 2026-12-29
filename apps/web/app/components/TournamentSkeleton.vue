@@ -34,9 +34,9 @@
     </div>
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-hidden="true">
-      <div v-for="n in 4" :key="n" class="rounded-lg border p-3">
+      <div v-for="n in 4" :key="n" class="data-box p-3">
         <Skeleton class="my-0.5 h-3 w-20" />
-        <Skeleton class="my-1 h-4 w-12" />
+        <Skeleton class="my-1 h-7 w-12" />
       </div>
     </div>
   </div>

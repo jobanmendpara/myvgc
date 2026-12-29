@@ -37,29 +37,29 @@ const learners = computed(() =>
     testid="pokedex-move-entry"
   >
     <header class="flex flex-col gap-2">
-      <h1 class="text-2xl font-semibold break-words">{{ name }}</h1>
+      <h1 class="page-title break-words">{{ name }}</h1>
       <div class="flex flex-wrap items-center gap-1.5">
         <TypeLink v-if="type" :type="type" labelled />
         <TypeIcon v-else labelled />
         <MoveCategoryBadge v-if="details" :category="details.category" />
         <span
           v-if="details?.priority"
-          class="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-medium text-violet-900 dark:bg-violet-950 dark:text-violet-200"
+          class="slant font-heading px-2 py-0.5 text-xs font-semibold tracking-[0.06em] text-white uppercase [--slant:#6d28d9]"
           >Priority {{ details.priority > 0 ? '+' : '' }}{{ details.priority }}</span
         >
       </div>
     </header>
 
     <dl class="grid grid-cols-3 gap-2 text-center" data-testid="pokedex-move-numbers">
-      <div class="bg-muted rounded-lg p-2">
+      <div class="data-box p-2">
         <dt class="text-muted-foreground text-xs">Power</dt>
         <dd class="text-lg font-semibold tabular-nums">{{ power }}</dd>
       </div>
-      <div class="bg-muted rounded-lg p-2">
+      <div class="data-box p-2">
         <dt class="text-muted-foreground text-xs">Accuracy</dt>
         <dd class="text-lg font-semibold tabular-nums">{{ accuracy }}</dd>
       </div>
-      <div class="bg-muted rounded-lg p-2">
+      <div class="data-box p-2">
         <dt class="text-muted-foreground text-xs">PP</dt>
         <dd class="text-lg font-semibold tabular-nums">{{ pp }}</dd>
       </div>

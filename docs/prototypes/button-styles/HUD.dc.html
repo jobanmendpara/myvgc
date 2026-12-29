@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C. Battle HUD</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}a{color:#666}a:hover{color:#333}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;white-space:nowrap;box-sizing:border-box;position:relative;font:inherit;text-decoration:none}
+.b:focus-visible{outline:3px solid var(--two);outline-offset:3px}.b:disabled{opacity:.45;cursor:default}
+.b.full{width:100%}
+@media (prefers-reduced-motion:reduce){.b,.b::after{transition:none!important}}
+.b{height:40px;padding:0 22px;font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);overflow:hidden;transition:filter .15s}
+.sm{height:32px;padding:0 18px;font-size:14px}.lg{height:52px;padding:0 30px;font-size:20px}.ic{width:46px;padding:0}
+.b:hover:not(:disabled){filter:brightness(1.12);transform:translateX(2px)}
+.pri{background:var(--pri);color:var(--onpri)}
+.sec{background:var(--sec);color:var(--fg)}
+.out{background:var(--sec);color:var(--fg);box-shadow:inset 0 -3px 0 var(--two)}
+.gho{background:transparent;color:var(--mut)}.gho:hover{background:var(--sec);color:var(--fg)}
+.dan{background:var(--sec);color:var(--dan);box-shadow:inset 0 -3px 0 var(--dan)}
+.b:focus-visible{outline:none;filter:brightness(1.2);text-decoration:underline;text-underline-offset:4px}
+.b:active:not(:disabled){filter:brightness(.85)}
+</style>
+</helmet>
+<div style="width:800px;height:1070px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:18px;background:#f4f4f5;color:#18181b;font-family:'Barlow Condensed', 'Arial Narrow', sans-serif">
+<header style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:28px">C. Battle HUD</h1><p style="margin:0;font-size:14px;line-height:1.5;color:#52525b">Slanted edges and condensed capitals, like a broadcast overlay. Now with no shine: buttons just brighten and nudge forward. Tight 6px gaps. Palette shown: Volt.</p></header>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<section style="--bg:#fefdf3;--card:#ffffff;--fg:#14130c;--mut:#66634f;--pri:#7a5c00;--onpri:#ffffff;--two:#a67c00;--sec:#f3f0da;--line:#e2dec4;--dan:#c01025;--ondan:#ffffff;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:20px;font-weight:700">Rain offense</h2><span style="font-size:12px;color:var(--mut)">Light</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b pri sm">Edit Team</button><button type="button" class="b out sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Copy paste</button><button type="button" class="b out sm ic" aria-label="More actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+<div style="display:flex"><button type="button" class="b out full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add a Pokémon</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b pri">Save Team</button><button type="button" class="b sec">Share</button><button type="button" class="b gho">Cancel</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b dan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Delete Team</button><button type="button" class="b pri" disabled>Saving…</button></div>
+<div style="display:flex"><button type="button" class="b pri lg full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L6 21"/></svg>Choose images</button></div>
+
+</section>
+<section style="--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#facc15;--onpri:#18181b;--two:#d4a106;--sec:#303034;--line:#3b3b40;--dan:#ff6b6b;--ondan:#18181b;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0;font-size:20px;font-weight:700">Rain offense</h2><span style="font-size:12px;color:var(--mut)">Dark</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b pri sm">Edit Team</button><button type="button" class="b out sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Copy paste</button><button type="button" class="b out sm ic" aria-label="More actions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>
+<div style="display:flex"><button type="button" class="b out full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add a Pokémon</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b pri">Save Team</button><button type="button" class="b sec">Share</button><button type="button" class="b gho">Cancel</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="b dan"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Delete Team</button><button type="button" class="b pri" disabled>Saving…</button></div>
+<div style="display:flex"><button type="button" class="b pri lg full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L6 21"/></svg>Choose images</button></div>
+
+</section>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0;font-size:13px;font-weight:700;color:#3f3f46">The same style on your other color palettes (dark)</h3><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div style="--bg:#0a0a0a;--card:#171717;--fg:#fafafa;--mut:#a1a1a1;--pri:#e5e5e5;--onpri:#171717;--two:#a1a1a1;--sec:#262626;--line:#2e2e2e;--dan:#c4333a;--ondan:#ffffff;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Neutral</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div><div style="--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#313136;--line:#3c3c42;--dan:#ff6b6b;--ondan:#18181b;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Red-blue</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div><div style="--bg:#24143d;--card:#2d1d46;--fg:#f8f6ff;--mut:#bdb2d4;--pri:#c4b5fd;--onpri:#24143d;--two:#9d8be8;--sec:#3d2d58;--line:#46365f;--dan:#ff7a7a;--ondan:#24143d;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Grape</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div><div style="--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#facc15;--onpri:#18181b;--two:#d4a106;--sec:#303034;--line:#3b3b40;--dan:#ff6b6b;--ondan:#18181b;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Volt</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div><div style="--bg:#2a0f0f;--card:#351817;--fg:#fff6f4;--mut:#d4b3ad;--pri:#ff6b4a;--onpri:#2a0f0f;--two:#d9482b;--sec:#472725;--line:#53302e;--dan:#ff8d9b;--ondan:#2a0f0f;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Ember</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div><div style="--bg:#0f2a20;--card:#163328;--fg:#f4fff7;--mut:#a9c9b8;--pri:#86efac;--onpri:#0f2a20;--two:#4cc57c;--sec:#24443a;--line:#2e5044;--dan:#ff7a7a;--ondan:#0f2a20;background:var(--bg);color:var(--mut);border-radius:12px;padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px"><span style="font-size:12px">Forest</span><button type="button" class="b pri sm">Save Team</button><button type="button" class="b out sm">Cancel</button></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":1070}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

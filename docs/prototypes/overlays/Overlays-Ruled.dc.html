@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overlays: O1 Ruled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut)}
+.top{padding-bottom:14px}.stage{background:rgb(0 0 0/.55);margin:0 -16px;padding:20px 16px}
+.ov-box{padding:24px;display:flex;flex-direction:column;gap:16px;position:relative}.x{position:absolute;top:14px;right:14px;background:none;border:0;color:inherit;font-size:18px;cursor:pointer}
+.ov-foot{display:flex;justify-content:flex-end;gap:10px}
+.sk{position:relative;isolation:isolate;background:none;border:0;height:40px;padding:0 20px;font:italic 700 17px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--fg);cursor:pointer}
+.sk::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-12deg);border-radius:7px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.sk.del{color:#dc2626}.sk.del::before{border-color:#dc2626;box-shadow:0 4px 0 #dc2626}
+.two{display:flex;gap:14px;align-items:flex-start}.two>div{flex:1}.ov-menu{display:flex;flex-direction:column}
+.ov-item{display:flex;align-items:center;background:none;border:0;width:100%;text-align:left;color:var(--fg);font:500 15px Barlow,sans-serif;cursor:pointer}
+.ov-pop{width:270px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}.ov-pop p{margin:0}.lk{color:#dc2626;font-weight:600;font-size:13px}
+.sheet{margin:0 -16px;border-radius:12px 12px 0 0!important;padding:20px;width:auto}
+
+body .ov-box,body .ov-pop,body .ov-menu{background:var(--t-card)!important;color:var(--t-fg);border-radius:3px!important}
+body .ov-title{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:700!important;font-size:1.35rem!important;line-height:1.2!important;margin:0}
+body .ov-head{margin:calc(-1*var(--pad,24px)) calc(-1*var(--pad,24px)) 0;text-align:left!important}
+body .ov-menu{padding:0!important;overflow:hidden;min-width:170px}
+body .ov-item{border-radius:0!important;min-height:44px;padding:0 14px!important;margin:0}
+body .ov-cardname{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:1.2rem}
+body .ov-pop{overflow:hidden}
+
+body .ov-head+.ov-foot{margin-top:-16px!important;border-top:0!important}
+body .ov-box,body .ov-menu,body .ov-pop{border:1.5px solid var(--t-fg)!important;box-shadow:0 10px 28px rgb(0 0 0/.22)!important}
+body .ov-head{padding:14px 48px 14px var(--pad,24px);background:var(--t-sec);border-bottom:1px solid var(--t-line)}
+body .ov-foot{margin:0 calc(-1*var(--pad,24px)) calc(-1*var(--pad,24px));padding:14px var(--pad,24px) 16px;border-top:1px solid var(--t-line)}
+body .ov-item+.ov-item{border-top:1px solid var(--t-line)}
+body .ov-item[data-highlighted]{background:var(--t-fg)!important;color:var(--t-bg)!important}
+body .ov-cardhead{margin:calc(-1*var(--cpad,12px)) calc(-1*var(--cpad,12px)) 0;padding:8px var(--cpad,12px);background:var(--t-sec);border-bottom:1px solid var(--t-line)}
+
+</style>
+</helmet>
+<div style="width:390px;height:1090px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+</header>
+<div class="page"><h1>O1. Ruled</h1><p style="color:var(--mut)">A strong outline with a shaded title band and ruled rows, matching the pickers. The highlighted menu row is inverted.</p>
+<h2>Confirm dialog</h2><div class="stage"><div class="ov-box" role="group" aria-label="Delete Team"><div class="ov-head"><h3 class="ov-title">Delete this Team?</h3></div><p style="margin:0;color:var(--mut)">Rain offense is removed. This can't be undone.</p><div class="ov-foot"><button type="button" class="sk">Keep it</button><button type="button" class="sk del">Delete Team</button></div></div></div>
+<h2>Menus</h2><div class="two"><div><div class="ov-menu"><button type="button" class="ov-item" data-highlighted="{{ a0 }}" onClick="{{ ap0 }}">Settings</button><button type="button" class="ov-item" data-highlighted="{{ a1 }}" onClick="{{ ap1 }}">Admin</button><button type="button" class="ov-item" data-highlighted="{{ a2 }}" onClick="{{ ap2 }}">Log out</button></div></div><div><div class="ov-menu"><button type="button" class="ov-item" data-highlighted="{{ b0 }}" onClick="{{ bp0 }}">Move up</button><button type="button" class="ov-item" data-highlighted="{{ b1 }}" onClick="{{ bp1 }}">Move down</button><button type="button" class="ov-item" data-highlighted="{{ b2 }}" onClick="{{ bp2 }}">Remove</button></div></div></div>
+<h2>Short card</h2><div class="ov-pop"><div class="ov-cardhead"><div class="ov-cardname">Fake Out</div></div><p style="color:var(--mut);font-size:13px">Physical &middot; Power 40 &middot; Accuracy 100 &middot; 12 PP</p><p>Hits first. First turn out only. 100% flinch chance.</p><span class="lk">Pok&eacute;dex entry &rarr;</span></div>
+<h2>Bottom sheet</h2><div class="stage" style="padding-bottom:0"><div class="ov-box sheet" style="margin:0 -16px;border-radius:12px 12px 0 0"><div class="ov-head" style="--pad:20px"><h3 class="ov-title">Intimidate</h3></div><p style="margin:0">On entry, lowers the Attack of adjacent opponents by one stage.</p><span class="lk">Pok&eacute;dex entry &rarr;</span></div></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1090}}'>
+class Component extends DCLogic {
+state = { dark: false, a: 0, b: 2 };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+const o = {}; for (const m of ['a','b']) for (let i = 0; i < 3; i++) { o[m + i] = s[m] === i ? 'true' : undefined; o[m + 'p' + i] = () => this.setState({ [m]: i }); }
+return Object.assign(base, o);
+}
+}
+</script>
+</body>
+</html>

@@ -24,8 +24,10 @@ const props = withDefaults(
      * (DEV-303). The name stays for screen readers.
      */
     noTitle?: boolean
+    /** A labelled type with no chip of its own, inside a control that is one, such as a picker. */
+    bare?: boolean
   }>(),
-  { type: undefined, size: TYPE_ICON_SIZE, labelled: false, noTitle: false },
+  { type: undefined, size: TYPE_ICON_SIZE, labelled: false, noTitle: false, bare: false },
 )
 
 const name = computed(() => (props.type ? typeName(props.type) : undefined))
@@ -42,7 +44,8 @@ watch(
 <template>
   <span
     v-if="props.type && props.labelled"
-    class="bg-muted inline-flex shrink-0 items-center gap-1 rounded-full py-0.5 pr-2 pl-0.5 text-xs font-medium whitespace-nowrap"
+    class="font-heading inline-flex shrink-0 items-center gap-1.5 text-[0.85rem] leading-tight font-bold tracking-[0.06em] whitespace-nowrap uppercase"
+    :class="{ 'slant mx-0.5 py-0.5 pr-2.5 pl-1.5': !props.bare }"
     data-testid="type-pill"
   >
     <img
@@ -53,7 +56,7 @@ watch(
       :height="props.size"
       loading="lazy"
       decoding="async"
-      class="shrink-0 rounded-full object-contain"
+      class="shrink-0 rounded-[22%] object-contain"
       :style="box"
       @error="failed = true"
     />

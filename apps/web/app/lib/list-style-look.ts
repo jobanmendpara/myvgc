@@ -19,23 +19,28 @@ export interface ListStyleLook {
 /** A focused row's or control's ring, as every list shows it. */
 export const focus = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
+/** A row's link: a filled row with an accent bar on the left marks the one open beside the list. */
+const row = [
+  focus,
+  'hover:bg-muted/50 focus-visible:ring-inset aria-[current=page]:bg-secondary aria-[current=page]:shadow-[inset_4px_0_0_var(--primary)]',
+]
+/** One thin box around rows with rules between them. */
+const box = 'bg-card overflow-hidden rounded-lg border'
+
 /**
  * Every List style's look, in one place: ListColumn and ListRows read it and the row components
- * fill one slot per List style, so a fourth List style is one more entry here. Each marks the
- * selected row its own way: an accent bar (Compact), a raised card with a primary ring
- * (Detailed) or a primary tint (Grouped).
+ * fill one slot per List style, so a fourth List style is one more entry here. All are ruled rows
+ * (Ruled, MYVGC-947); they differ in how much a row holds and in their group headings.
  */
 export const LIST_STYLE_LOOKS: Record<ListStyle, ListStyleLook> = {
   compact: {
     columnWidth: 'w-[320px]',
     headings: false,
     frame: () => '',
-    list: (wide) =>
-      wide ? 'flex flex-col py-1' : 'flex flex-col divide-y overflow-hidden rounded-lg border',
+    list: (wide) => (wide ? 'flex flex-col divide-y border-b' : `flex flex-col divide-y ${box}`),
     link: (wide) => [
-      focus,
-      'hover:bg-muted/50 flex items-center justify-between gap-3 border-l-4 border-transparent px-3 text-sm focus-visible:ring-inset',
-      'aria-[current=page]:border-primary aria-[current=page]:bg-muted aria-[current=page]:font-medium',
+      ...row,
+      'flex items-center justify-between gap-3 px-3.5 text-sm aria-[current=page]:font-medium',
       wide ? 'py-2' : 'py-3',
     ],
   },
@@ -43,24 +48,22 @@ export const LIST_STYLE_LOOKS: Record<ListStyle, ListStyleLook> = {
     columnWidth: 'w-[360px]',
     headings: false,
     frame: () => '',
-    list: (wide) => (wide ? 'flex flex-col gap-1 p-2' : 'grid grid-cols-1 gap-3 md:grid-cols-2'),
+    // In two columns, each cell draws its own rule, and the box clips the outer ones.
+    list: (wide) =>
+      wide
+        ? 'flex flex-col divide-y border-b'
+        : `grid grid-cols-1 md:grid-cols-2 [&>li]:shadow-[0_0_0_0.5px_var(--border)] ${box}`,
     link: (wide) => [
-      focus,
-      'hover:bg-muted/50 flex flex-col rounded-lg border',
-      'aria-[current=page]:border-primary aria-[current=page]:bg-card aria-[current=page]:ring-primary aria-[current=page]:shadow-sm aria-[current=page]:ring-1',
-      wide ? 'gap-1.5 border-transparent p-3 text-sm' : 'h-full gap-2 p-4',
+      ...row,
+      'flex flex-col',
+      wide ? 'gap-1.5 px-3.5 py-3 text-sm' : 'h-full gap-2 p-4',
     ],
   },
   grouped: {
     columnWidth: 'w-[320px]',
     headings: true,
-    frame: (wide) => (wide ? '' : 'overflow-clip rounded-lg border'),
+    frame: (wide) => (wide ? '' : box.replace('overflow-hidden', 'overflow-clip')),
     list: () => 'divide-y',
-    link: (wide) => [
-      focus,
-      'hover:bg-muted/50 flex flex-col gap-0.5 px-3 text-sm focus-visible:ring-inset',
-      'aria-[current=page]:bg-primary/10',
-      wide ? 'py-2' : 'py-2.5',
-    ],
+    link: (wide) => [...row, 'flex flex-col gap-0.5 px-3.5 text-sm', wide ? 'py-2' : 'py-2.5'],
   },
 }

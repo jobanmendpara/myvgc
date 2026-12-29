@@ -28,7 +28,7 @@ const tables = computed(() => stats.value && statisticsTables(stats.value, speci
 
 <template>
   <div class="flex flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Statistics</h1>
+    <h1 class="page-title">Statistics</h1>
 
     <DashboardFilters :query="query" :applied="filters" @change="setFilters">
       <div class="flex flex-col gap-1.5">

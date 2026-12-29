@@ -41,10 +41,10 @@ const selectedId = computed(() => ('id' in route.params ? String(route.params.id
 
 <template>
   <div :class="look.frame(wide)">
-    <section v-for="group in groups" :key="group.label">
+    <section v-for="group in groups" :key="group.label" class="first:[&>h2]:border-t-0">
       <h2
         v-if="group.label"
-        class="bg-muted text-muted-foreground sticky z-[1] px-3 py-1 text-xs font-semibold tracking-wide uppercase"
+        class="bg-secondary text-muted-foreground sticky z-[1] border-y px-3.5 py-1.5 text-sm tracking-[0.08em]"
         :class="wide ? 'top-0' : 'top-(--app-header-height,0px) md:top-0'"
       >
         {{ group.label }}

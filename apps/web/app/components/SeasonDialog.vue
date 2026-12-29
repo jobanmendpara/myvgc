@@ -140,7 +140,7 @@ watch(
             </div>
           </div>
           <label class="flex min-h-9 items-center gap-2 text-sm font-medium">
-            <input v-model="form.partial" type="checkbox" class="size-5" />
+            <input v-model="form.partial" type="checkbox" class="check-slant" />
             Partial: only part of the Season was played in Champions
           </label>
         </fieldset>

@@ -45,7 +45,7 @@ const moves = computed(() =>
       <TypeIcon :type="known" :size="48" />
       <div class="flex flex-col">
         <span class="text-muted-foreground text-xs">Type</span>
-        <h1 class="text-2xl font-semibold">{{ name }}</h1>
+        <h1 class="page-title">{{ name }}</h1>
       </div>
     </header>
 

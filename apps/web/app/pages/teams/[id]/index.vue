@@ -123,7 +123,7 @@ const remove = useMutation({
     <template v-else-if="team">
       <div class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center gap-2" data-testid="team-header">
-          <h1 class="min-w-0 text-2xl font-semibold break-words" data-testid="team-name">
+          <h1 class="min-w-0 page-title break-words" data-testid="team-name">
             {{ team.name }}
           </h1>
           <Badge variant="secondary">{{ regulationLabel(team.regulation) }}</Badge>

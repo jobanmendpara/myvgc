@@ -56,19 +56,27 @@ const entryPath = computed(() => {
     :data-full="full ? '' : undefined"
   >
     <template v-if="kind === 'types'">
-      <p class="text-muted-foreground text-xs font-medium">Damage taken</p>
+      <p
+        class="font-heading bg-secondary -mx-(--card-pad,--spacing(3)) -mt-(--card-pad,--spacing(3)) border-b px-(--card-pad,--spacing(3)) py-2 text-sm font-bold tracking-[0.05em] uppercase"
+      >
+        Damage taken
+      </p>
       <TypeMatchupsList :types="types ?? []" :size="18" :labelled="full" />
     </template>
 
     <template v-else>
-      <div class="flex items-center gap-1.5">
+      <div
+        class="bg-secondary -mx-(--card-pad,--spacing(3)) -mt-(--card-pad,--spacing(3)) border-b px-(--card-pad,--spacing(3)) py-2 flex items-center gap-1.5"
+      >
         <TypeIcon
           v-if="kind === 'moves'"
           :type="id ? names.data.value?.moveTypes[id] : undefined"
           :size="MOVE_TYPE_ICON_SIZE"
         />
         <ItemIcon v-else-if="kind === 'items' && id" :item="id" />
-        <span class="font-semibold">{{ name ?? id }}</span>
+        <span class="font-heading text-lg leading-tight font-bold tracking-[0.05em] uppercase">{{
+          name ?? id
+        }}</span>
       </div>
       <p
         v-if="kind === 'moves'"

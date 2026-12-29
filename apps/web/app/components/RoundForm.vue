@@ -430,7 +430,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Round')
     </div>
 
     <label class="flex min-h-9 items-center gap-2 text-sm font-medium">
-      <input v-model="bye" type="checkbox" class="size-5" />
+      <input v-model="bye" type="checkbox" class="check-slant" />
       Bye (no Opponent, counts as a win)
     </label>
     <p v-if="bye && error('games')" class="text-destructive text-sm">
@@ -508,8 +508,10 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Round')
             class="self-start"
             :disabled="!reader.online.value || reader.read.isPending.value"
             @click="readFileInput?.click()"
-            >{{ reader.read.isPending.value ? 'Reading…' : 'Read their Teamsheet' }}</Button
           >
+            <LoadingSquares v-if="reader.read.isPending.value" />
+            {{ reader.read.isPending.value ? 'Reading…' : 'Read their Teamsheet' }}
+          </Button>
           <p class="text-muted-foreground text-sm">
             <template v-if="!reader.online.value">Reading a Teamsheet needs a connection.</template>
             <template v-else

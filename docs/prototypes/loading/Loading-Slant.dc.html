@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loading: R3 Slant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut);--t-ph:color-mix(in oklab,var(--fg) 14%,var(--card))}
+.top{padding-bottom:14px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.r{display:flex;justify-content:space-between;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:6px}
+.sk{position:relative;isolation:isolate;background:none;border:0;min-width:150px;height:40px;padding:0 18px;display:inline-flex;gap:10px;align-items:center;justify-content:center;font:italic 700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;cursor:pointer;margin-left:4px}
+.sk::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-12deg);border-radius:7px;background:#c4171d;box-shadow:0 4px 0 #7a0e12}
+.inl{display:flex;gap:10px;align-items:center;font-size:.875rem}
+
+body .ld-s{display:block;border-radius:0!important;background:var(--t-ph)!important;opacity:1}
+body .ld-tile,body .ld-panel{border-radius:3px!important;background:var(--t-card);overflow:hidden}
+body .ld-tile{padding:10px!important;display:flex;flex-direction:column;gap:6px}
+body .ld-panel{padding:0 14px 14px!important;display:flex;flex-direction:column;gap:14px!important}
+body .ld-ph{margin:0 -14px!important;padding:11px 14px!important;display:flex;align-items:center}
+body .ld-load{display:inline-flex;gap:3px;align-items:center;height:14px}
+body .ld-load i{display:block;width:6px;height:14px;background:currentColor}
+@media (prefers-reduced-motion:reduce){body .ld-s,body .ld-load i{animation:none!important}}
+
+body .ld-tile,body .ld-panel{border:1px solid var(--t-line)!important}
+body .ld-ph .ld-s{height:22px!important;background:var(--t-fg)!important}
+body .ld-s{transform:skewX(-14deg);border-radius:2px!important;animation:ld-pulse 1.3s ease-in-out infinite!important}
+body .ld-load i{transform:skewX(-18deg);animation:ld-pulse .9s ease-in-out infinite}
+body .ld-load i:nth-child(2){animation-delay:.15s} body .ld-load i:nth-child(3){animation-delay:.3s}
+@keyframes ld-pulse{50%{opacity:.3}}
+
+</style>
+</helmet>
+<div style="width:390px;height:1180px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+</header>
+<div class="page"><h1>R3. Slant</h1><p style="color:var(--mut)">Slanted placeholder bars and a three-bar loader.</p>
+<h2>Stat tiles</h2><div class="g" aria-hidden="true"><div class="ld-tile"><span class="ld-s" style="width:70px;height:12px;"></span><span class="ld-s" style="width:56px;height:26px;"></span><span class="ld-s" style="width:84px;height:10px;"></span></div><div class="ld-tile"><span class="ld-s" style="width:70px;height:12px;"></span><span class="ld-s" style="width:56px;height:26px;"></span><span class="ld-s" style="width:84px;height:10px;"></span></div><div class="ld-tile"><span class="ld-s" style="width:70px;height:12px;"></span><span class="ld-s" style="width:56px;height:26px;"></span><span class="ld-s" style="width:84px;height:10px;"></span></div><div class="ld-tile"><span class="ld-s" style="width:70px;height:12px;"></span><span class="ld-s" style="width:56px;height:26px;"></span><span class="ld-s" style="width:84px;height:10px;"></span></div></div>
+<h2>Panel</h2><div class="ld-panel" aria-hidden="true"><div class="ld-ph"><span class="ld-s" style="width:140px;height:15px;"></span></div><div class="col"><div class="r"><span class="ld-s" style="width:60px;height:13px;"></span><span class="ld-s" style="width:90px;height:13px;"></span></div><span class="ld-s" style="width:100%;height:10px;"></span></div><div class="col"><div class="r"><span class="ld-s" style="width:74px;height:13px;"></span><span class="ld-s" style="width:90px;height:13px;"></span></div><span class="ld-s" style="width:100%;height:10px;"></span></div><div class="col"><div class="r"><span class="ld-s" style="width:80px;height:13px;"></span><span class="ld-s" style="width:90px;height:13px;"></span></div><span class="ld-s" style="width:100%;height:10px;"></span></div></div>
+<h2>Rows</h2><div class="ld-panel" aria-hidden="true" style="gap:0!important"><div class="ld-ph"><span class="ld-s" style="width:96px;height:15px;"></span></div><div class="r" style="padding:10px 0;border-top:1px solid var(--line)"><div class="r"><span class="ld-s" style="width:28px;height:28px;"></span><span class="ld-s" style="width:96px;height:14px;"></span></div><div class="r"><span class="ld-s" style="width:22px;height:14px;"></span><span class="ld-s" style="width:44px;height:14px;"></span><span class="ld-s" style="width:36px;height:14px;"></span></div></div><div class="r" style="padding:10px 0;border-top:1px solid var(--line)"><div class="r"><span class="ld-s" style="width:28px;height:28px;"></span><span class="ld-s" style="width:80px;height:14px;"></span></div><div class="r"><span class="ld-s" style="width:22px;height:14px;"></span><span class="ld-s" style="width:44px;height:14px;"></span><span class="ld-s" style="width:36px;height:14px;"></span></div></div><div class="r" style="padding:10px 0;border-top:1px solid var(--line)"><div class="r"><span class="ld-s" style="width:28px;height:28px;"></span><span class="ld-s" style="width:104px;height:14px;"></span></div><div class="r"><span class="ld-s" style="width:22px;height:14px;"></span><span class="ld-s" style="width:44px;height:14px;"></span><span class="ld-s" style="width:36px;height:14px;"></span></div></div><div class="r" style="padding:10px 0;border-top:1px solid var(--line)"><div class="r"><span class="ld-s" style="width:28px;height:28px;"></span><span class="ld-s" style="width:72px;height:14px;"></span></div><div class="r"><span class="ld-s" style="width:22px;height:14px;"></span><span class="ld-s" style="width:44px;height:14px;"></span><span class="ld-s" style="width:36px;height:14px;"></span></div></div></div>
+<h2>Waiting on an action</h2><button type="button" class="sk" onClick="{{ go }}"><sc-if value="{{ busy }}"><span class="ld-load" aria-hidden="true"><i></i><i></i><i></i></span> Reading</sc-if><sc-if value="{{ idle }}">Read screenshot</sc-if></button>
+<p style="color:var(--mut);font-size:.8rem;margin:10px 0 0">Tap the button to switch between waiting and ready.</p>
+<div class="inl" style="margin-top:12px" role="status"><span class="ld-load" aria-hidden="true"><i></i><i></i><i></i></span> Loading your Statistics</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+state = { dark: false, busy: true };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+return Object.assign(base, { busy: s.busy, idle: !s.busy, go: () => this.setState({ busy: !s.busy }) });
+}
+}
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ const save = useSaveNewTeam()
 <template>
   <TeamBuilderPage>
     <div>
-      <h1 class="text-2xl font-semibold">Read a Teamsheet</h1>
+      <h1 class="page-title">Read a Teamsheet</h1>
       <p class="text-muted-foreground text-sm">
         Choose a Teamsheet PDF filled in on teamsheet.gg. You can check and change everything before
         it's saved. The file isn't kept.
@@ -44,6 +44,7 @@ const save = useSaveNewTeam()
           @change="choose"
         />
         <Button size="lg" :disabled="!online || read.isPending.value" @click="fileInput?.click()">
+          <LoadingSquares v-if="read.isPending.value" />
           {{ read.isPending.value ? 'Reading…' : 'Choose a PDF' }}
         </Button>
       </div>

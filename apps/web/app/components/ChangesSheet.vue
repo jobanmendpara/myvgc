@@ -65,8 +65,7 @@ const discarding = ref<OutboxWrite | null>(null)
         </SheetDescription>
       </SheetHeader>
 
-      <Alert v-if="state.waitingForLogin && waiting" variant="destructive">
-        <LockIcon aria-hidden="true" />
+      <Alert v-if="state.waitingForLogin && waiting" :icon="LockIcon" variant="destructive">
         <AlertTitle>Log in again to send {{ changes(waiting) }}</AlertTitle>
         <AlertDescription>
           <span

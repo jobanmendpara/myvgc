@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SLANT_CHOICE } from '@/lib/controls'
 import { LIST_STYLES, type ListStyle } from '@myvgc/core/schema'
 import { LayoutListIcon, ListIcon, ListTreeIcon } from '@lucide/vue'
 
@@ -18,14 +19,14 @@ const OPTIONS = {
   <div
     role="radiogroup"
     aria-label="List style"
-    class="border-input bg-muted inline-flex h-8 shrink-0 items-center rounded-md border p-0.5"
+    class="inline-flex h-8 shrink-0 items-center gap-1.5 px-1"
     :class="{ 'opacity-60': disabled }"
   >
     <label
       v-for="value in LIST_STYLES"
       :key="value"
       :title="OPTIONS[value].label"
-      class="text-muted-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-ring/50 relative inline-flex h-full cursor-pointer items-center rounded-sm px-2 has-[:checked]:shadow-xs has-[:disabled]:cursor-not-allowed has-[:focus-visible]:ring-3"
+      :class="[SLANT_CHOICE, 'h-8 px-2.5']"
     >
       <input
         v-model="model"

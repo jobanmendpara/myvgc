@@ -81,10 +81,10 @@ const slotWidth = computed(() =>
 
 <template>
   <section :aria-labelledby="id" class="flex flex-col gap-2">
-    <h2 :id="id" class="font-semibold">{{ table.title }}</h2>
+    <h2 :id="id" class="text-lg">{{ table.title }}</h2>
     <p class="text-muted-foreground text-xs">{{ table.coverage }}</p>
-    <div v-if="table.rows.length" class="overflow-x-auto">
-      <table class="w-full text-sm">
+    <div v-if="table.rows.length" class="data-box overflow-x-auto">
+      <table class="data-table text-sm">
         <thead class="text-muted-foreground text-xs">
           <tr>
             <th
@@ -92,7 +92,7 @@ const slotWidth = computed(() =>
               :key="c.column"
               scope="col"
               :aria-sort="ariaSort(c.column)"
-              class="py-1 font-medium"
+              class="py-1"
               :class="c.align"
             >
               <button
@@ -141,10 +141,12 @@ const slotWidth = computed(() =>
               <td class="py-2 tabular-nums" :class="NUMBER">{{ row.played }}</td>
               <td class="py-2 tabular-nums" :class="NUMBER">{{ row.outcomeLabel }}</td>
               <td
-                class="py-2 font-semibold tabular-nums"
+                class="py-2 tabular-nums"
                 :class="[
                   NUMBER,
-                  { 'text-muted-foreground font-normal': row.played < SMALL_SAMPLE },
+                  row.played < SMALL_SAMPLE
+                    ? 'text-muted-foreground font-normal'
+                    : 'figure text-lg',
                 ]"
                 :title="
                   row.played < SMALL_SAMPLE ? `Fewer than ${SMALL_SAMPLE} ${table.unit}` : undefined

@@ -22,8 +22,7 @@ import {
 const props = defineProps<{ index: number; count: number; across?: boolean }>()
 const emit = defineEmits<{ remove: []; reorder: [to: number] }>()
 
-const MENU_ITEM =
-  'data-[highlighted]:bg-muted data-[disabled]:text-muted-foreground flex min-h-9 cursor-pointer items-center gap-2 rounded px-2 text-sm outline-none data-[disabled]:cursor-default [&_svg]:size-4'
+const MENU_ITEM = 'menu-item'
 </script>
 
 <template>
@@ -33,6 +32,7 @@ const MENU_ITEM =
         type="button"
         variant="ghost"
         size="icon"
+        :class="{ 'h-9 w-7': props.across }"
         :aria-label="`Options for Pokémon ${props.index + 1}`"
       >
         <EllipsisVerticalIcon aria-hidden="true" />
@@ -42,7 +42,7 @@ const MENU_ITEM =
       <DropdownMenuContent
         align="end"
         :side-offset="4"
-        class="bg-popover z-30 min-w-36 rounded-md border p-1 shadow-md"
+        class="overlay-box z-30 min-w-36 overflow-hidden"
       >
         <DropdownMenuItem
           :class="MENU_ITEM"

@@ -1,16 +1,40 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Barlow, shipped with the app so it shows with no signal and asks no other site (ADR 53). */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-700-italic.css';
+@import '@fontsource/barlow/latin-ext-400.css';
+@import '@fontsource/barlow/latin-ext-500.css';
+@import '@fontsource/barlow/latin-ext-600.css';
+@import '@fontsource/barlow/latin-ext-700.css';
+@import '@fontsource/barlow-condensed/latin-ext-400.css';
+@import '@fontsource/barlow-condensed/latin-ext-500.css';
+@import '@fontsource/barlow-condensed/latin-ext-600.css';
+@import '@fontsource/barlow-condensed/latin-ext-700.css';
+@import '@fontsource/barlow-condensed/latin-ext-700-italic.css';
+
 /* shadcn-vue theme tokens (neutral base colour). */
 /* The theme is a palette plus a mode, both set on <html> (see app/lib/theme.ts):
    data-palette is one of PALETTES; data-mode is the resolved light or dark. */
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  /* Headings and labels, in upright capitals. Buttons set it in italic. */
+  --font-heading: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* Corners are all but square. Only rounded-full, for dots and swatches, is rounder. */
+  --radius-sm: 2px;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -29,11 +53,20 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Loading (Ruled, MYVGC-952): placeholders and the three waiting squares pulse. */
+  --animate-skeleton: placeholder-pulse 1.4s ease-in-out infinite;
+  --animate-waiting: placeholder-pulse 0.9s ease-in-out infinite;
+  @keyframes placeholder-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
 }
 
 :root,
 [data-palette='neutral'][data-mode='light'] {
-  --radius: 0.625rem;
+  --radius: 3px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -350,6 +383,16 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold tracking-[0.04em] uppercase;
+  }
+  dt,
+  thead th,
+  legend {
+    @apply font-heading tracking-[0.07em] uppercase;
+  }
   /* On a phone the header stays at the top, so scrolling to something stops below it. */
   @media (width < 48rem) {
     html {
@@ -371,4 +414,396 @@
     auto-fill,
     minmax(max(16.25rem, calc((100% - --spacing(6)) / 3)), 1fr)
   );
+}
+
+/* A page's title: large, with a bar in the accent colour beside it. */
+@utility page-title {
+  border-left: 5px solid var(--primary);
+  padding-left: --spacing(2.5);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+/* A field's or a figure's label. */
+@utility label-caps {
+  font-family: var(--font-heading);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/*
+ * The header is dark in both modes, on every palette. It takes the palette's dark tokens (it has
+ * data-mode="dark"), so its accent is the palette's, over one dark surface for all of them.
+ */
+.site-header[data-palette][data-mode='dark'] {
+  color-scheme: dark;
+  --background: #111114;
+  --foreground: #fafafa;
+  --card: #1c1c21;
+  --popover: #1c1c21;
+  --muted: #2a2a30;
+  --muted-foreground: #b4b4bd;
+  --secondary: #2a2a30;
+  --accent: #2a2a30;
+  --accent-foreground: #fafafa;
+  --border: #3c3c42;
+  --input: #3c3c42;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The app's name, as the header and the log-in pages show it. */
+@utility wordmark {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/*
+ * A button's slanted face (Turbo, MYVGC-941). The face is drawn behind the label, so only the
+ * face leans. A variant sets --face, --edge (the solid bottom edge) and, for a bordered one,
+ * --line and --face-border. Here and not in the utilities, so a utility such as `absolute` still
+ * wins.
+ */
+@layer components {
+  .btn-face {
+    position: relative;
+    isolation: isolate;
+    transition: transform 90ms;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 8px;
+      transform: skewX(-12deg);
+      background: var(--face, transparent);
+      border: var(--face-border, 0px) solid var(--line, transparent);
+      box-shadow: 0 4px 0 var(--edge, transparent);
+      transition: box-shadow 90ms;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled, .btn-flat) {
+        transform: translate(3px, -1px);
+      }
+    }
+
+    &:active:not(:disabled, .btn-flat) {
+      transform: translateY(4px);
+
+      &::before {
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &::before {
+        transition: none;
+      }
+    }
+  }
+}
+
+/*
+ * A text field, or a box that holds a chosen value (Boxed, MYVGC-942). Focus and error both mark
+ * the bottom edge; red only ever means an error. The transparent outline shows focus where
+ * forced colours drop the shadow.
+ */
+@layer components {
+  .field-box {
+    border: 1.5px solid color-mix(in oklab, var(--foreground), var(--background) 72%);
+    border-radius: var(--radius);
+    background: var(--card);
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      border-color: var(--foreground);
+      box-shadow: inset 0 -3px 0 var(--foreground);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--destructive);
+      box-shadow: inset 0 -3px 0 var(--destructive);
+    }
+  }
+}
+
+/* A slanted block behind upright content: chips, badges and toggles (N1, J1). */
+@layer components {
+  .slant {
+    --slant: var(--secondary);
+    --slant-line: 0px;
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 4px;
+      transform: skewX(-12deg);
+      background: var(--slant);
+      border: var(--slant-line) solid var(--foreground);
+    }
+  }
+
+  /* A picker's open list (Solid, MYVGC-943): ruled rows, the highlighted one inverted. */
+  .listbox-box {
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.18);
+
+    & > li + li {
+      border-top: 1px solid var(--border);
+    }
+
+    & > li[aria-selected='true'],
+    & > li:has(> [aria-selected='true']) {
+      background: var(--foreground);
+      color: var(--background);
+
+      * {
+        color: var(--background);
+      }
+    }
+  }
+}
+
+/* A slanted checkbox, and a choice drawn as a card, as in Display options (MYVGC-944). */
+@layer components {
+  .check-slant {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0;
+    cursor: pointer;
+    border: 2px solid color-mix(in oklab, var(--foreground), var(--background) 72%);
+    border-radius: var(--radius);
+    background: var(--card);
+    transform: skewX(-10deg);
+
+    &:checked {
+      border-color: var(--foreground);
+      background: var(--foreground);
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 1px;
+        width: 6px;
+        height: 12px;
+        border: solid var(--background);
+        border-width: 0 3px 3px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .choice-card {
+    position: relative;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+
+    &:has(:checked) {
+      border-color: var(--foreground);
+      box-shadow: 0 0 0 1px var(--foreground);
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 1.125rem;
+        height: 1.125rem;
+        background: var(--foreground);
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+      }
+    }
+  }
+}
+
+/* A navigation item's label: condensed capitals, muted until it's where you are (Red line). */
+@utility nav-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* Anything that stands over the page: dialogs, sheets, menus and cards (Ruled, MYVGC-949). */
+@layer components {
+  .overlay-box {
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  }
+
+  /* A menu's rows: ruled, the highlighted one inverted. */
+  .menu-item {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.875rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    outline: none;
+
+    & + .menu-item {
+      border-top: 1px solid var(--border);
+    }
+
+    &[data-highlighted] {
+      background: var(--foreground);
+      color: var(--background);
+
+      * {
+        color: var(--background);
+      }
+    }
+
+    &[data-disabled] {
+      cursor: default;
+      color: var(--muted-foreground);
+    }
+
+    & svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
+
+/* A dialog's title: condensed capitals. */
+@utility overlay-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/*
+ * A message (Ruled, MYVGC-950): a strong outline, and its icon in a solid cell. The cell's colour
+ * says what it is: red for errors, amber while changes wait, green when done, and the foreground
+ * colour for information. These are fixed, whatever the palette.
+ */
+@layer components {
+  .message-box {
+    display: flex;
+    overflow: hidden;
+    min-height: 3.375rem;
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+  }
+
+  .message-cell {
+    display: flex;
+    width: 3rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    background: var(--foreground);
+    color: var(--background);
+
+    &[data-tone='error'] {
+      background: #dc2626;
+      color: white;
+    }
+
+    &[data-tone='waiting'] {
+      background: #b45309;
+      color: white;
+    }
+
+    &[data-tone='done'] {
+      background: #047857;
+      color: white;
+    }
+  }
+}
+
+/* A message's title: condensed capitals. */
+@utility message-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/*
+ * Tiles, panels and tables of figures (Ruled, MYVGC-951): a strong outline, and titles and table
+ * headers on a shaded band with a ruled edge.
+ */
+@layer components {
+  .data-box {
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .data-band {
+    background: var(--secondary);
+    border-bottom: 1.5px solid var(--foreground);
+  }
+
+  .data-table {
+    width: 100%;
+
+    thead {
+      background: var(--secondary);
+    }
+
+    thead th {
+      border-bottom: 1.5px solid var(--foreground);
+      padding: 0.375rem 0.625rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    thead button {
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    :is(td, tbody th) {
+      padding-inline: 0.625rem;
+    }
+  }
+}
+
+/* A large figure: a stat tile's value or a record. */
+@utility figure {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }

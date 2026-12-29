@@ -71,7 +71,7 @@ const SAMPLE_DETAILS = {
   full: 'One adjacent Pokémon · Makes contact',
 }
 const CHOICE =
-  'has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-ring/50 flex cursor-pointer gap-2 rounded-lg border p-3 has-[:focus-visible]:ring-3'
+  'choice-card has-[:focus-visible]:outline-ring flex cursor-pointer gap-2 p-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid'
 </script>
 
 <template>
@@ -91,10 +91,12 @@ const CHOICE =
         <DialogOverlay class="fixed inset-0 z-40 bg-black/50" />
         <DialogContent
           :aria-describedby="undefined"
-          class="bg-background fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col gap-5 overflow-y-auto rounded-t-xl border-t p-4 outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:border"
+          class="overlay-box fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col gap-5 overflow-y-auto p-4 outline-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2"
           data-testid="display-options-dialog"
         >
-          <div class="flex items-center justify-between gap-3">
+          <div
+            class="bg-secondary -mx-4 -mt-4 flex items-center justify-between gap-3 border-b px-4 py-2"
+          >
             <!-- The icon stands for the title; the words are for screen readers. -->
             <DialogTitle class="flex items-center gap-2">
               <SlidersHorizontalIcon class="size-5" aria-hidden="true" />

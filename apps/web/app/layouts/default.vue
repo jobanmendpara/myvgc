@@ -4,6 +4,7 @@ import { useElementSize } from '@vueuse/core'
 import { AREAS, isInArea } from '@/lib/areas'
 
 const route = useRoute()
+const { palette } = useTheme()
 
 // An area in the list and detail layout fills the height below the header, so its list and
 // pane scroll on their own (see ListDetail).
@@ -37,13 +38,18 @@ useChampionsPokedex()
   <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
     <!-- Stays at the top on a phone. Without a solid bar there, iOS blurs the top of the Home
          Screen app over the icon and title (MYVGC-933). -->
-    <header ref="header" class="bg-background sticky top-0 z-30 shrink-0 border-b md:static">
+    <header
+      ref="header"
+      class="site-header sticky top-0 z-30 shrink-0 md:static"
+      :data-palette="palette"
+      data-mode="dark"
+    >
       <div
         class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3"
       >
         <div class="flex items-center gap-2">
           <MainMenuDrawer />
-          <NuxtLink to="/dashboard" class="flex items-center gap-1.5 text-lg font-semibold">
+          <NuxtLink to="/dashboard" class="wordmark flex items-center gap-1.5">
             <!-- The app icon. Decorative, so the link's name stays "MyVGC". -->
             <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
             MyVGC
@@ -52,7 +58,7 @@ useChampionsPokedex()
         </div>
         <!-- As tall as the Display options button, so the header keeps its height on the pages
              without it (DEV-192). -->
-        <div class="flex min-h-9 items-center gap-1">
+        <div class="flex min-h-11 items-center gap-1">
           <span
             v-if="!online"
             class="text-muted-foreground inline-flex items-center gap-1 px-1 text-xs"
@@ -74,7 +80,7 @@ useChampionsPokedex()
             <NuxtLink
               :to="area.to"
               :aria-current="isInArea(route.path, area.to) ? 'page' : undefined"
-              class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 block border-b-2 border-transparent px-2 py-2 sm:px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-3"
+              class="label-caps text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 flex min-h-11 items-center border-b-4 border-transparent px-2 text-base font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-inset sm:px-3"
             >
               {{ area.label }}
             </NuxtLink>

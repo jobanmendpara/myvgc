@@ -33,7 +33,7 @@ const holders = computed(() =>
   >
     <header class="flex flex-col">
       <span class="text-muted-foreground text-xs">Ability</span>
-      <h1 class="text-2xl font-semibold break-words">{{ name }}</h1>
+      <h1 class="page-title break-words">{{ name }}</h1>
     </header>
 
     <template v-if="details" #details>

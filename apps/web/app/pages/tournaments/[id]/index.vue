@@ -87,7 +87,7 @@ useHead({
     <template v-else-if="tournament">
       <header class="flex flex-col gap-2">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <h1 class="min-w-0 text-2xl font-semibold break-words" data-testid="tournament-name">
+          <h1 class="min-w-0 page-title break-words" data-testid="tournament-name">
             {{ tournament.name }}
           </h1>
           <Badge v-if="tournament.upcoming">Upcoming</Badge>
@@ -143,28 +143,28 @@ useHead({
       <TournamentRounds :tournament="tournament" />
 
       <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="tournament-results">
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Placement</dt>
-          <dd class="font-semibold" data-testid="placement">
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Placement</dt>
+          <dd class="figure text-2xl" data-testid="placement">
             {{ placement || (tournament.dropped ? 'Dropped' : '—') }}
           </dd>
           <dd v-if="placement && tournament.dropped" class="text-muted-foreground text-xs">
             Dropped
           </dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Championship Points</dt>
-          <dd class="font-semibold">{{ tournament.championshipPoints ?? '—' }}</dd>
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Championship Points</dt>
+          <dd class="figure text-2xl">{{ tournament.championshipPoints ?? '—' }}</dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Entry fee</dt>
-          <dd class="font-semibold">
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Entry fee</dt>
+          <dd class="figure text-2xl">
             {{ tournament.entryFee ? formatMoney(tournament.entryFee) : '—' }}
           </dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Organizer</dt>
-          <dd class="font-semibold break-words">{{ tournament.organizer ?? '—' }}</dd>
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Organizer</dt>
+          <dd class="figure text-2xl break-words">{{ tournament.organizer ?? '—' }}</dd>
         </div>
       </dl>
 

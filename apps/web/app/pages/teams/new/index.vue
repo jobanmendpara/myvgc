@@ -40,7 +40,7 @@ const WAYS = computed(() => [
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <ListBackLink to="/teams">Your Teams</ListBackLink>
-    <h1 class="text-2xl font-semibold">New Team</h1>
+    <h1 class="page-title">New Team</h1>
     <p v-if="!online" class="text-muted-foreground text-sm" role="status">
       No signal. You can still build a Team; importing a paste and reading a file need a connection.
     </p>

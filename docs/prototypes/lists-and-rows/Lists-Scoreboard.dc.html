@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lists: M2 Scoreboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut)}
+.top{padding-bottom:14px}li{list-style:none}section h2{margin:0}
+[data-testid$="-list"] a,[data-testid=rounds] a{display:flex;flex-direction:column;gap:2px;cursor:pointer}
+[data-testid=rounds] a{flex-direction:row;align-items:flex-start;gap:12px;padding:12px}
+[data-testid=rounds] a>span:first-child{width:54px;flex:none;font-size:14px;color:var(--mut)}
+[data-testid=rounds] a>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+[data-testid=rounds] a>span:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.sub{font-size:13px;color:var(--mut)}b{font-weight:600}
+.tag{font:700 12px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;background:var(--sec);padding:2px 7px;border-radius:2px;white-space:nowrap}
+[data-testid=opponent-timeline]>li{display:flex;flex-direction:column;gap:4px;padding:12px}[data-testid=opponent-timeline] p{margin:0;font-size:14px}[data-testid=opponent-timeline] p.sub{font-size:13px}
+
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul{display:flex!important;flex-direction:column;padding:0!important;list-style:none}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>h2{font-family:'Barlow Condensed',sans-serif;font-size:.95rem!important;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin:0}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a{box-shadow:none!important;text-decoration:none;color:var(--t-fg)}
+body [data-testid=rounds],body [data-testid=opponent-timeline]{list-style:none;padding:0;margin:0}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul>li,body [data-testid=rounds]>li,body [data-testid=opponent-timeline]>li{border-width:0}
+body .ls-num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.3rem;line-height:1.15;color:var(--t-fg);letter-spacing:.02em}
+body [data-testid=rounds] a>span:first-child{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+body [data-testid=rounds] a>span:last-child>span:first-child{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:.9rem}
+body [data-testid=rounds] a>span:last-child>span+span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.15rem;color:var(--t-fg)}
+body [data-testid=rounds] a>span:last-child>span:first-child[data-res=win]{--res:#047857} body [data-testid=rounds] a>span:last-child>span:first-child[data-res=loss]{--res:#b91c1c} body [data-testid=rounds] a>span:last-child>span:first-child[data-res=tie]{--res:#52525b}
+body [data-testid=rounds] li[data-res=win]{--res:#047857} body [data-testid=rounds] li[data-res=loss]{--res:#b91c1c} body [data-testid=rounds] li[data-res=tie]{--res:#52525b}
+
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>h2{background:var(--t-fg)!important;color:var(--t-bg)!important;padding:8px 14px}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section>ul{gap:0!important;border:1px solid var(--t-fg)!important;border-radius:3px!important;overflow:hidden;background:var(--t-card)}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) section+section{margin-top:12px}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]):has(section>h2){border:0!important;background:none}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]):has(section>h2) section>ul{border-top:0!important;border-radius:0 0 3px 3px!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li+li{border-top:1px solid var(--t-line)!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a{border:0!important;border-radius:0!important;background:none;padding:12px 14px!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) li>a[aria-current=page]{background:var(--t-sec);box-shadow:inset 4px 0 0 #dc2626!important}
+body :is([data-testid=teams-list],[data-testid=tournaments-list],[data-testid=opponents-list]) .ls-num{background:var(--t-fg);color:var(--t-bg);padding:2px 10px;border-radius:2px;align-self:flex-start}
+body [data-testid=rounds],body [data-testid=opponent-timeline]{border:1px solid var(--t-fg)!important;border-radius:3px!important;background:var(--t-card);overflow:hidden}
+body [data-testid=rounds]>li+li,body [data-testid=opponent-timeline]>li+li{border-top:1px solid var(--t-line)}
+body [data-testid=rounds] a{padding:0!important;align-items:stretch!important;gap:0!important}
+body [data-testid=rounds] a>span:first-child{width:58px!important;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--t-fg);color:var(--t-bg);line-height:1.1;padding:6px 4px}
+body [data-testid=rounds] a>span:nth-child(2){padding:10px 12px}
+body [data-testid=rounds] a>span:last-child{width:62px;flex:none;align-items:center!important;justify-content:center;background:var(--t-sec);gap:0!important}
+body [data-testid=rounds] a>span:last-child>span:first-child{background:none!important;color:var(--res)!important;padding:0!important}
+body [data-testid=opponent-timeline]>li[data-testid=timeline-item]{padding:0!important}
+body [data-testid=opponent-timeline]>li[data-testid=timeline-item]>:first-child{background:var(--t-sec);padding:6px 12px;border-bottom:1px solid var(--t-line)}
+body [data-testid=opponent-timeline]>li[data-testid=timeline-item]>:not(:first-child){padding:0 12px}
+body [data-testid=opponent-timeline]>li[data-testid=timeline-item]>:last-child{padding-bottom:10px}
+
+</style>
+</helmet>
+<div style="width:390px;height:1310px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+</header>
+<div class="page"><h1>M2. Scoreboard</h1><p style="color:var(--mut)">Headings and figures sit on plates that flip with the theme. Round rows read like a scoreboard.</p>
+<h2>Teams</h2>
+<div data-testid="teams-list"><section><h2>Reg M-D</h2><ul><li><a aria-current="{{ cur0 }}" onClick="{{ pick0 }}" tabindex="0" role="button"><span class="r"><b>Rain offense</b><span class="tag">Legal</span></span><span class="sub">Pelipper · Archaludon · Incineroar · Sneasler · Basculegion · Dragonite</span></a></li><li><a aria-current="{{ cur1 }}" onClick="{{ pick1 }}" tabindex="0" role="button"><span class="r"><b>Sun balance</b><span class="tag">Legal</span></span><span class="sub">Torkoal · Venusaur · Garchomp · Kingambit · Sinistcha · Floette-Eternal</span></a></li></ul></section></div>
+<h2>Tournaments</h2>
+<div data-testid="tournaments-list"><section><h2>2026</h2><ul><li><a aria-current="{{ cur2 }}" onClick="{{ pick2 }}" tabindex="0" role="button"><span class="r"><b>Preview Regional Championships</b><span class="ls-num">4-1-0</span></span><span class="sub">29 Dec · Regional · 4th of 512</span></a></li><li><a aria-current="{{ cur3 }}" onClick="{{ pick3 }}" tabindex="0" role="button"><span class="r"><b>League Challenge</b><span class="ls-num">2-2-0</span></span><span class="sub">12 Dec · League Challenge</span></a></li></ul></section></div>
+<h2>Opponents</h2>
+<div data-testid="opponents-list"><section><ul><li><a aria-current="{{ cur4 }}" onClick="{{ pick4 }}" tabindex="0" role="button"><span class="r"><b>Alex Rivera</b><span class="ls-num">2-1-0</span></span></a></li><li><a aria-current="{{ cur5 }}" onClick="{{ pick5 }}" tabindex="0" role="button"><span class="r"><b>Sam Okafor</b><span class="ls-num">0-1-0</span></span></a></li></ul></section></div>
+<h2>Rounds</h2>
+<ol data-testid="rounds"><li data-res="win"><a><span>Round 1</span><span><b>Alex Rivera</b><span class="sub">Team: Incineroar, Rillaboom, Kingambit</span></span><span><span data-res="win">Win</span><span>2-1</span></span></a></li><li data-res="loss"><a><span>Round 2</span><span><b>Sam Okafor</b><span class="sub">Team: Pelipper, Archaludon, Sneasler</span></span><span><span data-res="loss">Loss</span><span>0-2</span></span></a></li><li data-res="tie"><a><span>Round 3</span><span><b>Jordan Lee</b><span class="sub">Team: Torkoal, Venusaur, Garchomp</span></span><span><span data-res="tie">Tie</span><span>1-1</span></span></a></li></ol>
+<h2>Opponent timeline</h2>
+<ol data-testid="opponent-timeline"><li data-testid="timeline-item"><p class="sub">29 Dec 2026 · Preview Regional Championships, Round 1</p><p>Led Incineroar and Rillaboom both Games. Saves Protect for Fake Out turns.</p></li><li data-testid="timeline-item"><p class="sub">12 Dec 2026 · Note entry</p><p>Likes Trick Room as a backup plan.</p></li></ol>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1310}}'>
+class Component extends DCLogic {
+state = { dark: false, sel: 0 };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+const o = {}; for (let i = 0; i < 6; i++) { o['cur' + i] = s.sel === i ? 'page' : 'false'; o['pick' + i] = () => this.setState({ sel: i }); }
+return Object.assign(base, o);
+}
+}
+</script>
+</body>
+</html>

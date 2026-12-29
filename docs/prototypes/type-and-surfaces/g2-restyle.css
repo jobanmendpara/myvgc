@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600;700&display=swap');
+
+/* THROWAWAY G2 + Turbo restyle, for screenshots only. */
+:root { --radius: 4px; --font-sans: 'Barlow', system-ui, sans-serif; --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif; }
+html body { font-family: var(--font-sans); }
+h1, h2, h3, thead th { font-family: var(--cond) !important; text-transform: uppercase; letter-spacing: .04em; font-weight: 700 !important; }
+h1 { font-size: 2rem !important; line-height: 1.1 !important; border-left: 5px solid var(--primary); padding-left: .6rem; }
+h2 { font-size: 1.3rem !important; line-height: 1.2 !important; }
+dt, thead th, main label { font-family: var(--cond); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; font-size: .85rem; }
+main .text-2xl, main .text-3xl, main .text-4xl { font-family: var(--cond); font-weight: 700; font-size: 2.1rem; line-height: 1.1; }
+/* header */
+header:has(nav[aria-label='Main']) {
+  --background: #111114; --foreground: #fafafa; --muted-foreground: #b4b4bd; --primary: #ef4444; --accent: #2a2a30; --accent-foreground: #fafafa;
+  --muted: #2a2a30; --secondary: #2a2a30; --card: #1c1c21; --popover: #1c1c21; --border: #3c3c42; --input: #3c3c42;
+  background: #111114; color: #fafafa; position: relative; isolation: isolate; overflow: hidden; border-bottom: 0;
+}
+@media (width < 48rem) { header:has(nav[aria-label='Main']) { position: sticky; } }
+header a[href='/dashboard'].font-semibold { font-family: var(--cond); text-transform: uppercase; font-style: italic; font-weight: 700; font-size: 1.6rem; letter-spacing: .03em; }
+nav[aria-label='Main'] a { font-family: var(--cond); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; font-size: 1rem; border-bottom-width: 4px; }
+/* surfaces */
+[data-slot='card'], article[data-testid='pokemon-build'] { border-radius: 3px; box-shadow: none; }
+article[data-testid='pokemon-build'] > header { margin: -1rem -1rem 0; padding: .6rem 1rem; background: var(--secondary); border-bottom: 1px solid var(--border); }
+article[data-testid='pokemon-build'] ul[aria-label='Moves'] { gap: 0; border-top: 1px solid var(--border); margin-inline: -1rem; }
+article[data-testid='pokemon-build'] ul[aria-label='Moves'] > li { background: transparent; border-radius: 0; border-bottom: 1px solid var(--border); padding: .4rem 1rem; }
+article[data-testid='pokemon-build'] [data-testid^='stat-'] { border: 0; border-top: 2px solid var(--border); border-radius: 0; }
+[data-slot='badge'] { border-radius: 2px; font-family: var(--cond); text-transform: uppercase; letter-spacing: .05em; font-size: .8rem; font-weight: 700; }
+/* Turbo buttons */
+[data-slot='button'] { background: transparent !important; border: 0 !important; box-shadow: none !important; position: relative; isolation: isolate;
+  font-family: var(--cond); font-style: italic; font-weight: 700; font-size: 1.05rem; letter-spacing: .05em; text-transform: uppercase;
+  --face: var(--primary); --edge: color-mix(in oklab, var(--primary), black 40%); --ink: var(--primary-foreground); --bd: 0px; color: var(--ink) !important; margin-bottom: 4px; }
+[data-slot='button']::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 7px; transform: skewX(-12deg); background: var(--face); border: var(--bd) solid var(--edge-line, var(--border)); box-shadow: 0 4px 0 var(--edge); }
+[data-slot='button'][data-variant='outline'], [data-slot='button'][data-variant='secondary'] { --face: var(--card); --edge: var(--border); --ink: var(--foreground); --bd: 2px; }
+[data-slot='button'][data-variant='destructive'] { --face: var(--card); --edge: var(--destructive); --edge-line: var(--destructive); --ink: var(--destructive); --bd: 2px; }
+[data-slot='button'][data-variant='ghost'] { --face: transparent; --edge: transparent; --ink: var(--foreground); }
+header [data-slot='button'] { margin-bottom: 0; }
+.border-b.p-3 h1 { font-size: 1.35rem !important; border-left: 0; padding-left: 0; letter-spacing: .02em; }
+[data-slot='button'].text-destructive { --ink: var(--destructive); }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, CircleAlertIcon, DownloadIcon, LoaderCircleIcon, UploadIcon } from '@lucide/vue'
+import { CheckIcon, CircleAlertIcon, DownloadIcon, UploadIcon } from '@lucide/vue'
 import type { TournamentView } from '@myvgc/core/schema'
 import { useMutation } from '@tanstack/vue-query'
 import { useOnline } from '@vueuse/core'
@@ -95,11 +95,7 @@ function chooseFile(event: Event) {
           data-testid="upload-teamsheet"
           @click="fileInput?.click()"
         >
-          <LoaderCircleIcon
-            v-if="upload.isPending.value"
-            class="animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LoadingSquares v-if="upload.isPending.value" />
           <UploadIcon v-else aria-hidden="true" />
           {{ card.uploadLabel }}
         </Button>
