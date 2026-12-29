@@ -1047,6 +1047,12 @@ test('on a phone, the type chart scrolls its box to where the picked types cross
     .toBeLessThan(1)
   // Without this, a chart that fitted the screen would pass with nothing scrolling.
   expect(await box.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  // Only the box scrolls sideways, never the page into blank space (MYVGC-935).
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0)
 })
 
 test("switch the Types page's Types layout, and go from List to the Fire entry and a Fire move", async ({

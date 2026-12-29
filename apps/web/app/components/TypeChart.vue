@@ -135,9 +135,11 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
     <p id="type-chart-note" class="text-muted-foreground text-sm">
       Attacking type down the side, defending type across the top.
     </p>
+    <!-- Positioned, so the box also clips the cells' screen-reader text. That text is
+         absolutely positioned, and would otherwise widen the whole page on a phone. -->
     <div
       ref="box"
-      class="max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border"
+      class="relative max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border"
       data-testid="type-chart"
     >
       <table
