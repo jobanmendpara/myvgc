@@ -2,7 +2,7 @@
   <div class="flex min-h-dvh flex-col">
     <header class="border-b">
       <div
-        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
+        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-[calc(0.75rem+var(--ios-top-margin))] pb-3"
       >
         <div class="flex items-center gap-2">
           <p class="flex items-center gap-1.5 text-lg font-semibold">
