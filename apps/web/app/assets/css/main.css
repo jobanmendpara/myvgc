@@ -526,3 +526,46 @@
     }
   }
 }
+
+/* A slanted block behind upright content: chips, badges and toggles (N1, J1). */
+@layer components {
+  .slant {
+    --slant: var(--secondary);
+    --slant-line: 0px;
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: 4px;
+      transform: skewX(-12deg);
+      background: var(--slant);
+      border: var(--slant-line) solid var(--foreground);
+    }
+  }
+
+  /* A picker's open list (Solid, MYVGC-943): ruled rows, the highlighted one inverted. */
+  .listbox-box {
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.18);
+
+    & > li + li {
+      border-top: 1px solid var(--border);
+    }
+
+    & > li[aria-selected='true'],
+    & > li:has(> [aria-selected='true']) {
+      background: var(--foreground);
+      color: var(--background);
+
+      * {
+        color: var(--background);
+      }
+    }
+  }
+}
