@@ -23,7 +23,7 @@ export const PALETTES = [
 ] as const
 
 export const MODES = [
-  { value: 'system', label: 'System' },
+  { value: 'system', label: 'System appearance' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ] as const
@@ -33,7 +33,7 @@ export type Mode = (typeof MODES)[number]['value']
 
 export const PALETTE_KEY = 'myvgc-palette'
 export const MODE_KEY = 'myvgc-mode'
-export const DEFAULT_PALETTE: Palette = 'neutral'
+export const DEFAULT_PALETTE: Palette = 'red-blue'
 export const DEFAULT_MODE: Mode = 'system'
 
 export function parsePalette(value: unknown): Palette {

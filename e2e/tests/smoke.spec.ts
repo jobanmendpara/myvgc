@@ -1602,18 +1602,35 @@ test('the chosen List style survives a reload, and changes with no signal too', 
 test('the chosen palette and mode survive a reload, also before logging in', async ({ page }) => {
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible()
-  await page.getByRole('combobox', { name: 'Palette' }).click()
-  await page.getByRole('option', { name: 'Red vs blue' }).click()
-  await page.getByRole('radiogroup', { name: 'Mode' }).getByText('Dark').click()
   const html = page.locator('html')
+  // A device with nothing stored is in Red vs blue.
   await expect(html).toHaveAttribute('data-palette', 'red-blue')
+  const picker = page.getByRole('combobox', { name: 'Color scheme' })
+  await picker.click()
+  await page.getByRole('option', { name: 'Grape' }).click()
+  await page.getByRole('radiogroup', { name: 'Mode' }).getByTitle('Dark').click()
+  await expect(html).toHaveAttribute('data-palette', 'grape')
   await expect(html).toHaveAttribute('data-mode', 'dark')
 
   await page.reload()
-  await expect(html).toHaveAttribute('data-palette', 'red-blue')
+  await expect(html).toHaveAttribute('data-palette', 'grape')
   await expect(html).toHaveAttribute('data-mode', 'dark')
-  await expect(page.getByRole('combobox', { name: 'Palette' })).toContainText('Red vs blue')
+  await expect(picker).toContainText('Grape')
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
+
+  // Logged in, the picker is in the header, or in the Menu drawer on a phone.
+  await signUp(page, 'theme')
+  await page.goto('/teams')
+  if (onPhone()) {
+    await expect(picker).toBeHidden()
+    await menuButton(page).click()
+  }
+  await expect(picker).toContainText('Grape')
+  await picker.click()
+  await page.getByRole('option', { name: 'Ocean' }).click()
+  await expect(html).toHaveAttribute('data-palette', 'ocean')
+  await page.getByRole('radiogroup', { name: 'Mode' }).getByTitle('Light').click()
+  await expect(html).toHaveAttribute('data-mode', 'light')
 })
 
 test('a page visited before opens with no signal, and the API never comes from the device', async ({
@@ -2197,12 +2214,7 @@ test('the Settings page shows one section at a time, picked from its menu or the
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
   const menu = page.getByRole('navigation', { name: 'Settings sections' })
-  await expect(menu.getByRole('link')).toHaveText([
-    'Account',
-    'Player details',
-    'Your data',
-    'Appearance',
-  ])
+  await expect(menu.getByRole('link')).toHaveText(['Account', 'Player details', 'Your data'])
 
   // Plain /settings shows Account only, and its address stays as it is.
   await expect(menu.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
@@ -2227,9 +2239,9 @@ test('the Settings page shows one section at a time, picked from its menu or the
   await expect(page.getByText('Sprites and icons from')).toBeVisible()
 
   // The menu swaps the section and puts it in the address.
-  await menu.getByRole('link', { name: 'Appearance' }).click()
-  await expect(page).toHaveURL(/\/settings\?section=appearance$/)
-  await expect(page.getByRole('heading', { name: 'Appearance', level: 2 })).toBeVisible()
+  await menu.getByRole('link', { name: 'Your data' }).click()
+  await expect(page).toHaveURL(/\/settings\?section=your-data$/)
+  await expect(page.getByRole('heading', { name: 'Your data', level: 2 })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Player details', level: 2 })).toBeHidden()
 })
 
@@ -2492,6 +2504,7 @@ test.describe('Splash screen', () => {
     test('the name stays still, with no accent letter: whole name in the accent colour on Neutral', async ({
       page,
     }) => {
+      await page.addInitScript(() => localStorage.setItem('myvgc-palette', 'neutral'))
       await page.route(APP_SCRIPTS, (route) => route.abort())
       await page.goto('/')
       await expect(splash(page)).toBeVisible()
@@ -2556,6 +2569,7 @@ test.describe('Splash screen', () => {
           }),
       )
 
+    await page.addInitScript(() => localStorage.setItem('myvgc-palette', 'neutral'))
     await page.route(APP_SCRIPTS, (route) => route.abort())
     await page.goto('/')
     await expect(splash(page)).toBeVisible()
