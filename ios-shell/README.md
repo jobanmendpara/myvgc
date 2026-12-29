@@ -1,6 +1,6 @@
 # MyVGC iOS shell (trial)
 
-A thin [Capacitor](https://capacitorjs.com) app that opens https://myvgc.app, so MyVGC can sit in the App Library. It holds no copy of the web app: what's released to Production is what it shows. It is for personal use and not part of the pnpm workspace or CI. Background: `docs/research/native-mobile-apps.md`.
+A thin [Capacitor](https://capacitorjs.com) app that opens https://myvgc.app, so MyVGC can sit in the App Library. It holds no copy of the web app: what's released to Production is what it shows. It is for personal use, lives on the `main-mobile` branch rather than `main`, and is not part of the pnpm workspace or CI. Background: `docs/research/native-mobile-apps.md`.
 
 ## You need
 
@@ -37,4 +37,4 @@ With a free account the app [stops opening after 7 days](https://developer.apple
 
 ## Dropping it
 
-Delete the app from the iPhone, then remove `ios-shell/` and the lines that mention it in `CLAUDE.md`, `eslint.config.js`, `.prettierignore` and `.dockerignore`.
+Delete the app from the iPhone and delete the `main-mobile` branch. Nothing on `main` changes.

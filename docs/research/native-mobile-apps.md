@@ -220,4 +220,4 @@ A personal build doesn't need the full Capacitor work: a shell that only opens t
 
 ### Where it stands
 
-The free route works: the maintainer loaded the Capacitor shell from their Mac and likes it. It is in `ios-shell/`, and `ios-shell/renew.sh` re-signs it each week. Nothing about a public app is decided.
+The free route works: the maintainer loaded the Capacitor shell from their Mac and likes it. It is in `ios-shell/` on the `main-mobile` branch, not on `main`, and `ios-shell/renew.sh` re-signs it each week. Nothing about a public app is decided.
