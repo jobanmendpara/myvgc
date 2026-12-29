@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SLANT_CHOICE } from '@/lib/controls'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import type { InfiniteData } from '@tanstack/vue-query'
 import { refDebounced, useOnline } from '@vueuse/core'
@@ -109,9 +110,9 @@ const setAdmin = (user: AdminUser, admin: boolean) =>
       />
     </div>
     <!-- The chip DashboardFilters uses, on its own row under the search. A disabled chip dims whole. -->
-    <div class="-mt-1">
+    <div class="-mt-1 px-1">
       <label
-        class="has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-ring/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 relative inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm has-[:focus-visible]:ring-3 sm:min-h-9 sm:px-3"
+        :class="[SLANT_CHOICE, 'inline-flex min-h-11 px-4 text-[0.95rem] sm:min-h-9 sm:px-3.5']"
       >
         <input v-model="adminsOnly" type="checkbox" class="sr-only" :disabled="!online" />
         Admins only

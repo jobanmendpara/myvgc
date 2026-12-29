@@ -430,7 +430,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'this Round')
     </div>
 
     <label class="flex min-h-9 items-center gap-2 text-sm font-medium">
-      <input v-model="bye" type="checkbox" class="size-5" />
+      <input v-model="bye" type="checkbox" class="check-slant" />
       Bye (no Opponent, counts as a win)
     </label>
     <p v-if="bye && error('games')" class="text-destructive text-sm">

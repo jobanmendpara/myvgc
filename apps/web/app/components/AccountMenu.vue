@@ -27,7 +27,11 @@ const MENU_ITEM =
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" size="sm" class="min-w-0" aria-label="Account">
         <UserIcon aria-hidden="true" />
-        <span v-if="user" class="max-w-56 truncate" data-testid="current-user">
+        <span
+          v-if="user"
+          class="font-sans max-w-56 truncate text-sm font-medium tracking-normal normal-case not-italic"
+          data-testid="current-user"
+        >
           {{ user.email }}
         </span>
         <ChevronDownIcon class="text-muted-foreground" aria-hidden="true" />

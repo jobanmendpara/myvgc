@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SLANT_CHOICE } from '@/lib/controls'
 import {
   SelectContent,
   SelectIcon,
@@ -28,7 +29,7 @@ const modeGroup = useId()
     <SelectRoot :model-value="palette" @update:model-value="setPalette">
       <SelectTrigger
         aria-label="Color scheme"
-        class="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex h-9 items-center gap-1 rounded-md border bg-transparent px-2 text-sm shadow-xs outline-none focus-visible:ring-3"
+        class="field-box flex h-9 items-center gap-1 px-2 text-sm"
       >
         <ThemeSwatch :palette="current.value" :mode="resolvedMode" />
         <!-- Colors only; the name is here for screen readers, and shows in the open list. -->
@@ -64,17 +65,8 @@ const modeGroup = useId()
     </SelectRoot>
 
     <!-- A three-way toggle: native radios, so the keyboard and screen readers work as expected. -->
-    <div
-      role="radiogroup"
-      aria-label="Mode"
-      class="border-input bg-muted inline-flex h-9 items-center rounded-md border p-0.5"
-    >
-      <label
-        v-for="m in MODES"
-        :key="m.value"
-        :title="m.label"
-        class="text-muted-foreground hover:text-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-ring/50 inline-flex h-full cursor-pointer items-center rounded-sm px-2.5 has-[:checked]:shadow-xs has-[:focus-visible]:ring-3"
-      >
+    <div role="radiogroup" aria-label="Mode" class="inline-flex h-9 items-center gap-2 px-1">
+      <label v-for="m in MODES" :key="m.value" :title="m.label" :class="[SLANT_CHOICE, 'h-9 px-3']">
         <input
           type="radio"
           :name="modeGroup"

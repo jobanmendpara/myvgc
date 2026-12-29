@@ -124,8 +124,8 @@ const abilityRows = computed(() =>
 /** A filter chip's look, picked or not. */
 const chip = (picked: boolean) => [
   focus,
-  'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:opacity-50',
-  picked ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70',
+  'slant font-heading px-2.5 py-0.5 text-[0.85rem] font-semibold tracking-[0.06em] uppercase disabled:opacity-50',
+  picked ? 'text-background [--slant:var(--foreground)]' : '',
 ]
 /** A type filter button's look, picked or not, when `any` type is picked. */
 const typeButton = (picked: boolean, any: boolean) => [
