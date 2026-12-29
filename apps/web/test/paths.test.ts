@@ -62,7 +62,7 @@ describe('Pokédex links', () => {
 describe('Settings links', () => {
   it('links to a section of the Settings page', () => {
     expect(settingsPath('player-details')).toBe('/settings?section=player-details')
-    expect(settingsPath('appearance')).toBe('/settings?section=appearance')
+    expect(settingsPath('your-data')).toBe('/settings?section=your-data')
   })
 })
 
