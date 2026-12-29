@@ -15,6 +15,6 @@ every row is decided. Prototypes live in folders next to this file.
 | 8   | Lists and rows     | Team, Tournament, Round and Opponent rows, Opponent timeline                  | M1, "Ruled" (`lists-and-rows/`)     |
 | 9   | Badges and icons   | `Badge`, legality, age division, Environment, type icons, move category       | N1, "Slant" (`badges-and-icons/`)   |
 | 10  | Overlays           | `Dialog`, `AlertDialog`, `Sheet`, account and slot menus, Short card          | O1, "Ruled" (`overlays/`)           |
-| 11  | Messages           | `Alert`, toast, sync bar, update banner, offline notices, empty states        |                                     |
+| 11  | Messages           | `Alert`, toast, sync bar, update banner, offline notices, empty states        | P1, "Ruled" (`messages/`)           |
 | 12  | Data display       | Tables, statistics, win rate meter, type chart                                |                                     |
 | 13  | Loading            | `Skeleton` screens                                                            |                                     |
