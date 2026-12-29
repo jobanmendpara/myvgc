@@ -19,15 +19,17 @@
 #
 # It never touches Production, which gets a Release only by Promotion (ADR 49, ADR 50).
 #
-# It runs on its own, after Release (a tag push) or Auto-release (which calls release.yml) ends
-# well, so a failed deploy is reported as the deploy's, not the release's. Every merge into main
-# releases (ADR 43), and a Release of a pre-release tag ends well too, so the run deploys only when
+# It runs on its own, so a failed deploy is reported as the deploy's, not the release's. The run's
+# title names the version (MYVGC-932), and GitHub fixes a title when the run starts, so the run is
+# told the version: Auto-release (which calls release.yml) starts it with the `version` input once
+# its Release is published, and a tag push of Release is followed by `workflow_run`, whose branch is
+# the tag. A Release of a pre-release tag ends well too, so that run deploys only when
 # the commit released carries a Release tag (v0.4.1) or a Hotfix tag (v0.4.7-hotfix.1, which only
 # the maintainer pushes), and skips every other pre-release such as v0.5.0-rc.1
 # (.github/scripts/released-tag.sh, MYVGC-906). Before deploying it pins UAT's image tag in Coolify
 # to that version (scripts/coolify-set-image-tag.sh): a Hotfix publishes only its own version tag,
-# not :latest or :edge, and the next Release pins UAT back to the newest Release. Run it by hand to
-# redeploy whatever UAT's image tag is now.
+# not :latest or :edge, and the next Release pins UAT back to the newest Release. Run it by hand
+# with no version to redeploy whatever UAT's image tag is now.
 #
 # Settings (ADR 49), each a repository variable unless noted:
 #   COOLIFY_URL           the Coolify panel's address
@@ -41,11 +43,20 @@
 # Migrations run while the previous release still serves, so they must keep it working (ADR 35).
 name: Deploy UAT
 
+run-name: >-
+  ${{ inputs.version && format('Deploy UAT {0}', inputs.version)
+  || github.event_name == 'workflow_run' && format('Deploy UAT {0}', github.event.workflow_run.head_branch)
+  || 'Redeploy UAT' }}
+
 on:
   workflow_run:
-    workflows: [Release, Auto-release]
+    workflows: [Release]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      version:
+        description: A Release version to deploy, without the v. Empty redeploys UAT's image tag.
+        type: string
 
 permissions:
   contents: read
@@ -74,12 +85,17 @@ jobs:
       - name: Decide which version was released
         id: release
         # Outputs `deploy`, and `tag`: the version released, without the leading v (the version
-        # /api/health serves and the image's tag), empty for a run by hand.
+        # /api/health serves and the image's tag), empty for a redeploy with no version.
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          VERSION: ${{ inputs.version }}
         run: |
+          if [[ -n $VERSION ]]; then
+            .github/scripts/released-tag.sh <<<"v${VERSION#v}"
+            exit 0
+          fi
           if [[ $EVENT == workflow_dispatch ]]; then
             echo "Run by hand: redeploying whatever UAT's image tag is now."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
@@ -227,3 +243,19 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}
         run: .github/scripts/record-deployment.sh
+
+  # The Bug in Orbit for a failed deploy. Called from here, since no `workflow_run` follows a run
+  # that Auto-release started (MYVGC-932). Not for a run someone cancelled; a job that timed out is
+  # reported.
+  report:
+    needs: [deploy, retry]
+    if: >-
+      !cancelled() &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    uses: ./.github/workflows/report-failure.yml
+    with:
+      workflow: Deploy UAT
+      tag: ${{ needs.deploy.outputs.tag && format('v{0}', needs.deploy.outputs.tag) || '' }}
+    secrets:
+      ORBIT_URL: ${{ secrets.ORBIT_URL }}
+      ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
