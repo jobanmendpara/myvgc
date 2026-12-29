@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data display: Q3 Slant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut)}
+.top{padding-bottom:14px}.m{display:flex;flex-direction:column;gap:6px;font-size:.875rem}.m>div:first-child{display:flex;justify-content:space-between;align-items:baseline}.m small{color:var(--mut);font-size:.875rem}
+.lk{color:inherit;font-size:.75rem;text-decoration:underline;opacity:.75}.dt-table th button{background:none;border:0;color:inherit;padding:0;cursor:pointer}
+.dt-chart{border-collapse:separate;border-spacing:0;overflow:hidden;font-size:.75rem;width:100%}.dt-chart th,.dt-chart td{text-align:center;height:34px;border:0 solid var(--line);border-width:0 0 1px 1px;padding:0}
+.dt-chart tbody th,.dt-chart thead th,.dt-chart thead td{font:700 .75rem 'Barlow Condensed',sans-serif;letter-spacing:.06em}
+.dt-chart td.hit{background:var(--hit);color:#fff;font-weight:600}
+.pill{display:inline-block;width:30px;border-radius:2px;color:#fff;padding:2px 0}
+
+body .dt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+body .dt-tile{border-radius:3px!important;background:var(--t-card);padding:0!important;overflow:hidden;display:flex;flex-direction:column;margin:0}
+body .dt-tile dt{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700!important;font-size:.82rem!important;padding:7px 10px 0;margin:0}
+body .dt-tile dd{margin:0;padding:0 10px;font-variant-numeric:tabular-nums}
+body .dt-tile dt+dd{font-family:'Barlow Condensed',sans-serif!important;font-weight:700!important;font-size:2.1rem!important;line-height:1.15!important;color:var(--t-fg)}
+body .dt-tile dd:last-child{padding-bottom:9px}
+body .dt-tile dd+dd{font-size:.75rem!important;color:var(--t-mut)}
+body .dt-panel{border-radius:3px!important;background:var(--t-card);padding:0 14px 14px!important;overflow:hidden;gap:14px!important}
+body .dt-ph{margin:0 -14px!important;padding:9px 14px!important;display:flex;justify-content:space-between;align-items:center!important}
+body .dt-ph h2,body .dt-ph h3{margin:0;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700!important;font-size:1.1rem!important}
+body .dt-meter{height:10px!important;border-radius:0!important;background:var(--t-sec)!important;overflow:hidden}
+body .dt-meter>div{border-radius:0!important;background:var(--t-fg)!important;height:100%}
+body .dt-meterwrap span.font-semibold,body .dt-meterwrap b{font-family:'Barlow Condensed',sans-serif;font-size:1.25rem;font-weight:700}
+body .dt-table{border-radius:3px;background:var(--t-card);overflow-x:auto}
+body .dt-table table{width:100%;border-collapse:collapse!important}
+body .dt-table thead th{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:700!important;font-size:.8rem!important;padding:6px 10px!important;line-height:1.15;border:0}
+body .dt-table thead button{font:inherit!important;text-transform:inherit!important;letter-spacing:inherit!important}
+body .dt-table tbody td{padding:9px 10px!important;font-variant-numeric:tabular-nums}
+body .dt-table thead th:first-child,body .dt-table tbody td:first-child{text-align:left}
+body .dt-table thead th+th,body .dt-table tbody td+td{text-align:right}
+body .dt-table tbody tr{border:0!important} body .dt-table tbody tr+tr{border-top:1px solid var(--t-line)!important}
+body .dt-table tbody td:last-child{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem}
+body .dt-chart{border-radius:3px!important}
+body .dt-chart thead th{padding:4px!important}
+
+body .dt-tile,body .dt-panel,body .dt-table,body .dt-chart{border:1px solid var(--t-line)!important}
+body .dt-tile dt,body .dt-ph h2,body .dt-ph h3{position:relative;isolation:isolate;width:fit-content;color:var(--t-bg)!important;padding:2px 14px 2px 10px}
+body .dt-tile dt{margin:8px 0 0 6px}
+body .dt-tile dt::before,body .dt-ph h2::before,body .dt-ph h3::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--t-fg);transform:skewX(-12deg);border-radius:3px}
+body .dt-ph{padding:10px 10px 0!important}
+body .dt-meter{height:12px!important;background:var(--t-sec)!important;transform:skewX(-20deg);margin:0 3px}
+body .dt-table thead th{border-bottom:3px solid var(--t-fg)!important}
+body .dt-chart thead th,body .dt-chart tbody th{border-color:var(--t-line)!important}
+body .dt-chart thead th{border-bottom:3px solid var(--t-fg)!important} body .dt-chart tbody th{border-right:3px solid var(--t-fg)!important}
+body .dt-chart tbody td{position:relative;isolation:isolate}
+body .dt-chart tbody td.hit{background:transparent!important}
+body .dt-chart tbody td.hit::before{content:'';position:absolute;inset:3px 4px;z-index:-1;background:var(--hit);transform:skewX(-12deg);border-radius:3px}
+
+</style>
+</helmet>
+<div style="width:390px;height:1300px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+</header>
+<div class="page"><h1>Q3. Slant</h1><p style="color:var(--mut)">Slanted title tags, meter bars and type chart cells.</p>
+<h2>Stat tiles</h2><dl class="dt-tiles"><div class="dt-tile"><dt>Tournaments</dt><dd>6</dd></div><div class="dt-tile"><dt>Round win rate</dt><dd>64%</dd><dd>23-13-0</dd></div><div class="dt-tile"><dt>Game win rate</dt><dd>61%</dd><dd>49-31 in Games</dd></div><div class="dt-tile"><dt>Championship Points</dt><dd>180</dd><dd>2026</dd></div></dl>
+<h2>Win rate meter</h2><section class="dt-panel" style="display:flex;flex-direction:column"><div class="dt-ph"><h3>Win rate by Round</h3><a class="lk" href="#">Statistics</a></div><div class="m dt-meterwrap"><div><span>Swiss</span><span><b>67%</b> <small>· 20-10-0</small></span></div><div class="dt-meter" role="meter" aria-label="Swiss win rate" aria-valuenow="67"><div style="width:67%"></div></div></div><div class="m dt-meterwrap"><div><span>Top cut</span><span><b>50%</b> <small>· 3-3-0</small></span></div><div class="dt-meter" role="meter" aria-label="Top cut win rate" aria-valuenow="50"><div style="width:50%"></div></div></div><div class="m dt-meterwrap"><div><span>Best of 3</span><span><b>71%</b> <small>· 15-6-0</small></span></div><div class="dt-meter" role="meter" aria-label="Best of 3 win rate" aria-valuenow="71"><div style="width:71%"></div></div></div></section>
+<h2>Table</h2><div class="dt-table"><table><thead><tr><th scope="col"><button type="button">Your species</button></th><th scope="col"><button type="button">Brought ↓</button></th><th scope="col">W-L-T</th><th scope="col">Win<br>rate</th></tr></thead><tbody><tr><td>Incineroar</td><td>24</td><td>16-8-0</td><td>67%</td></tr><tr><td>Rillaboom</td><td>19</td><td>11-8-0</td><td>58%</td></tr><tr><td>Amoonguss</td><td>12</td><td>9-3-0</td><td>75%</td></tr><tr><td>Urshifu</td><td>7</td><td>3-4-0</td><td>43%</td></tr></tbody></table></div>
+<h2>Type chart</h2><table class="dt-chart" aria-label="Type chart"><thead><tr><td></td><th scope="col"><span class="pill" style="background:#e8552d">FIR</span></th><th scope="col"><span class="pill" style="background:#3b82d6">WAT</span></th><th scope="col"><span class="pill" style="background:#3f9d46">GRS</span></th><th scope="col"><span class="pill" style="background:#d4a017">ELE</span></th><th scope="col"><span class="pill" style="background:#3aa7b5">ICE</span></th><th scope="col"><span class="pill" style="background:#a87a3d">GRD</span></th><th scope="col"><span class="pill" style="background:#6b5a94">GHO</span></th></tr></thead><tbody><tr><th scope="row"><span class="pill" style="background:#e8552d">FIR</span></th><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#059669">2</td><td></td><td class="hit" style="--hit:#059669">2</td><td></td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#3b82d6">WAT</span></th><td class="hit" style="--hit:#059669">2</td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#ef4444">½</td><td></td><td></td><td class="hit" style="--hit:#059669">2</td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#3f9d46">GRS</span></th><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#059669">2</td><td class="hit" style="--hit:#ef4444">½</td><td></td><td></td><td class="hit" style="--hit:#059669">2</td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#d4a017">ELE</span></th><td></td><td class="hit" style="--hit:#059669">2</td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#ef4444">½</td><td></td><td class="hit" style="--hit:#000">0</td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#3aa7b5">ICE</span></th><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#059669">2</td><td></td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#059669">2</td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#a87a3d">GRD</span></th><td class="hit" style="--hit:#059669">2</td><td></td><td class="hit" style="--hit:#ef4444">½</td><td class="hit" style="--hit:#059669">2</td><td></td><td></td><td></td></tr><tr><th scope="row"><span class="pill" style="background:#6b5a94">GHO</span></th><td></td><td></td><td></td><td></td><td></td><td></td><td class="hit" style="--hit:#059669">2</td></tr></tbody></table>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+state = { dark: false, on: 1 };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+return base;
+}
+}
+</script>
+</body>
+</html>

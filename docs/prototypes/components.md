@@ -16,5 +16,5 @@ every row is decided. Prototypes live in folders next to this file.
 | 9   | Badges and icons   | `Badge`, legality, age division, Environment, type icons, move category       | N1, "Slant" (`badges-and-icons/`)   |
 | 10  | Overlays           | `Dialog`, `AlertDialog`, `Sheet`, account and slot menus, Short card          | O1, "Ruled" (`overlays/`)           |
 | 11  | Messages           | `Alert`, toast, sync bar, update banner, offline notices, empty states        | P1, "Ruled" (`messages/`)           |
-| 12  | Data display       | Tables, statistics, win rate meter, type chart                                |                                     |
+| 12  | Data display       | Tables, statistics, win rate meter, type chart                                | Q1, "Ruled" (`data-display/`)       |
 | 13  | Loading            | `Skeleton` screens                                                            |                                     |
