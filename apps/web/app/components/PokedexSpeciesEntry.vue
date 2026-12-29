@@ -136,7 +136,7 @@ const textLinkClass =
         :key="form"
         :to="pokedexSpeciesPath(form)"
         :aria-current="form === species ? 'page' : undefined"
-        class="hover:bg-muted aria-[current=page]:border-primary aria-[current=page]:bg-primary/10 focus-visible:ring-ring/50 flex items-center gap-1 rounded-full border py-0.5 pr-2.5 pl-1 text-xs outline-none focus-visible:ring-3 aria-[current=page]:font-medium"
+        class="slant focus-visible:ring-ring/50 aria-[current=page]:text-background flex items-center gap-1 rounded py-0.5 pr-2.5 pl-1.5 text-xs outline-none focus-visible:ring-3 aria-[current=page]:font-medium aria-[current=page]:[--slant:var(--foreground)]"
       >
         <Sprite :species="form" surface="pokedex-form" />
         {{ names.data.value.species[form] ?? form }}
@@ -194,9 +194,9 @@ const textLinkClass =
         <template v-for="stat in STAT_IDS" :key="stat">
           <dt class="text-muted-foreground">{{ STAT_NAMES[stat] }}</dt>
           <dd class="text-right font-medium tabular-nums">{{ stats[stat] }}</dd>
-          <dd aria-hidden="true" class="bg-muted h-2 overflow-hidden rounded-full">
+          <dd aria-hidden="true" class="bg-muted h-2 overflow-hidden">
             <div
-              class="h-full rounded-full"
+              class="h-full"
               :class="statColor(stats[stat])"
               :style="{ width: statWidth(stats[stat]) }"
             />

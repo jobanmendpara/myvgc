@@ -154,7 +154,7 @@ function clearSearch() {
             <li
               v-for="species in pokemon"
               :key="species"
-              class="bg-muted flex items-center gap-1 rounded-full py-0.5 pr-1 pl-2 text-sm"
+              class="slant flex items-center gap-1 py-0.5 pr-1 pl-2 text-sm"
             >
               <Sprite :species="species" surface="pokemon-pick" />
               <span>{{ nameOf(species) }}</span>
@@ -162,7 +162,7 @@ function clearSearch() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                class="size-6 rounded-full"
+                class="size-6"
                 :aria-label="`Remove ${nameOf(species)}`"
                 @click="unpick(species)"
               >
