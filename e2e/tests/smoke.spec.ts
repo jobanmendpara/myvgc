@@ -1225,6 +1225,40 @@ test.describe('Short cards', () => {
     }
     await shows()
 
+    // Only one card is open at a time: opening another closes the first (MYVGC-938).
+    const moves = page.getByTestId('short-card-moves')
+    const items = page.getByTestId('short-card-items')
+    if (touch) {
+      // Safari on a phone doesn't focus a tapped button, unlike Chromium, where moving the focus
+      // alone would close the first card.
+      await page.evaluate(() =>
+        document.addEventListener('mousedown', (event) => event.preventDefault(), true),
+      )
+      await open('Sneasler', 'Fake Out', 'Fake Out details')
+      await expect(moves).toBeVisible()
+      await open('Garchomp', 'Choice Scarf', 'Choice Scarf details')
+      await expect(items).toBeVisible()
+      await expect(moves).toBeHidden()
+      await builds
+        .filter({ hasText: 'Garchomp' })
+        .getByRole('button', { name: "Garchomp's Type matchups" })
+        .tap()
+      await expect(page.getByTestId('short-card-types')).toBeVisible()
+      await expect(items).toBeHidden()
+      // A tap anywhere else still closes it.
+      await page.getByRole('heading', { name: 'Short cards Team' }).tap()
+      await expect(page.getByTestId('short-card-types')).toBeHidden()
+    } else {
+      // A card opened from the keyboard closes when the mouse opens another.
+      await builds.filter({ hasText: 'Sneasler' }).getByText('Fake Out', { exact: true }).focus()
+      await expect(moves).toBeVisible()
+      await open('Garchomp', 'Choice Scarf', 'Choice Scarf details')
+      await expect(items).toBeVisible()
+      await expect(moves).toBeHidden()
+      await close()
+      await expect(items).toBeHidden()
+    }
+
     // With no signal, after a reload, the cards come from the device.
     await goOffline(page)
     await page.reload()
