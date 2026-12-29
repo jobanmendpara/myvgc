@@ -6,6 +6,7 @@
     "node": "^24.11.0"
   },
   "scripts": {
+    "renew:ios": "bash renew.sh",
     "sync": "cap sync ios",
     "xcode": "cap open ios"
   },
