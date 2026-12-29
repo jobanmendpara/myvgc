@@ -28,7 +28,7 @@ useChampionsPokedex()
   <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
     <header class="shrink-0 border-b">
       <div
-        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3"
+        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 pt-[calc(0.75rem+var(--ios-top-margin))] pb-3"
       >
         <div class="flex items-center gap-2">
           <MainMenuDrawer />

@@ -344,20 +344,18 @@
 }
 
 /*
- * iOS 26 and later blur the top of an app opened from the Home Screen, over the header's icon and
- * title, unless something fixed there has a solid colour for WebKit to extend up into the status
- * bar (MYVGC-933). The strip in app.vue is that something. It's as tall as the header's top
- * padding, so it covers no content at the top of a page. It has to be more than 10px tall to
- * count. Everywhere else it is 0px. Only iOS supports -webkit-touch-callout.
+ * iOS 26 and later blur the top of an app opened from the Home Screen, reaching about 40px below
+ * the status bar, over whatever is there. The headers start that much lower in the installed iOS
+ * app, clear of the blur (MYVGC-933). Only iOS supports -webkit-touch-callout.
  */
 :root {
-  --ios-top-edge: 0px;
+  --ios-top-margin: 0px;
 }
 
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
     :root {
-      --ios-top-edge: 12px;
+      --ios-top-margin: 2rem;
     }
   }
 }
