@@ -33,7 +33,7 @@ const details = computed(() => pokedex.data.value?.items[props.item])
         <span class="text-muted-foreground text-xs">{{
           details?.megas ? 'Mega Stone' : 'Item'
         }}</span>
-        <h1 class="text-2xl font-semibold break-words">{{ name }}</h1>
+        <h1 class="page-title break-words">{{ name }}</h1>
       </div>
     </header>
 

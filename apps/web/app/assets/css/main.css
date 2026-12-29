@@ -1,16 +1,40 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Barlow, shipped with the app so it shows with no signal and asks no other site (ADR 53). */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-400.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-700-italic.css';
+@import '@fontsource/barlow/latin-ext-400.css';
+@import '@fontsource/barlow/latin-ext-500.css';
+@import '@fontsource/barlow/latin-ext-600.css';
+@import '@fontsource/barlow/latin-ext-700.css';
+@import '@fontsource/barlow-condensed/latin-ext-400.css';
+@import '@fontsource/barlow-condensed/latin-ext-500.css';
+@import '@fontsource/barlow-condensed/latin-ext-600.css';
+@import '@fontsource/barlow-condensed/latin-ext-700.css';
+@import '@fontsource/barlow-condensed/latin-ext-700-italic.css';
+
 /* shadcn-vue theme tokens (neutral base colour). */
 /* The theme is a palette plus a mode, both set on <html> (see app/lib/theme.ts):
    data-palette is one of PALETTES; data-mode is the resolved light or dark. */
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  /* Headings and labels, in upright capitals. Buttons set it in italic. */
+  --font-heading: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* Corners are all but square. Only rounded-full, for dots and swatches, is rounder. */
+  --radius-sm: 2px;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: var(--radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -33,7 +57,7 @@
 
 :root,
 [data-palette='neutral'][data-mode='light'] {
-  --radius: 0.625rem;
+  --radius: 3px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -350,6 +374,16 @@
   body {
     @apply bg-background text-foreground;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold tracking-[0.04em] uppercase;
+  }
+  dt,
+  thead th,
+  legend {
+    @apply font-heading tracking-[0.07em] uppercase;
+  }
   /* On a phone the header stays at the top, so scrolling to something stops below it. */
   @media (width < 48rem) {
     html {
@@ -371,4 +405,51 @@
     auto-fill,
     minmax(max(16.25rem, calc((100% - --spacing(6)) / 3)), 1fr)
   );
+}
+
+/* A page's title: large, with a bar in the accent colour beside it. */
+@utility page-title {
+  border-left: 5px solid var(--primary);
+  padding-left: --spacing(2.5);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+/* A field's or a figure's label. */
+@utility label-caps {
+  font-family: var(--font-heading);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/*
+ * The header is dark in both modes, on every palette. It takes the palette's dark tokens (it has
+ * data-mode="dark"), so its accent is the palette's, over one dark surface for all of them.
+ */
+.site-header[data-palette][data-mode='dark'] {
+  color-scheme: dark;
+  --background: #111114;
+  --foreground: #fafafa;
+  --card: #1c1c21;
+  --popover: #1c1c21;
+  --muted: #2a2a30;
+  --muted-foreground: #b4b4bd;
+  --secondary: #2a2a30;
+  --accent: #2a2a30;
+  --accent-foreground: #fafafa;
+  --border: #3c3c42;
+  --input: #3c3c42;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* The app's name, as the header and the log-in pages show it. */
+@utility wordmark {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
 }

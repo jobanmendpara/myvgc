@@ -7,7 +7,7 @@ const save = useSaveNewTeam()
 
 <template>
   <TeamBuilderPage>
-    <h1 class="text-2xl font-semibold">Build a Team</h1>
+    <h1 class="page-title">Build a Team</h1>
     <TeamBuilder :save="save" :cancel-to="cancelTo" />
   </TeamBuilderPage>
 </template>

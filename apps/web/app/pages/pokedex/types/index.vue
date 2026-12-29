@@ -53,7 +53,7 @@ watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
 <template>
   <div class="flex min-w-0 flex-col gap-6" :data-types-layout="layout">
     <ListBackLink to="/pokedex">Pokédex</ListBackLink>
-    <h1 class="text-2xl font-semibold">Types</h1>
+    <h1 class="page-title">Types</h1>
 
     <template v-if="layout === 'calculator'">
       <div class="bg-muted/40 flex flex-col gap-4 rounded-xl border p-4">

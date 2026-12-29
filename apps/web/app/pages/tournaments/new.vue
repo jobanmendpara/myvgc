@@ -45,7 +45,7 @@ const failure = computed(() =>
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-    <h1 class="text-2xl font-semibold">New Tournament</h1>
+    <h1 class="page-title">New Tournament</h1>
     <TournamentFormSkeleton v-if="loading" status="Loading the form" />
     <TournamentForm
       v-else

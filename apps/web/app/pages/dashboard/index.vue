@@ -76,7 +76,7 @@ const playedNothing = computed(
 
 <template>
   <div class="flex flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Dashboard</h1>
+    <h1 class="page-title">Dashboard</h1>
 
     <LatestTournament
       v-if="dashboard.data.value?.latestTournament"

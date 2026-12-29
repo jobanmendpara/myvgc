@@ -98,7 +98,7 @@ function clearSearch() {
     <div class="flex flex-col" :class="wide ? 'shrink-0 gap-3 border-b p-3' : 'gap-6'">
       <div class="flex flex-col gap-1">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="mr-auto" :class="wide ? 'text-lg font-semibold' : 'text-2xl font-semibold'">
+          <h1 class="mr-auto" :class="wide ? 'text-lg font-semibold' : 'page-title'">
             {{ title }}
           </h1>
           <ListStyleControl

@@ -82,7 +82,7 @@ const failure = computed(() =>
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-    <h1 class="text-2xl font-semibold">
+    <h1 class="page-title">
       {{ rejected ? 'Fix Tournament' : 'Edit Tournament' }}
     </h1>
     <TournamentFormSkeleton v-if="loading && !tournament" status="Loading this Tournament" />
