@@ -1,6 +1,6 @@
 <template>
   <div class="flex min-h-dvh flex-col">
-    <header class="border-b">
+    <header class="bg-background sticky top-0 z-30 border-b md:static">
       <div
         class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
       >

@@ -350,6 +350,12 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* On a phone the header stays at the top, so scrolling to something stops below it. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-top: var(--app-header-height, 0px);
+    }
+  }
 }
 
 /*
