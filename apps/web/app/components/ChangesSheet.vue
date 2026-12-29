@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ClockIcon, LockIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
+import { CircleAlertIcon, ClockIcon, LockIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
 import { useOnline } from '@vueuse/core'
 import type { OutboxWrite } from '@/lib/outbox-rules'
 import {

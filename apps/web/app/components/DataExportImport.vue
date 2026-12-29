@@ -111,24 +111,30 @@ function chooseFile(event: Event) {
 
       <div v-if="importFile.data.value" role="status" data-testid="import-counts">
         <p class="mb-2 font-medium">Imported.</p>
-        <table class="w-full max-w-md text-sm">
-          <thead>
-            <tr class="text-muted-foreground text-left">
-              <th scope="col" class="py-1 font-normal"></th>
-              <th scope="col" class="py-1 text-right font-normal">Added</th>
-              <th scope="col" class="py-1 text-right font-normal">Already there</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="kind in IMPORT_KINDS" :key="kind" class="border-t">
-              <th scope="row" class="py-1 text-left font-normal">{{ IMPORT_KIND_LABELS[kind] }}</th>
-              <td class="py-1 text-right tabular-nums">{{ importFile.data.value[kind].added }}</td>
-              <td class="py-1 text-right tabular-nums">
-                {{ importFile.data.value[kind].alreadyThere }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="data-box max-w-md overflow-x-auto">
+          <table class="data-table text-sm">
+            <thead>
+              <tr class="text-muted-foreground text-left">
+                <th scope="col" class="py-1 font-normal"></th>
+                <th scope="col" class="py-1 text-right font-normal">Added</th>
+                <th scope="col" class="py-1 text-right font-normal">Already there</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="kind in IMPORT_KINDS" :key="kind" class="border-t">
+                <th scope="row" class="py-1 text-left font-normal">
+                  {{ IMPORT_KIND_LABELS[kind] }}
+                </th>
+                <td class="py-1 text-right tabular-nums">
+                  {{ importFile.data.value[kind].added }}
+                </td>
+                <td class="py-1 text-right tabular-nums">
+                  {{ importFile.data.value[kind].alreadyThere }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>

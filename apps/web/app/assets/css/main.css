@@ -747,3 +747,54 @@
   line-height: 1.2;
   text-transform: uppercase;
 }
+
+/*
+ * Tiles, panels and tables of figures (Ruled, MYVGC-951): a strong outline, and titles and table
+ * headers on a shaded band with a ruled edge.
+ */
+@layer components {
+  .data-box {
+    border: 1.5px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .data-band {
+    background: var(--secondary);
+    border-bottom: 1.5px solid var(--foreground);
+  }
+
+  .data-table {
+    width: 100%;
+
+    thead {
+      background: var(--secondary);
+    }
+
+    thead th {
+      border-bottom: 1.5px solid var(--foreground);
+      padding: 0.375rem 0.625rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    thead button {
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    :is(td, tbody th) {
+      padding-inline: 0.625rem;
+    }
+  }
+}
+
+/* A large figure: a stat tile's value or a record. */
+@utility figure {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
