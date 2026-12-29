@@ -13,7 +13,7 @@ import {
   TYPES,
 } from '@myvgc/core/schema'
 import type { PokedexTabKind } from '@/composables/usePokedexTab'
-import { MOVE_TYPE_ICON_SIZE } from '@/lib/icons'
+import { MOVE_TYPE_ICON_SIZE, TYPE_COLOURS } from '@/lib/icons'
 import { focus } from '@/lib/list-style-look'
 import {
   pokedexAbilityPath,
@@ -133,7 +133,7 @@ const chip = (picked: boolean) => [
 const typeButton = (picked: boolean, any: boolean) => [
   focus,
   'slant flex h-7 items-center justify-center px-1 transition-opacity',
-  picked ? '[--slant:var(--foreground)]' : any ? 'opacity-45 hover:opacity-100' : '',
+  picked ? '[--slant-line:3px]' : any ? 'opacity-45 hover:opacity-100' : '',
 ]
 </script>
 
@@ -196,6 +196,7 @@ const typeButton = (picked: boolean, any: boolean) => [
             v-for="type in TYPES"
             :key="type.id"
             type="button"
+            :style="{ '--slant': TYPE_COLOURS[type.id] }"
             :class="typeButton(speciesTypes.includes(type.id), speciesTypes.length > 0)"
             :aria-pressed="speciesTypes.includes(type.id)"
             @click="speciesTypes = togglePickedType(speciesTypes, type.id)"
@@ -244,6 +245,7 @@ const typeButton = (picked: boolean, any: boolean) => [
             v-for="type in TYPES"
             :key="type.id"
             type="button"
+            :style="{ '--slant': TYPE_COLOURS[type.id] }"
             :class="typeButton(moveType === type.id, moveType !== undefined)"
             :aria-pressed="moveType === type.id"
             @click="moveType = moveType === type.id ? undefined : type.id"
