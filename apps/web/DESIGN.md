@@ -1,61 +1,44 @@
 ---
 name: MyVGC
-description: A calm, bordered notebook for logging Pokémon VGC Rounds between Rounds, built on shadcn-vue.
+description: A competitive, broadcast-style design language for tracking Pokémon VGC play, built on shadcn-vue.
 colors:
-  neutral-light-background: 'oklch(1 0 0)'
-  neutral-light-foreground: 'oklch(0.145 0 0)'
-  neutral-light-primary: 'oklch(0.205 0 0)'
-  neutral-light-muted: 'oklch(0.97 0 0)'
-  neutral-light-muted-foreground: 'oklch(0.556 0 0)'
-  neutral-light-border: 'oklch(0.922 0 0)'
-  neutral-light-ring: 'oklch(0.708 0 0)'
-  neutral-dark-background: 'oklch(0.145 0 0)'
-  neutral-dark-foreground: 'oklch(0.985 0 0)'
-  neutral-dark-card: 'oklch(0.205 0 0)'
-  neutral-dark-primary: 'oklch(0.922 0 0)'
-  neutral-dark-muted: 'oklch(0.269 0 0)'
-  neutral-dark-muted-foreground: 'oklch(0.708 0 0)'
-  neutral-dark-border: 'oklch(1 0 0 / 10%)'
-  destructive-light: 'oklch(0.577 0.245 27.325)'
-  destructive-dark: 'oklch(0.704 0.191 22.216)'
-  pikachu-light-primary: 'oklch(0.85 0.17 90)'
-  pikachu-dark-primary: 'oklch(0.82 0.16 90)'
-  lapras-light-primary: 'oklch(0.5 0.12 225)'
-  lapras-dark-primary: 'oklch(0.76 0.11 215)'
+  # The default palette, Red vs blue, in light and dark. The other palettes are in main.css.
+  accent-light: 'oklch(0.52 0.2 27)'
+  accent-dark: '#f15151'
+  second-light: '#2563c9'
+  second-dark: '#3b82f6'
+  background-light: '#ffffff'
+  background-dark: '#18181b'
+  header: '#111114'
+  # Fixed in every palette.
+  error: '#b91c1c'
+  win: '#047857'
+  tie: '#52525b'
+  waiting: '#b45309'
 typography:
-  splash:
-    fontFamily: 'system sans-serif stack'
-    fontSize: 'clamp(2rem, 8vw, 2.75rem)'
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: '-0.02em'
-  brand:
-    fontFamily: 'system sans-serif stack'
-    fontSize: '1.125rem'
-    fontWeight: 600
   body:
-    fontFamily: 'system sans-serif stack'
+    fontFamily: 'Barlow, ui-sans-serif, system-ui, sans-serif'
     fontSize: '0.875rem'
     fontWeight: 400
-  label:
-    fontFamily: 'system sans-serif stack'
-    fontSize: '0.875rem'
-    fontWeight: 500
-  caption:
-    fontFamily: 'system sans-serif stack'
-    fontSize: '0.75rem'
-    fontWeight: 400
-  overline:
-    fontFamily: 'system sans-serif stack'
-    fontSize: '0.75rem'
-    fontWeight: 500
-    letterSpacing: '0.025em'
+  heading:
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif"
+    fontWeight: 700
+    letterSpacing: '0.04em'
+  page-title:
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif"
+    fontSize: '2rem'
+    fontWeight: 700
+    lineHeight: 1.1
+  button:
+    fontFamily: "'Barlow Condensed', 'Arial Narrow', sans-serif"
+    fontSize: '1.125rem'
+    fontWeight: 700
+    letterSpacing: '0.05em'
 rounded:
-  sm: '6px'
-  md: '8px'
-  lg: '10px'
-  xl: '14px'
-  full: '9999px'
+  sm: '2px'
+  md: '3px'
+  slant: '4px'
+  button: '8px'
 spacing:
   xs: '4px'
   sm: '8px'
@@ -64,223 +47,255 @@ spacing:
   xl: '24px'
 components:
   button-primary:
-    backgroundColor: '{colors.neutral-light-primary}'
-    textColor: '{colors.neutral-light-background}'
-    typography: '{typography.label}'
-    rounded: '{rounded.md}'
-    height: '36px'
-    padding: '8px 16px'
-  button-outline:
-    backgroundColor: '{colors.neutral-light-background}'
-    textColor: '{colors.neutral-light-foreground}'
-    typography: '{typography.label}'
-    rounded: '{rounded.md}'
-    height: '36px'
-    padding: '8px 16px'
+    backgroundColor: '{colors.accent-light}'
+    textColor: '#ffffff'
+    typography: '{typography.button}'
+    rounded: '{rounded.button}'
+    height: '44px'
+    padding: '0 18px'
   input:
-    backgroundColor: '{colors.neutral-light-background}'
-    textColor: '{colors.neutral-light-foreground}'
+    backgroundColor: '{colors.background-light}'
     typography: '{typography.body}'
     rounded: '{rounded.md}'
-    height: '36px'
+    height: '44px'
     padding: '4px 12px'
-  badge:
-    backgroundColor: '{colors.neutral-light-primary}'
-    textColor: '{colors.neutral-light-background}'
-    typography: '{typography.caption}'
-    rounded: '{rounded.full}'
-    padding: '2px 8px'
   card:
-    backgroundColor: '{colors.neutral-light-background}'
-    textColor: '{colors.neutral-light-foreground}'
-    rounded: '{rounded.lg}'
+    backgroundColor: '{colors.background-light}'
+    rounded: '{rounded.md}'
     padding: '16px'
 ---
 
 # Design System: MyVGC
 
-Documented from `apps/web` at commit `fbf05cc`. Product facts live in `PRODUCT.md`; this file records only how the shipped app looks.
+How MyVGC looks, and why. Read this before any UI work. Product facts are in `PRODUCT.md`, terms in `CONTEXT.md`, and the decision to have a design language of its own is [ADR 53](../../docs/adr/0053-broadcast-design-language.md).
+
+## Keeping this document alive
+
+This document changes as the app does. It describes what ships on `main`.
+
+- **A PR that changes the design changes this file.** That covers a new component or variant, a new token or colour, a changed pattern, and a new or reversed design decision. A decision also gets a row in the [decision log](#decision-log).
+- **The maintainer picks the design.** A new look for something is shown as options on real pages (`pnpm preview` and `pnpm screenshots`) before it is built. Don't restyle past what this document says without that pick.
+- **The code holds the values.** Tokens and shared classes are in `app/assets/css/main.css`, variants beside their components. If this file and the code disagree, say so to the maintainer and fix whichever is wrong in the same PR.
+- **Reversing ADR 53** needs a new ADR. Changing a detail within it needs only this file.
 
 ## Overview
 
-**Creative North Star: "The Event Notebook"**
+**Creative North Star: "The Broadcast".** MyVGC looks like the on-screen graphics of a competitive broadcast: a dark header, condensed capitals, ruled tables, slanted blocks and hard corners. It should convey **speed, intensity and competition**, and match the slant and energy of the app icon.
 
-MyVGC looks like a quiet, ruled notebook that a player opens between Rounds. Surfaces are flat and bordered, text is the system sans-serif at small sizes, and colour does little more than mark the current page, the primary action and the state of a change. The data leads: Pokémon build cards, Records and Round lists carry the page, and the chrome stays out of the way. It is the stock shadcn-vue "new-york" system on Tailwind CSS 4, themed through CSS variables, with no custom font and no bespoke component library.
+It is a tool used between Rounds, not a game. A style that feels like a video game menu is wrong here, even when it looks exciting. So is the default web app look the revamp replaced.
 
-The voice is utilitarian and calm. Playfulness is kept to a few deliberate places: the Sprites and Type icons, the Pikachu and Lapras palettes, and the hopping letters of the Splash screen. Nothing else in the interface is decorative.
+### Principles
 
-It is not a game UI: there is no Pokémon-branded chrome, no gradient and no glossy surface. The Sprites and Type icons are the only illustrative elements. It is not a marketing site either: there is no hero section, large illustration or decorative motion outside the Splash screen.
+1. **Data leads.** Pokémon builds, records and Round lists carry the page. Chrome is ruled lines and small labels.
+2. **Only buttons have depth.** Everything else is flat, so what can be pressed is obvious.
+3. **The slant is the signature.** Buttons, badges, chips and toggles lean. Boxes, fields, tables and text stay upright.
+4. **Colour means something.** The accent says "this is yours to press" or "you are here". Red, green and amber are states, never decoration.
+5. **Consistent over clever.** One text colour rule per family, one place to mark focus, one mark for the current item.
+6. **Phone first, offline.** Big tap targets (44px), and nothing fetched from another site.
 
-**Key Characteristics:**
+## Colour
 
-- Flat surfaces separated by 1px borders; shadows are rare and small.
-- System sans-serif throughout, mostly `0.875rem`, with `0.75rem` for secondary text.
-- Three palettes (Neutral, Pikachu, Lapras), each in light and dark, switched by two attributes on `<html>`.
-- Every page can be restyled by the User through Display options, so layouts hold up in each option.
-- Phone first: a single column with a bottom bar and sheets on a phone; a list and detail split from 1024px.
+### Themes
 
-## Colors
+A theme is a palette plus a mode, set as `data-palette` and `data-mode` on `<html>` before first paint (`app/lib/theme.ts`, repeated in `nuxt.config.ts`). `data-mode` is always the resolved light or dark. The default is **Red vs blue** with the system mode.
 
-A neutral greyscale base with two optional tinted palettes. Colour is a signal, not decoration.
+- **Neutral, Pikachu and Lapras** set every token by hand.
+- **The other palettes** (the app icon's colour schemes) give six colours, and one set of rules in `main.css` derives every token from them. Add a palette this way.
+- **The header is dark in both modes, on every palette** (`.site-header`, `#111114`), taking the palette's dark accent.
 
-The theme is a palette plus a mode. `data-palette` (`neutral`, `pikachu` or `lapras`) and `data-mode` (`light` or `dark`, already resolved from System) are set on `<html>` before first paint, and every colour below is a CSS variable (`--background`, `--primary`, and so on) defined in `app/assets/css/main.css`. A swatch can show a palette that is not active, because the palette rules apply to any element carrying both attributes.
+Use the theme variables (`bg-background`, `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`), so every palette and mode works. A swatch can show a palette that isn't active.
 
-### Primary
+### The accent
 
-- **Ink** (`oklch(0.205 0 0)` light, `oklch(0.922 0 0)` dark): the Neutral palette's primary. Default buttons, the current-page underline, the win-rate bar and the selected row accent.
-- **Pikachu yellow** (`oklch(0.85 0.17 90)` light, `oklch(0.82 0.16 90)` dark): the Pikachu palette's primary, with dark warm-brown text on it.
-- **Lapras blue** (`oklch(0.5 0.12 225)` light, `oklch(0.76 0.11 215)` dark): the Lapras palette's primary, with near-white text on it in light mode.
+The accent is the palette's `--primary`. It marks: the primary button, the bar beside a page title, the "you are here" lines, the selected row and the loading indicator. It is **not** used for selection inside a control (a picker row or a toggle fills with `--foreground`).
 
-### Neutral
+The `secondary` button uses the palette's second colour (`--swatch-third`), or neutral grey on a palette without one.
 
-- **Paper** (`oklch(1 0 0)` light, `oklch(0.145 0 0)` dark): the page background. Cards and popovers use the same white in light and a lifted `oklch(0.205 0 0)` in dark.
-- **Ink text** (`oklch(0.145 0 0)` light, `oklch(0.985 0 0)` dark): body text.
-- **Quiet fill** (`oklch(0.97 0 0)` light, `oklch(0.269 0 0)` dark): `muted`, `secondary` and `accent` share it. Hover rows, move chips, stat boxes and the Labelled type pill.
-- **Quiet text** (`oklch(0.556 0 0)` light, `oklch(0.708 0 0)` dark): `muted-foreground`, for labels, captions and inactive navigation.
-- **Hairline** (`oklch(0.922 0 0)` light, `oklch(1 0 0 / 10%)` dark): borders and dividers. Dark inputs use 15% white.
-- **Focus ring** (`oklch(0.708 0 0)` light, `oklch(0.556 0 0)` dark): drawn at 50% as a 3px ring.
+### Fixed colours
 
-The Pikachu and Lapras palettes tint every neutral toward their hue (warm for Pikachu, cool for Lapras) and give `accent` a visible tint, so hover and selected rows pick up the palette.
+These are the same on every palette, so a meaning never changes with the theme. White text on each.
 
-### Status and meaning
+| Meaning | Colour | Where |
+| --- | --- | --- |
+| Error, loss, illegal | `#b91c1c` (badges, results), `#dc2626` (message cell), `--destructive` (text and field edges) | `Badge`, `RESULT_SLANT`, `.message-cell`, `.field-box` |
+| Win, done | `#047857` | Round results, message cell |
+| Tie | `#52525b` | Round results |
+| Waiting | `#b45309` | Message cell, sync marks |
+| Move category | Physical `#c2410c`, Special `#0369a1`, Status `#52525b` | `MoveCategoryBadge` |
+| Type chart | emerald for 2×, red for ½×, black for immune | `TypeChart` |
+| Type colours | `TYPE_COLOURS` in `app/lib/icons.ts` | The type picker's chips |
 
-- **Destructive red** (`oklch(0.577 0.245 27.325)` light, `oklch(0.704 0.191 22.216)` dark): errors, delete actions, invalid fields and the illegal-Team dot. The same in every palette.
-- **Fixed Tailwind colours for meaning.** A few components use Tailwind's own palette instead of the theme variables, so a meaning reads the same in every palette: the type chart's cells (emerald for 2×, red for ½×, black for immune, white text on each, with a faint ring in dark mode), the Move category badge (orange Physical, sky Special, zinc Status, each with a dark-mode pair), and the unsent-changes bar (emerald when sent, red when refused, amber while waiting).
-
-### Named Rules
-
-**The Signal Rule.** Colour marks one of three things: the current page, the primary action, or the state of a change. Do not use a palette colour as decoration.
-
-**The Palette Rule.** Use the theme variables for surfaces, text, borders and the primary action, so all three palettes and both modes work. Fixed Tailwind colours are only for a meaning that must not change with the palette (the list above), and each one needs a dark-mode pair. The other exceptions are `text-white` on a destructive fill and the black overlay and chip tints (`bg-black/80`, `bg-black/50`, `bg-black/10`).
+**Red only ever means an error or a loss.** The default palette's accent is also red, which is why errors are marked by position and words too (a field's bottom edge and message, a result's word), never by hue alone.
 
 ## Typography
 
-**Font:** the Tailwind default system sans-serif stack. No web font is loaded, which keeps the app fast and works offline.
+**Barlow** for text, **Barlow Condensed** for headings and labels. Both ship with the app (`@fontsource`, Latin and Latin Extended) so they show with no signal. Never load a font from another site.
 
-The scale is small and tight because the screens are dense with data. Headings are barely larger than body text; weight, not size, does most of the work.
+| Role | Style | How |
+| --- | --- | --- |
+| Headings (`h1` to `h3`) | Condensed 700, upright capitals, `0.04em` | Base style in `main.css` |
+| Page title | `2rem`, with a 5px accent bar on its left | `page-title` |
+| Field and figure labels, `dt`, `thead th`, `legend` | Condensed capitals, `0.07em` | `label-caps` |
+| Navigation | Condensed 600 capitals, muted until current, then bold | `nav-label` |
+| Buttons and the app's name | Condensed 700 **italic** capitals | `Button`, `wordmark` |
+| Large figures | Condensed 700, `tabular-nums` | `figure` |
+| Body | Barlow 400, `0.875rem`; inputs `1rem` on a phone so iOS doesn't zoom | |
+| Secondary | `0.75rem`, `text-muted-foreground` | |
 
-### Hierarchy
+Italic is for buttons and the wordmark only. Numbers that line up use `tabular-nums`. A User's own content, such as an email address, is set in Barlow in its own case, not in capitals.
 
-- **Splash** (600, `clamp(2rem, 8vw, 2.75rem)`, line-height 1, tracking `-0.02em`): the "MyVGC" name on the Splash screen only.
-- **Brand** (600, `1.125rem`): "MyVGC" in the header.
-- **Body** (400, `0.875rem`): most text, including inputs on `md` and up. Inputs are `1rem` on a phone, so iOS does not zoom.
-- **Label** (500, `0.875rem`): buttons, navigation links, form labels.
-- **Caption** (400, `0.75rem`): counts, secondary lines, move power and accuracy. Numbers use `tabular-nums`.
-- **Overline** (500, `0.75rem`, tracking `0.025em`, uppercase): the "Stats" heading on a Pokémon build card.
+## Shape, surfaces and depth
 
-**The Tabular Rule.** Numbers that line up (records, stat values, power and accuracy, percentages) use `tabular-nums`.
+- **Corners are all but square:** 3px (`--radius`). Exceptions: the slanted face of a button (8px) and of a chip (4px), and `rounded-full` for dots and swatches.
+- **Borders carry the structure.** There are two weights:
+  - A thin `--border` line, for cards, list frames and the rules between rows.
+  - A strong 1.5px `--foreground` outline, for what stands over or apart from the page: overlays, messages and data panels.
+- **Ruled rows** rather than separate tiles. Group headings and panel titles sit on a shaded band (`bg-secondary`).
+- **Depth:** buttons have a solid 4px bottom edge. Overlays, open lists and the bars floating over the page (sync bar, toast) cast a soft shadow. Nothing resting on the page has a shadow.
+- **No gradients, gloss or glow**, and no Pokémon-branded chrome. Sprites, Item icons and Type icons are the only illustrations.
+
+## Motion
+
+Motion answers an action or shows waiting. There is no shine sweep or decorative animation; the Splash screen's hopping letters are the one flourish.
+
+- A button shifts 3px on hover and presses 4px down onto its edge.
+- Skeletons and the three waiting squares pulse.
+- Overlays fade, zoom or slide in.
+- **Everything stops under `prefers-reduced-motion`** (`motion-reduce:*`). Don't add an animation without this.
 
 ## Layout
 
-A centred column with a `max-w-7xl` (80rem) container and `1rem` (`p-4`) page padding. The header holds the brand (the app icon, `public/favicon.svg`, at 24px with `22%` corners, left of "MyVGC") and the Display options and account buttons, and the main navigation sits under it in a horizontally scrolling row.
+A centred column, `max-w-7xl`, with `p-4` page padding, on Tailwind's 4px spacing step.
 
-- **Breakpoints** are Tailwind's defaults. `lg` (1024px) is the one that changes the layout: Tournaments, Teams and Opponents become a list column (320 to 360px wide) beside a detail pane, each scrolling on its own. Below it, each is a full page.
-- **Spacing** follows Tailwind's 4px step. Cards use `p-4` and `gap-3`; rows use `gap-1.5` to `gap-3`; list rows use `py-2` to `py-3`.
-- **Pokémon build cards** sit in `build-card-grid`: as many columns as fit, up to three, each at least `16.25rem` wide, so six stat boxes hold a label and a Stat Alignment mark on one line.
-- **Phone details.** A bar for unsent changes sits at the bottom of the screen (`max-w-md`, above the safe area), and a full-width update banner in the primary colour sits at the very bottom. Phones edit a Pokémon build in a full-screen sheet.
-- **Auth pages** use a separate centred `max-w-md` layout with the same header.
-
-## Elevation & Depth
-
-Flat, with tonal layering and borders. Depth is shown by a border, not a shadow.
-
-### Shadow Vocabulary
-
-- **`shadow-xs`** (Tailwind's smallest): outline buttons and inputs.
-- **`shadow-sm`**: the selected row in the Detailed List style, together with a 1px primary ring.
-- **`shadow-lg`**: floating layers only: dialogs, sheets, and the unsent-changes bar.
-- **Overlay:** `bg-black/80` behind dialogs and sheets.
-- **Sprite outline (dark mode only):** a 0.5px light `drop-shadow` follows a Sprite's shape so dark Sprites stand out from near-black.
-
-**The Flat Rule.** A resting surface has a border and no shadow. Only something that floats above the page gets one.
-
-## Shapes
-
-Gently rounded. The base radius is `0.625rem` (10px), and the scale derives from it: `sm` 6px, `md` 8px, `lg` 10px, `xl` 14px.
-
-- **Buttons, inputs, move chips and stat boxes:** `md` (8px) or smaller.
-- **Cards, dialogs and the grouped list frame:** `lg` (10px).
-- **The unsent-changes bar:** `xl` (14px).
-- **Badges, the Labelled type pill, the Sprite gap and the win-rate bar:** fully round.
-- **Type icons:** `22%` of their width, like an app icon.
-- **Borders** are 1px in the hairline colour. The only thick borders are the 2px underline under the current main-navigation link and the 4px left edge on the current Compact list row.
+- **Header:** wordmark and app icon, Display options, theme and account. From `md` the main areas are a row of tabs under it. Below `md` they are in the menu drawer and the header stays stuck to the top, opaque (iOS blurs a translucent one in the Home Screen app).
+- **From `lg`,** Tournaments, Teams and Opponents are a list column (320px or 360px) beside a detail pane, each scrolling on its own (`ListDetail`). Below `lg` each is a page of its own. The page in the pane must not remount when the width crosses `lg`.
+- **Settings and Admin** use `SectionMenu`: a side menu from `md`, a row below it.
+- **Auth pages** are a centred `max-w-md` column under the same header.
+- **Pokémon build cards** sit in `build-card-grid`: up to three columns, each at least `16.25rem`.
+- **Bottom of the screen:** the sync bar (above the safe area), and the update banner below everything.
 
 ## Components
 
-The base components are shadcn-vue "new-york" (`app/components/ui`): alert, alert-dialog, badge, button, card, dialog, input, label, native-select, sheet, skeleton, switch, textarea. Icons are Lucide.
+Base components are shadcn-vue "new-york" (`app/components/ui`), restyled. **A newly added shadcn-vue component is not done until it is restyled to match.** Reuse what's here before adding a class of your own. Icons are Lucide.
 
-### Buttons
+### Buttons ("Turbo")
 
-Quiet and compact. A `36px` tall pill-less rectangle (`md` radius) with `0.875rem` medium text. Variants: **default** (primary fill), **destructive**, **outline** (border, `shadow-xs`, background colour), **secondary**, **ghost** (hover fill only) and **link**. Sizes: `xs` 24px, `sm` 32px, `default` 36px, `lg` 40px, and square icon buttons. Hover lowers the fill to 90%; focus shows a 3px ring at 50%; disabled drops to 50% opacity. An invalid field gets a destructive border and a 20% destructive ring.
+A slanted face on a solid bottom edge, with an upright, italic label (`.btn-face` in `main.css`, variants in `ui/button/index.ts`). Heights: `xs` 28px, `sm` 36px, default 44px, `lg` 54px.
 
-### Inputs
+| Variant | Look | Use |
+| --- | --- | --- |
+| `default` | Accent face, darker edge | The page's main action |
+| `secondary` | Darkened second palette colour | A second action that still needs weight |
+| `outline` | Card face, 2px border | Other actions |
+| `destructive` | Outline with red border and text | Delete |
+| `ghost` | No face until hover. Icon-only sizes are flat and upright, with a square tint | Toolbars, rows, close buttons |
+| `link` | Underlined accent text, no face | Inline |
 
-A `36px` field with a hairline border, `md` radius, `shadow-xs` and a transparent fill that is tinted `input/30` in dark mode. Focus swaps the border to the ring colour and adds the 3px ring. Placeholder text uses the quiet text colour.
+Don't put a button inside a slanted block, or restyle one per page.
 
-### Badges and pills
+### Text fields ("Boxed")
 
-Fully round, `0.75rem` medium text with `px-2 py-0.5`. Variants: default, secondary, destructive, outline. The Move category badge and the Labelled type pill follow the same shape on the `muted` fill.
+44px, 3px corners, a thin outline on the card colour (`.field-box`). Label above, in label capitals. **Focus and error both mark the bottom edge** with a 3px underline: foreground for focus, destructive for an error, with the message under the field.
 
-### Cards
+### Pickers ("Solid")
 
-A `1px` hairline border, `lg` radius and `p-4`, with `gap-3` inside. The Pokémon build card is the signature component (below).
+`NativeSelect`, `NamePicker`, `OpponentPicker`, `TypesPicker`. The closed box is a text field. The open list (`.listbox-box`) has a strong outline and ruled rows, and the highlighted row is **inverted**, not accented. An open `NativeSelect` is drawn by the operating system.
 
-### Navigation
+A type to pick is one slanted chip filled with its type colour, with white shadowed text; a picked one gets a 3px outline. Don't put a chip inside another box.
 
-The main navigation is a row of links under the header: quiet text that turns to full-strength text on hover, with a 2px primary underline under the current page. It scrolls sideways when it doesn't fit. In list columns the current row is marked by its style: a 4px primary left edge (Compact), a primary ring with `shadow-sm` (Detailed) or a `primary/10` fill (Grouped).
+### Toggles ("Slant")
 
-### Dialogs and sheets
+`Switch`, checkboxes (`.check-slant`), `ChoiceGroup` and the List style and theme controls (`SLANT_CHOICE` in `app/lib/controls.ts`). Each option is a slanted block, and the picked one fills with the foreground colour. A Display options choice is a card (`.choice-card`) with a 2px foreground outline and a filled corner when picked. Underneath, they are real radios and checkboxes.
 
-Dialogs are centred, `max-w-lg`, `lg` radius, `p-6`, with `shadow-lg` over a black 80% overlay. Sheets slide in from a side (`max-w-sm` on the right) or from the bottom. Both animate in and out with the `tw-animate-css` utilities.
+### Navigation ("Red line")
 
-### Signature component: Pokémon build card
+Where you are gets an accent bar: **under** horizontal tabs and Slot strip tiles, **on the left** in the drawer, side menu, Slot rail and list rows. The current item is bold, and filled (`bg-secondary`) in vertical menus. The name "Red line" is historical: the bar follows the palette.
 
-An `article` with a border, `lg` radius and `p-4`. It shows the species (with its Sprite), its types, then Ability and Stat Alignment as a two-column definition list, then the moves, then six stat boxes with Stat values. Held item, Item icon and a short description sit beside or under the name. The Display options below decide how each part is drawn.
+### Cards ("Ruled")
 
-### Display options styles
+A thin box, 3px corners, no shadow. The Pokémon build card (`PokemonBuildCard`), the signature component, has the name on a shaded band, then Ability and Stat Alignment, ruled move rows, and six stat boxes under a 2px top rule with condensed figures.
 
-Each is a Device setting chosen per page from the Display options dialog. The sizes below are the code's constants in `app/lib/sprites.ts` and `app/lib/icons.ts`.
+### Lists and rows ("Ruled")
 
-- **Sprite style.** **Inline**: a small Sprite before the name (32px on a build card, 16 to 24px in rows). **Leading slot**: a larger Sprite in a slot to the left (48px on a build card, 24 to 28px in team rows). **Stacked tiles**: a tile with the Sprite over the name (48px on a build card, 32 to 48px elsewhere). The largest Sprite is 48px. A missing Sprite leaves a faint dashed circle of the same size.
-- **Type icon style.** **Compact**: 20px icons in a row, 16px for a move's. **Badges**: larger icons in a column (24px), with each move's 20px icon on the edge of its row; over a Stacked tile's Sprite they shrink to 18px. **Labelled**: an 18px icon with the type's name in a pill, and 18px for a move's. Item icons are 16px, or 20px in Badges and Labelled. A missing Type icon leaves a dashed rounded square that still names the type.
-- **Move layout.** **One column**: moves in one column with power and accuracy (such as 100/85) at the right. **Two columns**: a two-column grid with power and accuracy under each name.
-- **Details style.** **Short card**: a small popover card on hover, or on a tap on a phone. **Full card**: every detail, with names linking to their Pokédex entries, in a sheet on a phone. **Inline**: one Details button per build card that opens a `muted/50` panel inside the card.
-- **List style.** **Compact**: one line per row, in a bordered list on a phone. **Detailed**: bordered cards, one column on a phone and two from `md`. **Grouped**: rows under headings with `divide-y`.
-- **Types layout** (Pokédex Types page). **Chart**: a picker above the full type chart (a bordered table with sticky headers and Type icons). **List**: a row per type. **Calculator**: the picker first and the chart on request.
-- **Editor layout** (Teams, at `lg` and up). **Whole form**, **Slot rail** (a narrow column of slots) or **Slot strip** (slots in a row across the top).
+One thin box with ruled rows; group headings are shaded bands. Records are large condensed figures. Round results are slanted blocks that keep the word, so colour isn't the only signal (`RESULT_SLANT`). The selected row is filled with a 4px accent bar on the left. How each List style looks is in `app/lib/list-style-look.ts`: add or change one there.
 
-### Loading states
+### Badges and icons ("Slant")
 
-A page whose data is still pending the first time shows **skeletons**, not the word "Loading…". They are the shadcn-vue `Skeleton` (`app/components/ui/skeleton`): a `bg-muted` block with `rounded-md`, pulsing, and still under reduced motion (`motion-reduce:animate-none`). No other fill or colour.
+`Badge` is a slanted block in condensed capitals: `default` (accent), `secondary` (shaded), `destructive` (red), `outline`. A read-only labelled type is one **shaded** chip with its Type icon (`TypeIcon labelled`); only the picker's chips are filled with type colour, so text colour stays consistent everywhere else. A legal Team gets no badge.
 
-- **Which get one.** Every page built on TanStack Query: the Dashboard, the list column of Tournaments, Teams and Opponents (`ListColumn`), Statistics, and the detail and editing pages of a Tournament, Round, Team and Opponent, with New Tournament and Log a Round. Each page's skeleton is its own component in `app/components`, such as `TournamentSkeleton`; a form's skeleton (`TournamentFormSkeleton`, `RoundFormSkeleton`) serves both its new and edit pages. The Admin page and the Pokédex stay as plain text; a popover, picker or dialog keeps a short "Loading…" line of its own.
-- **Shape.** Each skeleton is the size of what replaces it, so nothing moves when the data arrives: the Dashboard's six tiles and two section cards, with a card in the Latest Tournament slot above the filters when a Dashboard or started Tournaments saved on the device say one is coming (with nothing saved, no slot, so a User without one sees nothing move); a list's five bordered rows. A block of text is a bar one line tall, with a `my-*` margin so it fills its line box.
-- **Only the first load.** A page that already has data keeps it, dimmed, while it refetches (`placeholderData: keepPreviousData`); an error or an empty result shows its own Alert or Card, never a skeleton.
-- **Spoken, not drawn.** The skeleton has one `role="status"` line in `sr-only` ("Loading the dashboard"); the blocks are `aria-hidden`. Its root has a `data-testid` such as `dashboard-skeleton` for the smoke test. `pnpm screenshots` waits for the network to go idle, so it never shows one; the smoke test holds the request instead.
-- **With no signal.** A first load that is paused because the device is offline is not a skeleton, which would never end. The page says what is missing, such as "Offline, nothing saved yet". `useFirstLoad(query)` gives a page both states, `loading` for the skeleton and `waitingOffline` for `OfflineNothingSaved`, the card that says it. New Tournament is the exception: it needs its list only for the Entry fee's currency, so with no signal its form opens at once, without one.
-- **`NuxtLoadingIndicator` stays.** The route guard waits for the session before a page renders, and the bar covers that wait, before any page exists to hold a skeleton. Reconsider it once every page has its skeleton.
+### Overlays ("Ruled")
+
+`Dialog`, `AlertDialog`, `Sheet`, menus and the Short card (`.overlay-box`): strong outline, title on a shaded band (`overlay-title`), over `bg-black/80` (`bg-black/50` for Display options). Menu rows (`.menu-item`) are 44px, ruled, with the highlighted row inverted.
+
+### Messages ("Ruled")
+
+`Alert`, toast, sync bar, update banner, offline notices (`.message-box`): a strong outline with the icon in a solid cell, coloured by tone (foreground for information, red, amber, green), and a condensed title (`message-title`). Empty states and offline notices (`EmptyState`) have the title on a shaded band.
+
+### Data display ("Ruled")
+
+Stat tiles, panels and tables (`.data-box`, `.data-band`, `.data-table`): strong outline, titles and table headers on a shaded band with a ruled edge, values in `figure`. The win rate meter is a square outlined bar filled with the foreground colour, with the number printed beside it.
+
+### Loading ("Ruled")
+
+A first load shows a skeleton in the shape of what replaces it, so nothing moves when data arrives. Panels keep their outlines and title bands; placeholders are square `Skeleton` blocks that pulse.
+
+- **Which pages:** every page built on TanStack Query (Dashboard, list columns, Statistics, and the detail and editing pages). The Admin page and Pokédex use plain text; a popover, picker or dialog uses a short "Loading…" line.
+- **Only the first load.** A page with data keeps it, dimmed, while refetching (`placeholderData: keepPreviousData`). An error or empty result shows its own message.
+- **Accessible:** one `sr-only` `role="status"` line per skeleton, the blocks `aria-hidden`, and a `data-testid` on the root.
+- **Offline with nothing saved** is not a skeleton, which would never end: `useFirstLoad` gives `waitingOffline`, shown with `OfflineNothingSaved`.
+- **Other waiting** (reading a Teamsheet) uses `LoadingSquares` beside words that say what is happening.
 
 ### Splash screen
 
-The "MyVGC" name alone on the page background, shown once per page load. Its letters hop in turn with a short stagger. On Neutral the whole name is in the accent colour; on Pikachu and Lapras the hopping letter takes the accent and the rest keeps the text colour. With reduced motion, the animations stop and the name stays still.
+"MyVGC" alone, in condensed italic capitals, its letters hopping in turn (`modules/splash`). On Neutral the whole name is in the accent; on other palettes only the hopping letter is.
 
-## Do's and Don'ts
+## Display options
 
-### Do:
+Device settings the User picks per page. **A change to a page that has them must work in every option.** Names and meanings are in `CONTEXT.md`; sizes are in `app/lib/sprites.ts` and `app/lib/icons.ts`.
 
-- **Do** use the theme variables (`bg-background`, `text-muted-foreground`, `border-border`, `bg-primary`) so all three palettes and both modes work.
-- **Do** keep resting surfaces flat: a 1px hairline border and no shadow. Reserve `shadow-lg` for dialogs, sheets and the unsent-changes bar.
-- **Do** use `0.875rem` for body text and `0.75rem` for secondary text, with `tabular-nums` on aligned numbers.
-- **Do** give every control a visible `focus-visible` 3px ring at 50% of the ring colour.
-- **Do** leave a gap of the same size when a Sprite, Item icon or Type icon is missing, so rows stay aligned, and keep the type's name on a Type icon for screen readers.
-- **Do** check a changed page in every option of the Display options it offers, on a phone and at `lg`.
-- **Do** honour `prefers-reduced-motion`: spinners use `motion-reduce:animate-none`, and the Splash screen holds still.
+| Option | Values |
+| --- | --- |
+| Sprite style | Inline, Leading slot, Stacked tiles (largest Sprite 48px) |
+| Type icon style | Compact, Badges, Labelled |
+| Move layout | One column, Two columns |
+| Details style | Short card, Full card, Inline |
+| List style | Compact, Detailed, Grouped |
+| Editor layout (Teams, `lg` up) | Whole form, Slot rail, Slot strip |
+| Types layout (Pokédex Types) | Chart, List, Calculator |
 
-### Don't:
+## Accessibility
 
-- **Don't** hard-code a colour for a surface, text or border, or add a font file; the system stack is deliberate.
-- **Don't** use a gradient, a glossy surface or Pokémon-branded chrome. The Sprites and Type icons are the only illustrations.
-- **Don't** use a palette colour as decoration. It marks the current page, the primary action or a state.
-- **Don't** put a thick coloured border on a rounded box. The 2px current-page underline sits under square navigation links, and the 4px edge belongs to the Compact list row.
-- **Don't** add a hero section, a large illustration or decorative motion outside the Splash screen.
-- **Don't** call a Round a "Match", or write UI text outside the glossary in `CONTEXT.md`.
+The target is WCAG 2.1 AA.
+
+- **Focus is always visible.** Buttons, badges and toggles: a 3px solid `ring` outline. Rows and text links: a 3px ring at 50% (`focus` in `list-style-look.ts`). Fields: the bottom edge.
+- **Never colour alone.** A state also has a word, an icon or a position.
+- **44px** for the main tap targets.
+- A missing Sprite, Item icon or Type icon leaves a gap of its size, and a type always keeps its name for screen readers.
+
+## Do and don't
+
+- **Do** check a UI change on a phone and at `lg`, in light and dark, on the default palette and at least one other (`pnpm screenshots`, with `--dark`).
+- **Do** write UI text in the terms of `CONTEXT.md`: Round, never "Match".
+- **Don't** hard-code a colour for a surface, text, border or accent. Only the fixed meanings above have their own.
+- **Don't** add rounded pills, soft cards, shadows on resting surfaces or gradients.
+- **Don't** slant a field, a panel or running text.
+- **Don't** invent a second way to show focus, selection or the current item.
+
+## Decision log
+
+Prototypes and notes for the first round are in `docs/prototypes/` (start at `components.md`). They are throwaway references: where they differ from this file or the code, the later choice holds.
+
+| Date | Decision | Set aside, and why |
+| --- | --- | --- |
+| 2026-12-28 | Buttons: "Turbo", pressable keys with a slant | Soft glow and Sticker; a shine sweep animation (disliked); "Rush" (felt like a game menu, not competitive) |
+| 2026-12-29 | Type and surfaces: "Broadcast" | Red and blue stripes in the header |
+| 2026-12-29 | Text fields: "Boxed", focus and error on the same edge | A left bar for errors (inconsistent with focus) |
+| 2026-12-29 | Pickers "Solid", toggles "Slant", navigation "Red line", badges "Slant" | Badges filled with type colour (light types needed dark text, so text colour was inconsistent) |
+| 2026-12-29 | Cards, lists, overlays, messages, data and loading: "Ruled" | Nameplate, Team sheet, Scoreboard and Slant variants of these |
+| 2026-12-29 | Buttons and accent lines follow the chosen palette | A fixed red |
+| 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text | Shaded chips that fill with the foreground colour when picked |
+| 2026-12-29 | Icon-only ghost buttons are flat | A slanted face on hover inside rows and tiles |
+
+### Open
+
+- **Unslanted buttons.** The maintainer asked to see an unslanted style, with and without the shadow, as styles beside the current one. Nothing is chosen, so slanted is what ships.
