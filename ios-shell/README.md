@@ -25,7 +25,7 @@ In Xcode:
 3. Plug in the iPhone and pick it as the run destination.
 4. Press Run. The first time, the iPhone asks you to turn on **Developer Mode** (Settings > Privacy & Security) and to trust your developer profile (Settings > General > VPN & Device Management).
 
-With a free account the app [stops opening after 7 days](https://developer.apple.com/support/compare-memberships/). Press Run again to renew it. Don't delete the app first, or its sign-in and offline data go with it.
+With a free account the app [stops opening after 7 days](https://developer.apple.com/support/compare-memberships/). Run `./renew.sh "<your iPhone's name>"` with the iPhone plugged in and unlocked, or press Run in Xcode after it has expired. Don't delete the app first, or its sign-in and offline data go with it.
 
 ## What to compare with the installed web app
 
