@@ -631,3 +631,11 @@
     }
   }
 }
+
+/* A navigation item's label: condensed capitals, muted until it's where you are (Red line). */
+@utility nav-label {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
