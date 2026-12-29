@@ -343,29 +343,18 @@
   --swatch-third: var(--dark-second);
 }
 
-/*
- * iOS 26 and later blur the top of an app opened from the Home Screen, reaching about 40px below
- * the status bar, over whatever is there. The headers start that much lower in the installed iOS
- * app, clear of the blur (MYVGC-933). Only iOS supports -webkit-touch-callout.
- */
-:root {
-  --ios-top-margin: 0px;
-}
-
-@supports (-webkit-touch-callout: none) {
-  @media (display-mode: standalone) {
-    :root {
-      --ios-top-margin: 2rem;
-    }
-  }
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* On a phone the header stays at the top, so scrolling to something stops below it. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-top: var(--app-header-height, 0px);
+    }
   }
 }
 
