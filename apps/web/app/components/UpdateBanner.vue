@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RefreshCwIcon } from '@lucide/vue'
 import { browserReloadEnvironment, reloadToNewVersion } from '@/lib/reload-to-new-version'
 
 // A new version never loads on its own (ADR 17): it waits until the User chooses to reload, so a
@@ -22,9 +23,12 @@ async function reload() {
   <div
     v-if="$pwa?.needRefresh"
     role="status"
-    class="bg-primary text-primary-foreground fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-3 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    class="message-box fixed inset-x-0 bottom-0 z-50 items-center rounded-none pb-[env(safe-area-inset-bottom)]"
   >
-    <span class="text-sm font-medium">A new version of MyVGC is ready</span>
-    <Button size="sm" variant="secondary" :disabled="reloading" @click="reload">Reload</Button>
+    <span class="message-cell self-stretch">
+      <RefreshCwIcon class="size-5" aria-hidden="true" />
+    </span>
+    <span class="message-title min-w-0 flex-1 px-3 py-2">A new version of MyVGC is ready</span>
+    <Button size="sm" class="mr-3 mb-0" :disabled="reloading" @click="reload">Reload</Button>
   </div>
 </template>

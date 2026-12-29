@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CircleAlertIcon } from '@lucide/vue'
 import {
   AGE_DIVISIONS,
   MAX_PLAYER_DETAIL_LENGTH,
@@ -157,7 +156,6 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'your Player details')
 <template>
   <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
     <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
-      <CircleAlertIcon aria-hidden="true" />
       <AlertTitle>This change wasn't saved</AlertTitle>
       <AlertDescription>
         The server said: {{ rejectedMessage }} Change the field below and save, or discard the

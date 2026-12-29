@@ -47,19 +47,15 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
         </template>
 
         <template #empty>
-          <Card data-testid="tournaments-empty">
-            <CardHeader>
-              <CardTitle>No Tournaments yet</CardTitle>
-              <CardDescription
-                >Log an event you went to, or one you've signed up for.</CardDescription
-              >
-            </CardHeader>
-            <CardFooter>
-              <Button as-child size="lg" class="w-full sm:w-auto">
-                <NuxtLink to="/tournaments/new">Log your first Tournament</NuxtLink>
-              </Button>
-            </CardFooter>
-          </Card>
+          <EmptyState
+            data-testid="tournaments-empty"
+            title="No Tournaments yet"
+            description="Log an event you went to, or one you've signed up for."
+          >
+            <Button as-child size="lg" class="w-full sm:w-auto">
+              <NuxtLink to="/tournaments/new">Log your first Tournament</NuxtLink>
+            </Button>
+          </EmptyState>
         </template>
 
         <template #default="{ listStyle }">

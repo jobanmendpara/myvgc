@@ -103,17 +103,13 @@ const playedNothing = computed(
       </AlertDescription>
     </Alert>
 
-    <Card v-else-if="playedNothing" data-testid="dashboard-empty">
-      <CardHeader>
-        <CardTitle>Nothing to show yet</CardTitle>
-        <CardDescription>
-          No Tournaments match these filters. Try another Regulation or Season, or
-          <NuxtLink to="/tournaments/new" class="text-foreground underline"
-            >log a Tournament</NuxtLink
-          >.
-        </CardDescription>
-      </CardHeader>
-    </Card>
+    <EmptyState v-else-if="playedNothing" data-testid="dashboard-empty" title="Nothing to show yet">
+      <p class="text-muted-foreground text-sm">
+        No Tournaments match these filters. Try another Regulation or Season, or
+        <NuxtLink to="/tournaments/new" class="text-foreground underline">log a Tournament</NuxtLink
+        >.
+      </p>
+    </EmptyState>
 
     <div v-else-if="s" class="flex flex-col gap-6" :aria-busy="refreshing">
       <p

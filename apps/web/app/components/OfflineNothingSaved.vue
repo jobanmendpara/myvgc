@@ -6,10 +6,5 @@ defineProps<{ description: string }>()
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle>Offline, nothing saved yet</CardTitle>
-      <CardDescription>{{ description }}</CardDescription>
-    </CardHeader>
-  </Card>
+  <EmptyState title="Offline, nothing saved yet" :description="description" />
 </template>

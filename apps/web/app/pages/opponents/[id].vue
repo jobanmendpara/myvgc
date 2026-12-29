@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CircleAlertIcon } from '@lucide/vue'
 import {
   MAX_NOTES_LENGTH,
   type OpponentDetailView,
@@ -233,7 +232,6 @@ const roundsMoving = computed(() => {
         class="max-w-3xl"
         data-testid="rejected-banner"
       >
-        <CircleAlertIcon aria-hidden="true" />
         <AlertTitle>This change wasn't saved</AlertTitle>
         <AlertDescription>
           <span>The server said: {{ rejectedMessage }}</span>
@@ -250,7 +248,6 @@ const roundsMoving = computed(() => {
         @submit.prevent="save.mutate()"
       >
         <Alert v-if="rejected" variant="destructive" data-testid="rejected-banner">
-          <CircleAlertIcon aria-hidden="true" />
           <AlertTitle>This change wasn't saved</AlertTitle>
           <AlertDescription>
             The server said: {{ rejectedMessage }} Change the field below and save, or discard the
