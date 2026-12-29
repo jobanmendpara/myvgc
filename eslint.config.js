@@ -14,6 +14,9 @@ export default tseslint.config(
       '**/.data/',
       '.scratch/',
       '.claude/skills/',
+      // The Capacitor iOS project: generated files and Xcode build output.
+      'ios-shell/ios/',
+      'ios-shell/build/',
     ],
   },
   js.configs.recommended,
