@@ -130,8 +130,8 @@ const chip = (picked: boolean) => [
 /** A type filter button's look, picked or not, when `any` type is picked. */
 const typeButton = (picked: boolean, any: boolean) => [
   focus,
-  'rounded-[26%] p-0.5 transition-opacity',
-  picked ? 'ring-primary ring-2' : any ? 'opacity-40 hover:opacity-100' : '',
+  'slant flex h-7 items-center justify-center px-1 transition-opacity',
+  picked ? '[--slant:var(--foreground)]' : any ? 'opacity-45 hover:opacity-100' : '',
 ]
 </script>
 

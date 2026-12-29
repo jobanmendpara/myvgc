@@ -90,7 +90,7 @@ function matchedAlias(o: OpponentView) {
     <Label for="opponent">{{ props.label }}</Label>
     <div
       v-if="choice"
-      class="flex min-h-11 items-center justify-between gap-2 rounded-md border px-3"
+      class="field-box flex min-h-11 items-center justify-between gap-2 px-3"
       data-testid="opponent-choice"
     >
       <span class="min-w-0 break-words">
@@ -122,7 +122,7 @@ function matchedAlias(o: OpponentView) {
         v-if="open && options.length"
         id="opponent-options"
         role="listbox"
-        class="bg-popover absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border p-1 shadow-md"
+        class="listbox-box absolute z-10 mt-1 max-h-72 w-full overflow-y-auto"
       >
         <li
           v-for="(option, index) in options"
@@ -130,7 +130,7 @@ function matchedAlias(o: OpponentView) {
           :key="option.kind === 'existing' ? option.opponent.id : 'new'"
           role="option"
           :aria-selected="index === active"
-          class="flex min-h-11 cursor-pointer flex-col justify-center rounded px-3 py-1 text-sm aria-selected:bg-muted"
+          class="flex min-h-11 cursor-pointer flex-col justify-center px-3 py-1 text-sm"
           @mousedown.prevent="pick(index)"
           @mouseenter="active = index"
         >

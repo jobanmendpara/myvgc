@@ -153,7 +153,7 @@ function onKeydown(event: KeyboardEvent) {
     <Label :for="props.id">{{ props.label }}</Label>
     <div
       v-if="choice"
-      class="flex min-h-11 items-center justify-between gap-2 rounded-md border px-3"
+      class="field-box flex min-h-11 items-center justify-between gap-2 px-3"
       :data-testid="`${props.id}-choice`"
     >
       <span class="flex min-w-0 items-center gap-2">
@@ -227,7 +227,7 @@ function onKeydown(event: KeyboardEvent) {
         :id="listId"
         ref="listbox"
         role="listbox"
-        class="bg-popover absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border p-1 shadow-md"
+        class="listbox-box absolute z-10 mt-1 max-h-72 w-full overflow-y-auto"
       >
         <!-- A screen reader reads an option's content as one label, so the ⓘ sits beside the
              option, and the option is named and described by id. -->
@@ -235,7 +235,7 @@ function onKeydown(event: KeyboardEvent) {
           v-for="(option, index) in options"
           :key="option.id"
           role="presentation"
-          class="flex min-h-11 rounded text-sm has-aria-selected:bg-muted"
+          class="flex min-h-11 text-sm"
           @mouseenter="active = index"
         >
           <div
@@ -304,7 +304,7 @@ function onKeydown(event: KeyboardEvent) {
         <li
           v-if="detailKind && activeId && showsPane"
           role="presentation"
-          class="bg-popover sticky -bottom-1 -mx-1 -mb-1 border-t p-3"
+          class="bg-popover sticky bottom-0 border-t p-3"
           data-testid="picker-details"
           @mousedown.prevent
         >
