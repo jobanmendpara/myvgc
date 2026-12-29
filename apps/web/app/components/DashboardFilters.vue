@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SLANT_CHOICE } from '@/lib/controls'
 import {
   ALL_REGULATIONS,
   EVENT_TIERS,
@@ -125,11 +126,11 @@ const settings = [
       </div>
       <fieldset class="flex flex-col gap-1.5">
         <legend class="mb-1.5 text-xs font-medium">Event tier</legend>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2.5 px-1">
           <label
             v-for="tier in EVENT_TIERS"
             :key="tier"
-            class="has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-ring/50 relative flex min-h-9 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-3"
+            :class="[SLANT_CHOICE, 'min-h-9 px-3.5 text-[0.95rem]']"
           >
             <input
               type="checkbox"
@@ -143,11 +144,11 @@ const settings = [
       </fieldset>
       <fieldset class="flex flex-col gap-1.5">
         <legend class="mb-1.5 text-xs font-medium">Where</legend>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2.5 px-1">
           <label
             v-for="option in settings"
             :key="option.value"
-            class="has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-ring/50 relative flex min-h-9 cursor-pointer items-center rounded-full border px-3 text-sm has-[:focus-visible]:ring-3"
+            :class="[SLANT_CHOICE, 'min-h-9 px-3.5 text-[0.95rem]']"
           >
             <input
               type="radio"

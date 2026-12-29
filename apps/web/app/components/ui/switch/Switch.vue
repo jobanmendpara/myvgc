@@ -18,14 +18,14 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-bind="forwarded"
     :class="
       cn(
-        'peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 inline-flex h-[1.15rem] w-8 shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
+        'peer relative isolate inline-flex h-6.5 w-12 shrink-0 cursor-pointer items-center before:absolute before:inset-0 before:-z-10 before:-skew-x-14 before:rounded-[4px] before:bg-[color-mix(in_oklab,var(--foreground),var(--background)_72%)] data-[state=checked]:before:bg-foreground outline-ring focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )
     "
   >
     <SwitchThumb
       data-slot="switch-thumb"
-      class="bg-background dark:data-[state=unchecked]:bg-foreground dark:data-[state=checked]:bg-primary-foreground pointer-events-none block size-4 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0"
+      class="data-[state=checked]:bg-background pointer-events-none ml-0.75 block size-5 -skew-x-14 rounded-[2px] bg-white transition-transform data-[state=checked]:translate-x-5.5 motion-reduce:transition-none"
     />
   </SwitchRoot>
 </template>

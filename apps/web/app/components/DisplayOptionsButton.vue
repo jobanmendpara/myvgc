@@ -71,7 +71,7 @@ const SAMPLE_DETAILS = {
   full: 'One adjacent Pokémon · Makes contact',
 }
 const CHOICE =
-  'has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-ring/50 flex cursor-pointer gap-2 rounded-lg border p-3 has-[:focus-visible]:ring-3'
+  'choice-card has-[:focus-visible]:outline-ring flex cursor-pointer gap-2 p-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid'
 </script>
 
 <template>
