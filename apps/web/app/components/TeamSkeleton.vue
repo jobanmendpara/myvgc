@@ -11,8 +11,8 @@
     <div class="flex flex-col gap-3" aria-hidden="true">
       <div class="flex flex-wrap items-center gap-2">
         <Skeleton class="my-1 h-6 w-48" />
-        <Skeleton class="h-5 w-14 rounded-full" />
-        <Skeleton class="h-5 w-16 rounded-full" />
+        <Skeleton class="h-5 w-14" />
+        <Skeleton class="h-5 w-16" />
       </div>
       <div class="flex flex-wrap gap-2">
         <Skeleton class="h-9 w-24" />
@@ -24,11 +24,13 @@
 
     <div class="build-card-grid" aria-hidden="true">
       <div v-for="n in 6" :key="n" class="flex flex-col gap-3 rounded-lg border p-4">
-        <div class="flex items-center gap-3">
-          <Skeleton class="size-8 rounded-full" />
+        <div
+          class="bg-secondary -mx-4 -mt-4 flex items-center gap-3 rounded-t-[2px] border-b px-4 py-2.5"
+        >
+          <Skeleton class="bg-foreground/30 size-8" />
           <div class="flex flex-col gap-0.5">
-            <Skeleton class="my-1 h-4 w-28" />
-            <Skeleton class="my-0.5 h-4 w-24" />
+            <Skeleton class="bg-foreground/30 my-1 h-4 w-28" />
+            <Skeleton class="bg-foreground/30 my-0.5 h-4 w-24" />
           </div>
         </div>
         <div class="flex flex-col gap-1">

@@ -59,6 +59,7 @@ const save = useSaveNewTeam()
             @change="chooseImages"
           />
           <Button size="lg" :disabled="!online || read.isPending.value" @click="fileInput?.click()">
+            <LoadingSquares v-if="read.isPending.value" />
             {{ read.isPending.value ? imagesProgress : 'Choose images' }}
           </Button>
         </template>
