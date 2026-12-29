@@ -115,15 +115,15 @@ The `secondary` button uses the palette's second colour (`--swatch-third`), or n
 
 These are the same on every palette, so a meaning never changes with the theme. White text on each.
 
-| Meaning | Colour | Where |
-| --- | --- | --- |
+| Meaning              | Colour                                                                                        | Where                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | Error, loss, illegal | `#b91c1c` (badges, results), `#dc2626` (message cell), `--destructive` (text and field edges) | `Badge`, `RESULT_SLANT`, `.message-cell`, `.field-box` |
-| Win, done | `#047857` | Round results, message cell |
-| Tie | `#52525b` | Round results |
-| Waiting | `#b45309` | Message cell, sync marks |
-| Move category | Physical `#c2410c`, Special `#0369a1`, Status `#52525b` | `MoveCategoryBadge` |
-| Type chart | emerald for 2×, red for ½×, black for immune | `TypeChart` |
-| Type colours | `TYPE_COLOURS` in `app/lib/icons.ts` | The type picker's chips |
+| Win, done            | `#047857`                                                                                     | Round results, message cell                            |
+| Tie                  | `#52525b`                                                                                     | Round results                                          |
+| Waiting              | `#b45309`                                                                                     | Message cell, sync marks                               |
+| Move category        | Physical `#c2410c`, Special `#0369a1`, Status `#52525b`                                       | `MoveCategoryBadge`                                    |
+| Type chart           | emerald for 2×, red for ½×, black for immune                                                  | `TypeChart`                                            |
+| Type colours         | `TYPE_COLOURS` in `app/lib/icons.ts`                                                          | The type picker's chips                                |
 
 **Red only ever means an error or a loss.** The default palette's accent is also red, which is why errors are marked by position and words too (a field's bottom edge and message, a result's word), never by hue alone.
 
@@ -131,16 +131,16 @@ These are the same on every palette, so a meaning never changes with the theme. 
 
 **Barlow** for text, **Barlow Condensed** for headings and labels. Both ship with the app (`@fontsource`, Latin and Latin Extended) so they show with no signal. Never load a font from another site.
 
-| Role | Style | How |
-| --- | --- | --- |
-| Headings (`h1` to `h3`) | Condensed 700, upright capitals, `0.04em` | Base style in `main.css` |
-| Page title | `2rem`, with a 5px accent bar on its left | `page-title` |
-| Field and figure labels, `dt`, `thead th`, `legend` | Condensed capitals, `0.07em` | `label-caps` |
-| Navigation | Condensed 600 capitals, muted until current, then bold | `nav-label` |
-| Buttons and the app's name | Condensed 700 **italic** capitals | `Button`, `wordmark` |
-| Large figures | Condensed 700, `tabular-nums` | `figure` |
-| Body | Barlow 400, `0.875rem`; inputs `1rem` on a phone so iOS doesn't zoom | |
-| Secondary | `0.75rem`, `text-muted-foreground` | |
+| Role                                                | Style                                                                | How                      |
+| --------------------------------------------------- | -------------------------------------------------------------------- | ------------------------ |
+| Headings (`h1` to `h3`)                             | Condensed 700, upright capitals, `0.04em`                            | Base style in `main.css` |
+| Page title                                          | `2rem`, with a 5px accent bar on its left                            | `page-title`             |
+| Field and figure labels, `dt`, `thead th`, `legend` | Condensed capitals, `0.07em`                                         | `label-caps`             |
+| Navigation                                          | Condensed 600 capitals, muted until current, then bold               | `nav-label`              |
+| Buttons and the app's name                          | Condensed 700 **italic** capitals                                    | `Button`, `wordmark`     |
+| Large figures                                       | Condensed 700, `tabular-nums`                                        | `figure`                 |
+| Body                                                | Barlow 400, `0.875rem`; inputs `1rem` on a phone so iOS doesn't zoom |                          |
+| Secondary                                           | `0.75rem`, `text-muted-foreground`                                   |                          |
 
 Italic is for buttons and the wordmark only. Numbers that line up use `tabular-nums`. A User's own content, such as an email address, is set in Barlow in its own case, not in capitals.
 
@@ -182,14 +182,14 @@ Base components are shadcn-vue "new-york" (`app/components/ui`), restyled. **A n
 
 A slanted face on a solid bottom edge, with an upright, italic label (`.btn-face` in `main.css`, variants in `ui/button/index.ts`). Heights: `xs` 28px, `sm` 36px, default 44px, `lg` 54px.
 
-| Variant | Look | Use |
-| --- | --- | --- |
-| `default` | Accent face, darker edge | The page's main action |
-| `secondary` | Darkened second palette colour | A second action that still needs weight |
-| `outline` | Card face, 2px border | Other actions |
-| `destructive` | Outline with red border and text | Delete |
-| `ghost` | No face until hover. Icon-only sizes are flat and upright, with a square tint | Toolbars, rows, close buttons |
-| `link` | Underlined accent text, no face | Inline |
+| Variant       | Look                                                                          | Use                                     |
+| ------------- | ----------------------------------------------------------------------------- | --------------------------------------- |
+| `default`     | Accent face, darker edge                                                      | The page's main action                  |
+| `secondary`   | Darkened second palette colour                                                | A second action that still needs weight |
+| `outline`     | Card face, 2px border                                                         | Other actions                           |
+| `destructive` | Outline with red border and text                                              | Delete                                  |
+| `ghost`       | No face until hover. Icon-only sizes are flat and upright, with a square tint | Toolbars, rows, close buttons           |
+| `link`        | Underlined accent text, no face                                               | Inline                                  |
 
 Don't put a button inside a slanted block, or restyle one per page.
 
@@ -253,15 +253,15 @@ A first load shows a skeleton in the shape of what replaces it, so nothing moves
 
 Device settings the User picks per page. **A change to a page that has them must work in every option.** Names and meanings are in `CONTEXT.md`; sizes are in `app/lib/sprites.ts` and `app/lib/icons.ts`.
 
-| Option | Values |
-| --- | --- |
-| Sprite style | Inline, Leading slot, Stacked tiles (largest Sprite 48px) |
-| Type icon style | Compact, Badges, Labelled |
-| Move layout | One column, Two columns |
-| Details style | Short card, Full card, Inline |
-| List style | Compact, Detailed, Grouped |
-| Editor layout (Teams, `lg` up) | Whole form, Slot rail, Slot strip |
-| Types layout (Pokédex Types) | Chart, List, Calculator |
+| Option                         | Values                                                    |
+| ------------------------------ | --------------------------------------------------------- |
+| Sprite style                   | Inline, Leading slot, Stacked tiles (largest Sprite 48px) |
+| Type icon style                | Compact, Badges, Labelled                                 |
+| Move layout                    | One column, Two columns                                   |
+| Details style                  | Short card, Full card, Inline                             |
+| List style                     | Compact, Detailed, Grouped                                |
+| Editor layout (Teams, `lg` up) | Whole form, Slot rail, Slot strip                         |
+| Types layout (Pokédex Types)   | Chart, List, Calculator                                   |
 
 ## Accessibility
 
@@ -285,16 +285,16 @@ The target is WCAG 2.1 AA.
 
 Prototypes and notes for the first round are in `docs/prototypes/` (start at `components.md`). They are throwaway references: where they differ from this file or the code, the later choice holds.
 
-| Date | Decision | Set aside, and why |
-| --- | --- | --- |
-| 2026-12-28 | Buttons: "Turbo", pressable keys with a slant | Soft glow and Sticker; a shine sweep animation (disliked); "Rush" (felt like a game menu, not competitive) |
-| 2026-12-29 | Type and surfaces: "Broadcast" | Red and blue stripes in the header |
-| 2026-12-29 | Text fields: "Boxed", focus and error on the same edge | A left bar for errors (inconsistent with focus) |
-| 2026-12-29 | Pickers "Solid", toggles "Slant", navigation "Red line", badges "Slant" | Badges filled with type colour (light types needed dark text, so text colour was inconsistent) |
-| 2026-12-29 | Cards, lists, overlays, messages, data and loading: "Ruled" | Nameplate, Team sheet, Scoreboard and Slant variants of these |
-| 2026-12-29 | Buttons and accent lines follow the chosen palette | A fixed red |
-| 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text | Shaded chips that fill with the foreground colour when picked |
-| 2026-12-29 | Icon-only ghost buttons are flat | A slanted face on hover inside rows and tiles |
+| Date       | Decision                                                                          | Set aside, and why                                                                                         |
+| ---------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | Buttons: "Turbo", pressable keys with a slant                                     | Soft glow and Sticker; a shine sweep animation (disliked); "Rush" (felt like a game menu, not competitive) |
+| 2026-12-29 | Type and surfaces: "Broadcast"                                                    | Red and blue stripes in the header                                                                         |
+| 2026-12-29 | Text fields: "Boxed", focus and error on the same edge                            | A left bar for errors (inconsistent with focus)                                                            |
+| 2026-12-29 | Pickers "Solid", toggles "Slant", navigation "Red line", badges "Slant"           | Badges filled with type colour (light types needed dark text, so text colour was inconsistent)             |
+| 2026-12-29 | Cards, lists, overlays, messages, data and loading: "Ruled"                       | Nameplate, Team sheet, Scoreboard and Slant variants of these                                              |
+| 2026-12-29 | Buttons and accent lines follow the chosen palette                                | A fixed red                                                                                                |
+| 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text | Shaded chips that fill with the foreground colour when picked                                              |
+| 2026-12-29 | Icon-only ghost buttons are flat                                                  | A slanted face on hover inside rows and tiles                                                              |
 
 ### Open
 
