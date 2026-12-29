@@ -17,4 +17,4 @@ every row is decided. Prototypes live in folders next to this file.
 | 10  | Overlays           | `Dialog`, `AlertDialog`, `Sheet`, account and slot menus, Short card          | O1, "Ruled" (`overlays/`)           |
 | 11  | Messages           | `Alert`, toast, sync bar, update banner, offline notices, empty states        | P1, "Ruled" (`messages/`)           |
 | 12  | Data display       | Tables, statistics, win rate meter, type chart                                | Q1, "Ruled" (`data-display/`)       |
-| 13  | Loading            | `Skeleton` screens                                                            |                                     |
+| 13  | Loading            | `Skeleton` screens                                                            | R1, "Ruled" (`loading/`)            |
