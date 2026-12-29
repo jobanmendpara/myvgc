@@ -4,6 +4,8 @@ Researched 2026-12-29 for MyVGC. This note recommends; it decides nothing. A dec
 
 ## Recommendation
 
+> Written before the maintainer said what an app is for. They use an iPhone and the app is for them alone, so read [Follow-up](#follow-up-ios-for-one-person-2026-12-28) for what to do next; "Android first" and the store sections apply only to a public app.
+
 **Keep the PWA for now. If a store app is wanted, wrap the existing web app in Capacitor, Android first. Don't rewrite the UI.**
 
 - **It is feasible.** ADR 11 already expects mobile clients to use the same API, and Capacitor keeps almost all of `apps/web`. My estimate is **5 to 7 focused weeks** for both platforms, plus calendar gates.
@@ -175,3 +177,47 @@ Calendar: at least 2 weeks of Play testing plus up to about a week of review for
 4. Is Apple rejection an acceptable loss of the iOS-specific work (roughly 1 to 2 weeks [judgment])?
 
 Before committing, a two or three day spike would settle most unknowns: build the web app into Capacitor, sign in to a real server with a bearer token, log a Round offline, export a Teamsheet, and put it on one Android phone and TestFlight.
+
+## Follow-up: iOS for one person (2026-12-28)
+
+From the discussion with the maintainer after the research above.
+
+### What the maintainer said
+
+- They use an iPhone, so iOS comes first.
+- For the foreseeable future the app is just for them.
+- The installed PWA is largely good. The one complaint is that a Home Screen web app can't go in the iOS App Library, and they wouldn't consider a native app if it could.
+- They want to try a thin wrapper, compare it with the PWA, and be able to drop the idea if it isn't worth the cost or effort.
+
+### Native options on iOS
+
+| | Capacitor | NativeScript-Vue | Expo (React Native) |
+|---|---|---|---|
+| What it is | The web app inside a native app | Native screens written in Vue | Native screens written in React |
+| Current UI | Kept | Rewritten | Rewritten |
+| Effort, full app, both platforms [judgment] | 5 to 7 weeks | 10 to 16 weeks | 10 to 16 weeks |
+
+All three build iOS apps. If native screens were ever wanted, Expo is preferred over NativeScript-Vue for its larger ecosystem. [judgment]
+
+### App Library
+
+As far as we found, Home Screen web apps don't appear in the App Library. The best source is [an iOS 14 write-up](https://firt.dev/ios-14/), and nothing found shows it has changed. [unverified on iOS 26]
+
+A personal build doesn't need the full Capacitor work: a shell that only opens the hosted MyVGC keeps the UI and server as they are, at roughly 1 to 2 days. [judgment]
+
+### Getting it onto an iPhone without the App Store
+
+| Route | Cost | Lasts |
+|---|---|---|
+| Xcode from the maintainer's Mac, free Apple Account | Free | [7 days, at most 3 such apps](https://developer.apple.com/support/compare-memberships/) |
+| [SideStore](https://docs.sidestore.io/docs/installation/prerequisites), free Apple Account | Free | 7 days, refreshed on the phone |
+| Xcode from the Mac, paid account | US$99 a year | About a year [unverified] |
+| [TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/), paid account | US$99 a year | 90 days a build |
+
+- An APK is an Android package and can't run on iOS.
+- Other app stores and web installs are [only in the EU, Japan and Brazil](https://support.apple.com/en-us/118110); the maintainer is in the US.
+- SideStore's requirements list no country restriction. It signs with an Apple Account through third-party tooling, and iOS updates [can break it](https://builds.io/blog/technologies/ios-technologies/altstore-vs-sidestore-vs-livecontainer/).
+
+### Where it stands
+
+Trying the free route: a Capacitor shell, loaded from the Mac. It lives on its own branch and is not merged, so dropping it means deleting the branch and the app from the phone. Nothing about a public app is decided.
