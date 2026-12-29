@@ -42,14 +42,14 @@ const modeGroup = useId()
         <SelectContent
           position="popper"
           :side-offset="4"
-          class="bg-popover text-popover-foreground z-50 max-h-(--reka-select-content-available-height) min-w-40 overflow-hidden rounded-md border shadow-md"
+          class="overlay-box z-50 max-h-(--reka-select-content-available-height) min-w-40 overflow-hidden"
         >
-          <SelectViewport class="max-h-[inherit] p-1">
+          <SelectViewport class="max-h-[inherit]">
             <SelectItem
               v-for="p in PALETTES"
               :key="p.value"
               :value="p.value"
-              class="data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-none select-none"
+              class="menu-item relative pr-9 select-none"
             >
               <ThemeSwatch :palette="p.value" :mode="resolvedMode" />
               <SelectItemText>{{ p.label }}</SelectItemText>

@@ -94,8 +94,7 @@ const opensOnTap = computed(() => props.tapToOpen || nameOpensOnTap.value)
 const sheetOpen = ref(false)
 // The hover card or popover; the sheet covers the page, so nothing else can open under it.
 const { open: cardOpen, keepFocus } = useOnlyOpenCard()
-const cardClass =
-  'bg-popover text-popover-foreground z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
+const cardClass = 'overlay-box z-50 max-w-[calc(100vw-1.5rem)] overflow-hidden p-3 outline-none'
 // Solid and offset, unlike the Full card's dotted link with a mouse, so it reads as tappable.
 const nameOnTapClass =
   'focus-visible:ring-ring/50 rounded-sm text-left underline decoration-1 underline-offset-[3px] outline-none focus-visible:ring-3 active:opacity-70'
@@ -180,7 +179,7 @@ const infoClass =
       <SheetContent
         side="bottom"
         :aria-describedby="undefined"
-        class="max-h-[80dvh] overflow-y-auto rounded-t-2xl p-5"
+        class="max-h-[80dvh] overflow-y-auto rounded-t-[3px] p-5 [--card-pad:--spacing(5)]"
         data-testid="full-card-sheet"
       >
         <SheetTitle class="sr-only">{{ label }}</SheetTitle>

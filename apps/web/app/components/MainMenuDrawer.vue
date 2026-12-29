@@ -42,7 +42,7 @@ const LINK =
       :aria-describedby="undefined"
       class="w-72 max-w-[85vw] gap-2 overflow-y-auto px-2 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
     >
-      <SheetTitle class="px-3">Menu</SheetTitle>
+      <SheetTitle class="bg-secondary -mx-2 -mt-4 border-b px-5 py-3.5">Menu</SheetTitle>
       <nav aria-label="Main" class="pt-2">
         <ul class="flex flex-col">
           <li v-for="area in AREAS" :key="area.to">

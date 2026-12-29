@@ -211,7 +211,7 @@ function onKeydown(event: KeyboardEvent) {
       <Teleport to="body">
         <div
           v-if="open && options.length && detailKind && activeId && showsSideCard && sideCard"
-          class="bg-popover text-popover-foreground fixed z-[70] rounded-lg border p-3 shadow-lg"
+          class="overlay-box fixed z-[70] overflow-hidden p-3"
           :style="{
             top: `${sideCard.top}px`,
             left: `${sideCard.left}px`,
