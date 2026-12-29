@@ -24,7 +24,7 @@ const save = useSaveTeamsheetDraft(tournament)
   <TeamBuilderPage>
     <template v-if="draft && tournament">
       <div>
-        <h1 class="text-2xl font-semibold">Review the uploaded Teamsheet</h1>
+        <h1 class="page-title">Review the uploaded Teamsheet</h1>
         <p class="text-muted-foreground text-sm">
           Read from the file you uploaded to {{ tournament.name }}. The file isn't kept.
         </p>

@@ -138,7 +138,7 @@ const typeButton = (picked: boolean, any: boolean) => [
 <template>
   <div :class="wide ? 'flex min-h-0 w-96 flex-1 flex-col' : 'flex flex-col gap-4'">
     <div class="flex flex-col gap-3" :class="wide ? 'shrink-0 p-3' : ''">
-      <h1 :class="wide ? 'text-lg font-semibold' : 'text-2xl font-semibold'">Pokédex</h1>
+      <h1 :class="wide ? 'text-lg font-semibold' : 'page-title'">Pokédex</h1>
       <!-- Types opens a page rather than a panel, so it is a link beside the tablist, in the same bar. -->
       <div class="bg-muted flex gap-0.5 rounded-lg p-0.5 text-sm">
         <div role="tablist" aria-label="Pokédex" class="flex flex-[4] gap-0.5" @keydown="moveTab">

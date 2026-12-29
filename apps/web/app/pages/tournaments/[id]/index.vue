@@ -87,7 +87,7 @@ useHead({
     <template v-else-if="tournament">
       <header class="flex flex-col gap-2">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <h1 class="min-w-0 text-2xl font-semibold break-words" data-testid="tournament-name">
+          <h1 class="min-w-0 page-title break-words" data-testid="tournament-name">
             {{ tournament.name }}
           </h1>
           <Badge v-if="tournament.upcoming">Upcoming</Badge>

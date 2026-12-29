@@ -61,7 +61,7 @@ const ROW =
 
 <template>
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Admin</h1>
+    <h1 class="page-title">Admin</h1>
 
     <p v-if="!online" class="text-muted-foreground text-sm" role="status">
       Online only. Connect to change the calendar{{ superadmin ? ' or Users' : '' }}.

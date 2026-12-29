@@ -77,7 +77,7 @@ async function save(body: TeamBody) {
 
 <template>
   <TeamBuilderPage>
-    <h1 class="text-2xl font-semibold">{{ rejected ? 'Fix Team' : 'Edit Team' }}</h1>
+    <h1 class="page-title">{{ rejected ? 'Fix Team' : 'Edit Team' }}</h1>
     <TeamEditorSkeleton v-if="loading && !team" />
     <OfflineNothingSaved
       v-else-if="waitingOffline && !team"

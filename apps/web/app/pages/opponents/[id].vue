@@ -308,7 +308,7 @@ const roundsMoving = computed(() => {
       <header v-else class="flex flex-col gap-2">
         <div class="flex items-start justify-between gap-3">
           <h1
-            class="min-w-0 text-2xl font-semibold break-words"
+            class="min-w-0 page-title break-words"
             :class="{ 'line-through opacity-70': mark?.status === 'deleting' }"
             data-testid="opponent-name"
           >

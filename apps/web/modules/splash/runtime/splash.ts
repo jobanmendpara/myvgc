@@ -60,7 +60,8 @@ html[data-mode=dark] #splash{
 html[data-palette=neutral] #splash,html:not([data-palette]) #splash{--splash-rest:var(--splash-accent)}
 #splash.splash-leaving{opacity:0}
 #splash .splash-name{
-  display:flex;font-size:clamp(2rem,8vw,2.75rem);font-weight:600;line-height:1;letter-spacing:-.02em;
+  display:flex;font-size:clamp(2.5rem,10vw,3.5rem);font-weight:700;font-style:italic;line-height:1;
+  font-family:'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;
   transform:translateY(-4dvh);
 }
 #splash .splash-name span::before{content:attr(data-letter)}
