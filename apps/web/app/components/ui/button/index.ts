@@ -34,6 +34,15 @@ export const buttonVariants = cva(
         'icon-lg': 'h-13.5 w-14',
       },
     },
+    compoundVariants: [
+      // A ghost button that is only an icon, such as a slot's ⋮ or a close ✕, sits inside tiles
+      // and rows: it has no slanted face and doesn't move, only a square tint under the pointer.
+      {
+        variant: 'ghost',
+        size: ['icon', 'icon-xs', 'icon-sm', 'icon-lg'],
+        class: 'btn-flat rounded-md hover:bg-foreground/8 hover:[--face:transparent]',
+      },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',

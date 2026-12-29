@@ -32,6 +32,7 @@ const MENU_ITEM = 'menu-item'
         type="button"
         variant="ghost"
         size="icon"
+        :class="{ 'h-9 w-7': props.across }"
         :aria-label="`Options for Pokémon ${props.index + 1}`"
       >
         <EllipsisVerticalIcon aria-hidden="true" />
