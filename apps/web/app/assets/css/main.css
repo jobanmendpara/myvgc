@@ -513,6 +513,41 @@
 }
 
 /*
+ * Two other button styles beside the slanted one, chosen by `data-button-style` on the root:
+ * `unslanted` squares the face, and `flat` also drops the solid bottom edge. `.choice` is a
+ * toggle's block (SLANT_CHOICE), which has no edge, so both look the same on it.
+ */
+@layer components {
+  :root:is([data-button-style='unslanted'], [data-button-style='flat']) {
+    .btn-face::before,
+    .choice::before {
+      transform: none;
+    }
+
+    @media (hover: hover) {
+      .btn-face:hover:not(:disabled, .btn-flat) {
+        transform: translateY(-1px);
+      }
+    }
+
+    .btn-face:active:not(:disabled, .btn-flat) {
+      transform: translateY(4px);
+    }
+  }
+
+  :root[data-button-style='flat'] {
+    .btn-face::before {
+      box-shadow: none;
+    }
+
+    /* With no edge to sink into, a press only nudges the button. */
+    .btn-face:active:not(:disabled, .btn-flat) {
+      transform: translateY(1px);
+    }
+  }
+}
+
+/*
  * A text field, or a box that holds a chosen value (Boxed, MYVGC-942). Focus and error both mark
  * the bottom edge; red only ever means an error. The transparent outline shows focus where
  * forced colours drop the shadow.
