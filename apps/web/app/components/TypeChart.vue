@@ -139,7 +139,7 @@ const cellLight = (attacker: TypeId, defender: TypeId, value: Effectiveness) =>
          absolutely positioned, and would otherwise widen the whole page on a phone. -->
     <div
       ref="box"
-      class="relative max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border"
+      class="border-foreground relative max-h-[70dvh] max-w-full self-start overflow-auto rounded-md border-[1.5px]"
       data-testid="type-chart"
     >
       <table
