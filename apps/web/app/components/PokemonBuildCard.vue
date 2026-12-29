@@ -86,7 +86,7 @@ const moveRows = computed(() =>
 </script>
 
 <template>
-  <article class="flex flex-col gap-3 rounded-lg border p-4" data-testid="pokemon-build">
+  <article class="bg-card flex flex-col gap-3 rounded-lg border p-4" data-testid="pokemon-build">
     <!-- Inline: the Sprite before the title. Leading slot: a slot left of the title and item.
          Stacked tiles: in the top-right corner. The Type icons show in the page's Type icon
          style (DEV-218, DEV-226): Compact, a row at the top right, under a Stacked tile's
@@ -96,6 +96,7 @@ const moveRows = computed(() =>
          the width right of the Sprite and stays on one line: the header turns into a grid, and
          the wrappers step aside (`contents`) so the Sprite, title and item are its cells. -->
     <header
+      class="bg-secondary -mx-4 -mt-4 rounded-t-[2px] border-b px-4 py-2.5"
       :class="
         itemUnderPills
           ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5'
@@ -114,7 +115,7 @@ const moveRows = computed(() =>
         />
         <div :class="itemUnderPills ? 'contents' : 'flex min-w-0 flex-col gap-0.5'">
           <h2
-            class="flex items-center gap-1.5 font-semibold"
+            class="flex items-center gap-1.5 text-xl leading-tight"
             :class="{ 'col-start-2 row-start-1 min-w-0': itemUnderPills }"
           >
             <Sprite v-if="spriteStyle === 'inline'" :species="build.species" surface="build-card" />
@@ -319,15 +320,18 @@ const moveRows = computed(() =>
          their details in the page's Details style (DEV-306). -->
     <ul
       v-if="moveRows.length"
-      class="grid gap-1.5 text-sm"
+      class="-mx-4 grid border-t text-sm"
       :class="moveLayout === 'one-column' ? 'grid-cols-1' : 'grid-cols-2'"
       aria-label="Moves"
     >
       <li
         v-for="(move, index) in moveRows"
         :key="index"
-        class="bg-muted flex min-w-0 flex-col gap-1 rounded"
-        :class="badges ? 'overflow-hidden' : 'px-2 py-1'"
+        class="flex min-w-0 flex-col gap-1 border-b"
+        :class="[
+          badges ? 'overflow-hidden' : 'px-4 py-1.5',
+          { 'odd:border-r': moveLayout === 'two-columns' },
+        ]"
       >
         <span class="flex items-stretch gap-1.5">
           <span
@@ -384,19 +388,19 @@ const moveRows = computed(() =>
     </ul>
 
     <div v-if="spreadKnown">
-      <h3 class="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">Stats</h3>
+      <h3 class="text-muted-foreground mb-1 text-xs tracking-[0.07em]">Stats</h3>
       <dl class="grid grid-cols-6 gap-1 text-center text-sm">
         <div
           v-for="stat in STAT_IDS"
           :key="stat"
-          class="rounded border py-1"
+          class="border-t-2 py-1"
           :data-testid="`stat-${stat}`"
         >
           <!-- The ▲ or ▼ stays beside the label on one line (DEV-212). A stat box can be under
                30 px wide inside, so the box has no side padding, there's only a hairline gap
                and the mark is drawn a little smaller than the label. -->
           <dt
-            class="text-muted-foreground flex items-center justify-center gap-px text-xs whitespace-nowrap"
+            class="text-muted-foreground flex items-center justify-center gap-px text-xs tracking-normal whitespace-nowrap"
           >
             {{ STAT_LABELS[stat]
             }}<StatAlignmentMark
@@ -405,7 +409,9 @@ const moveRows = computed(() =>
               :stat="stat"
             />
           </dt>
-          <dd class="font-medium tabular-nums">{{ values?.[stat] ?? '—' }}</dd>
+          <dd class="font-heading text-lg leading-tight font-bold tabular-nums">
+            {{ values?.[stat] ?? '—' }}
+          </dd>
           <dd
             class="text-muted-foreground text-xs tabular-nums"
             :aria-label="`${build.statPoints[stat]} Stat Points`"

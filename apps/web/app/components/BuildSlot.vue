@@ -44,10 +44,10 @@ const { style: spriteStyle } = useSpriteStyle()
 
 <template>
   <li
-    class="flex items-center gap-1 rounded-lg border p-2"
+    class="bg-card flex items-center gap-1 rounded-lg border p-2"
     :class="[
       props.error ? 'border-destructive/50' : '',
-      props.active ? 'border-primary bg-primary/10 ring-primary ring-2' : '',
+      props.active ? 'border-foreground bg-secondary shadow-[inset_4px_0_0_var(--primary)]' : '',
     ]"
     :aria-current="props.active ? 'true' : undefined"
     data-testid="build-slot"
@@ -68,7 +68,9 @@ const { style: spriteStyle } = useSpriteStyle()
       class="focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded px-2 text-left outline-none focus-visible:ring-3"
       @click="emit('edit')"
     >
-      <span class="flex items-center gap-1.5 font-medium">
+      <span
+        class="font-heading flex items-center gap-1.5 text-lg leading-tight font-bold tracking-[0.04em] uppercase"
+      >
         <Sprite
           v-if="spriteStyle === 'inline' && props.build.species"
           :species="props.build.species"
