@@ -1,0 +1,29 @@
+
+body :is([data-slot=badge],[data-cat],[data-testid=type-pill]){display:inline-flex;align-items:center;gap:5px;width:fit-content;white-space:nowrap;border:0!important;border-radius:0!important;background:none!important;font-family:'Barlow Condensed',sans-serif!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem!important;line-height:1.2;min-height:22px;color:var(--ink,var(--t-fg))!important;position:relative;isolation:isolate}
+body [data-cat=Physical]{--cc:#c2410c} body [data-cat=Special]{--cc:#0369a1} body [data-cat=Status]{--cc:#52525b}
+body [data-testid=type-pill] img{width:18px;height:18px;border-radius:3px}
+body [data-testid=type-pill][data-type=normal]{--tc:#9fa29f}
+body [data-testid=type-pill][data-type=fire]{--tc:#e72728}
+body [data-testid=type-pill][data-type=water]{--tc:#2a80f0}
+body [data-testid=type-pill][data-type=electric]{--tc:#fac000}
+body [data-testid=type-pill][data-type=grass]{--tc:#3fa029}
+body [data-testid=type-pill][data-type=ice]{--tc:#3fd8ff}
+body [data-testid=type-pill][data-type=fighting]{--tc:#ff8101}
+body [data-testid=type-pill][data-type=poison]{--tc:#9141cc}
+body [data-testid=type-pill][data-type=ground]{--tc:#915020}
+body [data-testid=type-pill][data-type=flying]{--tc:#82b9ef}
+body [data-testid=type-pill][data-type=psychic]{--tc:#ef427b}
+body [data-testid=type-pill][data-type=bug]{--tc:#92a118}
+body [data-testid=type-pill][data-type=rock]{--tc:#ada97f}
+body [data-testid=type-pill][data-type=ghost]{--tc:#704271}
+body [data-testid=type-pill][data-type=dragon]{--tc:#5060e1}
+body [data-testid=type-pill][data-type=dark]{--tc:#514140}
+body [data-testid=type-pill][data-type=steel]{--tc:#61a1b9}
+body [data-testid=type-pill][data-type=fairy]{--tc:#f071f0}
+
+body :is([data-slot=badge],[data-cat],[data-testid=type-pill]){padding:2px 10px!important;margin-inline:2px}
+body :is([data-slot=badge],[data-cat],[data-testid=type-pill])::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-12deg);border-radius:3px;background:var(--b,var(--t-sec));border:var(--bw,0px) solid var(--t-fg)}
+body [data-slot=badge][data-v=default]{--b:#c4171d;--ink:#fff}
+body [data-slot=badge][data-v=destructive]{--b:#b91c1c;--ink:#fff}
+body [data-slot=badge][data-v=outline]{--b:transparent;--bw:1.5px}
+body [data-cat]{--b:var(--cc);--ink:#fff}

@@ -13,7 +13,7 @@ every row is decided. Prototypes live in folders next to this file.
 | 6   | Navigation         | Header tabs, menu drawer, `SectionMenu`, Slot rail and strip, Pokédex tabs    | K2, "Red line" (`navigation/`)      |
 | 7   | Cards              | `Card`, Pokémon build card, `BuildSlot`, Dashboard cards                      | L1, "Ruled" (`cards/`)              |
 | 8   | Lists and rows     | Team, Tournament, Round and Opponent rows, Opponent timeline                  | M1, "Ruled" (`lists-and-rows/`)     |
-| 9   | Badges and icons   | `Badge`, legality, age division, Environment, type icons, move category       |                                     |
+| 9   | Badges and icons   | `Badge`, legality, age division, Environment, type icons, move category       | N1, "Slant" (`badges-and-icons/`)   |
 | 10  | Overlays           | `Dialog`, `AlertDialog`, `Sheet`, account and slot menus, Short card          |                                     |
 | 11  | Messages           | `Alert`, toast, sync bar, update banner, offline notices, empty states        |                                     |
 | 12  | Data display       | Tables, statistics, win rate meter, type chart                                |                                     |
