@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CloudOffIcon } from '@lucide/vue'
+import { useElementSize } from '@vueuse/core'
 import { AREAS, isInArea } from '@/lib/areas'
 
 const route = useRoute()
@@ -19,6 +20,14 @@ const syncBarShown = useSyncBarShown()
 watchEffect(() => (syncBarShown.value = !!shownBar.value))
 onUnmounted(() => (syncBarShown.value = false))
 
+// How far down anything else that sticks to the top of a phone's screen has to sit.
+const header = useTemplateRef('header')
+const { height: headerHeight } = useElementSize(header, undefined, { box: 'border-box' })
+watchEffect(() => {
+  document.documentElement.style.setProperty('--app-header-height', `${headerHeight.value}px`)
+})
+onUnmounted(() => document.documentElement.style.removeProperty('--app-header-height'))
+
 // Fetches the Pokédex's details in the background, so they are on the device before the User is
 // somewhere with no signal (ADR 17).
 useChampionsPokedex()
@@ -26,9 +35,11 @@ useChampionsPokedex()
 
 <template>
   <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
-    <header class="shrink-0 border-b">
+    <!-- Stays at the top on a phone. Without a solid bar there, iOS blurs the top of the Home
+         Screen app over the icon and title (MYVGC-933). -->
+    <header ref="header" class="bg-background sticky top-0 z-30 shrink-0 border-b md:static">
       <div
-        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 pt-[calc(0.75rem+var(--ios-top-margin))] pb-3"
+        class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3"
       >
         <div class="flex items-center gap-2">
           <MainMenuDrawer />
