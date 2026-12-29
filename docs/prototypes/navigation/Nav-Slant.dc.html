@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation: K1 Slant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}
+h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}
+.app{--bg:#ffffff;--card:#ffffff;--fg:#111114;--mut:#5f5f68;--pri:#c4231d;--onpri:#ffffff;--two:#2563c9;--sec:#f0f0f2;--line:#dddde2;--field:#bebec5;--bad:#c4101c;background:var(--bg);color:var(--fg);font:15px Barlow,system-ui,sans-serif;min-height:100%;display:flex;flex-direction:column}
+.app.dark{--bg:#18181b;--card:#222226;--fg:#fafafa;--mut:#b4b4bd;--pri:#f15151;--onpri:#18181b;--two:#3b82f6;--sec:#2d2d32;--line:#3c3c42;--field:#5b5b63;--bad:#ff6b6b}
+.cond,h1,h2,h3,.lab,.word{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.top{background:#111114;color:#fafafa;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:8px;min-height:36px}.word{font-size:24px;font-style:italic}
+.mode{margin-left:auto;background:#2a2a30;color:#fafafa;border:0;border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer;font:600 14px Barlow,sans-serif}
+.page{padding:16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:30px;line-height:1.1;border-left:5px solid var(--pri);padding-left:10px}h2{font-size:17px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.b{height:44px;padding:0 20px;border:0;background:transparent;position:relative;isolation:isolate;cursor:pointer;margin-bottom:4px;font:italic 700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;transition:transform .09s;--face:var(--pri);--edge:color-mix(in srgb,var(--pri),black 40%);color:var(--onpri)}
+.b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:var(--face);border:var(--bd,0) solid var(--edge);box-shadow:0 4px 0 var(--edge);transition:box-shadow .09s}
+.sm{height:36px;padding:0 15px;font-size:15px}.lg{height:54px;font-size:22px}.full{width:calc(100% - 12px);margin-left:6px}
+.out{--face:var(--card);--edge:var(--line);--bd:2px;color:var(--fg)}
+.sec{--face:var(--two);--edge:color-mix(in srgb,var(--two),black 45%);color:#fff}
+.dan{--face:var(--card);--edge:var(--bad);--bd:2px;color:var(--bad)}
+.gho{--face:transparent;--edge:transparent;color:var(--mut)}.gho:hover{--face:var(--sec)}
+.b:hover:not(:disabled){transform:translate(3px,-1px)}.b:active:not(:disabled){transform:translateY(4px)}.b:active:not(:disabled)::before{box-shadow:none}
+.b:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--two);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.app{--t-fg:var(--fg);--t-bg:var(--bg);--t-card:var(--card);--t-sec:var(--sec);--t-line:var(--line);--t-mut:var(--mut);--t-red:var(--pri)}
+.top{padding-bottom:0}.htabs{display:flex;gap:4px}.htabs button{background:none;border:0;border-bottom:4px solid transparent;color:#b4b4bd;cursor:pointer;min-height:44px;padding:0 12px;font:600 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.htabs button[aria-current=page]{color:#fff;border-color:#ef4444}
+.cols{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+.drawer{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 0 10px;display:flex;flex-direction:column;gap:4px;min-height:520px}
+.drawer h3{font-size:18px;padding:0 16px 8px}.drawer .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
+.stack{display:flex;flex-direction:column;gap:10px}.row1{display:flex}.row1>*{flex:1}
+.duo{display:grid;grid-template-columns:180px 200px;gap:28px;align-items:start}
+.side{display:flex;flex-direction:column}.rail{display:flex;flex-direction:column;gap:8px}.strip{display:flex;gap:8px}
+.rail .nv-slot{display:flex;align-items:center;gap:10px;padding:8px;min-height:48px}.strip .nv-slot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;width:90px;min-width:0}
+.dot{width:30px;height:30px;border-radius:50%;flex:none}.nv-slot b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+body .nv-link,body .nv-sec,body .nv-dex,body .nv-slot{position:relative;isolation:isolate;cursor:pointer;border-radius:0;box-shadow:none;background:none;outline:none}
+body .nv-link,body .nv-sec,body .nv-dex{border:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:600;color:var(--t-mut)}
+body .nv-link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 16px;font-size:18px;text-align:left}
+body .nv-sec{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;font-size:16px;line-height:1.1;height:100%}
+body .nv-dex{min-height:38px;padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+body .nv-side .nv-sec{justify-content:flex-start;width:100%}
+body .nv-slot{border:1.5px solid var(--t-line);border-radius:3px;background:var(--t-card);color:var(--t-fg)}
+body .nv-slot .font-medium,body .nv-slot b{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+body .nv-link:focus-visible,body .nv-sec:focus-visible,body .nv-dex:focus-visible,body .nv-slot:focus-visible{outline:3px solid #2563c9;outline-offset:-3px}
+
+body .nv-row{border:0;gap:4px;padding:0 4px}
+body .nv-dexbar{background:none;padding:0 4px;gap:4px}
+body .nv-sec::before,body .nv-dex::before,body .nv-link::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:4px;transform:skewX(-12deg);background:transparent}
+body .nv-link::before{left:6px;right:6px}
+body .nv-sec::before,body .nv-dex::before{background:var(--t-sec)}
+body .nv-side .nv-sec::before{background:transparent}
+body .nv-link:is([aria-current=page],[aria-current=true],[aria-selected=true])::before,body .nv-sec:is([aria-current=page],[aria-current=true],[aria-selected=true])::before,body .nv-dex:is([aria-current=page],[aria-current=true],[aria-selected=true])::before,body .nv-side .nv-sec:is([aria-current=page],[aria-current=true],[aria-selected=true])::before{background:var(--t-fg)}
+body .nv-link:is([aria-current=page],[aria-current=true],[aria-selected=true]),body .nv-sec:is([aria-current=page],[aria-current=true],[aria-selected=true]),body .nv-dex:is([aria-current=page],[aria-current=true],[aria-selected=true]){color:var(--t-bg)}
+body .nv-link:is([aria-current=page],[aria-current=true],[aria-selected=true]) svg{color:var(--t-bg)}
+body .nv-slot:is([aria-current=page],[aria-current=true],[aria-selected=true]){border-color:var(--t-fg);box-shadow:0 0 0 1px var(--t-fg);background:var(--t-card)}
+body .nv-slot:is([aria-current=page],[aria-current=true],[aria-selected=true])::after{content:'';position:absolute;left:0;top:0;width:20px;height:20px;background:var(--t-fg);clip-path:polygon(0 0,100% 0,0 100%)}
+
+</style>
+</helmet>
+<div style="width:900px;height:760px;overflow:auto">
+<div class="app {{ theme }}">
+<header class="top"><div class="brand"><span class="word">MyVGC</span><button type="button" class="mode" onClick="{{ flip }}">{{ other }}</button></div>
+<nav class="htabs" aria-label="Main"><sc-for list="{{ areas }}" as="o" hint-placeholder-count="3"><button type="button" class="" aria-current="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></nav></header>
+<div class="page"><h1>K1. Slant</h1><p style="color:var(--mut)">Where you are is a slanted block, like the toggles.</p>
+<div class="cols">
+<div class="drawer nv-drawer"><h3>Menu (phone)</h3><sc-for list="{{ areas }}" as="o" hint-placeholder-count="3"><button type="button" class="nv-link" aria-current="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for><div class="foot"><sc-for list="{{ foot }}" as="o" hint-placeholder-count="3"><button type="button" class="nv-link" aria-current="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></div>
+<div class="stack">
+<h2>Section tabs (phone)</h2><div class="row1 nv-row"><sc-for list="{{ sections }}" as="o" hint-placeholder-count="3"><button type="button" class="nv-sec" aria-current="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+<h2>Pok&eacute;dex tabs</h2><div class="row1 nv-dexbar" role="tablist"><sc-for list="{{ dex }}" as="o" hint-placeholder-count="3"><button type="button" class="nv-dex" aria-selected="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div>
+<div class="duo"><div class="stack"><h2>Side menu</h2><div class="side nv-side"><sc-for list="{{ sections }}" as="o" hint-placeholder-count="3"><button type="button" class="nv-sec" aria-current="{{ o.cur }}" onClick="{{ o.pick }}">{{ o.name }}</button></sc-for></div></div>
+<div class="stack"><h2>Slot rail</h2><div class="rail"><sc-for list="{{ slots }}" as="o" hint-placeholder-count="4"><button type="button" class="nv-slot" aria-current="{{ o.cur }}" onClick="{{ o.pick }}"><span class="dot" style="background:{{ o.color }}" aria-hidden="true"></span><b>{{ o.name }}</b></button></sc-for></div></div></div>
+<h2>Slot strip</h2><div class="strip nv-strip"><sc-for list="{{ slots }}" as="o" hint-placeholder-count="4"><button type="button" class="nv-slot" aria-current="{{ o.cur }}" onClick="{{ o.pick }}"><span class="dot" style="background:{{ o.color }}" aria-hidden="true"></span><b>{{ o.name }}</b></button></sc-for></div>
+</div></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":760}}'>
+class Component extends DCLogic {
+state = { dark: false, area: 'Teams', section: 'Account', dex: 'Moves', slot: 1 };
+renderVals() {
+const s = this.state;
+const base = { theme: s.dark ? 'dark' : '', other: s.dark ? 'Light' : 'Dark', flip: () => this.setState({ dark: !s.dark }) };
+const list = (key, names, on = 'page') => names.map((name) => ({ name, cur: s[key] === name ? on : 'false', pick: () => this.setState({ [key]: name }) }));
+const team = [['Garchomp','#5060e1'],['Pelipper','#2980ef'],['Incineroar','#e62829'],['Gardevoir','#ef4179']];
+return Object.assign(base, { areas: list('area', ['Dashboard','Teams','Tournaments','Opponents','Pokédex']), foot: list('area', ['Settings','Log out']),
+sections: list('section', ['Account','Player details','Your data']), dex: list('dex', ['Pokémon','Moves','Items','Abilities','Types'], 'true'),
+slots: team.map(([name, color], i) => ({ name, color, cur: s.slot === i ? 'true' : 'false', pick: () => this.setState({ slot: i }) })) });
+}
+}
+</script>
+</body>
+</html>
