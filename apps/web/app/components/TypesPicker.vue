@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toggleTypePlace, type TypeId, type TypePlaces, TYPES } from '@myvgc/core/schema'
+import { TYPE_COLOURS } from '@/lib/icons'
 import { focus } from '@/lib/list-style-look'
 
 /**
@@ -40,15 +41,12 @@ const full = computed(() => picked.value.every((type) => type !== null))
         v-for="type in TYPES"
         :key="type.id"
         type="button"
-        class="slant flex items-center justify-center transition-opacity"
+        class="slant flex items-center justify-center text-white transition-opacity [text-shadow:0_1px_2px_rgb(0_0_0/0.8),0_0_3px_rgb(0_0_0/0.6)]"
+        :style="{ '--slant': TYPE_COLOURS[type.id] }"
         :class="[
           focus,
           labelled ? 'h-9 px-2.5' : 'h-9 px-1.5',
-          isPicked(type.id)
-            ? 'text-background [--slant:var(--foreground)]'
-            : full
-              ? 'cursor-not-allowed opacity-45'
-              : '',
+          isPicked(type.id) ? '[--slant-line:3px]' : full ? 'cursor-not-allowed opacity-45' : '',
         ]"
         :aria-pressed="isPicked(type.id)"
         :aria-disabled="full && !isPicked(type.id) ? true : undefined"
