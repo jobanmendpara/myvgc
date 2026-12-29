@@ -92,6 +92,8 @@ const nameOpensOnTap = computed(() => props.kind !== 'types' && !props.to)
 // On a phone, a tap on what's wrapped opens the card, with no ⓘ.
 const opensOnTap = computed(() => props.tapToOpen || nameOpensOnTap.value)
 const sheetOpen = ref(false)
+// The hover card or popover; the sheet covers the page, so nothing else can open under it.
+const { open: cardOpen, keepFocus } = useOnlyOpenCard()
 const cardClass =
   'bg-popover text-popover-foreground z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border p-3 shadow-lg outline-none'
 // Solid and offset, unlike the Full card's dotted link with a mouse, so it reads as tappable.
@@ -107,7 +109,12 @@ const infoClass =
     ><slot
   /></component>
 
-  <HoverCardRoot v-else-if="!noHover" :open-delay="full ? 300 : 450" :close-delay="120">
+  <HoverCardRoot
+    v-else-if="!noHover"
+    v-model:open="cardOpen"
+    :open-delay="full ? 300 : 450"
+    :close-delay="120"
+  >
     <HoverCardTrigger as-child>
       <!-- A link can take focus already; a plain name is made focusable for the keyboard. -->
       <component
@@ -182,7 +189,7 @@ const infoClass =
     </Sheet>
   </template>
 
-  <PopoverRoot v-else-if="opensOnTap">
+  <PopoverRoot v-else-if="opensOnTap" v-model:open="cardOpen">
     <PopoverTrigger v-bind="$attrs" :class="tapTriggerClass" :aria-label="label" @click.stop>
       <slot />
     </PopoverTrigger>
@@ -192,6 +199,7 @@ const infoClass =
         :side-offset="6"
         :collision-padding="12"
         :class="[cardClass, 'w-64']"
+        @close-auto-focus="keepFocus"
       >
         <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" />
       </PopoverContent>
@@ -200,7 +208,7 @@ const infoClass =
 
   <span v-else class="inline-flex max-w-full min-w-0 items-center gap-1">
     <component :is="tag" v-bind="$attrs" :to="linkTo" :class="triggerClass"><slot /></component>
-    <PopoverRoot>
+    <PopoverRoot v-model:open="cardOpen">
       <!-- The padding makes the tap target bigger; the negative margin keeps the row's spacing. -->
       <PopoverTrigger
         :class="infoClass"
@@ -216,6 +224,7 @@ const infoClass =
           :side-offset="6"
           :collision-padding="12"
           :class="[cardClass, 'w-64']"
+          @close-auto-focus="keepFocus"
         >
           <ShortCard :id="id ?? undefined" :kind="kind" :types="types" :no-link="noLink" />
         </PopoverContent>
