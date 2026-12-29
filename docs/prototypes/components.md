@@ -7,7 +7,7 @@ every row is decided. Prototypes live in folders next to this file.
 | --- | ------------------ | ----------------------------------------------------------------------------- | ----------------------------------- |
 | 1   | Buttons            | `Button`, all variants and sizes                                              | E, "Turbo" (`button-styles/`)       |
 | 2   | Type and surfaces  | Fonts, headings, corners, borders, spacing, use of the palettes               | G2, "Broadcast" (`type-and-surfaces/`) |
-| 3   | Text fields        | `Input`, `Textarea`, `Label`, field errors                                    |                                     |
+| 3   | Text fields        | `Input`, `Textarea`, `Label`, field errors                                    | H1, "Boxed" (`text-fields/`)         |
 | 4   | Pickers            | `NativeSelect`, `NamePicker`, `OpponentPicker`, `TypesPicker`                 |                                     |
 | 5   | Toggles            | `Switch`, checkboxes, `ChoiceGroup`, Display options and theme choices        |                                     |
 | 6   | Navigation         | Header tabs, menu drawer, `SectionMenu`, Slot rail and strip, Pokédex tabs    |                                     |
