@@ -74,7 +74,9 @@ const onTypes = computed(() => {
   return path === pokedexTypesPath || path.startsWith(`${pokedexTypesPath}/`)
 })
 const tabClass = (current: boolean) =>
-  current ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'
+  current
+    ? 'border-b-primary text-foreground font-bold'
+    : 'border-b-transparent text-muted-foreground hover:text-foreground'
 function openTab(kind: PokedexTabKind) {
   tab.value = kind
   if (onTypes.value) navigateTo('/pokedex')
@@ -140,8 +142,8 @@ const typeButton = (picked: boolean, any: boolean) => [
     <div class="flex flex-col gap-3" :class="wide ? 'shrink-0 p-3' : ''">
       <h1 :class="wide ? 'text-lg font-semibold' : 'page-title'">Pokédex</h1>
       <!-- Types opens a page rather than a panel, so it is a link beside the tablist, in the same bar. -->
-      <div class="bg-muted flex gap-0.5 rounded-lg p-0.5 text-sm">
-        <div role="tablist" aria-label="Pokédex" class="flex flex-[4] gap-0.5" @keydown="moveTab">
+      <div class="nav-label flex border-b-[1.5px] text-[0.95rem]">
+        <div role="tablist" aria-label="Pokédex" class="flex flex-[4]" @keydown="moveTab">
           <button
             v-for="{ kind, label } in TABS"
             :id="`pokedex-tab-${kind}`"
@@ -152,7 +154,7 @@ const typeButton = (picked: boolean, any: boolean) => [
             :aria-selected="!onTypes && tab === kind"
             :aria-controls="tab === kind ? `pokedex-panel-${kind}` : undefined"
             :tabindex="tab === kind ? 0 : -1"
-            class="flex-1 rounded-md px-1 py-1 whitespace-nowrap"
+            class="min-h-10 flex-1 border-b-4 px-1 uppercase whitespace-nowrap"
             :class="[focus, tabClass(!onTypes && tab === kind)]"
             @click="openTab(kind)"
           >
@@ -161,7 +163,7 @@ const typeButton = (picked: boolean, any: boolean) => [
         </div>
         <NuxtLink
           :to="pokedexTypesPath"
-          class="flex-1 rounded-md px-1 py-1 text-center"
+          class="flex min-h-10 flex-1 items-center justify-center border-b-4 px-1"
           :class="[focus, tabClass(onTypes)]"
           :aria-current="onTypes ? 'page' : undefined"
         >

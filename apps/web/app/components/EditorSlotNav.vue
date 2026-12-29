@@ -28,7 +28,7 @@ const nameOf = (build: BuildDraft, index: number) =>
 const rail = computed(() => props.layout === 'rail')
 const surface = computed(() => (rail.value ? 'slot-rail' : 'slot-strip'))
 const TILE =
-  'hover:bg-muted focus-visible:ring-ring/50 flex min-w-0 items-center gap-2 rounded-lg border p-2 text-sm outline-none focus-visible:ring-3'
+  'bg-card hover:bg-muted focus-visible:outline-ring flex min-w-0 items-center gap-2 rounded-lg border-[1.5px] p-2 text-sm focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid'
 </script>
 
 <template>
@@ -48,7 +48,14 @@ const TILE =
         :class="[
           TILE,
           rail ? 'flex-1 pr-10 text-left' : 'w-32 flex-col justify-center text-center',
-          index === props.editing ? 'border-primary bg-primary/10 ring-primary ring-2' : '',
+          index === props.editing
+            ? [
+                'border-foreground bg-secondary',
+                rail
+                  ? 'shadow-[inset_4px_0_0_var(--primary)]'
+                  : 'shadow-[inset_0_-4px_0_var(--primary)]',
+              ]
+            : '',
         ]"
         @click="emit('edit', index)"
       >
@@ -59,7 +66,9 @@ const TILE =
           class="border-muted-foreground/30 inline-block shrink-0 rounded-full border border-dashed"
           :class="rail ? 'size-8' : 'size-12'"
         />
-        <span class="w-full min-w-0 truncate font-medium">{{ nameOf(build, index) }}</span>
+        <span class="nav-label w-full min-w-0 truncate text-base font-bold">{{
+          nameOf(build, index)
+        }}</span>
       </button>
       <div class="absolute right-1" :class="rail ? 'top-1/2 -translate-y-1/2' : 'top-1'">
         <SlotMenu

@@ -20,13 +20,13 @@ const sectionTo = (key: Key) => ({ query: { ...route.query, section: key } })
 
 <template>
   <nav :aria-label="label" class="shrink-0 md:sticky md:top-4 md:w-48">
-    <ul class="flex border-b md:flex-col md:gap-1 md:border-b-0">
+    <ul class="flex border-b-[1.5px] md:flex-col md:border-b-0 md:border-l-[1.5px]">
       <li v-for="item in sections" :key="item.key" class="flex-1 md:flex-none">
         <NuxtLink
           :to="sectionTo(item.key)"
           replace
           :aria-current="picked === item.key ? 'page' : undefined"
-          class="text-muted-foreground hover:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground focus-visible:ring-ring/50 md:aria-[current=page]:bg-muted flex min-h-11 items-center justify-center border-b-2 border-transparent h-full px-3 text-center text-sm font-medium outline-none focus-visible:ring-3 md:min-h-9 md:justify-start md:rounded-md md:border-b-0 md:text-left md:whitespace-nowrap"
+          class="nav-label text-muted-foreground hover:text-foreground aria-[current=page]:border-b-primary aria-[current=page]:text-foreground aria-[current=page]:font-bold focus-visible:outline-ring md:aria-[current=page]:border-l-primary md:aria-[current=page]:bg-secondary flex h-full min-h-11 items-center justify-center border-b-4 border-transparent px-3 text-center text-base leading-tight focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid md:justify-start md:border-b-0 md:border-l-4 md:text-left md:whitespace-nowrap"
         >
           {{ item.label }}
         </NuxtLink>

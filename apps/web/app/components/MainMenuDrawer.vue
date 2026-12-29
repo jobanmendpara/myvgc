@@ -27,7 +27,7 @@ function leave() {
 }
 
 const LINK =
-  'text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-3 [&_svg]:size-4'
+  'nav-label text-muted-foreground hover:text-foreground aria-[current=page]:border-l-primary aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:font-bold focus-visible:outline-ring flex min-h-11 w-full items-center gap-2.5 border-l-4 border-transparent px-3 text-lg focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid [&_svg]:size-4'
 </script>
 
 <template>
@@ -44,7 +44,7 @@ const LINK =
     >
       <SheetTitle class="px-3">Menu</SheetTitle>
       <nav aria-label="Main" class="pt-2">
-        <ul class="flex flex-col gap-1">
+        <ul class="flex flex-col">
           <li v-for="area in AREAS" :key="area.to">
             <NuxtLink
               :to="area.to"
