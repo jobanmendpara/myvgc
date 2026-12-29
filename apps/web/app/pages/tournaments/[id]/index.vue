@@ -143,28 +143,28 @@ useHead({
       <TournamentRounds :tournament="tournament" />
 
       <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="tournament-results">
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Placement</dt>
-          <dd class="font-semibold" data-testid="placement">
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Placement</dt>
+          <dd class="figure text-2xl" data-testid="placement">
             {{ placement || (tournament.dropped ? 'Dropped' : '—') }}
           </dd>
           <dd v-if="placement && tournament.dropped" class="text-muted-foreground text-xs">
             Dropped
           </dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Championship Points</dt>
-          <dd class="font-semibold">{{ tournament.championshipPoints ?? '—' }}</dd>
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Championship Points</dt>
+          <dd class="figure text-2xl">{{ tournament.championshipPoints ?? '—' }}</dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Entry fee</dt>
-          <dd class="font-semibold">
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Entry fee</dt>
+          <dd class="figure text-2xl">
             {{ tournament.entryFee ? formatMoney(tournament.entryFee) : '—' }}
           </dd>
         </div>
-        <div class="rounded-lg border p-3">
-          <dt class="text-muted-foreground text-xs">Organizer</dt>
-          <dd class="font-semibold break-words">{{ tournament.organizer ?? '—' }}</dd>
+        <div class="data-box p-3">
+          <dt class="text-muted-foreground text-sm font-bold">Organizer</dt>
+          <dd class="figure text-2xl break-words">{{ tournament.organizer ?? '—' }}</dd>
         </div>
       </dl>
 

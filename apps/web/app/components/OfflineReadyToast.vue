@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudCheckIcon, LoaderCircleIcon, XIcon } from '@lucide/vue'
+import { CloudCheckIcon, XIcon } from '@lucide/vue'
 
 // A toast in the bottom corner, on a device's first visit only (DEV-246, variant A of the
 // prototype): "Getting ready for offline…" while the service worker downloads the app's files,
@@ -33,11 +33,7 @@ const raised = useSyncBarShown()
       >
         <span class="message-cell" :data-tone="notice === 'ready' ? 'done' : undefined">
           <CloudCheckIcon v-if="notice === 'ready'" class="size-5" aria-hidden="true" />
-          <LoaderCircleIcon
-            v-else
-            class="size-5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
+          <LoadingSquares v-else />
         </span>
         <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2.5">
           <p class="message-title">

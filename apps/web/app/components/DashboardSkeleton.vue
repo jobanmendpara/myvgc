@@ -13,22 +13,28 @@
       aria-hidden="true"
       data-testid="dashboard-skeleton-tiles"
     >
-      <div v-for="n in 6" :key="n" class="rounded-lg border p-3">
-        <Skeleton class="my-0.5 h-3 w-16" />
-        <Skeleton class="my-1 h-6 w-14" />
+      <div v-for="n in 6" :key="n" class="data-box p-3">
+        <Skeleton class="my-0.5 h-4 w-16" />
+        <Skeleton class="my-1.5 h-8 w-14" />
         <Skeleton class="my-0.5 h-3 w-20" />
       </div>
     </div>
 
     <div class="grid items-start gap-6 lg:grid-cols-2" aria-hidden="true">
-      <div v-for="rows in [4, 3]" :key="rows" class="flex flex-col gap-4 rounded-lg border p-4">
-        <Skeleton class="my-1 h-4 w-32" />
+      <div
+        v-for="rows in [4, 3]"
+        :key="rows"
+        class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
+      >
+        <div class="data-band -mx-4 px-4 py-2">
+          <Skeleton class="bg-foreground/30 my-1 h-5 w-32" />
+        </div>
         <div v-for="row in rows" :key="row" class="flex flex-col gap-1.5">
           <div class="flex h-5 items-center justify-between gap-3">
             <Skeleton class="h-3.5 w-24" />
             <Skeleton class="h-3.5 w-28" />
           </div>
-          <Skeleton class="h-2 w-full rounded-full" />
+          <Skeleton class="h-3 w-full" />
         </div>
       </div>
     </div>

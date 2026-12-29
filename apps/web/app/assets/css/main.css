@@ -53,6 +53,15 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Loading (Ruled, MYVGC-952): placeholders and the three waiting squares pulse. */
+  --animate-skeleton: placeholder-pulse 1.4s ease-in-out infinite;
+  --animate-waiting: placeholder-pulse 0.9s ease-in-out infinite;
+  @keyframes placeholder-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
 }
 
 :root,

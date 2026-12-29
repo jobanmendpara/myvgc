@@ -44,6 +44,7 @@ const save = useSaveNewTeam()
           @change="choose"
         />
         <Button size="lg" :disabled="!online || read.isPending.value" @click="fileInput?.click()">
+          <LoadingSquares v-if="read.isPending.value" />
           {{ read.isPending.value ? 'Reading…' : 'Choose a PDF' }}
         </Button>
       </div>
