@@ -2,7 +2,6 @@
 import {
   type Game,
   ROUND_RESULT_LABELS,
-  type RoundView,
   type TournamentView,
   formatRecord,
   opponentAgeDivisionOf,
