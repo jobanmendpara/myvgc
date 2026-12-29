@@ -4,7 +4,8 @@ import { LogOutIcon, MenuIcon, SettingsIcon, ShieldIcon } from '@lucide/vue'
 import { AREAS, isInArea } from '@/lib/areas'
 
 // On a phone (below `md`), the header's burger button and the drawer it opens: the main areas,
-// then what the Account menu holds on wider screens (MYVGC-931). As there, Admin shows to an
+// then what the header holds on wider screens: the theme picker (MYVGC-937) and the Account
+// menu's items (MYVGC-931). As there, Admin shows to an
 // Admin or the Superadmin, and only online, since the role comes from the live session (DEV-452).
 const user = useCurrentUser()
 const logOut = useLogOut()
@@ -57,6 +58,7 @@ const LINK =
         </ul>
       </nav>
       <div class="mt-auto flex flex-col gap-1 border-t pt-2">
+        <ThemePicker class="px-3 py-1" />
         <p v-if="user" class="text-muted-foreground truncate px-3 py-1 text-xs">
           {{ user.email }}
         </p>

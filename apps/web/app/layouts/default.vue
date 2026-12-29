@@ -61,8 +61,9 @@ useChampionsPokedex()
             <CloudOffIcon class="size-3.5" aria-hidden="true" /> Offline
           </span>
           <DisplayOptionsButton />
-          <!-- On a phone the drawer holds these instead (MYVGC-931). -->
-          <div class="hidden md:block">
+          <!-- On a phone the drawer holds these instead (MYVGC-931, MYVGC-937). -->
+          <div class="hidden items-center gap-1 md:flex">
+            <ThemePicker class="mx-1" />
             <AccountMenu />
           </div>
         </div>

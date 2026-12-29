@@ -9,22 +9,30 @@ import {
   SelectTrigger,
   SelectViewport,
 } from 'reka-ui'
-import { CheckIcon, ChevronDownIcon } from '@lucide/vue'
-import { MODES, PALETTES } from '@/lib/theme'
+import { CheckIcon, ChevronDownIcon, MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
+import { MODES, PALETTES, type Mode } from '@/lib/theme'
 
 const { palette, mode, resolvedMode, setPalette, setMode } = useTheme()
 const current = computed(() => PALETTES.find((p) => p.value === palette.value) ?? PALETTES[0])
+const MODE_ICONS: Record<Mode, Component> = {
+  system: MonitorIcon,
+  light: SunIcon,
+  dark: MoonIcon,
+}
+// Each picker on the page needs its own radio group, or checking one would uncheck another's.
+const modeGroup = useId()
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-2" data-testid="theme-picker">
     <SelectRoot :model-value="palette" @update:model-value="setPalette">
       <SelectTrigger
-        aria-label="Palette"
-        class="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex h-9 items-center gap-2 rounded-md border bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-3"
+        aria-label="Color scheme"
+        class="border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 dark:hover:bg-input/50 flex h-9 items-center gap-1 rounded-md border bg-transparent px-2 text-sm shadow-xs outline-none focus-visible:ring-3"
       >
         <ThemeSwatch :palette="current.value" :mode="resolvedMode" />
-        <span>{{ current.label }}</span>
+        <!-- Colors only; the name is here for screen readers, and shows in the open list. -->
+        <span class="sr-only">{{ current.label }}</span>
         <SelectIcon as-child>
           <ChevronDownIcon class="text-muted-foreground size-4 opacity-50" aria-hidden="true" />
         </SelectIcon>
@@ -64,17 +72,19 @@ const current = computed(() => PALETTES.find((p) => p.value === palette.value) ?
       <label
         v-for="m in MODES"
         :key="m.value"
-        class="text-muted-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-ring/50 inline-flex h-full cursor-pointer items-center rounded-sm px-2.5 text-sm font-medium has-[:checked]:shadow-xs has-[:focus-visible]:ring-3"
+        :title="m.label"
+        class="text-muted-foreground hover:text-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:focus-visible]:ring-ring/50 inline-flex h-full cursor-pointer items-center rounded-sm px-2.5 has-[:checked]:shadow-xs has-[:focus-visible]:ring-3"
       >
         <input
           type="radio"
-          name="theme-mode"
+          :name="modeGroup"
           class="sr-only"
           :value="m.value"
           :checked="mode === m.value"
           @change="setMode(m.value)"
         />
-        {{ m.label }}
+        <component :is="MODE_ICONS[m.value]" class="size-4" aria-hidden="true" />
+        <span class="sr-only">{{ m.label }}</span>
       </label>
     </div>
   </div>

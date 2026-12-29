@@ -3,15 +3,16 @@ import { SETTINGS_SECTIONS, settingsSection } from '@/lib/settings-sections'
 
 useHead({ title: 'Settings · MyVGC' })
 
-// Account settings are kept on the User; Device settings in this browser (see CONTEXT.md).
+// Account settings are kept on the User (see CONTEXT.md). The theme, a Device setting, is chosen
+// from the header instead (ThemePicker).
 const user = useCurrentUser()
 const logOut = useLogOut()
 
 // Like the Admin page, one section shows at a time, chosen from a side menu through
-// `?section=account|player-details|your-data|appearance`. Plain `/settings` stays `/settings`: with
+// `?section=account|player-details|your-data`. Plain `/settings` stays `/settings`: with
 // no (or an unknown) section, Account shows without rewriting the address. An older
 // `/settings#player-details` link still opens its section; `?section=` wins when both are there.
-// All four sections stay mounted and the unpicked ones are hidden, so an edit in progress survives
+// All three sections stay mounted and the unpicked ones are hidden, so an edit in progress survives
 // a switch.
 const route = useRoute()
 const section = computed(() => settingsSection(route.query.section, route.hash))
@@ -81,19 +82,6 @@ const section = computed(() => settingsSection(route.query.section, route.hash))
           </div>
           <DataExportImport />
           <ClearDeviceData />
-        </section>
-
-        <section
-          v-show="section === 'appearance'"
-          id="appearance"
-          aria-labelledby="appearance-heading"
-          class="flex flex-col gap-4"
-        >
-          <div class="flex flex-col gap-1">
-            <h2 id="appearance-heading" class="text-lg font-semibold">Appearance</h2>
-            <p class="text-muted-foreground text-sm">Saved on this device only.</p>
-          </div>
-          <ThemePicker />
         </section>
 
         <footer class="text-muted-foreground flex flex-col gap-1 border-t pt-4 text-xs">

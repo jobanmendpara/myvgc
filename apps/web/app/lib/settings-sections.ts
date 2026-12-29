@@ -7,7 +7,6 @@ export const SETTINGS_SECTIONS = [
   { key: 'account', label: 'Account' },
   { key: 'player-details', label: 'Player details' },
   { key: 'your-data', label: 'Your data' },
-  { key: 'appearance', label: 'Appearance' },
 ] as const
 export type SettingsSectionKey = (typeof SETTINGS_SECTIONS)[number]['key']
 
