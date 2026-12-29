@@ -1,0 +1,36 @@
+/* J1 "Slant" toggles. Prototype override CSS. The tg-* classes are hooks the screenshot script
+   added to the app's elements. In the app, map the --t-* variables to the theme:
+   --t-fg: foreground, --t-bg: background, --t-card: card, --t-sec: secondary, --t-line: border,
+   --t-field: foreground mixed 28% into background. Also set `translate: none` on the Switch thumb. */
+.tg-cg>label>input,.tg-chip>input,.tg-mode>label>input,.tg-card>input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+
+body .tg-cg,body .tg-chips{display:flex;flex-wrap:wrap}
+body .tg-cg>label,body .tg-chip,body .tg-mode>label{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--t-fg)}
+body .tg-cg>label{flex:1;min-width:64px;min-height:44px;padding:0 12px;font-size:17px}
+body .tg-chip{min-height:36px;padding:0 14px;font-size:15px}
+body .tg-mode{display:inline-flex;height:auto;padding:0;border:0;background:none}
+body .tg-mode>label{min-height:36px;height:36px;padding:0 14px;font-size:15px}
+body .tg-cg>label:has(:focus-visible),body .tg-chip:has(:focus-visible),body .tg-mode>label:has(:focus-visible),body .tg-card:has(:focus-visible),body .tg-cb:focus-visible,body .tg-sw:focus-visible{outline:3px solid #2563c9;outline-offset:2px}
+body .tg-cb{appearance:none;width:22px;height:22px;margin:0;flex:none;cursor:pointer;border:2px solid var(--t-field);background:var(--t-card)}
+body .tg-cb:checked{border-color:var(--t-fg);background:var(--t-fg)}
+body .tg-cb{position:relative}
+body .tg-cb:checked::after{content:'';position:absolute;left:5px;top:1px;width:6px;height:12px;border:solid var(--t-bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+body .tg-sw{position:relative;isolation:isolate;width:48px;height:26px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;display:inline-flex;align-items:center;flex:none}
+body .tg-sw::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--t-field)}
+body .tg-sw[data-state=checked]::before{background:var(--t-fg)}
+body .tg-sw>span{display:block;width:20px;height:20px;margin-left:3px;border-radius:2px;background:#fff;transition:transform .12s;transform:none}
+body .tg-sw[data-state=checked]>span{transform:translateX(22px);background:var(--t-bg)}
+body .tg-card{border-radius:3px;border:1.5px solid var(--t-line);background:var(--t-card);box-shadow:none;position:relative}
+
+body .tg-cg{gap:6px;padding:0 4px}
+body .tg-chips{gap:8px 9px;padding:0 3px}
+body .tg-cg>label::before,body .tg-chip::before,body .tg-mode>label::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:4px;transform:skewX(-12deg);background:var(--t-sec)}
+body .tg-cg>label:has(:checked),body .tg-chip:has(:checked),body .tg-mode>label:has(:checked){color:var(--t-bg);background:none}
+body .tg-cg>label:has(:checked)::before,body .tg-chip:has(:checked)::before,body .tg-mode>label:has(:checked)::before{background:var(--t-fg)}
+body .tg-mode{gap:4px;padding:0 4px}
+body .tg-cb{border-radius:3px;transform:skewX(-10deg)}
+body .tg-sw::before{border-radius:4px;transform:skewX(-14deg)}
+body .tg-sw>span{transform:skewX(-14deg)}
+body .tg-sw[data-state=checked]>span{transform:translateX(22px) skewX(-14deg)}
+body .tg-card:has(:checked){border-color:var(--t-fg);box-shadow:0 0 0 1px var(--t-fg);background:var(--t-card)}
+body .tg-card:has(:checked)::after{content:'';position:absolute;right:0;top:0;width:26px;height:26px;background:var(--t-fg);clip-path:polygon(0 0,100% 0,100% 100%)}
