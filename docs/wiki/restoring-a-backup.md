@@ -33,3 +33,5 @@ Steps 1 to 3 were tried with the first Production backup (41 KB), through Coolif
 Not tried: steps 4 and 5, restoring over a database that already has tables, and restoring after losing the server.
 
 Coolify MCP has no way to run a query in a database, so the check ran `psql` from a one-off Compose service (image `postgres:17-alpine`, connected to the Docker network) and read its log. The maintainer's SSH User isn't in the `docker` group, so `docker exec` over SSH doesn't work.
+
+Related: [UAT sign-off checklist](uat-checklist.md) (the "backup taken" step before a Promotion), [shipping flow](shipping-flow.md).
