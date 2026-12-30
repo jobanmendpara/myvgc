@@ -97,7 +97,7 @@ It is a tool used between Rounds, not a game. A style that feels like a video ga
 
 ### Themes
 
-A theme is a palette plus a mode, set as `data-palette` and `data-mode` on `<html>` before first paint (`app/lib/theme.ts`, repeated in `nuxt.config.ts`). `data-mode` is always the resolved light or dark. The default is **Red vs blue** with the system mode.
+A theme is a palette plus a mode, set as `data-palette` and `data-mode` on `<html>` before first paint (`app/lib/theme.ts`, repeated in `nuxt.config.ts`). `data-mode` is always the resolved light or dark. The default is **Red vs blue** with the system mode, and it comes first in the picker.
 
 - **Neutral, Pikachu and Lapras** set every token by hand.
 - **The other palettes** (the app icon's colour schemes) give six colours, and one set of rules in `main.css` derives every token from them. Add a palette this way.
