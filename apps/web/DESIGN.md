@@ -169,6 +169,7 @@ A centred column, `max-w-7xl`, with `p-4` page padding, on Tailwind's 4px spacin
 
 - **Header:** wordmark and app icon, Display options, theme and account. From `md` the main areas are a row of tabs under it. Below `md` they are in the menu drawer, where Settings, Admin and Log out are a row of 44px icons with no visible labels (Log out at the far end), and the header stays stuck to the top, opaque (iOS blurs a translucent one in the Home Screen app).
 - **From `lg`,** Tournaments, Teams and Opponents are a list column (320px or 360px) beside a detail pane, each scrolling on its own (`ListDetail`). Below `lg` each is a page of its own. The page in the pane must not remount when the width crosses `lg`.
+- **A list's header** (`ListColumn`) is the title on its own line, then a row with the List style control at the left and the list's New or Add button at the right.
 - **Settings and Admin** use `SectionMenu`: a side menu from `md`, a row below it.
 - **Auth pages** are a centred `max-w-md` column under the same header.
 - **Pokémon build cards** sit in `build-card-grid`: up to three columns, each at least `16.25rem`.
@@ -300,3 +301,4 @@ Prototypes and notes for the first round are in `docs/prototypes/` (start at `co
 | 2026-12-29 | Each button has its own `shape`; ghost buttons, List style and theme are unslanted | One app-wide unslanted style                                                                               |
 | 2026-12-30 | On a phone the theme switch is `unslanted-flat`                                    | The slanted blocks it had in the drawer and on the login page                                              |
 | 2026-12-30 | The drawer's account actions are a row of icons                                    | Labelled rows, as the main areas are                                                                       |
+| 2026-12-30 | A list's New or Add button sits on a row below the title, with the List style      | Beside the title, where it wrapped or not depending on the title's length and the List style               |

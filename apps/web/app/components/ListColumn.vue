@@ -9,7 +9,7 @@ import {
 import { LIST_STYLE_LOOKS } from '@/lib/list-style-look'
 
 // The list of Tournaments, Teams or Opponents, as ListDetail's `#list`: a header with the title,
-// the List style control, the page's actions, the search box and its Search by Pokémon (a
+// then a row with the List style control and the page's actions, the search box and its Search by Pokémon (a
 // Pokémon button opening a species picker, each pick a removable chip), then the rows in the list's
 // List style, or the loading, error, empty or no-matches state. On wide screens it is the list
 // column: its width follows the List style, and the header stays put while the rows scroll.
@@ -37,7 +37,7 @@ const query = defineModel<string>('query', { required: true })
 /** The species picked to Search by Pokémon, by Showdown ID. */
 const pokemon = defineModel<string[]>('pokemon', { required: true })
 defineSlots<{
-  /** Beside the title, such as the New button. */
+  /** Below the title, beside the List style control, such as the New button. */
   actions(): unknown
   /** Below the title and above the search box, such as a form to add an item. */
   header?(): unknown
@@ -97,13 +97,15 @@ function clearSearch() {
   <div :class="wide ? ['flex min-h-0 flex-1 flex-col', width] : 'flex flex-col gap-6'">
     <div class="flex flex-col" :class="wide ? 'shrink-0 gap-3 border-b p-3' : 'gap-6'">
       <div class="flex flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-3">
-          <h1 class="mr-auto" :class="wide ? 'text-lg font-semibold' : 'page-title'">
-            {{ title }}
-          </h1>
+        <h1 :class="wide ? 'text-lg font-semibold' : 'page-title mb-3'">
+          {{ title }}
+        </h1>
+        <!-- A row of their own, so neither the title's length nor the column's width, which the
+             List style sets, ever moves the action to another line. -->
+        <div class="flex flex-wrap items-center justify-between gap-3 empty:hidden">
           <ListStyleControl
-            shape="unslanted"
             v-if="showControl"
+            shape="unslanted"
             :model-value="style"
             :name="`list-style-${list}`"
             :disabled="!changeable"
