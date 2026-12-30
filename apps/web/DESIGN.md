@@ -207,7 +207,7 @@ A type to pick is one slanted chip filled with its type colour, with white shado
 
 ### Toggles ("Slant")
 
-`Switch`, checkboxes (`.check-slant`), `ChoiceGroup` and the List style and theme controls (`SLANT_CHOICE` in `app/lib/controls.ts`). Each option is a slanted block, and the picked one fills with the foreground colour. A Display options choice is a card (`.choice-card`) with a 2px foreground outline and a filled corner when picked. Underneath, they are real radios and checkboxes. The List style control and the header's theme switch are `unslanted`.
+`Switch`, checkboxes (`.check-slant`), `ChoiceGroup` and the List style and theme controls (`SLANT_CHOICE` in `app/lib/controls.ts`). Each option is a slanted block, and the picked one fills with the foreground colour. A Display options choice is a card (`.choice-card`) with a 2px foreground outline and a filled corner when picked. Underneath, they are real radios and checkboxes. The List style control and the header's theme switch are `unslanted`. On a phone (below `md`) the theme switch, in the drawer and on the login and sign-up pages, is `unslanted-flat`.
 
 ### Navigation ("Red line")
 
@@ -298,4 +298,5 @@ Prototypes and notes for the first round are in `docs/prototypes/` (start at `co
 | 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text  | Shaded chips that fill with the foreground colour when picked                                              |
 | 2026-12-29 | Icon-only ghost buttons are flat                                                   | A slanted face on hover inside rows and tiles                                                              |
 | 2026-12-29 | Each button has its own `shape`; ghost buttons, List style and theme are unslanted | One app-wide unslanted style                                                                               |
+| 2026-12-30 | On a phone the theme switch is `unslanted-flat`                                    | The slanted blocks it had in the drawer and on the login page                                              |
 | 2026-12-30 | The drawer's account actions are a row of icons                                    | Labelled rows, as the main areas are                                                                       |
