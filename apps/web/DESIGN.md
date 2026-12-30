@@ -167,7 +167,7 @@ Motion answers an action or shows waiting. There is no shine sweep or decorative
 
 A centred column, `max-w-7xl`, with `p-4` page padding, on Tailwind's 4px spacing step.
 
-- **Header:** wordmark and app icon, Display options, theme and account. From `md` the main areas are a row of tabs under it. Below `md` they are in the menu drawer and the header stays stuck to the top, opaque (iOS blurs a translucent one in the Home Screen app).
+- **Header:** wordmark and app icon, Display options, theme and account. From `md` the main areas are a row of tabs under it. Below `md` they are in the menu drawer, where Settings, Admin and Log out are a row of 44px icons with no visible labels (Log out at the far end), and the header stays stuck to the top, opaque (iOS blurs a translucent one in the Home Screen app).
 - **From `lg`,** Tournaments, Teams and Opponents are a list column (320px or 360px) beside a detail pane, each scrolling on its own (`ListDetail`). Below `lg` each is a page of its own. The page in the pane must not remount when the width crosses `lg`.
 - **Settings and Admin** use `SectionMenu`: a side menu from `md`, a row below it.
 - **Auth pages** are a centred `max-w-md` column under the same header.
@@ -211,7 +211,7 @@ A type to pick is one slanted chip filled with its type colour, with white shado
 
 ### Navigation ("Red line")
 
-Where you are gets an accent bar: **under** horizontal tabs and Slot strip tiles, **on the left** in the drawer, side menu, Slot rail and list rows. The current item is bold, and filled (`bg-secondary`) in vertical menus. The name "Red line" is historical: the bar follows the palette.
+Where you are gets an accent bar: **under** horizontal tabs and Slot strip tiles, **on the left** in the drawer's main areas, side menu, Slot rail and list rows. The drawer's account icons take the bar under them. The current item is bold, and filled (`bg-secondary`) in vertical menus. The name "Red line" is historical: the bar follows the palette.
 
 ### Cards ("Ruled")
 
@@ -298,3 +298,4 @@ Prototypes and notes for the first round are in `docs/prototypes/` (start at `co
 | 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text  | Shaded chips that fill with the foreground colour when picked                                              |
 | 2026-12-29 | Icon-only ghost buttons are flat                                                   | A slanted face on hover inside rows and tiles                                                              |
 | 2026-12-29 | Each button has its own `shape`; ghost buttons, List style and theme are unslanted | One app-wide unslanted style                                                                               |
+| 2026-12-30 | The drawer's account actions are a row of icons                                    | Labelled rows, as the main areas are                                                                       |
