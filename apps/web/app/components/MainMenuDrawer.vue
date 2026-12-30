@@ -5,7 +5,7 @@ import { AREAS, isInArea } from '@/lib/areas'
 
 // On a phone (below `md`), the header's burger button and the drawer it opens: the main areas,
 // then what the header holds on wider screens: the theme picker (MYVGC-937) and the Account
-// menu's items (MYVGC-931). As there, Admin shows to an
+// menu's items (MYVGC-931), here a row of icons named only for screen readers. As there, Admin shows to an
 // Admin or the Superadmin, and only online, since the role comes from the live session (DEV-452).
 const user = useCurrentUser()
 const logOut = useLogOut()
@@ -28,6 +28,9 @@ function leave() {
 
 const LINK =
   'nav-label text-muted-foreground hover:text-foreground aria-[current=page]:border-l-primary aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:font-bold focus-visible:outline-ring flex min-h-11 w-full items-center gap-2.5 border-l-4 border-transparent px-3 text-lg focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid [&_svg]:size-4'
+// An account action is an icon in a row, so the current page's bar is under it, not beside it.
+const ICON_LINK =
+  'text-muted-foreground hover:text-foreground aria-[current=page]:border-b-primary aria-[current=page]:bg-secondary aria-[current=page]:text-foreground focus-visible:outline-ring flex size-11 items-center justify-center border-b-4 border-transparent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid [&_svg]:size-5'
 </script>
 
 <template>
@@ -68,26 +71,38 @@ const LINK =
         <p v-if="user" class="text-muted-foreground truncate px-3 py-1 text-xs">
           {{ user.email }}
         </p>
-        <NuxtLink
-          to="/settings"
-          :aria-current="isInArea(route.path, '/settings') ? 'page' : undefined"
-          :class="LINK"
-          @click="close"
-        >
-          <SettingsIcon aria-hidden="true" /> Settings
-        </NuxtLink>
-        <NuxtLink
-          v-if="sessionAdmin && online"
-          to="/admin"
-          :aria-current="isInArea(route.path, '/admin') ? 'page' : undefined"
-          :class="LINK"
-          @click="close"
-        >
-          <ShieldIcon aria-hidden="true" /> Admin
-        </NuxtLink>
-        <button type="button" :class="LINK" @click="leave">
-          <LogOutIcon aria-hidden="true" /> Log out
-        </button>
+        <div class="flex gap-2 px-1">
+          <NuxtLink
+            to="/settings"
+            aria-label="Settings"
+            title="Settings"
+            :aria-current="isInArea(route.path, '/settings') ? 'page' : undefined"
+            :class="ICON_LINK"
+            @click="close"
+          >
+            <SettingsIcon aria-hidden="true" />
+          </NuxtLink>
+          <NuxtLink
+            v-if="sessionAdmin && online"
+            to="/admin"
+            aria-label="Admin"
+            title="Admin"
+            :aria-current="isInArea(route.path, '/admin') ? 'page' : undefined"
+            :class="ICON_LINK"
+            @click="close"
+          >
+            <ShieldIcon aria-hidden="true" />
+          </NuxtLink>
+          <button
+            type="button"
+            aria-label="Log out"
+            title="Log out"
+            :class="[ICON_LINK, 'ml-auto']"
+            @click="leave"
+          >
+            <LogOutIcon aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </SheetContent>
   </Sheet>
