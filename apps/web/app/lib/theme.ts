@@ -4,6 +4,8 @@
 // repeats this logic before first paint, so keep the two in step.
 
 export const PALETTES = [
+  // The default comes first, so it heads the picker.
+  { value: 'red-blue', label: 'Red vs blue' },
   { value: 'neutral', label: 'Neutral' },
   { value: 'pikachu', label: 'Pikachu' },
   { value: 'lapras', label: 'Lapras' },
@@ -16,7 +18,6 @@ export const PALETTES = [
   { value: 'grape', label: 'Grape' },
   { value: 'forest', label: 'Forest' },
   { value: 'sand', label: 'Sand' },
-  { value: 'red-blue', label: 'Red vs blue' },
   { value: 'sun-moon', label: 'Sun vs moon' },
   { value: 'pink-teal', label: 'Pink vs teal' },
   { value: 'orange-purple', label: 'Orange vs purple' },
