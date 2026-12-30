@@ -140,7 +140,14 @@ function confirmDelete(entry: NoteEntryView) {
         <Button type="submit" size="sm" :disabled="save.isPending.value">{{
           save.isPending.value ? 'Saving…' : 'Save'
         }}</Button>
-        <Button type="button" size="sm" variant="ghost" @click="editingId = null">Cancel</Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          shape="unslanted-flat"
+          @click="editingId = null"
+          >Cancel</Button
+        >
       </div>
     </form>
   </DefineForm>
@@ -176,12 +183,21 @@ function confirmDelete(entry: NoteEntryView) {
             <div class="flex items-start justify-between gap-3">
               <p class="text-muted-foreground text-xs">{{ formatDates(item.date) }} · Note entry</p>
               <div v-if="item.mark?.status === 'rejected'" class="flex shrink-0 gap-1">
-                <Button variant="ghost" size="sm" @click="sheet = true">Fix or discard</Button>
+                <Button variant="ghost" shape="unslanted-flat" size="sm" @click="sheet = true"
+                  >Fix or discard</Button
+                >
               </div>
               <div v-else-if="item.mark?.status !== 'deleting'" class="flex shrink-0 gap-1">
-                <Button variant="ghost" size="sm" @click="startEditing(item.entry)">Edit</Button>
                 <Button
                   variant="ghost"
+                  shape="unslanted-flat"
+                  size="sm"
+                  @click="startEditing(item.entry)"
+                  >Edit</Button
+                >
+                <Button
+                  variant="ghost"
+                  shape="unslanted-flat"
                   size="sm"
                   class="text-destructive"
                   @click="confirmDelete(item.entry)"

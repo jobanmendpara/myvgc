@@ -33,7 +33,13 @@ const LINK =
 <template>
   <Sheet v-model:open="open">
     <SheetTrigger as-child>
-      <Button variant="ghost" size="icon" class="md:hidden" aria-label="Menu">
+      <Button
+        variant="ghost"
+        shape="unslanted-flat"
+        size="icon"
+        class="md:hidden"
+        aria-label="Menu"
+      >
         <MenuIcon class="size-5" aria-hidden="true" />
       </Button>
     </SheetTrigger>

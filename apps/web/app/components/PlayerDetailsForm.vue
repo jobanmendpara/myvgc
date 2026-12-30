@@ -238,6 +238,7 @@ const { DiscardDialog } = useDiscardGuard(dirty, 'your Player details')
         v-if="rejected"
         type="button"
         variant="ghost"
+        shape="unslanted-flat"
         class="text-destructive ml-auto"
         @click="discarding = rejected"
         >Discard change</Button

@@ -69,7 +69,7 @@ useChampionsPokedex()
           <DisplayOptionsButton />
           <!-- On a phone the drawer holds these instead (MYVGC-931, MYVGC-937). -->
           <div class="hidden items-center gap-1 md:flex">
-            <ThemePicker class="mx-1" />
+            <ThemePicker class="mx-1" shape="unslanted" />
             <AccountMenu />
           </div>
         </div>

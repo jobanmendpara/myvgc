@@ -97,7 +97,9 @@ function matchedAlias(o: OpponentView) {
         {{ choice.displayName }}
         <span v-if="choice.kind === 'new'" class="text-muted-foreground text-xs">(new)</span>
       </span>
-      <Button type="button" variant="ghost" size="sm" @click="choice = null">Change</Button>
+      <Button type="button" variant="ghost" shape="unslanted-flat" size="sm" @click="choice = null"
+        >Change</Button
+      >
     </div>
     <div v-else class="relative">
       <Input

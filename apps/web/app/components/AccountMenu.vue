@@ -24,7 +24,7 @@ const MENU_ITEM = 'menu-item'
 <template>
   <DropdownMenuRoot>
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost" size="sm" class="min-w-0" aria-label="Account">
+      <Button variant="ghost" shape="unslanted-flat" size="sm" class="min-w-0" aria-label="Account">
         <UserIcon aria-hidden="true" />
         <span
           v-if="user"

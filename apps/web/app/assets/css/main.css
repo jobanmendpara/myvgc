@@ -513,6 +513,36 @@
 }
 
 /*
+ * The `shape` of one button or toggle (lib/controls.ts): `shape-unslanted` squares the face, and
+ * `shape-flat` drops a button's solid bottom edge. A toggle (`.choice`) has no edge.
+ */
+@layer components {
+  .btn-face.shape-unslanted::before,
+  .choice.shape-unslanted::before {
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    .btn-face.shape-unslanted:hover:not(:disabled, .btn-flat) {
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-face.shape-unslanted:active:not(:disabled, .btn-flat) {
+    transform: translateY(4px);
+  }
+
+  .btn-face.shape-flat::before {
+    box-shadow: none;
+  }
+
+  /* With no edge to sink into, a press only nudges the button. */
+  .btn-face.shape-flat:active:not(:disabled, .btn-flat) {
+    transform: translateY(1px);
+  }
+}
+
+/*
  * A text field, or a box that holds a chosen value (Boxed, MYVGC-942). Focus and error both mark
  * the bottom edge; red only ever means an error. The transparent outline shows focus where
  * forced colours drop the shadow.

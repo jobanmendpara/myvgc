@@ -101,6 +101,7 @@ async function save(body: TeamBody) {
       <Button
         v-if="rejected"
         variant="ghost"
+        shape="unslanted-flat"
         class="text-destructive self-start"
         @click="startDiscarding(rejected)"
       >

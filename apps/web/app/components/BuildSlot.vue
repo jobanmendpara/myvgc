@@ -115,6 +115,7 @@ const { style: spriteStyle } = useSpriteStyle()
       <Button
         type="button"
         variant="ghost"
+        shape="unslanted-flat"
         size="icon"
         class="size-11"
         :aria-label="`Move Pokémon ${props.index + 1} up`"
@@ -126,6 +127,7 @@ const { style: spriteStyle } = useSpriteStyle()
       <Button
         type="button"
         variant="ghost"
+        shape="unslanted-flat"
         size="icon"
         class="size-11"
         :aria-label="`Move Pokémon ${props.index + 1} down`"
@@ -137,6 +139,7 @@ const { style: spriteStyle } = useSpriteStyle()
       <Button
         type="button"
         variant="ghost"
+        shape="unslanted-flat"
         size="icon"
         class="size-11"
         :aria-label="`Remove Pokémon ${props.index + 1}`"
