@@ -1924,7 +1924,7 @@ test('a Tournament created with no signal, and a Round logged in it, are sent wh
   await expect(page.getByRole('heading', { name: 'Your Tournaments' })).toBeVisible()
 
   await goOffline(page)
-  await page.getByRole('link', { name: /^New( Tournament)?$/ }).click()
+  await page.getByRole('link', { name: 'New', exact: true }).click()
   await submitNewTournament(page, 'Venue Open')
 
   // Its page opens at once, marked until the server has it, and a Round can be logged in it.
@@ -2139,7 +2139,7 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
   const current = await currentRegulation(page)
 
   await goOffline(page)
-  await page.getByRole('link', { name: /^New( Team)?$/ }).click()
+  await page.getByRole('link', { name: 'New', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'No signal' })).toContainText(
     'You can still build a Team',
   )

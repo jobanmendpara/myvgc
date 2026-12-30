@@ -42,7 +42,7 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
       >
         <template #actions>
           <Button v-if="shown?.length" as-child :size="wide ? 'sm' : 'default'">
-            <NuxtLink to="/tournaments/new">{{ wide ? 'New' : 'New Tournament' }}</NuxtLink>
+            <NuxtLink to="/tournaments/new">New</NuxtLink>
           </Button>
         </template>
 
