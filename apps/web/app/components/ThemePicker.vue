@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SLANT_CHOICE } from '@/lib/controls'
+import { SHAPES, SLANT_CHOICE, type Shape } from '@/lib/controls'
 import {
   SelectContent,
   SelectIcon,
@@ -13,6 +13,7 @@ import {
 import { CheckIcon, ChevronDownIcon, MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { MODES, PALETTES, type Mode } from '@/lib/theme'
 
+const props = defineProps<{ shape?: Shape }>()
 const { palette, mode, resolvedMode, setPalette, setMode } = useTheme()
 const current = computed(() => PALETTES.find((p) => p.value === palette.value) ?? PALETTES[0])
 const MODE_ICONS: Record<Mode, Component> = {
@@ -66,7 +67,12 @@ const modeGroup = useId()
 
     <!-- A three-way toggle: native radios, so the keyboard and screen readers work as expected. -->
     <div role="radiogroup" aria-label="Mode" class="inline-flex h-9 items-center gap-2 px-1">
-      <label v-for="m in MODES" :key="m.value" :title="m.label" :class="[SLANT_CHOICE, 'h-9 px-3']">
+      <label
+        v-for="m in MODES"
+        :key="m.value"
+        :title="m.label"
+        :class="[SLANT_CHOICE, 'h-9 px-3', SHAPES[props.shape ?? 'slanted']]"
+      >
         <input
           type="radio"
           :name="modeGroup"

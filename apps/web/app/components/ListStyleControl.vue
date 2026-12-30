@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { SLANT_CHOICE } from '@/lib/controls'
+import { SHAPES, SLANT_CHOICE, type Shape } from '@/lib/controls'
 import { LIST_STYLES, type ListStyle } from '@myvgc/core/schema'
 import { LayoutListIcon, ListIcon, ListTreeIcon } from '@lucide/vue'
 
 // The three-way List style control at the top of a list. Native radios, so the keyboard and
 // screen readers work as usual; the names are hidden behind icons to fit the list column.
-defineProps<{ name: string; disabled?: boolean }>()
+const props = defineProps<{ name: string; disabled?: boolean; shape?: Shape }>()
 const model = defineModel<ListStyle>()
 
 const OPTIONS = {
@@ -26,7 +26,7 @@ const OPTIONS = {
       v-for="value in LIST_STYLES"
       :key="value"
       :title="OPTIONS[value].label"
-      :class="[SLANT_CHOICE, 'h-8 px-2.5']"
+      :class="[SLANT_CHOICE, 'h-8 px-2.5', SHAPES[props.shape ?? 'slanted']]"
     >
       <input
         v-model="model"

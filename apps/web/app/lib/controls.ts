@@ -1,3 +1,12 @@
+/** The shapes a button or toggle can take, as the classes main.css draws them from. */
+export const SHAPES = {
+  slanted: '',
+  unslanted: 'shape-unslanted',
+  'slanted-flat': 'shape-flat',
+  'unslanted-flat': 'shape-unslanted shape-flat',
+}
+export type Shape = keyof typeof SHAPES
+
 // The look of the app's choice controls (Slant, MYVGC-944): a slanted block that fills with the
 // foreground colour when its radio or checkbox is checked. `.slant` is in main.css.
 export const SLANT_CHOICE =

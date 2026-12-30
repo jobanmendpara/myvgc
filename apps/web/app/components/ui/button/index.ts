@@ -1,5 +1,6 @@
 import type { VariantProps } from 'class-variance-authority'
 import { cva } from 'class-variance-authority'
+import { SHAPES } from '@/lib/controls'
 
 export { default as Button } from './Button.vue'
 
@@ -23,6 +24,7 @@ export const buttonVariants = cva(
         ghost: 'text-foreground hover:[--face:var(--accent)]',
         link: 'btn-flat text-primary underline-offset-4 hover:underline',
       },
+      shape: SHAPES,
       size: {
         default: 'h-11 px-4.5 text-lg has-[>svg]:px-3.5',
         xs: "h-7 gap-1 px-2.5 text-[13px] has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
@@ -46,6 +48,7 @@ export const buttonVariants = cva(
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      shape: 'slanted',
     },
   },
 )

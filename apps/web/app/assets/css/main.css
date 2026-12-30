@@ -513,37 +513,32 @@
 }
 
 /*
- * Two other button styles beside the slanted one, chosen by `data-button-style` on the root:
- * `unslanted` squares the face, and `flat` also drops the solid bottom edge. `.choice` is a
- * toggle's block (SLANT_CHOICE), which has no edge, so both look the same on it.
+ * The `shape` of one button or toggle (lib/controls.ts): `shape-unslanted` squares the face, and
+ * `shape-flat` drops a button's solid bottom edge. A toggle (`.choice`) has no edge.
  */
 @layer components {
-  :root:is([data-button-style='unslanted'], [data-button-style='flat']) {
-    .btn-face::before,
-    .choice::before {
-      transform: none;
-    }
+  .btn-face.shape-unslanted::before,
+  .choice.shape-unslanted::before {
+    transform: none;
+  }
 
-    @media (hover: hover) {
-      .btn-face:hover:not(:disabled, .btn-flat) {
-        transform: translateY(-1px);
-      }
-    }
-
-    .btn-face:active:not(:disabled, .btn-flat) {
-      transform: translateY(4px);
+  @media (hover: hover) {
+    .btn-face.shape-unslanted:hover:not(:disabled, .btn-flat) {
+      transform: translateY(-1px);
     }
   }
 
-  :root[data-button-style='flat'] {
-    .btn-face::before {
-      box-shadow: none;
-    }
+  .btn-face.shape-unslanted:active:not(:disabled, .btn-flat) {
+    transform: translateY(4px);
+  }
 
-    /* With no edge to sink into, a press only nudges the button. */
-    .btn-face:active:not(:disabled, .btn-flat) {
-      transform: translateY(1px);
-    }
+  .btn-face.shape-flat::before {
+    box-shadow: none;
+  }
+
+  /* With no edge to sink into, a press only nudges the button. */
+  .btn-face.shape-flat:active:not(:disabled, .btn-flat) {
+    transform: translateY(1px);
   }
 }
 
