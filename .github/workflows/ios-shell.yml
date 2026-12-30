@@ -46,3 +46,11 @@ jobs:
         with:
           name: screenshot
           path: ios-shell/shell.png
+      - name: Temporary, print the screenshot as annotations
+        run: |
+          sips -Z 1000 -s format jpeg -s formatOptions 45 shell.png --out small.jpg
+          base64 -i small.jpg | tr -d '\n' | fold -w 3900 | awk '{printf "::notice title=shot%02d::%s\n", NR, $0}' > chunks.txt
+          wc -l chunks.txt
+          sed -n '1,10p' chunks.txt
+      - run: sed -n '11,20p' chunks.txt
+      - run: sed -n '21,30p' chunks.txt
