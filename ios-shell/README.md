@@ -27,6 +27,14 @@ In Xcode:
 
 With a free account the app [stops opening after 7 days](https://developer.apple.com/support/compare-memberships/). With the iPhone plugged in and unlocked, run `pnpm renew:ios "<your iPhone's name>"` from the repository root (after the first time, just `pnpm renew:ios`), or press Run in Xcode after it has expired. Don't delete the app first, or its sign-in and offline data go with it.
 
+## Native pieces
+
+- **Tab bar.** A native `UITabBar`, in Liquid Glass on iOS 26 and later: Dashboard, Tournaments, Teams, Opponents and More, which opens the web app's menu. It takes the place of the menu button, and hides while a sheet or dialog is open, before you log in, and on screens wide enough for the web app's own tabs.
+- **Swipe back** from the left edge, and swipe forward from the right.
+- **Haptics** when you pick a tab.
+
+`App/shell.js` is added to every page and is how the bar and the web app talk. It relies on the header's `Main` links and `Menu` button in `apps/web/app/layouts/default.vue`; if those are renamed on `main`, the bar stops showing. The `iOS shell` workflow builds the app for the simulator on every push and keeps a screenshot.
+
 ## What to compare with the installed web app
 
 - It is in the App Library and you can leave it there.
