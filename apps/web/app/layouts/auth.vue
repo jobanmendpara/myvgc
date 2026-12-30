@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
+
 const { palette } = useTheme()
+// On a phone (below `md`) the theme switch is upright and flat, as in the drawer (MYVGC-958).
+const wider = useMediaQuery('(min-width: 768px)')
 </script>
 
 <template>
@@ -19,7 +23,7 @@ const { palette } = useTheme()
           </p>
           <EnvironmentBadge />
         </div>
-        <ThemePicker />
+        <ThemePicker :shape="wider ? undefined : 'unslanted-flat'" />
       </div>
     </header>
     <main class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-4">
