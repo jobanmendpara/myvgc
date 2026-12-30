@@ -641,7 +641,7 @@ test('log a Tournament and a Round against a new Opponent', async ({ page }) => 
     await expect(opponentRow).toHaveAttribute('aria-current', 'page')
 
     // Adding an Opponent lands on them, selected.
-    await page.getByRole('button', { name: 'Add Opponent' }).click()
+    await page.getByRole('button', { name: 'New', exact: true }).click()
     await page.getByLabel('Name', { exact: true }).fill('Second Opponent')
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(page.getByTestId('opponent-name')).toHaveText('Second Opponent')
@@ -679,7 +679,7 @@ test('log a Tournament and a Round against a new Opponent', async ({ page }) => 
 
   // Deleting the open Opponent goes back to the list, or on wide screens to the empty pane.
   await openArea(page, 'Opponents')
-  await page.getByRole('button', { name: 'Add Opponent' }).click()
+  await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByLabel('Name', { exact: true }).fill('Short-lived Opponent')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByTestId('opponent-name')).toHaveText('Short-lived Opponent')
@@ -1587,7 +1587,7 @@ test('the chosen List style survives a reload, and changes with no signal too', 
   await signUp(page, 'smoke-list-style')
 
   await page.goto('/opponents')
-  await page.getByRole('button', { name: 'Add Opponent' }).click()
+  await page.getByRole('button', { name: 'New', exact: true }).click()
   await page.getByLabel('Name', { exact: true }).fill('Ash Ketchum')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByTestId('opponent-name')).toHaveText('Ash Ketchum')
@@ -2058,7 +2058,7 @@ test('an Opponent changed and another deleted with no signal are sent when the s
   await signUp(page, 'smoke-outbox-opponent')
   const addOpponent = async (name: string) => {
     await page.goto('/opponents')
-    await page.getByRole('button', { name: 'Add Opponent' }).click()
+    await page.getByRole('button', { name: 'New', exact: true }).click()
     await page.getByLabel('Name', { exact: true }).fill(name)
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(page.getByTestId('opponent-name')).toHaveText(name)
