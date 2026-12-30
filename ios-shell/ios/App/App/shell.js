@@ -99,12 +99,3 @@
   }
   report()
 })()
-// TEMPORARY: a stand-in for the update banner, to screenshot in the simulator.
-setTimeout(() => {
-  const banner = document.createElement('div')
-  banner.className =
-    'message-box fixed inset-x-0 bottom-0 z-50 items-center rounded-none pb-[env(safe-area-inset-bottom)]'
-  banner.innerHTML =
-    '<span class="message-title min-w-0 flex-1 px-3 py-2">A new version of MyVGC is ready</span><button style="margin-right:12px;padding:8px 16px;background:red;color:white">Reload</button>'
-  document.body.append(banner)
-}, 8000)
