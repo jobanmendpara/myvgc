@@ -179,6 +179,7 @@ function onKeydown(event: KeyboardEvent) {
       <Button
         type="button"
         variant="ghost"
+        shape="unslanted-flat"
         size="sm"
         :aria-label="`Change ${props.label}`"
         @click="choice = null"

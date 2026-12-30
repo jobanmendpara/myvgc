@@ -139,6 +139,7 @@ const failure = computed(() =>
       <Button
         v-if="rejected"
         variant="ghost"
+        shape="unslanted-flat"
         class="text-destructive self-start"
         @click="discarding = rejected"
       >
@@ -147,6 +148,7 @@ const failure = computed(() =>
       <Button
         v-else
         variant="ghost"
+        shape="unslanted-flat"
         class="text-destructive self-start"
         @click="confirmingDelete = true"
       >

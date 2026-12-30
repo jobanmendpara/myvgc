@@ -133,6 +133,7 @@ useHead({
             <Button
               size="sm"
               variant="ghost"
+              shape="unslanted-flat"
               @click="navigateTo({ path: route.path, query: {} }, { replace: true })"
               >Not now</Button
             >
@@ -194,6 +195,7 @@ useHead({
         <Button
           v-if="mark?.status !== 'deleting'"
           variant="ghost"
+          shape="unslanted-flat"
           class="text-destructive"
           @click="confirmingDelete = true"
         >

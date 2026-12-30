@@ -117,7 +117,13 @@ function showLine(line: number) {
             >
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-medium">Line {{ error.line }}</span>
-                <Button type="button" variant="ghost" size="sm" @click="showLine(error.line)">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  shape="unslanted-flat"
+                  size="sm"
+                  @click="showLine(error.line)"
+                >
                   Show in paste
                 </Button>
               </div>

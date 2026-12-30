@@ -78,6 +78,7 @@ const CHOICE =
   <template v-if="title">
     <Button
       variant="ghost"
+      shape="unslanted-flat"
       size="icon"
       :aria-label="title"
       :title="title"
@@ -102,7 +103,14 @@ const CHOICE =
               <SlidersHorizontalIcon class="size-5" aria-hidden="true" />
               <span class="sr-only">{{ title }}</span>
             </DialogTitle>
-            <Button type="button" variant="ghost" size="sm" @click="open = false">Close</Button>
+            <Button
+              type="button"
+              variant="ghost"
+              shape="unslanted-flat"
+              size="sm"
+              @click="open = false"
+              >Close</Button
+            >
           </div>
 
           <TypesLayoutChoices v-if="typesPage" :choice-class="CHOICE" @done="open = false" />

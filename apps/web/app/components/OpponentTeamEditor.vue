@@ -46,7 +46,7 @@ const error = (index: number, field: string) => props.errors[`${index}.${field}`
         class="rounded-md border"
         :data-testid="`their-pokemon-${index}`"
       >
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 pr-1">
           <button
             type="button"
             class="focus-visible:ring-ring/50 flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 text-left text-sm font-medium outline-none focus-visible:ring-3"
@@ -69,6 +69,7 @@ const error = (index: number, field: string) => props.errors[`${index}.${field}`
           <Button
             type="button"
             variant="ghost"
+            shape="unslanted-flat"
             size="sm"
             :aria-label="`Remove ${nameOf(build.species)}`"
             @click="remove(index)"

@@ -288,11 +288,14 @@ const roundsMoving = computed(() => {
           <Button type="submit" :disabled="save.isPending.value">{{
             save.isPending.value ? 'Saving…' : 'Save'
           }}</Button>
-          <Button type="button" variant="ghost" @click="editing = false">Cancel</Button>
+          <Button type="button" variant="ghost" shape="unslanted-flat" @click="editing = false"
+            >Cancel</Button
+          >
           <Button
             v-if="rejected"
             type="button"
             variant="ghost"
+            shape="unslanted-flat"
             class="text-destructive ml-auto"
             @click="startDiscarding(rejected)"
             >Discard change</Button
@@ -388,13 +391,14 @@ const roundsMoving = computed(() => {
       </section>
 
       <div class="flex flex-col items-start gap-2 border-t pt-6">
-        <Button variant="ghost" :disabled="!online" @click="startMerging"
+        <Button variant="ghost" shape="unslanted-flat" :disabled="!online" @click="startMerging"
           >Merge another Opponent into this one…</Button
         >
         <p v-if="!online" class="text-muted-foreground text-xs">Merging needs a connection.</p>
         <Button
           v-if="mark?.status !== 'deleting'"
           variant="ghost"
+          shape="unslanted-flat"
           class="text-destructive"
           @click="confirmingDelete = true"
           >Delete Opponent</Button

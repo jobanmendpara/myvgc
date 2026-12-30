@@ -96,6 +96,7 @@ const settings = [
         class="col-span-2 justify-self-start"
         :aria-expanded="showFilters"
         aria-controls="more-filters"
+        shape="unslanted-flat"
         @click="showFilters = !showFilters"
       >
         {{ showFilters ? 'Fewer filters' : 'More filters' }}

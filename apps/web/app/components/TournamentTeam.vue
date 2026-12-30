@@ -116,7 +116,13 @@ const snapshotDate = computed(() =>
           <span class="w-full break-words">{{ build.names.species }}</span>
         </li>
       </ul>
-      <Button variant="ghost" size="sm" class="self-start" @click="showBuilds = !showBuilds">
+      <Button
+        variant="ghost"
+        shape="unslanted-flat"
+        size="sm"
+        class="self-start"
+        @click="showBuilds = !showBuilds"
+      >
         {{ showBuilds ? 'Hide builds' : 'Show builds' }}
       </Button>
       <div v-if="showBuilds" class="build-card-grid">
@@ -139,6 +145,7 @@ const snapshotDate = computed(() =>
         <Button variant="outline" size="sm" @click="startChoosing">Change Team</Button>
         <Button
           variant="ghost"
+          shape="unslanted-flat"
           size="sm"
           :disabled="unlink.isPending.value"
           @click="unlink.mutate()"
@@ -185,7 +192,7 @@ const snapshotDate = computed(() =>
           @click="link.mutate(chosenTeamId)"
           >{{ link.isPending.value ? 'Linking…' : 'Link Team' }}</Button
         >
-        <Button variant="ghost" @click="choosing = false">Cancel</Button>
+        <Button variant="ghost" shape="unslanted-flat" @click="choosing = false">Cancel</Button>
       </div>
     </div>
 

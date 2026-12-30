@@ -102,6 +102,7 @@ function clearSearch() {
             {{ title }}
           </h1>
           <ListStyleControl
+            shape="unslanted"
             v-if="showControl"
             :model-value="style"
             :name="`list-style-${list}`"
@@ -129,7 +130,8 @@ function clearSearch() {
             />
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              shape="unslanted-flat"
               :aria-expanded="picking"
               :aria-controls="`${pickerId}-panel`"
               @click="picking = !picking"
@@ -161,6 +163,7 @@ function clearSearch() {
               <Button
                 type="button"
                 variant="ghost"
+                shape="unslanted-flat"
                 size="icon"
                 class="size-6"
                 :aria-label="`Remove ${nameOf(species)}`"
