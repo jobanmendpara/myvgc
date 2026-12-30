@@ -23,8 +23,12 @@ jobs:
           node-version: 24
       - name: Use the newest Xcode on the runner
         run: |
-          ls -d /Applications/Xcode*.app
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"
+          xcodes=()
+          for app in /Applications/Xcode*.app; do
+            [[ $app == *[Bb]eta* ]] || xcodes+=("$app")
+          done
+          printf '%s\n' "${xcodes[@]}"
+          sudo xcode-select -s "$(printf '%s\n' "${xcodes[@]}" | sort -V | tail -1)"
           xcodebuild -version
       - run: npm ci
       - run: npx cap sync ios
@@ -35,7 +39,9 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
       - name: Screenshot it in the simulator
         run: |
-          device=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[6-9]' | grep -oE '[0-9A-F-]{36}')
+          list=$(xcrun simctl list devices available)
+          line=$(grep -m1 -E 'iPhone 1[6-9]' <<<"$list")
+          device=$(grep -oE '[0-9A-F-]{36}' <<<"$line")
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/App.app
