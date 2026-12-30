@@ -169,7 +169,7 @@ A centred column, `max-w-7xl`, with `p-4` page padding, on Tailwind's 4px spacin
 
 - **Header:** wordmark and app icon, Display options, theme and account. From `md` the main areas are a row of tabs under it. Below `md` they are in the menu drawer, where Settings, Admin and Log out are a row of 44px icons with no visible labels (Log out at the far end), and the header stays stuck to the top, opaque (iOS blurs a translucent one in the Home Screen app).
 - **From `lg`,** Tournaments, Teams and Opponents are a list column (320px or 360px) beside a detail pane, each scrolling on its own (`ListDetail`). Below `lg` each is a page of its own. The page in the pane must not remount when the width crosses `lg`.
-- **A list's header** (`ListColumn`) is the title on its own line, then a row with the List style control at the left and the list's New or Add button at the right.
+- **A list's header** (`ListColumn`) is the title on its own line, then a row with the List style control at the left and the list's New button (the `default` variant) at the right.
 - **Settings and Admin** use `SectionMenu`: a side menu from `md`, a row below it.
 - **Auth pages** are a centred `max-w-md` column under the same header.
 - **Pokémon build cards** sit in `build-card-grid`: up to three columns, each at least `16.25rem`.

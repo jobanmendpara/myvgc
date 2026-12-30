@@ -74,13 +74,7 @@ const addError = computed(
         :no-matches="noMatches"
       >
         <template #actions>
-          <Button
-            v-if="!adding"
-            variant="outline"
-            :size="wide ? 'sm' : 'default'"
-            @click="adding = true"
-            >Add Opponent</Button
-          >
+          <Button v-if="!adding" :size="wide ? 'sm' : 'default'" @click="adding = true">New</Button>
         </template>
 
         <template #header>
