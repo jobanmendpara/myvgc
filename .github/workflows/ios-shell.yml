@@ -1,0 +1,54 @@
+name: iOS shell
+
+# Builds the shell for the simulator, so a change that doesn't compile shows before it reaches a
+# phone, and takes a screenshot of it. No signing, so it needs no Apple account.
+on:
+  push:
+    paths: ['ios-shell/**', '.github/workflows/ios-shell.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios-shell
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcodes=()
+          for app in /Applications/Xcode*.app; do
+            [[ $app == *[Bb]eta* ]] || xcodes+=("$app")
+          done
+          printf '%s\n' "${xcodes[@]}"
+          sudo xcode-select -s "$(printf '%s\n' "${xcodes[@]}" | sort -V | tail -1)"
+          xcodebuild -version
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for the simulator
+        run: |
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Screenshot it in the simulator
+        run: |
+          list=$(xcrun simctl list devices available)
+          line=$(grep -m1 -E 'iPhone 1[6-9]' <<<"$list")
+          device=$(grep -oE '[0-9A-F-]{36}' <<<"$line")
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/App.app
+          SIMCTL_CHILD_SHELL_SHOW_TABS=1 xcrun simctl launch "$device" app.myvgc.ios
+          sleep 45
+          xcrun simctl io "$device" screenshot shell.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshot
+          path: ios-shell/shell.png

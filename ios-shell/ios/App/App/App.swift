@@ -10,8 +10,10 @@ struct CapacitorApp: App {
     var body: some Scene {
         WindowGroup {
             CapacitorView(pageColor: $pageColor)
-                // Stay inside the safe area, as the installed web app does.
+                // Stay below the status bar, but reach the bottom edge, so the page shows through
+                // the glass tab bar.
                 .ignoresSafeArea(.keyboard)
+                .ignoresSafeArea(.container, edges: .bottom)
                 .background(Color(pageColor).ignoresSafeArea())
                 .onOpenURL { url in
                     SceneDelegateProxy.shared.handle(openURL: url)
