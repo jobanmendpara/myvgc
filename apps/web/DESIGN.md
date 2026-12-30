@@ -88,7 +88,7 @@ It is a tool used between Rounds, not a game. A style that feels like a video ga
 
 1. **Data leads.** Pokémon builds, records and Round lists carry the page. Chrome is ruled lines and small labels.
 2. **Only buttons have depth.** Everything else is flat, so what can be pressed is obvious.
-3. **The slant is the signature.** Buttons, badges, chips and toggles lean. Boxes, fields, tables and text stay upright.
+3. **The slant is the signature.** Buttons, badges, chips and toggles lean unless their `shape` says otherwise (ADR 54). Boxes, fields, tables and text stay upright.
 4. **Colour means something.** The accent says "this is yours to press" or "you are here". Red, green and amber are states, never decoration.
 5. **Consistent over clever.** One text colour rule per family, one place to mark focus, one mark for the current item.
 6. **Phone first, offline.** Big tap targets (44px), and nothing fetched from another site.
@@ -191,6 +191,8 @@ A slanted face on a solid bottom edge, with an upright, italic label (`.btn-face
 | `ghost`       | No face until hover. Icon-only sizes are flat and upright, with a square tint | Toolbars, rows, close buttons           |
 | `link`        | Underlined accent text, no face                                               | Inline                                  |
 
+A button's `shape` is `slanted` (default), `unslanted`, `slanted-flat` or `unslanted-flat`; flat drops the bottom edge. Every ghost button is `unslanted-flat` (ADR 54).
+
 Don't put a button inside a slanted block, or restyle one per page.
 
 ### Text fields ("Boxed")
@@ -205,7 +207,7 @@ A type to pick is one slanted chip filled with its type colour, with white shado
 
 ### Toggles ("Slant")
 
-`Switch`, checkboxes (`.check-slant`), `ChoiceGroup` and the List style and theme controls (`SLANT_CHOICE` in `app/lib/controls.ts`). Each option is a slanted block, and the picked one fills with the foreground colour. A Display options choice is a card (`.choice-card`) with a 2px foreground outline and a filled corner when picked. Underneath, they are real radios and checkboxes.
+`Switch`, checkboxes (`.check-slant`), `ChoiceGroup` and the List style and theme controls (`SLANT_CHOICE` in `app/lib/controls.ts`). Each option is a slanted block, and the picked one fills with the foreground colour. A Display options choice is a card (`.choice-card`) with a 2px foreground outline and a filled corner when picked. Underneath, they are real radios and checkboxes. The List style control and the header's theme switch are `unslanted`.
 
 ### Navigation ("Red line")
 
@@ -285,17 +287,14 @@ The target is WCAG 2.1 AA.
 
 Prototypes and notes for the first round are in `docs/prototypes/` (start at `components.md`). They are throwaway references: where they differ from this file or the code, the later choice holds.
 
-| Date       | Decision                                                                          | Set aside, and why                                                                                         |
-| ---------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 2026-12-28 | Buttons: "Turbo", pressable keys with a slant                                     | Soft glow and Sticker; a shine sweep animation (disliked); "Rush" (felt like a game menu, not competitive) |
-| 2026-12-29 | Type and surfaces: "Broadcast"                                                    | Red and blue stripes in the header                                                                         |
-| 2026-12-29 | Text fields: "Boxed", focus and error on the same edge                            | A left bar for errors (inconsistent with focus)                                                            |
-| 2026-12-29 | Pickers "Solid", toggles "Slant", navigation "Red line", badges "Slant"           | Badges filled with type colour (light types needed dark text, so text colour was inconsistent)             |
-| 2026-12-29 | Cards, lists, overlays, messages, data and loading: "Ruled"                       | Nameplate, Team sheet, Scoreboard and Slant variants of these                                              |
-| 2026-12-29 | Buttons and accent lines follow the chosen palette                                | A fixed red                                                                                                |
-| 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text | Shaded chips that fill with the foreground colour when picked                                              |
-| 2026-12-29 | Icon-only ghost buttons are flat                                                  | A slanted face on hover inside rows and tiles                                                              |
-
-### Open
-
-- **Unslanted buttons.** The maintainer asked to see an unslanted style, with and without the shadow, as styles beside the current one. Nothing is chosen, so slanted is what ships.
+| Date       | Decision                                                                           | Set aside, and why                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | Buttons: "Turbo", pressable keys with a slant                                      | Soft glow and Sticker; a shine sweep animation (disliked); "Rush" (felt like a game menu, not competitive) |
+| 2026-12-29 | Type and surfaces: "Broadcast"                                                     | Red and blue stripes in the header                                                                         |
+| 2026-12-29 | Text fields: "Boxed", focus and error on the same edge                             | A left bar for errors (inconsistent with focus)                                                            |
+| 2026-12-29 | Pickers "Solid", toggles "Slant", navigation "Red line", badges "Slant"            | Badges filled with type colour (light types needed dark text, so text colour was inconsistent)             |
+| 2026-12-29 | Cards, lists, overlays, messages, data and loading: "Ruled"                        | Nameplate, Team sheet, Scoreboard and Slant variants of these                                              |
+| 2026-12-29 | Buttons and accent lines follow the chosen palette                                 | A fixed red                                                                                                |
+| 2026-12-29 | The type picker's chips are filled with the type colour, with shadowed white text  | Shaded chips that fill with the foreground colour when picked                                              |
+| 2026-12-29 | Icon-only ghost buttons are flat                                                   | A slanted face on hover inside rows and tiles                                                              |
+| 2026-12-29 | Each button has its own `shape`; ghost buttons, List style and theme are unslanted | One app-wide unslanted style                                                                               |
