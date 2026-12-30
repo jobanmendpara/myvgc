@@ -30,8 +30,19 @@
     return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
   }
 
+  // The shell makes the bar part of the bottom safe area, but `env(safe-area-inset-bottom)` stays 0
+  // unless the page asks to cover the screen. With it, what the web app pins to the bottom (the
+  // update banner, the sync bar) sits above the bar. The web app may rewrite the tag.
+  function cover() {
+    const viewport = document.querySelector('meta[name="viewport"]')
+    if (viewport && !viewport.content.includes('viewport-fit')) {
+      viewport.content += ', viewport-fit=cover'
+    }
+  }
+
   let sent = ''
   function report() {
+    cover()
     const state = {
       path: location.pathname,
       tabs: !!document.querySelector(LINKS) && !wide.matches && !covered(),
@@ -56,14 +67,16 @@
 
   // The tab bar's More takes the menu button's place.
   const style = document.createElement('style')
-  style.textContent = `@media (max-width: 767px) { ${MENU} { display: none !important; } }`
+  // The space at the end of `main` lets a page's last line scroll clear of the bar.
+  style.textContent = `@media (max-width: 767px) { ${MENU} { display: none !important; } }
+    main::after { content: ''; display: block; height: env(safe-area-inset-bottom); }`
   document.head.append(style)
 
   new MutationObserver(soon).observe(document.documentElement, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['data-mode', 'data-palette'],
+    attributeFilter: ['content', 'data-mode', 'data-palette'],
   })
   for (const name of ['pushState', 'replaceState']) {
     const original = history[name].bind(history)
