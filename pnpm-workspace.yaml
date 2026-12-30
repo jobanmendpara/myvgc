@@ -11,3 +11,8 @@ onlyBuiltDependencies:
   - '@parcel/watcher'
   - '@tailwindcss/oxide'
   - vue-demi
+
+# @mapbox/node-pre-gyp, a build-time dependency of Nuxt's server, still asks for tar 7, whose
+# advisories are only fixed in 8. Drop this once it asks for tar 8 itself.
+overrides:
+  tar: ^8.2.1
