@@ -32,6 +32,6 @@ Check these, then start "Promote UAT version to PROD" with the Hotfix version, s
 - [ ] Settings shows the Hotfix version, such as `0.4.7-hotfix.1`, and the Environment name once UAT has one.
 - [ ] Log in with your own account.
 - [ ] The fault is gone, and the screen it was on still works.
-- [ ] If the Hotfix changes anything in `apps/api/drizzle/`: run both migration lines above.
+- [ ] A Hotfix shouldn't add a migration ([why](hotfix.md#branch)). If you allowed one anyway, run both migration lines above.
 
 Related: [shipping flow](shipping-flow.md), [restoring a backup](restoring-a-backup.md) (the backup the checklist asks for before a migration Release).
