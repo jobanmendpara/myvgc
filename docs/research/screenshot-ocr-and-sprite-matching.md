@@ -12,8 +12,8 @@ Claims are labelled **[measured]** (run for this note), **[source]** (read in th
 
 ### The smallest experiment
 
-1. Capture more screenshots first. It matters more than any code: a "Replicate This Battle Team?" screen with nicknamed Pokémon, a second Team (DEV-128 already asks for a Rotom form, a neutral Stat Alignment and a female form), a Switch capture (16:9), nicknames that look like species or moves, a shiny Pokémon and a phone photo of a screen.
-2. Write an `ocrTeamReader` that implements the existing `ImageTeamReader` interface (`apps/api/src/team-reader.ts`) and returns a `SeenTeam`. `readSeenTeam` then does the name matching, numbers check and flags unchanged. Take a team panel's species from its Sprite (see "Where the species comes from"). Run it with `onnxruntime-node`, on the server only, on a branch.
+1. Capture more screenshots first. It matters more than any code: a second Team (DEV-128 already asks for a Rotom form, a neutral Stat Alignment and a female form), a Switch capture (16:9), nicknames that look like species or moves, a shiny Pokémon and a phone photo of a screen.
+2. Write an `ocrTeamReader` that implements the existing `ImageTeamReader` interface (`apps/api/src/team-reader.ts`) and returns a `SeenTeam`. `readSeenTeam` then does the name matching, numbers check and flags unchanged. Run it with `onnxruntime-node`, on the server only, on a branch.
 3. Point the accuracy check (`apps/api/test/reading.accuracy.ts`) at it. Today `pnpm accuracy` refuses to start without `ANTHROPIC_API_KEY`, so that check needs a switch.
 4. Find the screen's layout from the image (panel colour, the tab highlight, OCR'd labels), not from fixed pixels.
 
@@ -23,25 +23,20 @@ Claims are labelled **[measured]** (run for this note), **[source]** (read in th
 
 **Not worth it if** the new Team or the Switch capture needs its own tuning, wrong values come through without a flag, or keeping up with each game update's layout costs more than the privacy or offline gain is worth to you **[judgment]**.
 
-**Read the species from the Sprite on team panels, and include that in the experiment.** A panel's heading is not always the species: see below. The Sprite doesn't change with the nickname or the game's language.
+**Read the species from the text, and use the Sprite as a check.** See below.
 
 ## Where the species comes from
 
 | Screen | Species written by the game | Nickname shown |
 |---|---|---|
-| Replica Team tabs, as in our fixtures | the panel heading (all six Pokémon are nicknamed) **[measured]** | nowhere |
-| Pokémon detail screen | after "No." | separately, by the Poké Ball **[measured]** |
-| "Replicate This Battle Team?" | none, if the Pokémon has a nickname         | in place of the species **[source: [replicaToPaste](https://github.com/alchemistake/replicaToPaste), not seen here]** |
+| Replica Team tabs | the panel heading | nowhere |
+| Pokémon detail screen | after "No." | separately, by the Poké Ball |
 
-So a Charizard nicknamed Blastoise reads correctly from our fixtures' two kinds of screen. On the third it would not. An earlier version of this note said the names are on screen, so Sprite matching added little; that was wrong for that screen.
+A nickname doesn't replace the species on either. All six Pokémon in our fixtures are nicknamed **[measured]**, and the maintainer named a Sneasler "Pikachu", made a Replica Team of it and saw the species name on the Replica Team page (tried in the game, 2026-12-31).
 
-**What today's reader would do with it** **[judgment, from reading `seen-team.ts` and `read-build.ts`, not run]**. Its instructions say the Replica Team tabs never show a nickname, so it would likely take "Blastoise" as the species. With only the Moves & More tab nothing in `readSeenTeam` flags it. With the Stats tab the numbers check flags stats that don't fit Blastoise, but not the species. A nickname that is no species ("Chorizo") would leave the species blank with a flag.
+[replicaToPaste](https://github.com/alchemistake/replicaToPaste) says the panels of the "Replicate This Battle Team?" screen show nicknames **[source]**. That was not seen here, and the test above may not cover that screen **[unverified]**. The maintainer's call (2026-12-31) is to assume it writes the species too, and file a bug if it turns out otherwise.
 
-**The order of trust for an OCR reader** **[judgment]**:
-
-1. On a detail screen, the text after "No.".
-2. On a team panel, the Sprite.
-3. The heading, ability, moves, type icons, Mega Stone and stats check it, and any disagreement is flagged.
+So an OCR reader can take the species from the text, and flag it when the Sprite, ability, moves or stats disagree **[judgment]**. The Sprite also works whatever the game's language.
 
 **Where the Sprite alone can't decide** **[measured: compared all 414 files with each other]**:
 
@@ -133,7 +128,7 @@ A repo with no licence may not be copied from; read it for ideas only.
 
 ## Capture variance
 
-- **Layouts.** Champions runs on Switch and on phones, so 16:9 and about 19.5:9 both occur, and the fixtures cover only the phone. vgc-sheetgen says the Switch's top bar shows either the slot and Team ID or the Team's name. The "Replicate This Battle Team?" screen that replicaToPaste reads is covered above; why its panels differ from our fixtures' is **[unverified]**.
+- **Layouts.** Champions runs on Switch and on phones, so 16:9 and about 19.5:9 both occur, and the fixtures cover only the phone. vgc-sheetgen says the Switch's top bar shows either the slot and Team ID or the Team's name. replicaToPaste reads a "Replicate This Battle Team?" screen; see "Where the species comes from".
 - **Photos of a screen.** Perspective, glare and moiré break fixed regions first. Keep the LLM reader for them.
 - **Languages.** The game supports [Japanese, English, French, German, Italian, Spanish, Latin American Spanish, Korean and both Chinese](https://www.nintendo.com/games/detail/pokemon-champions-switch). Today's instructions ask the LLM for English names. An OCR reader would need a name table per language, and a different model for Korean.
 - **Game updates.** A moved panel breaks a region-based reader outright, where the LLM mostly copes. Either way `pnpm accuracy` only notices once the fixtures are re-captured (ADR 24).
