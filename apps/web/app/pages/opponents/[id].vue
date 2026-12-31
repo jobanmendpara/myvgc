@@ -306,7 +306,7 @@ const roundsMoving = computed(() => {
       </form>
 
       <header v-else class="flex flex-col gap-2">
-        <div class="flex items-start justify-between gap-3">
+        <div class="page-head flex items-start justify-between gap-3">
           <h1
             class="min-w-0 page-title break-words"
             :class="{ 'line-through opacity-70': mark?.status === 'deleting' }"

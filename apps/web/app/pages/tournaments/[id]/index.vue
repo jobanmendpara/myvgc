@@ -86,7 +86,7 @@ useHead({
 
     <template v-else-if="tournament">
       <header class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="page-head flex flex-wrap items-start justify-between gap-3">
           <h1 class="min-w-0 page-title break-words" data-testid="tournament-name">
             {{ tournament.name }}
           </h1>

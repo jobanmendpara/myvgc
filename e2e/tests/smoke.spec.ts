@@ -236,6 +236,10 @@ test('sign up, import a Team and see its six Pokémon', async ({ page }) => {
 
 test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
   await signUp(page, 'smoke-build')
+  // Beside the sidebar the Pokédex entry has a column of its own from 1520 px.
+  if (test.info().project.name === 'desktop') {
+    await page.setViewportSize({ width: 1520, height: 800 })
+  }
 
   // Cancel goes back to the New Team chooser, or on wide screens to the empty pane.
   const wide = test.info().project.name === 'desktop'
@@ -356,7 +360,8 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     await options.getByText('Slot strip', { exact: true }).click()
     await expect(page.getByTestId('slot-strip')).toBeVisible()
     await options.getByRole('button', { name: 'Close' }).click()
-    // Below 1280 px the Slot strip's editor stays 28 rem, with the folded entry beside it.
+    // Below 1520 px (1280 px beside the sidebar) the Slot strip's editor stays 28 rem, with the
+    // folded entry beside it.
     await page.setViewportSize({ width: 1100, height: 800 })
     const editor = page.getByTestId('build-editor')
     const entry = page.getByTestId('folded-entry')
@@ -364,7 +369,7 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
     const editorBox = (await editor.boundingBox())!
     expect(editorBox.width).toBe(448)
     expect((await entry.boundingBox())!.x).toBeGreaterThan(editorBox.x + editorBox.width)
-    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.setViewportSize({ width: 1520, height: 800 })
     const slots = page.getByRole('navigation', { name: 'Pokémon' })
     await expect(slots.getByRole('button', { name: 'Incineroar' })).toHaveAttribute(
       'aria-current',
@@ -414,6 +419,8 @@ test('build a one-Pokémon Team, then edit a move', async ({ page }) => {
 test('switch between Pokémon builds with the editor columns open', async ({ page }) => {
   test.skip(test.info().project.name !== 'desktop', 'The editor columns need a wide screen.')
   await signUp(page, 'smoke-switch')
+  // Beside the sidebar the Pokédex entry has a column of its own from 1520 px.
+  await page.setViewportSize({ width: 1520, height: 800 })
 
   await page.goto('/teams/new/paste')
   await page.getByLabel('Name', { exact: true }).fill('Switching Team')
@@ -950,7 +957,11 @@ test("pick two types on the Pokédex's Types page and see their Type matchups, a
   await signUp(page, 'pokedex-types')
   await goOffline(page)
   await page.goto('/pokedex')
-  await page.getByRole('link', { name: 'Types', exact: true }).click()
+  // The list's Types tab: the desktop sidebar has a Types link too.
+  await page
+    .getByLabel('Pokédex', { exact: true })
+    .getByRole('link', { name: 'Types', exact: true })
+    .click()
   await expect(page).toHaveURL(/\/pokedex\/types$/)
   await expect(page.getByRole('heading', { name: 'Types', level: 1 })).toBeVisible()
 
@@ -2616,7 +2627,7 @@ test.describe('Splash screen', () => {
   })
 })
 
-test('the main areas sit in a Menu drawer on a phone and in a row on a wider screen', async ({
+test('the main areas sit in a Menu drawer on a phone and in a sidebar on a desktop', async ({
   page,
 }) => {
   await signUp(page, 'menu')
@@ -2652,4 +2663,65 @@ test('the main areas sit in a Menu drawer on a phone and in a row on a wider scr
   await openArea(page, 'Statistics')
   await expect(page).toHaveURL(/\/statistics$/)
   await expect(drawer).toBeHidden()
+})
+
+test('the desktop sidebar folds the Pokédex pages, marks the current one and remembers being collapsed', async ({
+  page,
+}) => {
+  test.skip(onPhone(), 'The sidebar starts at 1280 px.')
+  await signUp(page, 'sidebar')
+  const sidebar = page.getByRole('complementary', { name: 'Sidebar' })
+  const moves = sidebar.getByRole('button', { name: 'Moves', exact: true })
+  await expect(moves).toHaveCount(0)
+  await sidebar.getByRole('link', { name: 'Pokédex' }).click()
+  await moves.click()
+  await expect(moves).toHaveAttribute('aria-current', 'page')
+  await sidebar.getByRole('link', { name: 'Types' }).click()
+  await expect(page).toHaveURL(/\/pokedex\/types$/)
+  await expect(sidebar.getByRole('link', { name: 'Types' })).toHaveAttribute('aria-current', 'page')
+  await expect(moves).not.toHaveAttribute('aria-current', 'page')
+
+  // Collapsed to a rail of icons, which stays after a reload and keeps the theme and account.
+  await sidebar.getByRole('button', { name: 'Hide labels' }).click()
+  await expect(moves).toHaveCount(0)
+  await page.reload()
+  await expect(sidebar.getByRole('link', { name: 'Pokédex' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await sidebar.getByRole('button', { name: 'Theme' }).click()
+  await expect(page.getByRole('combobox', { name: 'Color scheme' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await sidebar.getByRole('button', { name: 'Account' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await sidebar.getByRole('button', { name: 'Show labels' }).click()
+  await expect(moves).toBeVisible()
+
+  // Narrower than 1280 px, the header is back.
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await expect(sidebar).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+})
+
+test('the desktop Dashboard lists the Tournaments its filters keep', async ({ page }) => {
+  test.skip(onPhone(), 'The table starts at 1280 px.')
+  await signUp(page, 'dashboard-table')
+  await createTournament(page, 'Table Open')
+  // The Dashboard counts a Tournament once it has a Round or a Placement.
+  await page.getByRole('link', { name: 'Edit details' }).click()
+  await page.getByLabel('Placement').fill('3')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByRole('heading', { name: 'Edit Tournament' })).toBeHidden()
+  await page.goto('/dashboard?regulation=all')
+  const table = page.getByTestId('dashboard-tournaments')
+  await expect(table.getByRole('link', { name: 'Table Open' })).toBeVisible()
+  await table.getByRole('button', { name: 'Tournament' }).click()
+  await expect(table.getByRole('columnheader', { name: 'Tournament' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  )
+  await page.goto('/dashboard?regulation=all&setting=online')
+  await expect(page.getByTestId('dashboard-empty')).toBeVisible()
+  await expect(table).toHaveCount(0)
 })
