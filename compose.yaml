@@ -1,5 +1,7 @@
 # Runs MyVGC and its Postgres database. Copy .env.example to .env first.
-# Uses the published image; to build from source instead, add compose.build.yaml:
+# Uses the published image. MYVGC_VERSION in .env picks which: latest (the default) is the
+# signed-off Release, edge follows every merge, and a version such as 0.4.9 pins that Release.
+# To build from source instead, add compose.build.yaml:
 #   docker compose -f compose.yaml -f compose.build.yaml up --build
 services:
   app:
