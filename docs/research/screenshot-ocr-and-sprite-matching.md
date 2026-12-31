@@ -34,7 +34,7 @@ Claims are labelled **[measured]** (run for this note), **[source]** (read in th
 
 A nickname doesn't replace the species on either. All six Pokémon in our fixtures are nicknamed **[measured]**, and the maintainer named a Sneasler "Pikachu", made a Replica Team of it and saw the species name on the Replica Team page (tried in the game, 2026-12-31).
 
-[replicaToPaste](https://github.com/alchemistake/replicaToPaste) says the panels of the "Replicate This Battle Team?" screen show nicknames **[source]**. That was not seen here, and the test above may not cover that screen **[unverified]**.
+[replicaToPaste](https://github.com/alchemistake/replicaToPaste) says the panels of the "Replicate This Battle Team?" screen show nicknames **[source]**. That was not seen here, and the test above may not cover that screen **[unverified]**. The maintainer's call (2026-12-31) is to assume it writes the species too, and file a bug if it turns out otherwise.
 
 So an OCR reader can take the species from the text, and flag it when the Sprite, ability, moves or stats disagree **[judgment]**. The Sprite also works whatever the game's language.
 
