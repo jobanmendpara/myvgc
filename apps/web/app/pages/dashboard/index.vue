@@ -12,6 +12,9 @@ import { newTournamentPath, opponentPath, statisticsPath, tournamentPath } from 
 
 useHead({ title: 'Dashboard · MyVGC' })
 
+// PROTOTYPE (MYVGC-966): on a wide screen, a hero row, a main column and a right rail.
+const { desktop } = useDesktopShell()
+
 const { query, setFilters } = useFilterQuery()
 const dashboard = useQuery({
   queryKey: computed(() => ['dashboard', query.value]),
@@ -78,11 +81,14 @@ const playedNothing = computed(
   <div class="flex flex-col gap-6">
     <h1 class="page-title">Dashboard</h1>
 
-    <LatestTournament
-      v-if="dashboard.data.value?.latestTournament"
-      :tournament="dashboard.data.value.latestTournament"
-    />
-    <LatestTournamentSkeleton v-else-if="expectsLatest" />
+    <div :class="desktop ? 'grid grid-cols-2 gap-6' : 'contents'">
+      <LatestTournament
+        v-if="dashboard.data.value?.latestTournament"
+        :tournament="dashboard.data.value.latestTournament"
+      />
+      <LatestTournamentSkeleton v-else-if="expectsLatest" />
+      <DashboardShortcuts v-if="desktop" />
+    </div>
 
     <DashboardFilters :query="query" :applied="filters" @change="setFilters" />
 
@@ -128,8 +134,16 @@ const playedNothing = computed(
         </AlertDescription>
       </Alert>
 
-      <div class="flex flex-col gap-6 transition-opacity" :class="{ 'opacity-60': refreshing }">
-        <Alert v-if="s.includesPartialSeason">
+      <div
+        class="transition-opacity"
+        :class="[
+          desktop
+            ? 'grid grid-cols-[minmax(0,1fr)_22rem] content-start items-start gap-6'
+            : 'flex flex-col gap-6',
+          { 'opacity-60': refreshing },
+        ]"
+      >
+        <Alert v-if="s.includesPartialSeason" :class="{ 'col-span-2': desktop }">
           <AlertDescription
             >The 2026 Season only counts from Pokémon Champions' release on 8 April 2026, so its
             totals are partial.</AlertDescription
@@ -137,7 +151,8 @@ const playedNothing = computed(
         </Alert>
 
         <dl
-          class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+          class="grid gap-3"
+          :class="desktop ? 'col-span-2 grid-cols-6' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'"
           data-testid="dashboard-tiles"
         >
           <div class="data-box p-3">
@@ -212,50 +227,56 @@ const playedNothing = computed(
           </div>
         </dl>
 
-        <div class="grid items-start gap-6 lg:grid-cols-2">
-          <section
-            aria-labelledby="splits-title"
-            class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
-          >
-            <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
-              <h2 id="splits-title" class="text-lg">Win rate by Round</h2>
-              <NuxtLink
-                :to="statisticsTo"
-                class="text-muted-foreground -my-1 py-1 text-xs underline"
-              >
-                Statistics
-              </NuxtLink>
-            </div>
-            <WinRateMeter label="Swiss" :rate="s.byPhase.swiss" />
-            <WinRateMeter label="Top cut" :rate="s.byPhase.topCut" />
-            <WinRateMeter label="Best of 1" :rate="s.byBestOf[1]" />
-            <WinRateMeter label="Best of 3" :rate="s.byBestOf[3]" />
-          </section>
+        <div :class="desktop ? 'flex min-w-0 flex-col gap-6' : 'contents'">
+          <DashboardTournaments v-if="desktop" />
+          <div class="grid items-start gap-6 lg:grid-cols-2">
+            <section
+              aria-labelledby="splits-title"
+              class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
+            >
+              <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
+                <h2 id="splits-title" class="text-lg">Win rate by Round</h2>
+                <NuxtLink
+                  :to="statisticsTo"
+                  class="text-muted-foreground -my-1 py-1 text-xs underline"
+                >
+                  Statistics
+                </NuxtLink>
+              </div>
+              <WinRateMeter label="Swiss" :rate="s.byPhase.swiss" />
+              <WinRateMeter label="Top cut" :rate="s.byPhase.topCut" />
+              <WinRateMeter label="Best of 1" :rate="s.byBestOf[1]" />
+              <WinRateMeter label="Best of 3" :rate="s.byBestOf[3]" />
+            </section>
 
-          <section
-            v-if="s.byTeam.length"
-            aria-labelledby="teams-title"
-            class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
-          >
-            <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
-              <h2 id="teams-title" class="text-lg">By Team</h2>
-              <NuxtLink
-                :to="statisticsTo"
-                class="text-muted-foreground -my-1 py-1 text-xs underline"
-              >
-                Statistics
-              </NuxtLink>
-            </div>
-            <WinRateMeter
-              v-for="team in s.byTeam"
-              :key="team.teamId ?? team.name"
-              :label="`${team.name} (${tournamentCount(team.tournaments)})`"
-              :rate="team"
-            />
-          </section>
+            <section
+              v-if="s.byTeam.length"
+              aria-labelledby="teams-title"
+              class="data-box flex flex-col gap-4 overflow-hidden px-4 pb-4"
+            >
+              <div class="data-band -mx-4 flex items-center justify-between gap-3 px-4 py-2">
+                <h2 id="teams-title" class="text-lg">By Team</h2>
+                <NuxtLink
+                  :to="statisticsTo"
+                  class="text-muted-foreground -my-1 py-1 text-xs underline"
+                >
+                  Statistics
+                </NuxtLink>
+              </div>
+              <WinRateMeter
+                v-for="team in s.byTeam"
+                :key="team.teamId ?? team.name"
+                :label="`${team.name} (${tournamentCount(team.tournaments)})`"
+                :rate="team"
+              />
+            </section>
+          </div>
         </div>
-
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div
+          :class="
+            desktop ? 'flex flex-col gap-6 [&>section]:self-stretch' : 'grid gap-6 sm:grid-cols-2'
+          "
+        >
           <section
             v-if="s.opponents.length"
             aria-labelledby="opponents-title"

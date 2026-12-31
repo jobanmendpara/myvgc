@@ -6,6 +6,8 @@ import { AREAS, isInArea } from '@/lib/areas'
 
 const route = useRoute()
 const { palette } = useTheme()
+// PROTOTYPE (MYVGC-966)
+const { desktop, wideEnough, chosen, setNewLayout } = useDesktopShell()
 
 // An area in the list and detail layout fills the height below the header, so its list and
 // pane scroll on their own (see ListDetail).
@@ -36,10 +38,12 @@ useChampionsPokedex()
 </script>
 
 <template>
-  <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
+  <div class="flex" :class="[split ? 'h-dvh' : 'min-h-dvh', desktop ? 'flex-row' : 'flex-col']">
+    <AppSidebar v-if="desktop" :online="online" />
     <!-- Stays at the top on a phone. Without a solid bar there, iOS blurs the top of the Home
          Screen app over the icon and title (MYVGC-933). -->
     <header
+      v-show="!desktop"
       ref="header"
       class="site-header sticky top-0 z-30 shrink-0 md:static"
       :data-palette="palette"
@@ -67,7 +71,7 @@ useChampionsPokedex()
           >
             <CloudOffIcon class="size-3.5" aria-hidden="true" /> Offline
           </span>
-          <DisplayOptionsButton />
+          <DisplayOptionsButton v-if="!desktop" />
           <!-- On a phone the drawer holds these instead (MYVGC-931, MYVGC-937). -->
           <div class="hidden items-center gap-1 md:flex">
             <ThemePicker class="mx-1" shape="unslanted" />
@@ -90,12 +94,24 @@ useChampionsPokedex()
       </nav>
     </header>
     <main
-      class="mx-auto w-full max-w-7xl flex-1"
-      :class="[split ? 'min-h-0' : 'p-4', { 'pb-24': shownBar && !split }]"
+      class="mx-auto w-full min-w-0 flex-1"
+      :class="[
+        split ? 'min-h-0' : desktop ? 'p-6' : 'p-4',
+        desktop ? 'max-w-[96rem]' : 'max-w-7xl',
+        { 'pb-24': shownBar && !split },
+      ]"
     >
       <slot />
     </main>
     <SyncBar v-if="shownBar" :bar="shownBar" :online="online" />
     <ChangesSheet />
+    <Button
+      v-if="wideEnough && !chosen"
+      size="sm"
+      class="fixed bottom-4 left-4 z-40"
+      @click="setNewLayout(true)"
+    >
+      Prototype: show new layout
+    </Button>
   </div>
 </template>

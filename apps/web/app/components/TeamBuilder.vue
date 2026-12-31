@@ -95,7 +95,13 @@ function removeSlot(index: number) {
 // entry has a column of its own; below that it folds into the top of the editor, except under the
 // Slot strip, where the folded entry sits beside the 28 rem editor (MYVGC-655).
 const wide = useWideLayout()
-const roomForEntryColumn = useMediaQuery('(min-width: 1280px)')
+// PROTOTYPE (MYVGC-966): the sidebar takes 240px, so the entry column needs that much more.
+const { desktop } = useDesktopShell()
+const roomAlone = useMediaQuery('(min-width: 1280px)')
+const roomBesideSidebar = useMediaQuery('(min-width: 1520px)')
+const roomForEntryColumn = computed(() =>
+  desktop.value ? roomBesideSidebar.value : roomAlone.value,
+)
 const docked = computed(() => wide.value && editing.value !== null)
 const wholeWidth = useWholeWidth()
 watchEffect(() => (wholeWidth.value = docked.value))
