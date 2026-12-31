@@ -64,11 +64,23 @@ All settings come from `.env`.
 | `APP_URL`            | `http://localhost:3000` | The address people use to reach MyVGC, exactly as typed in the browser. Log-ins only work from it; `https://` gets secure cookies. |
 | `ALLOW_SIGNUPS`      | `true`                  | Set to `false` to refuse new accounts. The first account can always be created.                                                    |
 | `PORT`               | `3000`                  | Port the app listens on, and the port Compose publishes.                                                                           |
-| `MYVGC_VERSION`      | `latest`                | Which published image to run, such as `0.1.0`.                                                                                     |
+| `MYVGC_VERSION`      | `latest`                | Which published image to run: `latest`, `edge` or a version such as `0.4.9`. See [Which version you run](#which-version-you-run).  |
 | `MYVGC_ENVIRONMENT`  | none                    | A name such as `UAT`, shown in Settings and the header, to tell this install from another.                                         |
 | `DATABASE_URL`       | none                    | Only used outside Compose (development, or running the image on its own). Compose builds it from the `POSTGRES_*` values.          |
 
 To serve MyVGC over HTTPS, put a reverse proxy such as Caddy or nginx in front of port 3000 and set `APP_URL` to the `https://` address. The copy-paste button needs HTTPS or `localhost`; elsewhere it shows the paste for you to copy by hand.
+
+### Which version you run
+
+Changes merged into MyVGC are published as new numbered Releases. `MYVGC_VERSION` in `.env` picks which one Compose pulls:
+
+| `MYVGC_VERSION`            | What you get                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `latest` (default)         | The signed-off Release: the one the maintainer's own MyVGC runs, promoted there after testing. It can be several Releases behind `edge`. |
+| `edge`                     | The newest Release, so every merge as soon as it is published, before anyone has signed it off.                                          |
+| A version, such as `0.4.9` | Exactly that Release, until you change it. Every Release has one, whether or not it was promoted.                                        |
+
+To get every merge, set `MYVGC_VERSION=edge`. Going back from `edge` to `latest` can put an older app on a database that newer migrations have already changed, so take a [backup](#backing-up-and-restoring) before you switch to `edge`.
 
 ### Upgrading
 
@@ -82,9 +94,9 @@ docker compose up -d
 
 Before pulling, compare your `compose.yaml` with the one in the release you're moving to and copy over any changes. MyVGC no longer keeps uploaded files (ADR 49), so an `uploads` volume from an earlier release can be dropped: remove it from `compose.yaml`, and `docker volume rm` it once you no longer need what it holds.
 
-New migrations run when the app restarts. To stay on one release, set `MYVGC_VERSION` (for example `0.1.0`) instead of `latest`. Take a backup first.
+New migrations run when the app restarts, so take a backup first. To stay on one Release, set `MYVGC_VERSION` to its [version](#which-version-you-run).
 
-MyVGC publishes a new patch version, and moves `:latest` to it, whenever Pokémon Champions data changes, so upgrading is how new Pokémon data reaches your install.
+MyVGC publishes a new patch version whenever Pokémon Champions data changes, so upgrading is how new Pokémon data reaches your install. On `latest` it arrives once that Release is promoted.
 
 ### Updating automatically (optional)
 
@@ -120,7 +132,7 @@ docker compose up -d
 
 The Watchtower version is pinned because it controls Docker, so a bad release can't reach you unasked. It doesn't update itself: to move to a newer [release](https://github.com/nicholas-fedor/watchtower/releases), change the tag (it has no `v` prefix) and run `docker compose up -d` again.
 
-Watchtower checks for a new image once a day; to check hourly, add `--interval 3600` to its `command`. `--cleanup` removes the old image after an update. `docker compose logs watchtower` shows what it did. It follows whatever `MYVGC_VERSION` names, so setting a version stops automatic updates; to turn them off altogether, delete `compose.override.yaml` and run `docker compose up -d --remove-orphans`.
+Watchtower checks for a new image once a day; to check hourly, add `--interval 3600` to its `command`. `--cleanup` removes the old image after an update. `docker compose logs watchtower` shows what it did. It follows whatever `MYVGC_VERSION` names: with `latest` or `edge` it keeps updating, and a version number stops automatic updates. On `edge` it restarts the app after every merge; to turn them off altogether, delete `compose.override.yaml` and run `docker compose up -d --remove-orphans`.
 
 ### Backing up and restoring
 
@@ -186,4 +198,4 @@ SMOKE_SUPERADMIN_COMMAND='docker compose exec -T app node apps/api/dist/superadm
 
 Against `pnpm dev`, the command is `pnpm --filter @myvgc/api superadmin`.
 
-Pushing a version tag such as `v0.1.0` runs the smoke test, then publishes the image to GHCR as `ghcr.io/jobanmendpara/myvgc:0.1.0` and `:latest`.
+Pushing a version tag such as `v0.1.0` runs the smoke test, then publishes the image to GHCR as `ghcr.io/jobanmendpara/myvgc:0.1.0` and `:edge`. `:latest` moves only when the maintainer promotes a Release.
