@@ -192,7 +192,7 @@ const FOOT = `text-muted-foreground hover:text-foreground flex min-h-11 w-full i
           </PopoverContent>
         </PopoverPortal>
       </PopoverRoot>
-      <ThemePicker v-else class="px-4" shape="unslanted" />
+      <ThemePicker v-else class="px-4" shape="unslanted" compact />
       <div class="flex px-1" :class="{ 'justify-center': collapsed }">
         <AccountMenu :icon-only="collapsed" />
       </div>

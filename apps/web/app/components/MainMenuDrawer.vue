@@ -68,7 +68,7 @@ const ICON_LINK =
         </ul>
       </nav>
       <div class="mt-auto flex flex-col gap-1 border-t pt-2">
-        <ThemePicker class="px-3 py-1" shape="unslanted-flat" />
+        <ThemePicker class="px-1 py-1 min-[360px]:px-3" shape="unslanted-flat" />
         <p v-if="user" class="text-muted-foreground truncate px-3 py-1 text-xs">
           {{ user.email }}
         </p>

@@ -13,7 +13,8 @@ import {
 import { CheckIcon, ChevronDownIcon, MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
 import { MODES, PALETTES, type Mode } from '@/lib/theme'
 
-const props = defineProps<{ shape?: Shape }>()
+// `compact` narrows the mode switch and keeps it beside the color scheme, for the sidebar.
+const props = defineProps<{ shape?: Shape; compact?: boolean }>()
 const { palette, mode, resolvedMode, setPalette, setMode } = useTheme()
 const current = computed(() => PALETTES.find((p) => p.value === palette.value) ?? PALETTES[0])
 const MODE_ICONS: Record<Mode, Component> = {
@@ -26,7 +27,11 @@ const modeGroup = useId()
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2" data-testid="theme-picker">
+  <div
+    class="flex items-center gap-2"
+    :class="compact ? 'flex-nowrap' : 'flex-wrap'"
+    data-testid="theme-picker"
+  >
     <SelectRoot :model-value="palette" @update:model-value="setPalette">
       <SelectTrigger
         aria-label="Color scheme"
@@ -66,12 +71,17 @@ const modeGroup = useId()
     </SelectRoot>
 
     <!-- A three-way toggle: native radios, so the keyboard and screen readers work as expected. -->
-    <div role="radiogroup" aria-label="Mode" class="inline-flex h-9 items-center gap-2 px-1">
+    <div
+      role="radiogroup"
+      aria-label="Mode"
+      class="inline-flex h-9 items-center"
+      :class="compact ? 'gap-1' : 'gap-2 px-1'"
+    >
       <label
         v-for="m in MODES"
         :key="m.value"
         :title="m.label"
-        :class="[SLANT_CHOICE, 'h-9 px-3', SHAPES[props.shape ?? 'slanted']]"
+        :class="[SLANT_CHOICE, 'h-9', compact ? 'px-2' : 'px-3', SHAPES[props.shape ?? 'slanted']]"
       >
         <input
           type="radio"
