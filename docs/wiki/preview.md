@@ -43,6 +43,8 @@ Added by MYVGC-891 (ADR 49): the hosted UAT install is seeded with the same data
 
 It signs up `preview@example.com` (the first sign-up, so an Admin, with the Teams, Tournament, Rounds and Opponents) and `plain@example.com`, both with `UAT_SEED_PASSWORD`, never the preview password, which is in the repo. It leaves the Superadmin alone, refuses any address whose first label isn't `uat`, and fails if the first account already exists. `apps/api/test/seed-uat.test.ts` runs it against a fresh PGlite. Its data is `seedAccount` in `preview-seed.ts`, shared with `pnpm preview`, so a change to the preview seed changes UAT's seed the next time it is loaded.
 
+(Superseded 2026-12-31, MYVGC-908: the three steps and "the first sign-up, so an Admin" above. UAT keeps `ALLOW_SIGNUPS=true` for the smoke test, and on a rebuilt UAT the maintainer's account comes first, so `preview@example.com` isn't an Admin there. Follow [rebuilding UAT](rebuilding-uat.md).)
+
 ## Known gaps
 
 Filed on 2026-11-23:
