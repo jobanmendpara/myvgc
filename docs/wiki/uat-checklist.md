@@ -2,7 +2,7 @@
 
 Added 2026-12-26 (MYVGC-904), and amended the same day for Hotfixes (MYVGC-921, `jobanmendpara/myvgc@c51c6cd`). As of 2026-12-28 (`jobanmendpara/myvgc@f52838a`) the workflow it describes is `.github/workflows/promote.yml`, which runs each attempt through `promote-attempt.yml`; see [shipping flow](shipping-flow.md) for the checks the workflow makes itself.
 
-For the maintainer. Run it on [UAT](https://uat.myvgc.app) before a Promotion. Starting **"Promote UAT version to PROD"** ([workflow](https://github.com/jobanmendpara/myvgc/actions/workflows/promote.yml)) with the Release version is the sign-off (ADR 50).
+For the maintainer. Run it on [UAT](https://uat.myvgc.app) before a Promotion. Starting **"Promote UAT version to PROD"** ([workflow](https://github.com/jobanmendpara/myvgc/actions/workflows/promote.yml)) with the Release version is the sign-off (ADR 50). A bot Release with only bot Releases before it promotes itself and needs no checklist (MYVGC-900; the conditions are in [shipping flow](shipping-flow.md)).
 
 The workflow already refuses a Release that UAT isn't running, that isn't healthy or that failed the smoke test, so this list only covers what those can't see.
 
