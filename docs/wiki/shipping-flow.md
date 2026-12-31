@@ -9,6 +9,7 @@ On 2026-11-11 the user asked for each implementation agent to work this way: com
 - On 2026-11-11 the DEV-97 agent skipped `code-review` because its diff was small. From then on the chief-of-staff tells agents that the code-review step is required, however small the diff.
 
 On 2026-11-11 the user corrected how many agents to run: one per issue, not extra helpers. Don't add agents beyond the issues being worked on unless the user asks.
+- A Hotfix, a fix for Production while `main` isn't ready to ship, is the exception to this flow: it branches off Production's tag and merges only after its Promotion. See [Hotfix](hotfix.md).
 
 ## Waiting for CI (retro on DEV-61, 2026-11-12)
 
