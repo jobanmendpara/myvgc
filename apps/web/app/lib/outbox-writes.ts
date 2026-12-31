@@ -206,7 +206,7 @@ const opponentBefore = (opponent: OpponentView): OpponentView => ({
 
 /**
  * Changes an Opponent's display name, Aliases and notes. It runs in the Opponent's series, so it
- * waits for their create when they were added on this phone.
+ * waits for their create when they were added on this device.
  */
 export function editOpponent(opponent: OpponentView, fields: OpponentFields): WriteDraft {
   const name = fields.displayName.trim() || opponent.displayName
@@ -220,7 +220,7 @@ export function editOpponent(opponent: OpponentView, fields: OpponentFields): Wr
   }
 }
 
-/** Deletes an Opponent. One added on this phone and not yet sent is just taken off it (DEV-207). */
+/** Deletes an Opponent. One added on this device and not yet sent is just taken off it (DEV-207). */
 export function deleteOpponent(opponent: OpponentView): WriteDraft {
   return {
     id: newId(),
@@ -437,7 +437,7 @@ export function editTournament(tournament: TournamentView, changes: TournamentCh
 }
 
 /**
- * Deletes a Tournament. One created on this phone and not yet sent is just taken off it, with the
+ * Deletes a Tournament. One created on this device and not yet sent is just taken off it, with the
  * Rounds logged in it (DEV-207).
  */
 export function deleteTournament(tournament: TournamentView): WriteDraft {
@@ -597,7 +597,7 @@ export function editTeam(team: TeamView, body: TeamBody, names: BuildNames): Wri
   }
 }
 
-/** Deletes a Team. One built on this phone and not yet sent is just taken off it (DEV-207). */
+/** Deletes a Team. One built on this device and not yet sent is just taken off it (DEV-207). */
 export function deleteTeam(team: TeamView): WriteDraft {
   return {
     id: newId(),

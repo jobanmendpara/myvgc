@@ -4,7 +4,7 @@ import { FetchError } from 'ofetch'
 import { teamNotYetCreated } from '@/lib/outbox-view'
 
 /**
- * One of the User's Teams, and whether it turned out not to exist. A Team built on this phone that
+ * One of the User's Teams, and whether it turned out not to exist. A Team built on this device that
  * the server doesn't have yet (ADR 17) still exists: the outbox gives its page.
  */
 export function useTeam(id: Ref<string>) {

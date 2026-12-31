@@ -12,7 +12,7 @@ import {
 } from '@lucide/vue'
 import { type SyncBar, syncBarText } from '@/lib/outbox-view'
 
-// The bar pinned above the bottom of the screen while changes wait on this phone (DEV-167,
+// The bar pinned above the bottom of the screen while changes wait on this device (DEV-167,
 // option B of DEV-162). Amber while they wait or are sent, red for a refused change or a
 // session that ended, green for a moment once they have all gone. Tapping it opens the list of
 // changes; when the session ended, it goes to the login page.

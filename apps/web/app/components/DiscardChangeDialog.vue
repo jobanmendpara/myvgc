@@ -2,7 +2,7 @@
 import type { OutboxWrite } from '@/lib/outbox-rules'
 import { discardText } from '@/lib/outbox-view'
 
-// Asks before discarding a change kept on this phone (DEV-167). A new Tournament, Round, Opponent,
+// Asks before discarding a change kept on this device (DEV-167). A new Tournament, Round, Opponent,
 // Note entry or Team never reached the account, so it goes from the phone, and a new Tournament,
 // Opponent or Team takes the changes waiting on it along (DEV-204, DEV-205, DEV-206); for an edit,
 // the server keeps its version, and for a delete, the record stays (DEV-207).

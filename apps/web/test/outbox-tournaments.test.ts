@@ -174,10 +174,10 @@ describe('A Tournament created with no signal', () => {
     const all = [create, ...rounds, other]
     expect(discardText(create, all)).toEqual({
       title: 'Discard the new Tournament Portland Regional?',
-      body: 'It was never saved to your account, so the Tournament and the 2 Rounds logged in it go from this phone.',
+      body: 'It was never saved to your account, so the Tournament and the 2 Rounds logged in it go from this device.',
     })
     expect(discardText(create, [create]).body).toBe(
-      'It was never saved to your account, so the Tournament goes from this phone.',
+      'It was never saved to your account, so the Tournament goes from this device.',
     )
   })
 

@@ -20,7 +20,7 @@ import { roundPath } from '@/lib/paths'
 // every Round against them, dated by the Tournament's start date.
 const props = defineProps<{ opponent: OpponentDetailView }>()
 
-// Note entries not yet synced are marked (DEV-167); one deleted on this phone stays, struck
+// Note entries not yet synced are marked (DEV-167); one deleted on this device stays, struck
 // through, and a new one the server refused stays too, until the server has them.
 const { state } = useOutbox()
 const sheet = useChangesSheet()

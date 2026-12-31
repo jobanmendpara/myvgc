@@ -156,7 +156,7 @@ describe('Writes on an Opponent go in series', () => {
     expect(discardedWith(all, add).map((w) => w.id)).toEqual([add.id, edit.id, note.id])
     expect(discardText(add, all)).toEqual({
       title: 'Discard the new Opponent Kai Tanaka?',
-      body: 'It was never saved to your account, so the new Opponent Kai Tanaka and 2 other changes to them go from this phone.',
+      body: 'It was never saved to your account, so the new Opponent Kai Tanaka and 2 other changes to them go from this device.',
     })
   })
 })

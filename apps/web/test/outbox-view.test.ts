@@ -117,19 +117,19 @@ const round4 = (state?: OutboxWrite['state']) =>
 describe('The bar at the bottom of the screen', () => {
   it('shows nothing for a User whose writes all go straight through', () => {
     expect(syncBar(stateOf([]), { online: true, sent: 0 })).toBeUndefined()
-    // A page still saving a change shows it as saving, not as kept on this phone.
+    // A page still saving a change shows it as saving, not as kept on this device.
     const saving = round4({ status: 'pending', attempts: 0 })
     const state = stateOf([saving], { saving: [saving.id], sending: saving.id })
     expect(waitingWrites(state)).toEqual([])
     expect(syncBar(state, { online: true, sent: 0 })).toBeUndefined()
   })
 
-  it('counts the changes waiting on this phone, a new Round with its new Opponent as one', () => {
+  it('counts the changes waiting on this device, a new Round with its new Opponent as one', () => {
     const state = stateOf([round4(), kept(editRound(portland, r3, { notes: 'x' } as never, null))])
     const offline = syncBar(state, { online: false, sent: 0 })
     expect(offline).toEqual({ kind: 'waiting', count: 2, online: false })
     expect(syncBarText(offline!)).toEqual({
-      title: '2 changes saved on this phone',
+      title: '2 changes saved on this device',
       detail: 'Not yet synced. Sent when the signal returns.',
     })
     expect(syncBarText(syncBar(state, { online: true, sent: 0 })!).detail).toBe(
@@ -181,7 +181,7 @@ describe('Marks on the Rounds of a Tournament', () => {
     ])
   })
 
-  it('marks a Round waiting on this phone, and one on its way', () => {
+  it('marks a Round waiting on this device, and one on its way', () => {
     const edit = kept(editRound(portland, r3, { notes: 'Sleep Powder' } as never, null))
     const rows = roundRows(portland, stateOf([edit]))
     expect(rows.find((row) => row.round.id === 'r3')?.mark?.status).toBe('waiting')
@@ -189,7 +189,7 @@ describe('Marks on the Rounds of a Tournament', () => {
     expect(sending.find((row) => row.round.id === 'r3')?.mark?.status).toBe('sending')
   })
 
-  it('keeps a Round deleted on this phone in view, struck through, until the server has it', () => {
+  it('keeps a Round deleted on this device in view, struck through, until the server has it', () => {
     const removal = kept(deleteRound(portland, r3))
     const withoutIt = tournament(portland.rounds.filter((r) => r.id !== 'r3'))
     const rows = roundRows(withoutIt, stateOf([removal]))
@@ -257,7 +257,7 @@ describe('Marks on an Opponent’s Note entries and the Opponents list', () => {
     ])
   })
 
-  it('marks an Opponent added on this phone, on their own or with a Round', () => {
+  it('marks an Opponent added on this device, on their own or with a Round', () => {
     const alone = kept(addOpponent('Kai Tanaka'))
     const withRound = round4()
     const marks = opponentMarks(stateOf([alone, withRound]))
@@ -267,7 +267,7 @@ describe('Marks on an Opponent’s Note entries and the Opponents list', () => {
   })
 })
 
-describe('The list of changes on this phone', () => {
+describe('The list of changes on this device', () => {
   it('names each change, saying what a new Round brings with it', () => {
     const write = round4()
     expect(changeTitle(write)).toBe('New Round 4 in Portland Regional')
@@ -296,7 +296,7 @@ describe('The list of changes on this phone', () => {
   it('says what discarding a new Round takes with it', () => {
     expect(discardText(round4(refused('No.')))).toEqual({
       title: 'Discard the new Round 4 in Portland Regional?',
-      body: 'It was never saved to your account, so the Round, its Games, the Opponent’s Team and the new Opponent Sam Ortiz go from this phone.',
+      body: 'It was never saved to your account, so the Round, its Games, the Opponent’s Team and the new Opponent Sam Ortiz go from this device.',
     })
   })
 

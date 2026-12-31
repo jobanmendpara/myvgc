@@ -72,7 +72,7 @@ const organizers = useQuery({
     $fetch<string[]>('/api/tournaments/organizers', { query: { q: organizerSearch.value.trim() } }),
   placeholderData: (previous) => previous,
 })
-// With no signal, the Organizers of the Tournaments already on this phone (ADR 17).
+// With no signal, the Organizers of the Tournaments already on this device (ADR 17).
 const queryClient = useQueryClient()
 const organizerSuggestions = computed(() => {
   if (organizers.fetchStatus.value !== 'paused') return organizers.data.value ?? []

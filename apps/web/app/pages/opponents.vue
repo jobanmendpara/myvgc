@@ -18,7 +18,7 @@ const opponents = useQuery({
   queryFn: () => fetchEveryOpponent(),
 })
 // Kept on the phone first, so an Opponent can be added, changed or deleted with no signal too
-// (ADR 17). One deleted on this phone stays in the list, struck through, until the server has it.
+// (ADR 17). One deleted on this device stays in the list, struck through, until the server has it.
 const outbox = useOutbox()
 const shown = computed(() =>
   opponents.data.value ? opponentRows(opponents.data.value, outbox.state.value) : undefined,

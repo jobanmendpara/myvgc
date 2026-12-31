@@ -41,7 +41,7 @@ const ageDivisionOf = (opponentId: string | undefined) =>
   opponentAgeDivisionOf(props.tournament.opponentAgeDivisions, opponentId)
 const hasTopCut = computed(() => props.tournament.rounds.some((r) => r.phase === 'top-cut'))
 
-// Each Round not yet synced is marked (DEV-167). A Round deleted on this phone stays, struck
+// Each Round not yet synced is marked (DEV-167). A Round deleted on this device stays, struck
 // through, and a new Round the server refused stays too, until the server has them; neither
 // counts in the Record.
 const { state } = useOutbox()

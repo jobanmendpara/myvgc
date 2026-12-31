@@ -190,10 +190,10 @@ describe('A Team built with no signal', () => {
     expect(discardedWith(all, create).map((w) => w.id)).toEqual([create.id, link.id, edit.id])
     expect(discardText(create, all)).toEqual({
       title: 'Discard the new Team Sun?',
-      body: 'It was never saved to your account, so the Team and 2 other changes to it go from this phone.',
+      body: 'It was never saved to your account, so the Team and 2 other changes to it go from this device.',
     })
     expect(discardText(create, [create]).body).toBe(
-      'It was never saved to your account, so the Team goes from this phone.',
+      'It was never saved to your account, so the Team goes from this device.',
     )
   })
 

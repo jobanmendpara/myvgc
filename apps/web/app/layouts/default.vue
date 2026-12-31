@@ -21,7 +21,7 @@ onUnmounted(() => document.documentElement.style.removeProperty('--app-sidebar-w
 const wide = useWideLayout()
 const split = computed(() => !!route.meta.listDetail && wide.value)
 
-// Changes waiting on this phone show in a bar at the bottom of the screen (DEV-167). The Round
+// Changes waiting on this device show in a bar at the bottom of the screen (DEV-167). The Round
 // form has its own banner for a refused change, and its buttons sit at the bottom.
 const { bar, online } = useSyncBar()
 const onRoundForm = computed(() => /^\/tournaments\/[^/]+\/rounds\//.test(route.path))

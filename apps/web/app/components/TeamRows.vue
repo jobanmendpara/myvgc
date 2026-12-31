@@ -21,7 +21,7 @@ const calendar = useInstallCalendar()
 const groupBy = (items: TeamView[]) => groupTeams(items, calendar.value)
 const { style: spriteStyle } = useSpriteStyle()
 
-// A Team built, changed or deleted on this phone and not yet synced is marked, and one waiting to
+// A Team built, changed or deleted on this device and not yet synced is marked, and one waiting to
 // be deleted is struck through (DEV-206).
 const { state } = useOutbox()
 const marks = computed(() => teamMarks(state.value))

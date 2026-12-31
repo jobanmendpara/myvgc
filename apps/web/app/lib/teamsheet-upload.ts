@@ -7,7 +7,7 @@ import { FetchError } from 'ofetch'
 
 // The Teamsheet card on a Tournament's page (ADR 49): an uploaded Teamsheet is read and compared
 // with the Tournament's Team snapshot, and the file is dropped. Reading needs the API, so
-// everything here is online only (ADR 17), and waits for a Tournament created on this phone to
+// everything here is online only (ADR 17), and waits for a Tournament created on this device to
 // reach the server first (DEV-204).
 
 /** What the card says when the sheet is the Team on the Tournament already. */

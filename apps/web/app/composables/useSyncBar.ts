@@ -50,5 +50,5 @@ export function useSyncBar() {
 
 const sheetOpen = ref(false)
 
-/** Whether the list of changes on this phone is open, from the bar or a row marked Not saved. */
+/** Whether the list of changes on this device is open, from the bar or a row marked Not saved. */
 export const useChangesSheet = () => sheetOpen

@@ -59,7 +59,7 @@ async function save(body: TeamBody) {
   const fixing = rejected.value
   if (!fixing) {
     const saved = await outbox.save(editTeam(team.value!, body, names.data.value))
-    // The server's Team, judged, in place of the one this phone showed.
+    // The server's Team, judged, in place of the one this device showed.
     if (saved.sent) queryClient.setQueryData(['team', id.value], saved.body as TeamView)
     return id.value
   }

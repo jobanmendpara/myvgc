@@ -12,7 +12,7 @@ import {
   waitingWrites,
 } from '@/lib/outbox-view'
 
-// The changes on this phone (DEV-167), opened from the bar at the bottom of the screen: each one
+// The changes on this device (DEV-167), opened from the bar at the bottom of the screen: each one
 // waiting to be sent, and each the server refused with its message, to fix or discard.
 const open = useChangesSheet()
 const { $outbox } = useNuxtApp()
@@ -52,7 +52,7 @@ const discarding = ref<OutboxWrite | null>(null)
       data-testid="changes-sheet"
     >
       <SheetHeader class="p-0 pr-8">
-        <SheetTitle>Changes on this phone</SheetTitle>
+        <SheetTitle>Changes on this device</SheetTitle>
         <SheetDescription v-if="!state.waitingForLogin || !waiting">
           <template v-if="!items.length">Everything is synced.</template>
           <template v-else-if="online"
@@ -60,7 +60,7 @@ const discarding = ref<OutboxWrite | null>(null)
             open.</template
           >
           <template v-else
-            >No signal. These are saved on this phone and sent, in order, when the signal
+            >No signal. These are saved on this device and sent, in order, when the signal
             returns.</template
           >
         </SheetDescription>
@@ -70,7 +70,7 @@ const discarding = ref<OutboxWrite | null>(null)
         <AlertTitle>Log in again to send {{ changes(waiting) }}</AlertTitle>
         <AlertDescription>
           <span
-            >They stay on this phone until you do.
+            >They stay on this device until you do.
             <NuxtLink :to="loginPath" class="font-semibold underline" @click="open = false"
               >Log in</NuxtLink
             ></span

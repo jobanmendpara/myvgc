@@ -12,7 +12,7 @@ const tournaments = useQuery({
   queryKey: ['tournaments'],
   queryFn: () => $fetch<TournamentView[]>('/api/tournaments'),
 })
-// With the Tournaments a delete on this phone still shows, and new ones the server refused.
+// With the Tournaments a delete on this device still shows, and new ones the server refused.
 const { state } = useOutbox()
 const shown = computed(() =>
   tournaments.data.value ? tournamentRows(tournaments.data.value, state.value) : undefined,
