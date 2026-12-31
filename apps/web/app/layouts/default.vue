@@ -94,13 +94,17 @@ useChampionsPokedex()
       </nav>
     </header>
     <main
-      class="mx-auto w-full min-w-0 flex-1"
+      class="relative mx-auto w-full min-w-0 flex-1"
       :class="[
         split ? 'min-h-0' : desktop ? 'p-6' : 'p-4',
         desktop ? 'max-w-[96rem]' : 'max-w-7xl',
         { 'pb-24': shownBar && !split },
       ]"
     >
+      <!-- PROTOTYPE (MYVGC-966): on desktop, Display options sits with the page it changes. -->
+      <div v-if="desktop" class="absolute top-4 right-6 z-20">
+        <DisplayOptionsButton />
+      </div>
       <slot />
     </main>
     <SyncBar v-if="shownBar" :bar="shownBar" :online="online" />

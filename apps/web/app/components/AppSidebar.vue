@@ -3,11 +3,14 @@
 import {
   BookOpenIcon,
   ChartColumnIcon,
+  ChevronDownIcon,
+  CircleUserIcon,
+  PaletteIcon,
+  RotateCcwIcon,
   CloudOffIcon,
   LayoutDashboardIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
-  PlusIcon,
   SwordsIcon,
   TrophyIcon,
   UsersIcon,
@@ -15,8 +18,6 @@ import {
 import { isInArea } from '@/lib/areas'
 import {
   dashboardPath,
-  newTeamPath,
-  newTournamentPath,
   opponentsPath,
   pokedexPath,
   pokedexTypesPath,
@@ -65,10 +66,35 @@ function openTab(kind: PokedexTabKind) {
   navigateTo(pokedexPath)
 }
 
+// The Pokédex sub page the User is on: an entry's address says which, and on the Pokédex itself
+// it is the list's open tab.
+const current = computed<PokedexTabKind | 'types' | null>(() => {
+  if (!isInArea(route.path, pokedexPath)) return null
+  const segment = route.path.split('/')[2]
+  if (!segment) return tab.value
+  return segment === 'types' ? 'types' : (segment as PokedexTabKind)
+})
+
+const POKEDEX_KEY = 'myvgc:prototype-pokedex'
+const pokedexOpen = ref(readStored(POKEDEX_KEY) === 'open' || current.value !== null)
+function togglePokedex() {
+  pokedexOpen.value = !pokedexOpen.value
+  writeStored(POKEDEX_KEY, pokedexOpen.value ? 'open' : 'closed')
+}
+// Arriving in the Pokédex from elsewhere opens the sub pages, so the current one shows.
+watch(
+  () => isInArea(route.path, pokedexPath),
+  (inside) => {
+    if (inside) pokedexOpen.value = true
+  },
+)
+
 const LINK =
   'nav-label text-muted-foreground hover:text-foreground aria-[current=page]:border-l-primary aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:font-bold focus-visible:outline-ring flex min-h-10 w-full items-center gap-2.5 border-l-4 border-transparent px-3 text-lg focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid [&_svg]:size-4 [&_svg]:shrink-0'
 const SUBLINK =
-  'text-muted-foreground hover:text-foreground focus-visible:outline-ring flex min-h-8 w-full items-center pl-10 text-sm focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid'
+  'text-muted-foreground hover:text-foreground aria-[current=page]:border-l-primary aria-[current=page]:bg-secondary aria-[current=page]:text-foreground aria-[current=page]:font-bold focus-visible:outline-ring flex min-h-8 w-full items-center border-l-4 border-transparent pl-9 text-sm focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid'
+const FOOT =
+  'text-muted-foreground hover:text-foreground focus-visible:outline-ring flex min-h-10 w-full items-center gap-2.5 px-4 text-sm focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid [&_svg]:size-4 [&_svg]:shrink-0'
 </script>
 
 <template>
@@ -79,31 +105,16 @@ const SUBLINK =
     data-mode="dark"
     aria-label="Sidebar"
   >
-    <div class="flex items-center justify-between gap-2 px-3">
-      <NuxtLink v-if="!collapsed" :to="dashboardPath" class="wordmark flex items-center gap-1.5">
-        <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
-        MyVGC
-      </NuxtLink>
-      <Button
-        variant="ghost"
-        shape="unslanted-flat"
-        size="icon-sm"
-        :aria-label="collapsed ? 'Open the sidebar' : 'Collapse the sidebar'"
-        @click="toggle"
-      >
-        <component :is="collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon" aria-hidden="true" />
-      </Button>
-    </div>
+    <NuxtLink
+      :to="dashboardPath"
+      class="wordmark flex min-h-9 items-center gap-1.5 px-4"
+      :class="{ 'justify-center px-0': collapsed }"
+      aria-label="MyVGC"
+    >
+      <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
+      <span v-if="!collapsed">MyVGC</span>
+    </NuxtLink>
     <EnvironmentBadge v-if="!collapsed" class="mx-3 self-start" />
-
-    <div v-if="!collapsed" class="flex flex-col gap-2 px-3">
-      <Button size="sm" @click="navigateTo(newTournamentPath)">
-        <PlusIcon aria-hidden="true" /> Tournament
-      </Button>
-      <Button size="sm" variant="outline" @click="navigateTo(newTeamPath)">
-        <PlusIcon aria-hidden="true" /> Team
-      </Button>
-    </div>
 
     <nav aria-label="Main" class="flex flex-col gap-3">
       <div v-for="group in GROUPS" :key="group.label">
@@ -111,45 +122,118 @@ const SUBLINK =
           {{ group.label }}
         </p>
         <ul class="flex flex-col">
-          <li v-for="link in group.links" :key="link.to">
+          <li v-for="link in group.links" :key="link.to" class="flex items-stretch">
             <NuxtLink
               :to="link.to"
               :title="link.label"
               :aria-label="link.label"
-              :aria-current="isInArea(route.path, link.to) ? 'page' : undefined"
+              :aria-current="
+                isInArea(route.path, link.to) &&
+                !(link.to === pokedexPath && pokedexOpen && !collapsed)
+                  ? 'page'
+                  : undefined
+              "
               :class="[LINK, { 'justify-center': collapsed }]"
             >
               <component :is="link.icon" aria-hidden="true" />
               <span v-if="!collapsed">{{ link.label }}</span>
             </NuxtLink>
+            <button
+              v-if="link.to === pokedexPath && !collapsed"
+              type="button"
+              class="text-muted-foreground hover:text-foreground focus-visible:outline-ring flex w-11 shrink-0 items-center justify-center focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid"
+              :aria-expanded="pokedexOpen"
+              aria-controls="pokedex-links"
+              aria-label="Pokédex pages"
+              @click="togglePokedex"
+            >
+              <ChevronDownIcon
+                class="size-4 transition-transform motion-reduce:transition-none"
+                :class="{ '-rotate-90': !pokedexOpen }"
+                aria-hidden="true"
+              />
+            </button>
           </li>
         </ul>
-        <ul v-if="group.label === 'Reference' && !collapsed">
+        <ul v-if="group.label === 'Reference' && !collapsed && pokedexOpen" id="pokedex-links">
           <li v-for="p in POKEDEX_LINKS" :key="p.kind">
-            <button type="button" :class="SUBLINK" @click="openTab(p.kind)">{{ p.label }}</button>
+            <button
+              type="button"
+              :class="SUBLINK"
+              :aria-current="current === p.kind ? 'page' : undefined"
+              @click="openTab(p.kind)"
+            >
+              {{ p.label }}
+            </button>
           </li>
-          <li><NuxtLink :to="pokedexTypesPath" :class="SUBLINK">Types</NuxtLink></li>
+          <li>
+            <NuxtLink
+              :to="pokedexTypesPath"
+              :class="SUBLINK"
+              :aria-current="current === 'types' ? 'page' : undefined"
+              >Types</NuxtLink
+            >
+          </li>
         </ul>
       </div>
     </nav>
 
-    <div class="mt-auto flex flex-col items-start gap-2 border-t px-3 pt-3">
-      <span v-if="!online" class="text-muted-foreground inline-flex items-center gap-1 text-xs">
+    <div class="mt-auto flex flex-col gap-1 border-t pt-2">
+      <span
+        v-if="!online"
+        class="text-muted-foreground inline-flex items-center gap-1 px-4 text-xs"
+      >
         <CloudOffIcon class="size-3.5" aria-hidden="true" />
         <span v-if="!collapsed">Offline</span>
       </span>
-      <DisplayOptionsButton />
       <template v-if="!collapsed">
-        <ThemePicker shape="unslanted" />
-        <AccountMenu />
-        <button
-          type="button"
-          class="text-muted-foreground text-xs underline"
-          @click="setNewLayout(false)"
-        >
-          Prototype: show current layout
+        <ThemePicker class="px-3" shape="unslanted" />
+        <AccountMenu class="mx-1 self-start" />
+        <button type="button" :class="FOOT" @click="setNewLayout(false)">
+          <RotateCcwIcon aria-hidden="true" /> Current layout
         </button>
       </template>
+      <!-- The theme and account controls need the width, so their icons open the sidebar. -->
+      <template v-else>
+        <button
+          type="button"
+          :class="[FOOT, 'justify-center px-0']"
+          title="Theme"
+          aria-label="Theme"
+          @click="toggle"
+        >
+          <PaletteIcon aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          :class="[FOOT, 'justify-center px-0']"
+          title="Account"
+          aria-label="Account"
+          @click="toggle"
+        >
+          <CircleUserIcon aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          :class="[FOOT, 'justify-center px-0']"
+          title="Current layout"
+          aria-label="Current layout"
+          @click="setNewLayout(false)"
+        >
+          <RotateCcwIcon aria-hidden="true" />
+        </button>
+      </template>
+      <button
+        type="button"
+        :class="[FOOT, 'border-t', { 'justify-center px-0': collapsed }]"
+        :title="collapsed ? 'Show labels' : 'Hide labels'"
+        :aria-label="collapsed ? 'Show labels' : 'Hide labels'"
+        :aria-expanded="!collapsed"
+        @click="toggle"
+      >
+        <component :is="collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon" aria-hidden="true" />
+        <span v-if="!collapsed">Hide labels</span>
+      </button>
     </div>
   </aside>
 </template>
