@@ -1,21 +1,75 @@
 import { describe, expect, it } from 'vitest'
 import {
+  adminPath,
+  dashboardPath,
   editTeamPath,
   editTournamentPath,
+  homePath,
+  loginPath,
   newRoundPath,
+  newTeamBuildPath,
+  newTeamImagesPath,
+  newTeamPastePath,
+  newTeamPath,
+  newTeamTeamsheetPath,
+  newTournamentPath,
   opponentPath,
+  opponentsPath,
   pokedexAbilityPath,
   pokedexItemPath,
   pokedexMovePath,
   pokedexSpeciesPath,
   pickedTypeFromQuery,
+  pokedexPath,
   pokedexTypePath,
   pokedexTypesPickPath,
   roundPath,
+  settingsPagePath,
   settingsPath,
+  signupPath,
+  statisticsPath,
   teamPath,
+  teamsPath,
   tournamentPath,
+  tournamentsPath,
 } from '../app/lib/paths'
+
+describe('links to the areas and the account pages', () => {
+  it("links to each area's own page", () => {
+    expect([
+      dashboardPath,
+      tournamentsPath,
+      teamsPath,
+      opponentsPath,
+      statisticsPath,
+      pokedexPath,
+    ]).toEqual(['/dashboard', '/tournaments', '/teams', '/opponents', '/statistics', '/pokedex'])
+  })
+
+  it('links to home, logging in, signing up, Settings and Admin', () => {
+    expect([homePath, loginPath, signupPath, settingsPagePath, adminPath]).toEqual([
+      '/',
+      '/login',
+      '/signup',
+      '/settings',
+      '/admin',
+    ])
+  })
+})
+
+describe('new Team and new Tournament links', () => {
+  it('links to logging a new Tournament', () => {
+    expect(newTournamentPath).toBe('/tournaments/new')
+  })
+
+  it('links to each way of adding a Team', () => {
+    expect(newTeamPath).toBe('/teams/new')
+    expect(newTeamPastePath).toBe('/teams/new/paste')
+    expect(newTeamBuildPath).toBe('/teams/new/build')
+    expect(newTeamTeamsheetPath).toBe('/teams/new/teamsheet')
+    expect(newTeamImagesPath).toBe('/teams/new/images')
+  })
+})
 
 describe('Tournament and Round links', () => {
   it("links to a Tournament's page and its edit page", () => {

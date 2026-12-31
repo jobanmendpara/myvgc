@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { adminPath, settingsPagePath } from '@/lib/paths'
 import { useMediaQuery, useOnline } from '@vueuse/core'
 import { LogOutIcon, MenuIcon, SettingsIcon, ShieldIcon } from '@lucide/vue'
 import { AREAS, isInArea } from '@/lib/areas'
@@ -73,10 +74,10 @@ const ICON_LINK =
         </p>
         <div class="flex gap-2 px-1">
           <NuxtLink
-            to="/settings"
+            :to="settingsPagePath"
             aria-label="Settings"
             title="Settings"
-            :aria-current="isInArea(route.path, '/settings') ? 'page' : undefined"
+            :aria-current="isInArea(route.path, settingsPagePath) ? 'page' : undefined"
             :class="ICON_LINK"
             @click="close"
           >
@@ -84,10 +85,10 @@ const ICON_LINK =
           </NuxtLink>
           <NuxtLink
             v-if="sessionAdmin && online"
-            to="/admin"
+            :to="adminPath"
             aria-label="Admin"
             title="Admin"
-            :aria-current="isInArea(route.path, '/admin') ? 'page' : undefined"
+            :aria-current="isInArea(route.path, adminPath) ? 'page' : undefined"
             :class="ICON_LINK"
             @click="close"
           >

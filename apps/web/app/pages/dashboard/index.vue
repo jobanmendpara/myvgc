@@ -8,7 +8,7 @@ import {
 import { useOnline } from '@vueuse/core'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { formatDates, isSmallSample, ordinal, percent, SMALL_SAMPLE } from '@/lib/format'
-import { opponentPath, tournamentPath } from '@/lib/paths'
+import { newTournamentPath, opponentPath, statisticsPath, tournamentPath } from '@/lib/paths'
 
 useHead({ title: 'Dashboard · MyVGC' })
 
@@ -60,7 +60,7 @@ const statusNote = computed(() => {
 
 // The filters carry over, so Statistics opens on the same Rounds the numbers came from.
 const route = useRoute()
-const statisticsTo = computed(() => ({ path: '/statistics', query: route.query }))
+const statisticsTo = computed(() => ({ path: statisticsPath, query: route.query }))
 
 const roundsPlayed = computed(() =>
   s.value ? s.value.rounds.wins + s.value.rounds.losses + s.value.rounds.ties : 0,
@@ -106,7 +106,8 @@ const playedNothing = computed(
     <EmptyState v-else-if="playedNothing" data-testid="dashboard-empty" title="Nothing to show yet">
       <p class="text-muted-foreground text-sm">
         No Tournaments match these filters. Try another Regulation or Season, or
-        <NuxtLink to="/tournaments/new" class="text-foreground underline">log a Tournament</NuxtLink
+        <NuxtLink :to="newTournamentPath" class="text-foreground underline"
+          >log a Tournament</NuxtLink
         >.
       </p>
     </EmptyState>

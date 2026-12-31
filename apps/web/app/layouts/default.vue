@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dashboardPath } from '@/lib/paths'
 import { CloudOffIcon } from '@lucide/vue'
 import { useElementSize } from '@vueuse/core'
 import { AREAS, isInArea } from '@/lib/areas'
@@ -49,7 +50,7 @@ useChampionsPokedex()
       >
         <div class="flex items-center gap-2">
           <MainMenuDrawer />
-          <NuxtLink to="/dashboard" class="wordmark flex items-center gap-1.5">
+          <NuxtLink :to="dashboardPath" class="wordmark flex items-center gap-1.5">
             <!-- The app icon. Decorative, so the link's name stays "MyVGC". -->
             <img src="/favicon.svg" alt="" width="24" height="24" class="rounded-[22%]" />
             MyVGC

@@ -5,7 +5,7 @@ import { saveFailureMessage } from '@/lib/api'
 import { regulationLabel } from '@/lib/format'
 import { RejectedChange } from '@/lib/outbox'
 import { linkTournamentTeam, unlinkTournamentTeam } from '@/lib/outbox-writes'
-import { teamPath } from '@/lib/paths'
+import { newTeamPath, teamPath } from '@/lib/paths'
 
 // The Team snapshot on a Tournament (ADR 9): link one of the User's Teams, replace or refresh
 // it, or unlink it. Refreshing it from the same Team only works until the Tournament is over.
@@ -167,7 +167,7 @@ const snapshotDate = computed(() =>
       </p>
       <p v-else-if="!teams.data.value?.length" class="text-sm">
         You have no Teams yet.
-        <NuxtLink to="/teams/new" class="text-primary underline">Add one</NuxtLink> first.
+        <NuxtLink :to="newTeamPath" class="text-primary underline">Add one</NuxtLink> first.
       </p>
       <template v-else>
         <Label for="team-choice">Which Team did you bring?</Label>

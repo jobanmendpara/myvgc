@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { adminPath, homePath, signupPath } from '@/lib/paths'
 import { authClient } from '@/lib/auth-client'
 import { SUPERADMIN_USERNAME } from '@/lib/session-check'
 
@@ -18,7 +19,7 @@ const login = useAuthForm(
       ? authClient.signIn.email({ email: value, password: password.value })
       : authClient.signIn.username({ username: value, password: password.value })
   },
-  (data) => (data?.user?.username === SUPERADMIN_USERNAME ? '/admin' : '/'),
+  (data) => (data?.user?.username === SUPERADMIN_USERNAME ? adminPath : homePath),
 )
 </script>
 
@@ -63,7 +64,7 @@ const login = useAuthForm(
     <CardFooter class="text-muted-foreground text-sm">
       <p>
         New here?
-        <NuxtLink to="/signup" class="text-foreground underline underline-offset-4">
+        <NuxtLink :to="signupPath" class="text-foreground underline underline-offset-4">
           Create an account
         </NuxtLink>
       </p>

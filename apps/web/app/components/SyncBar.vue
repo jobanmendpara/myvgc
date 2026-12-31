@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { loginPath } from '@/lib/paths'
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -50,7 +51,7 @@ const attributes = computed(() =>
   props.bar.kind === 'sent'
     ? { role: 'status' }
     : props.bar.kind === 'login'
-      ? { to: '/login' }
+      ? { to: loginPath }
       : { type: 'button', 'aria-haspopup': 'dialog', onClick: () => (sheet.value = true) },
 )
 </script>

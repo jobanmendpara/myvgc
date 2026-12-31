@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dashboardPath } from '@/lib/paths'
 import type { NuxtError } from '#app'
 
 // Shown when navigation fails: an unknown page, or the API not answering.
@@ -46,7 +47,7 @@ function tryAgain() {
           :variant="notFound ? 'default' : 'outline'"
           size="lg"
           class="w-full sm:w-auto"
-          @click="clearError({ redirect: '/dashboard' })"
+          @click="clearError({ redirect: dashboardPath })"
         >
           Go to your Dashboard
         </Button>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // An ability's Pokédex entry, such as /pokedex/abilities/intimidate.
+import { pokedexPath } from '@/lib/paths'
 const route = useRoute()
 const ability = computed(() => String(route.params.id))
 const names = useChampionsNames()
@@ -13,7 +14,7 @@ useHead({
 
 <template>
   <div class="flex flex-col gap-4">
-    <ListBackLink to="/pokedex">Pokédex</ListBackLink>
+    <ListBackLink :to="pokedexPath">Pokédex</ListBackLink>
     <PokedexAbilityEntry :ability="ability" />
   </div>
 </template>

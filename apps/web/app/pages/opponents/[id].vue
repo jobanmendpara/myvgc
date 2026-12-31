@@ -21,7 +21,7 @@ import {
   type OpponentFields,
   reviseOpponent,
 } from '@/lib/outbox-writes'
-import { roundPath, tournamentPath } from '@/lib/paths'
+import { opponentsPath, roundPath, tournamentPath } from '@/lib/paths'
 import type { OpponentChoice } from '@/components/OpponentPicker.vue'
 
 const route = useRoute()
@@ -133,7 +133,7 @@ function startDiscarding(write: OutboxWrite) {
 }
 async function discarded() {
   editing.value = false
-  if (leaveAfterDiscard.value) await navigateTo('/opponents')
+  if (leaveAfterDiscard.value) await navigateTo(opponentsPath)
 }
 
 // Leaving with unsaved edits, such as by clicking another row in the list column, asks first,
@@ -157,7 +157,7 @@ const remove = useMutation({
   mutationFn: () => outbox.save(deleteOpponent(opponent.value!)),
   onSuccess: async () => {
     confirmingDelete.value = false
-    await navigateTo('/opponents')
+    await navigateTo(opponentsPath)
   },
 })
 
@@ -207,7 +207,7 @@ const roundsMoving = computed(() => {
 
 <template>
   <div class="flex flex-col gap-6">
-    <ListBackLink to="/opponents">Opponents</ListBackLink>
+    <ListBackLink :to="opponentsPath">Opponents</ListBackLink>
 
     <OpponentSkeleton v-if="loading" />
     <OfflineNothingSaved

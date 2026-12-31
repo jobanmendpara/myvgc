@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  newTeamBuildPath,
+  newTeamImagesPath,
+  newTeamPastePath,
+  newTeamTeamsheetPath,
+  teamsPath,
+} from '@/lib/paths'
 import { useOnline } from '@vueuse/core'
 
 useHead({ title: 'New Team · MyVGC' })
@@ -10,24 +17,24 @@ const imageReading = useImageReading()
 
 const WAYS = computed(() => [
   {
-    to: '/teams/new/paste',
+    to: newTeamPastePath,
     title: 'Import a paste',
     description: 'Paste a Pokémon Champions Team exported from Showdown.',
   },
   {
-    to: '/teams/new/build',
+    to: newTeamBuildPath,
     title: 'Build',
     description: 'Choose each Pokémon yourself. Only the species is required.',
   },
   {
-    to: '/teams/new/teamsheet',
+    to: newTeamTeamsheetPath,
     title: 'Read a Teamsheet',
     description: 'Choose a Teamsheet PDF filled in on teamsheet.gg, then check what was read.',
   },
   ...(imageReading.value
     ? [
         {
-          to: '/teams/new/images',
+          to: newTeamImagesPath,
           title: 'Read screenshots',
           description:
             'Choose screenshots of a Replica Team or Pokémon detail screens, then check what was read.',
@@ -39,7 +46,7 @@ const WAYS = computed(() => [
 
 <template>
   <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-    <ListBackLink to="/teams">Your Teams</ListBackLink>
+    <ListBackLink :to="teamsPath">Your Teams</ListBackLink>
     <h1 class="page-title">New Team</h1>
     <p v-if="!online" class="text-muted-foreground text-sm" role="status">
       No signal. You can still build a Team; importing a paste and reading a file need a connection.

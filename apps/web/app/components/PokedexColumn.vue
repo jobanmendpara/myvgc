@@ -19,6 +19,7 @@ import {
   pokedexAbilityPath,
   pokedexItemPath,
   pokedexMovePath,
+  pokedexPath,
   pokedexSpeciesPath,
   pokedexTypesPath,
 } from '@/lib/paths'
@@ -46,7 +47,7 @@ const tab = usePokedexTab()
 watch(
   () => route.path,
   (path) => {
-    const kind = TABS.find(({ kind }) => path.startsWith(`/pokedex/${kind}/`))?.kind
+    const kind = TABS.find(({ kind }) => path.startsWith(`${pokedexPath}/${kind}/`))?.kind
     if (kind) tab.value = kind
   },
   { immediate: true },
@@ -79,7 +80,7 @@ const tabClass = (current: boolean) =>
     : 'border-b-transparent text-muted-foreground hover:text-foreground'
 function openTab(kind: PokedexTabKind) {
   tab.value = kind
-  if (onTypes.value) navigateTo('/pokedex')
+  if (onTypes.value) navigateTo(pokedexPath)
 }
 
 const speciesQuery = useState('pokedex-species-query', () => '')

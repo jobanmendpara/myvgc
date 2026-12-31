@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { adminPath, settingsPagePath } from '@/lib/paths'
 import { useOnline } from '@vueuse/core'
 import { ChevronDownIcon, LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from '@lucide/vue'
 import {
@@ -42,13 +43,13 @@ const MENU_ITEM = 'menu-item'
         :side-offset="4"
         class="overlay-box z-30 min-w-40 overflow-hidden"
       >
-        <DropdownMenuItem :class="MENU_ITEM" @select="navigateTo('/settings')">
+        <DropdownMenuItem :class="MENU_ITEM" @select="navigateTo(settingsPagePath)">
           <SettingsIcon aria-hidden="true" /> Settings
         </DropdownMenuItem>
         <DropdownMenuItem
           v-if="sessionAdmin && online"
           :class="MENU_ITEM"
-          @select="navigateTo('/admin')"
+          @select="navigateTo(adminPath)"
         >
           <ShieldIcon aria-hidden="true" /> Admin
         </DropdownMenuItem>

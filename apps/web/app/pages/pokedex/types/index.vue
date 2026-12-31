@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { typeName } from '@myvgc/core/schema'
-import { pickedTypeFromQuery } from '@/lib/paths'
+import { pickedTypeFromQuery, pokedexPath } from '@/lib/paths'
 import { readSessionStored, writeSessionStored } from '@/lib/storage'
 
 // The Pokédex's Types page, in the User's Types layout (DEV-301, DEV-305), chosen from Display
@@ -52,7 +52,7 @@ watch(chartShown, (shown) => writeSessionStored(CHART_SHOWN_KEY, String(shown)))
 
 <template>
   <div class="flex min-w-0 flex-col gap-6" :data-types-layout="layout">
-    <ListBackLink to="/pokedex">Pokédex</ListBackLink>
+    <ListBackLink :to="pokedexPath">Pokédex</ListBackLink>
     <h1 class="page-title">Types</h1>
 
     <template v-if="layout === 'calculator'">

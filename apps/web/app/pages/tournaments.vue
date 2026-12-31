@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { newTournamentPath, tournamentsPath } from '@/lib/paths'
 import type { TournamentView } from '@myvgc/core/schema'
 import { searchTournaments } from '@myvgc/core/search'
 import { useQuery } from '@tanstack/vue-query'
@@ -24,7 +25,7 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
 </script>
 
 <template>
-  <ListDetail base="/tournaments" label="Tournaments" placeholder="Select a Tournament">
+  <ListDetail :base="tournamentsPath" label="Tournaments" placeholder="Select a Tournament">
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"
@@ -42,7 +43,7 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
       >
         <template #actions>
           <Button v-if="shown?.length" as-child :size="wide ? 'sm' : 'default'">
-            <NuxtLink to="/tournaments/new">New</NuxtLink>
+            <NuxtLink :to="newTournamentPath">New</NuxtLink>
           </Button>
         </template>
 
@@ -53,7 +54,7 @@ const { query, pokemon, searching, results, noMatches } = useListSearch(
             description="Log an event you went to, or one you've signed up for."
           >
             <Button as-child size="lg" class="w-full sm:w-auto">
-              <NuxtLink to="/tournaments/new">Log your first Tournament</NuxtLink>
+              <NuxtLink :to="newTournamentPath">Log your first Tournament</NuxtLink>
             </Button>
           </EmptyState>
         </template>

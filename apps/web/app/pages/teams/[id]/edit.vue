@@ -5,7 +5,7 @@ import { withTeamWrite } from '@/lib/outbox-apply'
 import type { OutboxWrite } from '@/lib/outbox-rules'
 import { rejectedTeam } from '@/lib/outbox-view'
 import { editTeam, reviseTeam } from '@/lib/outbox-writes'
-import { teamPath } from '@/lib/paths'
+import { teamPath, teamsPath } from '@/lib/paths'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
@@ -41,7 +41,7 @@ const discarding = ref<OutboxWrite | null>(null)
 // Discarding a new Team leaves nothing to go back to.
 const leaveTo = ref('')
 function startDiscarding(write: OutboxWrite) {
-  leaveTo.value = write.kind === 'add-team' ? '/teams' : teamPath(id.value)
+  leaveTo.value = write.kind === 'add-team' ? teamsPath : teamPath(id.value)
   discarding.value = write
 }
 

@@ -5,7 +5,7 @@ import { saveFailureMessage } from '@/lib/api'
 import { formatDates, ordinal, regulationLabel } from '@/lib/format'
 import { notYetCreated, tournamentMarks } from '@/lib/outbox-view'
 import { deleteTournament, editTournament } from '@/lib/outbox-writes'
-import { editTournamentPath } from '@/lib/paths'
+import { editTournamentPath, tournamentsPath } from '@/lib/paths'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
@@ -35,7 +35,7 @@ const remove = useMutation({
   mutationFn: () => outbox.save(deleteTournament(tournament.value!)),
   onSuccess: async () => {
     confirmingDelete.value = false
-    await navigateTo('/tournaments')
+    await navigateTo(tournamentsPath)
   },
 })
 
@@ -68,7 +68,7 @@ useHead({
 
 <template>
   <div class="flex flex-col gap-6">
-    <ListBackLink to="/tournaments">Your Tournaments</ListBackLink>
+    <ListBackLink :to="tournamentsPath">Your Tournaments</ListBackLink>
 
     <TournamentSkeleton v-if="loading" />
     <OfflineNothingSaved
