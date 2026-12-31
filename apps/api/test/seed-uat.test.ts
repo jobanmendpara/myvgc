@@ -57,6 +57,30 @@ it('seeds an install with the chosen password and leaves the Superadmin alone', 
   expect(teams.teams ?? teams).toHaveLength(3)
 })
 
+it('leaves the first account, made before the seed, as the only Admin', async () => {
+  const app = (t = await createTestApp())
+  const own = { email: 'maintainer@example.com', password: 'the-maintainers-own-password' }
+  await post(app.app, '/api/auth/sign-up/email', { ...own, name: 'Maintainer' })
+
+  await seedUat({ requester: app.app, appUrl: APP_URL, password: PASSWORD, today: today() })
+
+  const roles: Record<string, unknown> = {}
+  for (const login of [
+    own,
+    { email: 'preview@example.com', password: PASSWORD },
+    { email: 'plain@example.com', password: PASSWORD },
+  ]) {
+    const res = await post(app.app, '/api/auth/sign-in/email', login)
+    const { user } = await json(await get(app.app, '/api/auth/get-session', cookieFrom(res)))
+    roles[login.email] = user.role
+  }
+  expect(roles).toEqual({
+    'maintainer@example.com': 'admin',
+    'preview@example.com': 'user',
+    'plain@example.com': 'user',
+  })
+})
+
 it('runs once: a second run fails at the first sign-up', async () => {
   const app = (t = await createTestApp())
   const options = { requester: app.app, appUrl: APP_URL, password: PASSWORD, today: today() }

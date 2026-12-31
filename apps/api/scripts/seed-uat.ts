@@ -4,12 +4,13 @@
 //
 //   UAT_SEED_PASSWORD=… pnpm --filter @myvgc/api seed:uat https://uat.myvgc.app
 //
-// Set ALLOW_SIGNUPS=true on UAT for the run, then set it back. The loader signs up two accounts,
-// `preview@example.com` (the first sign-up, so an Admin, with the data) and `plain@example.com`,
-// both with UAT_SEED_PASSWORD. It never touches the Superadmin, which the `superadmin` command set
-// up. It refuses any address whose first label isn't `uat`, so it can't reach prod, and it runs
-// once: a second run fails at the first sign-up. Nothing here comes from prod, so no real User's
-// details can reach UAT. Tested by test/seed-uat.test.ts.
+// UAT needs ALLOW_SIGNUPS=true, which the smoke test needs too. The loader signs up two accounts,
+// `preview@example.com` (with the data) and `plain@example.com`, both with UAT_SEED_PASSWORD.
+// preview is an Admin only if it is the install's first account; on a rebuilt UAT the maintainer's
+// own account comes first (docs/wiki/rebuilding-uat.md). It never touches the Superadmin, which the
+// `superadmin` command set up. It refuses any address whose first label isn't `uat`, so it can't
+// reach Production, and it runs once: a second run fails at the first sign-up. Nothing here comes
+// from Production, so no real User's details can reach UAT. Tested by test/seed-uat.test.ts.
 import { pathToFileURL } from 'node:url'
 import { type CalendarDate, today } from '@myvgc/core'
 import {
@@ -88,11 +89,9 @@ async function main() {
   const appUrl = base.origin
   console.log(`Seeding ${appUrl} …`)
   const pages = await seedUat({ requester: overHttps(base), appUrl, password, today: today() })
-  console.log(
-    `Done. Log in as ${PREVIEW_EMAIL} (an Admin, with the data) or ${PREVIEW_PLAIN_EMAIL}.`,
-  )
+  console.log(`Done. Log in as ${PREVIEW_EMAIL} (with the data) or ${PREVIEW_PLAIN_EMAIL}.`)
   for (const { label, path } of pages) console.log(`  ${label}: ${appUrl}${path}`)
-  console.log('Set ALLOW_SIGNUPS back on UAT if you changed it.')
+  console.log('Leave ALLOW_SIGNUPS true on UAT: the smoke test needs it.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
