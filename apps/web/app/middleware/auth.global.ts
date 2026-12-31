@@ -6,10 +6,11 @@ import {
   saveLastKnownUser,
 } from '@/lib/device-cache'
 import { checkSession } from '@/lib/live-session'
+import { homePath, loginPath, signupPath } from '@/lib/paths'
 import { type SessionCheck, startAs } from '@/lib/session-check'
 
 // Pages a logged-out visitor may see. Everything else sends them to /login.
-const PUBLIC_PAGES = new Set(['/login', '/signup'])
+const PUBLIC_PAGES = new Set([loginPath, signupPath])
 
 let askedToKeepStorage = false
 
@@ -55,8 +56,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
       nuxtApp.$outbox.close()
       await forgetDevice(queryClient)
       if (isPublic) return
-      const query = to.fullPath === '/' ? {} : { next: to.fullPath }
-      return inApp(() => navigateTo({ path: '/login', query }))
+      const query = to.fullPath === homePath ? {} : { next: to.fullPath }
+      return inApp(() => navigateTo({ path: loginPath, query }))
     }
     if (!start.offline && !sameUser(currentUser.value, start.user)) {
       await saveLastKnownUser(start.user)
@@ -69,7 +70,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     // has signed in has it before it loses its signal.
     if (!start.offline) queryClient.query(calendarQuery).catch(() => {})
     keepStorage()
-    if (isPublic) return inApp(() => navigateTo('/'))
+    if (isPublic) return inApp(() => navigateTo(homePath))
   }
 
   // Once the app is open as a User, page changes don't wait for the server: with no connection

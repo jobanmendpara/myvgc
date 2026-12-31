@@ -3,7 +3,7 @@ import { newTournamentSchema, type TournamentView } from '@myvgc/core/schema'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
 import { addTournament } from '@/lib/outbox-writes'
-import { tournamentPath } from '@/lib/paths'
+import { tournamentPath, tournamentsPath } from '@/lib/paths'
 import { type TournamentBody, blankTournament, lastCurrency } from '@/lib/tournament-form'
 
 useHead({ title: 'New Tournament · MyVGC' })
@@ -53,7 +53,7 @@ const failure = computed(() =>
       :field-errors="fieldErrors"
       :pending="save.isPending.value"
       submit-label="Save Tournament"
-      cancel-to="/tournaments"
+      :cancel-to="tournamentsPath"
       @submit="save.mutate"
     >
       <template #problem>

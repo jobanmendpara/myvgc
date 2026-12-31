@@ -6,7 +6,7 @@ import { withWrite } from '@/lib/outbox-apply'
 import type { OutboxWrite } from '@/lib/outbox-rules'
 import { rejectedTournament } from '@/lib/outbox-view'
 import { editTournament, reviseTournament, tournamentChangesFor } from '@/lib/outbox-writes'
-import { tournamentPath } from '@/lib/paths'
+import { tournamentPath, tournamentsPath } from '@/lib/paths'
 import { type TournamentBody, tournamentToForm } from '@/lib/tournament-form'
 
 const route = useRoute()
@@ -33,7 +33,7 @@ const discarding = ref<OutboxWrite | null>(null)
 // Discarding a new Tournament leaves nothing to go back to.
 const leaveTo = ref('')
 function startDiscarding(write: OutboxWrite) {
-  leaveTo.value = write.kind === 'add-tournament' ? '/tournaments' : tournamentPath(id.value)
+  leaveTo.value = write.kind === 'add-tournament' ? tournamentsPath : tournamentPath(id.value)
   discarding.value = write
 }
 useHead({

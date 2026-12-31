@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { loginPath } from '@/lib/paths'
 import { CircleAlertIcon, ClockIcon, LockIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
 import { useOnline } from '@vueuse/core'
 import type { OutboxWrite } from '@/lib/outbox-rules'
@@ -70,7 +71,7 @@ const discarding = ref<OutboxWrite | null>(null)
         <AlertDescription>
           <span
             >They stay on this phone until you do.
-            <NuxtLink to="/login" class="font-semibold underline" @click="open = false"
+            <NuxtLink :to="loginPath" class="font-semibold underline" @click="open = false"
               >Log in</NuxtLink
             ></span
           >

@@ -5,7 +5,7 @@ import { saveFailureMessage } from '@/lib/api'
 import { regulationLabel } from '@/lib/format'
 import { teamMarks, teamNotYetCreated } from '@/lib/outbox-view'
 import { deleteTeam } from '@/lib/outbox-writes'
-import { editTeamPath } from '@/lib/paths'
+import { editTeamPath, teamsPath } from '@/lib/paths'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id))
@@ -84,7 +84,7 @@ const remove = useMutation({
     const deletedId = id.value
     confirmingDelete.value = false
     // Leave first, so this page never shows "Team not found" for the Team just deleted.
-    await navigateTo('/teams')
+    await navigateTo(teamsPath)
     // Until the server has it, the Teams list still shows it, struck through, and opens its page.
     if (saved.sent) queryClient.removeQueries({ queryKey: ['team', deletedId] })
   },
@@ -93,7 +93,7 @@ const remove = useMutation({
 
 <template>
   <div class="flex flex-col gap-6">
-    <ListBackLink to="/teams">Your Teams</ListBackLink>
+    <ListBackLink :to="teamsPath">Your Teams</ListBackLink>
 
     <TeamSkeleton v-if="loading" />
     <OfflineNothingSaved
@@ -109,7 +109,7 @@ const remove = useMutation({
       </CardHeader>
       <CardFooter>
         <Button as-child variant="outline"
-          ><NuxtLink to="/teams">Back to your Teams</NuxtLink></Button
+          ><NuxtLink :to="teamsPath">Back to your Teams</NuxtLink></Button
         >
       </CardFooter>
     </Card>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { loginPath } from '@/lib/paths'
 import { authClient } from '@/lib/auth-client'
 
 definePageMeta({ layout: 'auth' })
@@ -55,7 +56,9 @@ const signup = useAuthForm(() =>
     <CardFooter class="text-muted-foreground text-sm">
       <p>
         Already have an account?
-        <NuxtLink to="/login" class="text-foreground underline underline-offset-4">Log in</NuxtLink>
+        <NuxtLink :to="loginPath" class="text-foreground underline underline-offset-4"
+          >Log in</NuxtLink
+        >
       </p>
     </CardFooter>
   </Card>

@@ -6,7 +6,7 @@ import { checkBeforeSaving, fieldErrorsOf, saveFailureMessage } from '@/lib/api'
 import { opponentRows } from '@/lib/outbox-view'
 import { addOpponent } from '@/lib/outbox-writes'
 import { fetchEveryOpponent } from '@/lib/opponent-list'
-import { opponentPath } from '@/lib/paths'
+import { opponentPath, opponentsPath } from '@/lib/paths'
 
 definePageMeta({ listDetail: true })
 useHead({ title: 'Opponents · MyVGC' })
@@ -56,7 +56,7 @@ const addError = computed(
 </script>
 
 <template>
-  <ListDetail base="/opponents" label="Opponents" placeholder="Select an Opponent">
+  <ListDetail :base="opponentsPath" label="Opponents" placeholder="Select an Opponent">
     <template #list="{ wide }">
       <ListColumn
         v-model:query="query"

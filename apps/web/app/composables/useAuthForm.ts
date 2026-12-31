@@ -1,3 +1,4 @@
+import { homePath } from '@/lib/paths'
 import { useMutation } from '@tanstack/vue-query'
 
 /**
@@ -7,7 +8,7 @@ import { useMutation } from '@tanstack/vue-query'
  */
 export function useAuthForm<T>(
   action: () => Promise<{ data?: T; error: { message?: string } | null }>,
-  home: (data: T | undefined) => string = () => '/',
+  home: (data: T | undefined) => string = () => homePath,
 ) {
   const route = useRoute()
   return useMutation({

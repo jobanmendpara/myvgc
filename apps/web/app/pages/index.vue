@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The Dashboard is home.
-definePageMeta({ middleware: () => navigateTo('/dashboard', { replace: true }) })
+import { dashboardPath } from '@/lib/paths'
+definePageMeta({ middleware: () => navigateTo(dashboardPath, { replace: true }) })
 </script>
 
 <template>

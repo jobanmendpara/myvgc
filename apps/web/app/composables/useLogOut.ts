@@ -1,3 +1,4 @@
+import { loginPath } from '@/lib/paths'
 import { useQueryClient } from '@tanstack/vue-query'
 import { authClient } from '@/lib/auth-client'
 import { forgetDevice } from '@/lib/device-cache'
@@ -29,6 +30,6 @@ export function useLogOut() {
     // Drop everything kept for this User before anyone else logs in on this device.
     await forgetDevice(queryClient)
     forgetChampionsNames()
-    await navigateTo('/login')
+    await navigateTo(loginPath)
   }
 }

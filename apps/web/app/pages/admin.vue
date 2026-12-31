@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dashboardPath } from '@/lib/paths'
 import type { CalendarRegulation, Season } from '@myvgc/core/schema'
 import { useOnline } from '@vueuse/core'
 import { ChevronRightIcon, PlusIcon } from '@lucide/vue'
@@ -17,7 +18,7 @@ const sessionAdmin = useSessionAdmin()
 const superadmin = useSessionSuperadmin()
 // A revoked Admin leaves as soon as the session says so, such as when the window regains focus.
 watch(sessionAdmin, (admin) => {
-  if (!admin) void navigateTo('/dashboard')
+  if (!admin) void navigateTo(dashboardPath)
 })
 const calendar = useCalendar()
 

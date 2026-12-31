@@ -1,10 +1,24 @@
-// The paths to the web app's Tournament, Round, Team, Opponent, Pokédex and Settings pages, built in
-// one place.
+// The paths to the web app's pages, built in one place.
 import { type TypeId, typeName } from '@myvgc/core/schema'
 import type { SettingsSectionKey } from './settings-sections'
 
+/** The path the app opens at, which sends a logged-in User on to the Dashboard. */
+export const homePath = '/'
+
+export const loginPath = '/login'
+export const signupPath = '/signup'
+export const adminPath = '/admin'
+export const dashboardPath = '/dashboard'
+export const statisticsPath = '/statistics'
+
+/** The path to the Tournaments list. */
+export const tournamentsPath = '/tournaments'
+
+/** The path to the page that logs a new Tournament. */
+export const newTournamentPath = `${tournamentsPath}/new`
+
 /** The path to a Tournament's page, such as "/tournaments/abc". */
-export const tournamentPath = (tournamentId: string) => `/tournaments/${tournamentId}`
+export const tournamentPath = (tournamentId: string) => `${tournamentsPath}/${tournamentId}`
 
 /** The path to the page that edits a Tournament's details, such as "/tournaments/abc/edit". */
 export const editTournamentPath = (tournamentId: string) => `${tournamentPath(tournamentId)}/edit`
@@ -23,20 +37,44 @@ export const tournamentTeamsheetPath = (tournamentId: string) =>
 export const roundPath = (tournamentId: string, roundId: string) =>
   `${tournamentPath(tournamentId)}/rounds/${roundId}`
 
+/** The path to the Teams list. */
+export const teamsPath = '/teams'
+
+/** The path to the page that offers the ways of adding a Team. */
+export const newTeamPath = `${teamsPath}/new`
+
+/** The path to the page that imports a paste as a new Team. */
+export const newTeamPastePath = `${newTeamPath}/paste`
+
+/** The path to the Team builder for a new Team. */
+export const newTeamBuildPath = `${newTeamPath}/build`
+
+/** The path to the page that reads a Teamsheet as a new Team. */
+export const newTeamTeamsheetPath = `${newTeamPath}/teamsheet`
+
+/** The path to the page that reads screenshots as a new Team. */
+export const newTeamImagesPath = `${newTeamPath}/images`
+
 /** The path to a Team's page, such as "/teams/abc". */
-export const teamPath = (teamId: string) => `/teams/${teamId}`
+export const teamPath = (teamId: string) => `${teamsPath}/${teamId}`
 
 /** The path to the page that edits a Team, such as "/teams/abc/edit". */
 export const editTeamPath = (teamId: string) => `${teamPath(teamId)}/edit`
 
+/** The path to the Opponents list. */
+export const opponentsPath = '/opponents'
+
 /** The path to an Opponent's page, such as "/opponents/abc". */
-export const opponentPath = (opponentId: string) => `/opponents/${opponentId}`
+export const opponentPath = (opponentId: string) => `${opponentsPath}/${opponentId}`
+
+/** The path to the Pokédex. */
+export const pokedexPath = '/pokedex'
 
 /** The path to a species' or form's Pokédex entry, such as "/pokedex/species/incineroar". */
-export const pokedexSpeciesPath = (species: string) => `/pokedex/species/${species}`
+export const pokedexSpeciesPath = (species: string) => `${pokedexPath}/species/${species}`
 
 /** The path to the Pokédex's Types page, with the type chart and the two-type picker. */
-export const pokedexTypesPath = '/pokedex/types'
+export const pokedexTypesPath = `${pokedexPath}/types`
 
 /** The path to a type's Pokédex entry, such as "/pokedex/types/fire". */
 export const pokedexTypePath = (type: string) => `${pokedexTypesPath}/${type}`
@@ -55,13 +93,17 @@ export function pickedTypeFromQuery(value: unknown): TypeId | undefined {
 }
 
 /** The path to a move's Pokédex entry, such as "/pokedex/moves/fakeout". */
-export const pokedexMovePath = (move: string) => `/pokedex/moves/${move}`
+export const pokedexMovePath = (move: string) => `${pokedexPath}/moves/${move}`
 
 /** The path to an item's Pokédex entry, such as "/pokedex/items/sitrusberry". */
-export const pokedexItemPath = (item: string) => `/pokedex/items/${item}`
+export const pokedexItemPath = (item: string) => `${pokedexPath}/items/${item}`
 
 /** The path to an ability's Pokédex entry, such as "/pokedex/abilities/intimidate". */
-export const pokedexAbilityPath = (ability: string) => `/pokedex/abilities/${ability}`
+export const pokedexAbilityPath = (ability: string) => `${pokedexPath}/abilities/${ability}`
+
+/** The path to the Settings page, showing its first section. */
+export const settingsPagePath = '/settings'
 
 /** The path to a section of the Settings page, such as "/settings?section=player-details". */
-export const settingsPath = (section: SettingsSectionKey) => `/settings?section=${section}`
+export const settingsPath = (section: SettingsSectionKey) =>
+  `${settingsPagePath}?section=${section}`
