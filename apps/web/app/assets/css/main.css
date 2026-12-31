@@ -424,6 +424,14 @@
   line-height: 1.1;
 }
 
+/*
+ * With the sidebar, Display options sits at the top right of the page (MYVGC-967), so a row
+ * holding a page's title and its actions, marked `page-head`, stops short of it.
+ */
+main:has(> .page-options > *) .page-head {
+  padding-right: 3.5rem;
+}
+
 /* A field's or a figure's label. */
 @utility label-caps {
   font-family: var(--font-heading);

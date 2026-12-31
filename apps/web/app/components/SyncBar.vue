@@ -58,7 +58,7 @@ const attributes = computed(() =>
 
 <template>
   <div
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+    class="pointer-events-none fixed right-0 bottom-0 left-(--app-sidebar-width,0px) z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
   >
     <component
       :is="element"

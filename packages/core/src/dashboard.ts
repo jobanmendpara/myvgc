@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ALL_REGULATIONS } from './calendar-edit'
 import {
   type Calendar,
   type CalendarDate,
@@ -8,7 +9,7 @@ import {
 } from './calendar'
 import { type RoundView, type Tally, type TournamentRecord, tallyResult } from './round'
 import { regulationSchema } from './team'
-import { EVENT_TIERS, type EntryFee, type EventTier } from './tournament'
+import { EVENT_TIERS, type EntryFee, type EventTier, type TournamentView } from './tournament'
 
 /** A Round as the dashboard needs it. */
 export type SummaryRound = Pick<
@@ -260,6 +261,47 @@ export function applyDashboardFilters(
     eventTier: input.eventTier,
     setting: input.setting ?? null,
   }
+}
+
+/**
+ * The Tournaments the applied filters keep, for a list of them beside the dashboard's numbers.
+ * The same rule as the API's query behind those numbers.
+ */
+export function filterTournaments<
+  T extends Pick<TournamentView, 'regulation' | 'startDate' | 'eventTier' | 'online'>,
+>(tournaments: readonly T[], filters: AppliedFilters): T[] {
+  const { regulation, from, to, eventTier, setting } = filters
+  return tournaments.filter(
+    (t) =>
+      (regulation === ALL_REGULATIONS || t.regulation === regulation) &&
+      (!from || t.startDate >= from) &&
+      (!to || t.startDate <= to) &&
+      (!eventTier.length || eventTier.includes(t.eventTier)) &&
+      (!setting || t.online === (setting === 'online')),
+  )
+}
+
+export type TournamentSortKey = 'date' | 'name' | 'placement'
+
+/**
+ * Tournaments in the order of one column. Those without a Placement come last either way, and
+ * ties go newest first.
+ */
+export function sortTournaments<T extends Pick<TournamentView, 'startDate' | 'name' | 'placement'>>(
+  tournaments: readonly T[],
+  key: TournamentSortKey,
+  direction: 'asc' | 'desc',
+): T[] {
+  const sign = direction === 'asc' ? 1 : -1
+  const newestFirst = (a: T, b: T) => b.startDate.localeCompare(a.startDate)
+  return [...tournaments].sort((a, b) => {
+    if (key === 'date') return sign * a.startDate.localeCompare(b.startDate)
+    if (key === 'name') return sign * a.name.localeCompare(b.name) || newestFirst(a, b)
+    if (a.placement === null || b.placement === null) {
+      return Number(a.placement === null) - Number(b.placement === null) || newestFirst(a, b)
+    }
+    return sign * (a.placement - b.placement) || newestFirst(a, b)
+  })
 }
 
 /**

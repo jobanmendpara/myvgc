@@ -91,11 +91,11 @@ function removeSlot(index: number) {
 }
 
 // On a wide screen the build opens in columns beside the Team form, with the species' Pokédex
-// entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1280 px the
-// entry has a column of its own; below that it folds into the top of the editor, except under the
+// entry, rather than in a sheet (DEV-302); the list column steps aside meanwhile. From 1520 px, which
+// leaves 1280 px beside the sidebar (MYVGC-967), the entry has a column of its own; below that it folds into the top of the editor, except under the
 // Slot strip, where the folded entry sits beside the 28 rem editor (MYVGC-655).
 const wide = useWideLayout()
-const roomForEntryColumn = useMediaQuery('(min-width: 1280px)')
+const roomForEntryColumn = useMediaQuery('(min-width: 1520px)')
 const docked = computed(() => wide.value && editing.value !== null)
 const wholeWidth = useWholeWidth()
 watchEffect(() => (wholeWidth.value = docked.value))

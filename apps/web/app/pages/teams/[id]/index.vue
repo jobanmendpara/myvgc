@@ -122,7 +122,7 @@ const remove = useMutation({
 
     <template v-else-if="team">
       <div class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2" data-testid="team-header">
+        <div class="page-head flex flex-wrap items-center gap-2" data-testid="team-header">
           <h1 class="min-w-0 page-title break-words" data-testid="team-name">
             {{ team.name }}
           </h1>

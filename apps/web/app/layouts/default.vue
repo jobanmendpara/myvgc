@@ -7,6 +7,15 @@ import { AREAS, isInArea } from '@/lib/areas'
 const route = useRoute()
 const { palette } = useTheme()
 
+// From `xl` a sidebar replaces the header (MYVGC-967). Its width is published for what is fixed
+// to the bottom of the screen, such as the sync bar, to start beside it.
+const { shown: sidebar, collapsed } = useSidebarLayout()
+watchEffect(() => {
+  const width = sidebar.value ? (collapsed.value ? '4rem' : '15rem') : '0px'
+  document.documentElement.style.setProperty('--app-sidebar-width', width)
+})
+onUnmounted(() => document.documentElement.style.removeProperty('--app-sidebar-width'))
+
 // An area in the list and detail layout fills the height below the header, so its list and
 // pane scroll on their own (see ListDetail).
 const wide = useWideLayout()
@@ -36,10 +45,12 @@ useChampionsPokedex()
 </script>
 
 <template>
-  <div class="flex flex-col" :class="split ? 'h-dvh' : 'min-h-dvh'">
+  <div class="flex" :class="[split ? 'h-dvh' : 'min-h-dvh', sidebar ? 'flex-row' : 'flex-col']">
+    <AppSidebar v-if="sidebar" :online="online" />
     <!-- Stays at the top on a phone. Without a solid bar there, iOS blurs the top of the Home
          Screen app over the icon and title (MYVGC-933). -->
     <header
+      v-else
       ref="header"
       class="site-header sticky top-0 z-30 shrink-0 md:static"
       :data-palette="palette"
@@ -90,9 +101,17 @@ useChampionsPokedex()
       </nav>
     </header>
     <main
-      class="mx-auto w-full max-w-7xl flex-1"
-      :class="[split ? 'min-h-0' : 'p-4', { 'pb-24': shownBar && !split }]"
+      class="relative mx-auto w-full min-w-0 flex-1"
+      :class="[
+        split ? 'min-h-0' : sidebar ? 'p-6' : 'p-4',
+        sidebar ? 'max-w-[96rem]' : 'max-w-7xl',
+        { 'pb-24': shownBar && !split },
+      ]"
     >
+      <!-- Without the header, Display options sits at the top right of the page it changes. -->
+      <div v-if="sidebar" class="page-options bg-background absolute top-4 right-6 z-20">
+        <DisplayOptionsButton />
+      </div>
       <slot />
     </main>
     <SyncBar v-if="shownBar" :bar="shownBar" :online="online" />

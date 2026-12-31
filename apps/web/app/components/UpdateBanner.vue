@@ -23,7 +23,7 @@ async function reload() {
   <div
     v-if="$pwa?.needRefresh"
     role="status"
-    class="message-box fixed inset-x-0 bottom-0 z-50 items-center rounded-none pb-[env(safe-area-inset-bottom)]"
+    class="message-box fixed right-0 bottom-0 left-(--app-sidebar-width,0px) z-50 items-center rounded-none pb-[env(safe-area-inset-bottom)]"
   >
     <span class="message-cell self-stretch">
       <RefreshCwIcon class="size-5" aria-hidden="true" />
