@@ -16,7 +16,7 @@ defineProps<{
 // Typed here: passing the generic core function straight to ListRows broke CI's typecheck.
 const groupBy = (items: OpponentView[]) => groupOpponents(items)
 
-// An Opponent added, changed or deleted on this phone and not yet synced is marked, and one
+// An Opponent added, changed or deleted on this device and not yet synced is marked, and one
 // waiting to be deleted is struck through (DEV-167, DEV-205).
 const { state } = useOutbox()
 const marks = computed(() => opponentMarks(state.value))

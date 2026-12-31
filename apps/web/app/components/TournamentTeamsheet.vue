@@ -15,7 +15,7 @@ import {
 // The Teamsheet for a Tournament (ADR 49): download it for the Tournament's Team, or upload one to
 // check it against that Team. A sheet that matches changes nothing. One that differs opens as a
 // draft Team in the Team builder to review, and the file is never kept. Reading and making a PDF
-// need the API, so this is online only (ADR 17), and waits for a Tournament created on this phone
+// need the API, so this is online only (ADR 17), and waits for a Tournament created on this device
 // to reach the server first (DEV-204).
 const props = defineProps<{
   tournament: TournamentView

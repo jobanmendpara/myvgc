@@ -10,7 +10,7 @@ import { newTeamPath, teamPath } from '@/lib/paths'
 // The Team snapshot on a Tournament (ADR 9): link one of the User's Teams, replace or refresh
 // it, or unlink it. Refreshing it from the same Team only works until the Tournament is over.
 // Each change is kept on the phone first, so it works with no signal too (ADR 17, DEV-204); the
-// snapshot shows the Team as this phone has it until the server makes its own.
+// snapshot shows the Team as this device has it until the server makes its own.
 const props = defineProps<{ tournament: TournamentView; canRefresh: boolean }>()
 
 const teams = useQuery({ queryKey: ['teams'], queryFn: () => $fetch<TeamView[]>('/api/teams') })
@@ -27,7 +27,10 @@ const link = useMutation({
   mutationFn: (teamId: string) => {
     const team = teams.data.value?.find((t) => t.id === teamId)
     if (!team)
-      throw new RejectedChange(404, "Your Teams aren't on this phone yet. Try again with a signal.")
+      throw new RejectedChange(
+        404,
+        "Your Teams aren't on this device yet. Try again with a signal.",
+      )
     return outbox.save(linkTournamentTeam(props.tournament, team))
   },
   onSuccess: () => (choosing.value = false),
@@ -160,7 +163,7 @@ const snapshotDate = computed(() =>
         v-if="teams.isPending.value && teams.fetchStatus.value === 'paused'"
         class="text-muted-foreground text-sm"
       >
-        Your Teams aren't on this phone yet. Open them once with a signal.
+        Your Teams aren't on this device yet. Open them once with a signal.
       </p>
       <p v-else-if="teams.isPending.value" class="text-muted-foreground text-sm">
         Loading your Teams…

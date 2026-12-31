@@ -47,7 +47,7 @@ const expectsLatest = computed(() => {
 })
 const refreshing = computed(() => dashboard.isFetching.value && !dashboard.isPending.value)
 const refreshFailed = computed(() => dashboard.isError.value && !!dashboard.data.value)
-// Said only when it matters: offline, updating, or changes on this phone the numbers don't hold.
+// Said only when it matters: offline, updating, or changes on this device the numbers don't hold.
 const { unsynced } = useOutbox()
 const statusNote = computed(() => {
   const notes: string[] = []
@@ -56,8 +56,8 @@ const statusNote = computed(() => {
   if (unsynced.value > 0)
     notes.push(
       unsynced.value === 1
-        ? '1 change on this phone isn’t counted yet'
-        : `${unsynced.value} changes on this phone aren’t counted yet`,
+        ? '1 change on this device isn’t counted yet'
+        : `${unsynced.value} changes on this device aren’t counted yet`,
     )
   return notes.join(' · ')
 })

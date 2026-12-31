@@ -143,7 +143,7 @@ function connect(outbox: Outbox, queryClient: QueryClient) {
         }
       }
       applyAll()
-      // A new Tournament discarded from this phone never existed: its page goes too.
+      // A new Tournament discarded from this device never existed: its page goes too.
       const kept = new Set(addedTournamentIds(outbox.writes))
       for (const id of addedTournamentIds(event.writes))
         if (!kept.has(id)) queryClient.removeQueries({ queryKey: ['tournament', id], exact: true })
@@ -151,7 +151,7 @@ function connect(outbox: Outbox, queryClient: QueryClient) {
       const teams = new Set(addedTeamIds(outbox.writes))
       for (const id of addedTeamIds(event.writes))
         if (!teams.has(id)) queryClient.removeQueries({ queryKey: ['team', id], exact: true })
-      // So does a new Opponent's, once nothing on this phone adds them any more.
+      // So does a new Opponent's, once nothing on this device adds them any more.
       const stillAdded = new Set(addedOpponentIds(outbox.writes))
       for (const write of event.writes) {
         const id = write.kind === 'add-opponent' ? write.subject.opponentId : undefined

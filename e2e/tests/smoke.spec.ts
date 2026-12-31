@@ -841,7 +841,7 @@ test('a list with no signal and nothing saved says so, not an endless skeleton',
   await signUp(page, 'smoke-list-offline')
   await skipOnDevServer(page)
 
-  // Nothing about the Tournaments is saved on this phone yet, and the signal is gone. The page's
+  // Nothing about the Tournaments is saved on this device yet, and the signal is gone. The page's
   // own files are fetched first, as the service worker would have them.
   if (onPhone()) await menuButton(page).click()
   const link = page
@@ -1637,7 +1637,7 @@ test('the chosen List style survives a reload, and changes with no signal too', 
   await listStyle.getByTitle('Compact').click()
   await expect(listStyle.getByRole('radio', { name: 'Compact' })).toBeChecked()
   await expect(list.getByRole('heading')).toHaveCount(0)
-  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this device')
   await page.context().setOffline(false)
   await expect(page.getByTestId('sync-bar')).toContainText('1 change sent')
   await page.reload()
@@ -1880,7 +1880,7 @@ test('a Round logged with no signal is kept on the phone and sent when the signa
   await expect(page.getByTestId('round')).toContainText('Offline Opponent')
   // The bar at the bottom counts it, and the Round is marked until the server has it.
   await expect(page.getByTestId('offline')).toBeVisible()
-  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this device')
   await expect(page.getByTestId('sync-bar')).toContainText('Sent when the signal returns')
   await expect(page.getByTestId('round').getByTestId('sync-mark')).toHaveText('Not synced')
 
@@ -1948,7 +1948,7 @@ test('a Tournament created with no signal, and a Round logged in it, are sent wh
   await page.getByRole('button', { name: 'Log Round' }).click()
   await expect(page.getByTestId('record')).toContainText('Swiss 1-0-0')
   await expect(page.getByTestId('round').getByTestId('sync-mark')).toHaveText('Not synced')
-  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this device')
 
   // The Tournaments list shows it, marked Not synced.
   await openArea(page, 'Tournaments')
@@ -1978,7 +1978,7 @@ test('a Tournament created and deleted with no signal is never sent', async ({ c
   await goOffline(page)
   await page.getByRole('link', { name: 'Log your first Tournament' }).click()
   await submitNewTournament(page, 'Never Sent Open')
-  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('1 change saved on this device')
 
   // Deleting it takes it off the phone: nothing is left to send.
   await page.getByRole('button', { name: 'Delete Tournament' }).click()
@@ -2105,7 +2105,7 @@ test('an Opponent changed and another deleted with no signal are sent when the s
   // Still in the list, struck through, until the server has it.
   const deleting = list.getByRole('link', { name: /Delete Me/ })
   await expect(deleting.getByTestId('sync-mark')).toHaveText('Deleting when the signal returns')
-  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this device')
 
   await context.setOffline(false)
   await expect(page.getByTestId('sync-bar')).toContainText('All 2 changes sent')
@@ -2181,7 +2181,7 @@ test('a Team built with no signal, and a Tournament set to it, are sent when the
     .selectOption({ label: `Venue Team (Reg ${current})` })
   await page.getByRole('button', { name: 'Link Team' }).click()
   await expect(page.getByTestId('team-snapshot-name')).toHaveText('Venue Team')
-  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this phone')
+  await expect(page.getByTestId('sync-bar')).toContainText('2 changes saved on this device')
 
   // Back online, the Team is sent first, then the Tournament waiting on it.
   await context.setOffline(false)

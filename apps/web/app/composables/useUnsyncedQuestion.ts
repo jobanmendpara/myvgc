@@ -22,11 +22,11 @@ export function confirmLosingUnsynced(count: number): Promise<boolean> {
   })
 }
 
-/** Such as "3 changes on this phone haven't synced." */
+/** Such as "3 changes on this device haven't synced." */
 export const unsyncedChangesText = (count: number) =>
   count === 1
-    ? "1 change on this phone hasn't synced."
-    : `${count} changes on this phone haven't synced.`
+    ? "1 change on this device hasn't synced."
+    : `${count} changes on this device haven't synced.`
 
 /** The question being asked, if any. */
 export const useUnsyncedQuestion = () => readonly(question)

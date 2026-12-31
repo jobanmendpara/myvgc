@@ -61,7 +61,7 @@ export async function saveTeamsheetDraft({
 }): Promise<string> {
   const create = addTeam(body, names)
   const created = await save(create)
-  // The server's Team, judged, in place of the one this phone made.
+  // The server's Team, judged, in place of the one this device made.
   const team = created.sent
     ? (created.body as CreatedTeam).team
     : (create.subject.after as TeamView)

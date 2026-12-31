@@ -35,7 +35,7 @@ const opponent = query.data
 const { loading, waitingOffline } = useFirstLoad(query)
 // Their Rounds by Tournament, each with the Opponent's Team they brought there (ADR 22).
 const tournaments = computed(() => (opponent.value ? groupByTournament(opponent.value) : []))
-// An Opponent added, changed or deleted on this phone is marked until the server has them
+// An Opponent added, changed or deleted on this device is marked until the server has them
 // (DEV-167, DEV-205).
 const outbox = useOutbox()
 const { state } = outbox
@@ -115,7 +115,7 @@ const save = useMutation({
   },
 })
 const fieldErrors = computed(() => fieldErrorsOf(save.error.value) ?? rejectedFields.value)
-// Fix in "Changes on this phone" opens the form on the refused change.
+// Fix in "Changes on this device" opens the form on the refused change.
 watch(
   [() => route.query.fix, opponent, rejected],
   ([fix]) => {

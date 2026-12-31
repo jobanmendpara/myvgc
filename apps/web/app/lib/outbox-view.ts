@@ -22,10 +22,10 @@ import { discardedWith, inOrder, type OutboxState, type OutboxWrite } from './ou
 
 // What the page shows of the outbox (ADR 17, DEV-167): the bar at the bottom of the screen, the
 // marks on Tournaments, Rounds, Note entries, Opponents and Teams not yet synced, and the list of
-// changes on this phone. Pure, so it is tested without a browser. A change a page is still saving shows as
+// changes on this device. Pure, so it is tested without a browser. A change a page is still saving shows as
 // saving there, never here, so nothing changes for a User whose writes go straight through.
 
-/** The pending writes the User sees as waiting on this phone: all but those a page is saving. */
+/** The pending writes the User sees as waiting on this device: all but those a page is saving. */
 export const waitingWrites = (state: OutboxState) =>
   state.pending.filter((write) => !state.saving?.includes(write.id))
 
@@ -39,7 +39,7 @@ export type SyncBar =
   | { kind: 'rejected'; count: number; waiting: number }
   /** A waiting change is on its way. */
   | { kind: 'sending'; count: number }
-  /** Changes kept on this phone, not yet synced. */
+  /** Changes kept on this device, not yet synced. */
   | { kind: 'waiting'; count: number; online: boolean }
   /** Everything that was waiting has been sent, shown for a moment. */
   | { kind: 'sent'; count: number }
@@ -68,7 +68,7 @@ export function syncBarText(bar: SyncBar): { title: string; detail: string } {
     case 'login':
       return {
         title: `Log in again to send ${changes(bar.count)}`,
-        detail: 'They stay on this phone until you do.',
+        detail: 'They stay on this device until you do.',
       }
     case 'rejected':
       return {
@@ -79,7 +79,7 @@ export function syncBarText(bar: SyncBar): { title: string; detail: string } {
       return { title: `Sending ${changes(bar.count)}…`, detail: 'Keep the app open.' }
     case 'waiting':
       return {
-        title: `${changes(bar.count)} saved on this phone`,
+        title: `${changes(bar.count)} saved on this device`,
         detail: bar.online
           ? 'Not yet synced. Trying again shortly.'
           : 'Not yet synced. Sent when the signal returns.',
@@ -238,7 +238,7 @@ const isOpponentWrite = (write: OutboxWrite) =>
   write.kind === 'delete-opponent'
 
 /**
- * The Opponents added, changed or deleted on this phone and not yet synced. An Opponent added
+ * The Opponents added, changed or deleted on this device and not yet synced. An Opponent added
  * with a Round is marked while that Round waits; a refused Round is marked on the Round.
  */
 export function opponentMarks(state: OutboxState): Map<string, ItemMark> {
@@ -288,7 +288,7 @@ export function rejectedOpponent(state: OutboxState, opponentId: string): Outbox
 export const rejectedPlayerDetails = (state: OutboxState) =>
   state.rejected.findLast((write) => write.kind === 'save-player-details')
 
-/** The Tournaments created, changed or deleted on this phone and not yet synced. */
+/** The Tournaments created, changed or deleted on this device and not yet synced. */
 export function tournamentMarks(state: OutboxState): Map<string, ItemMark> {
   return marksBy(state, (write) =>
     isTournamentWrite(write) ? write.subject.tournamentId : undefined,
@@ -329,13 +329,13 @@ export function rejectedTournament(
   )
 }
 
-/** Whether the server doesn't have this Tournament yet: its create is still on this phone. */
+/** Whether the server doesn't have this Tournament yet: its create is still on this device. */
 export const notYetCreated = (state: OutboxState, tournamentId: string) =>
   [...state.pending, ...state.rejected].some(
     (write) => write.kind === 'add-tournament' && write.subject.tournamentId === tournamentId,
   )
 
-/** The Teams built, changed or deleted on this phone and not yet synced. */
+/** The Teams built, changed or deleted on this device and not yet synced. */
 export function teamMarks(state: OutboxState): Map<string, ItemMark> {
   return marksBy(state, (write) => (isTeamWrite(write) ? write.subject.teamId : undefined))
 }
@@ -370,7 +370,7 @@ export function rejectedTeam(state: OutboxState, teamId: string): OutboxWrite | 
   )
 }
 
-/** Whether the server doesn't have this Team yet: it was built on this phone and not yet sent. */
+/** Whether the server doesn't have this Team yet: it was built on this device and not yet sent. */
 export const teamNotYetCreated = (state: OutboxState, teamId: string) =>
   [...state.pending, ...state.rejected].some(
     (write) => write.kind === 'add-team' && write.subject.teamId === teamId,
@@ -441,7 +441,7 @@ export interface ChangeItem {
   status: MarkStatus
 }
 
-/** The changes on this phone the User sees, in the order made. */
+/** The changes on this device the User sees, in the order made. */
 export function changeList(state: OutboxState): ChangeItem[] {
   return shownWrites(state).map((write) => ({ write, status: markOf(write, state)! }))
 }
@@ -450,7 +450,7 @@ const counted = (count: number, one: string, many: string) =>
   count === 1 ? `1 ${one}` : `${count} ${many}`
 
 /**
- * What the dialog asks before discarding a change. `writes` are the changes on this phone, as
+ * What the dialog asks before discarding a change. `writes` are the changes on this device, as
  * discarding a new Tournament takes the ones waiting on it along.
  */
 export function discardText(
@@ -466,7 +466,7 @@ export function discardText(
     return along ? [`${counted(along, 'other change', 'other changes')} to them`] : []
   }
   const never = (what: string[]) =>
-    `It was never saved to your account, so ${listOf(what)} ${what.length > 1 ? 'go' : 'goes'} from this phone.`
+    `It was never saved to your account, so ${listOf(what)} ${what.length > 1 ? 'go' : 'goes'} from this device.`
   switch (write.kind) {
     case 'log-round': {
       const { games, team, newOpponent } = roundParts(write)

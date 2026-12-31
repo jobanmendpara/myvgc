@@ -184,7 +184,7 @@ export function discardedWith(writes: readonly OutboxWrite[], write: OutboxWrite
 
 /**
  * The writes a delete takes off the device in its place, when the record it deletes was made on
- * this phone and the server never got it: its create, waiting or refused, and every write on the
+ * this device and the server never got it: its create, waiting or refused, and every write on the
  * record. Then nothing is sent (DEV-207). Nothing when there is no such create, or when one of
  * those writes also changes something the server keeps after the delete, such as a Round against
  * a new Opponent that also adds them, or a Tournament set to a new Team (its Team snapshot stays).
@@ -252,7 +252,7 @@ export interface OutboxState {
   waitingForLogin: boolean
   /**
    * Pending writes a page is still saving: it waits for their answer and shows them as saving,
-   * not yet as kept on this phone.
+   * not yet as kept on this device.
    */
   saving?: string[]
   /** The write on its way to the server right now, if any. */

@@ -5,7 +5,7 @@ import { notYetCreated } from '@/lib/outbox-view'
 
 /**
  * One Tournament with its Rounds, and whether it turned out not to exist. A Tournament created on
- * this phone that the server doesn't have yet (ADR 17) still exists: the outbox gives its page.
+ * this device that the server doesn't have yet (ADR 17) still exists: the outbox gives its page.
  */
 export function useTournament(id: Ref<string>) {
   const { state } = useOutbox()

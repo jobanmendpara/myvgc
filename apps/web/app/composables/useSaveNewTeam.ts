@@ -15,7 +15,7 @@ export function useSaveNewTeam() {
   return async (body: TeamBody) => {
     const draft = addTeam(body, names.data.value)
     const saved = await outbox.save(draft)
-    // The server's Team, judged, in place of the one this phone showed.
+    // The server's Team, judged, in place of the one this device showed.
     if (saved.sent)
       queryClient.setQueryData(['team', draft.subject.teamId], (saved.body as CreatedTeam).team)
     return draft.subject.teamId!

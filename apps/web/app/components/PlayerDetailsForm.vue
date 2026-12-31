@@ -104,7 +104,7 @@ function discarded() {
   if (query.data.value) load(query.data.value)
 }
 
-/** "Saved." once the server has them, or "Saved on this phone." while they wait to be sent. */
+/** "Saved." once the server has them, or "Saved on this device." while they wait to be sent. */
 const justSaved = ref<string>()
 const save = useMutation({
   // Runs with no signal too, as the outbox keeps the change (ADR 17).
@@ -115,11 +115,11 @@ const save = useMutation({
     const fixing = rejected.value
     if (!fixing) {
       const saved = await outbox.save(savePlayerDetails(body, query.data.value))
-      return saved.sent ? 'Saved.' : 'Saved on this phone.'
+      return saved.sent ? 'Saved.' : 'Saved on this device.'
     }
     const settlement = await outbox.resend(fixing.id, revisePlayerDetails(fixing, body))
     if (settlement?.outcome === 'rejected') return undefined
-    return settlement?.outcome === 'done' ? 'Saved.' : 'Saved on this phone.'
+    return settlement?.outcome === 'done' ? 'Saved.' : 'Saved on this device.'
   },
   onSuccess: (message, body) => {
     if (!message) return
