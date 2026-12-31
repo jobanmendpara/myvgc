@@ -17,7 +17,9 @@
 # (MYVGC-915). A second deploy that never connects fails the run, with the runner's IP in the error.
 # Any other failure fails the run at once, as before.
 #
-# It never touches Production, which gets a Release only by Promotion (ADR 49, ADR 50).
+# It never touches Production itself, which gets a Release only by Promotion (ADR 49, ADR 50). For a
+# bot Release that may go without the maintainer (MYVGC-900, .github/scripts/check-auto-promotion.sh),
+# the `auto-promote` job starts "Promote UAT version to PROD" after the smoke test has passed.
 #
 # It runs on its own, so a failed deploy is reported as the deploy's, not the release's. The run's
 # title names the version (MYVGC-932), and GitHub fixes a title when the run starts, so the run is
@@ -244,11 +246,48 @@ jobs:
           ENVIRONMENT_URL: ${{ vars.MYVGC_URL_UAT }}
         run: .github/scripts/record-deployment.sh
 
+  # Starts the Promotion of a bot Release once UAT has passed it (ADR 50). Most Releases aren't bot
+  # ones, and then this only says why.
+  auto-promote:
+    needs: [deploy, retry]
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') && needs.deploy.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+      deployments: read
+      pull-requests: read
+    steps:
+      # main's script, not the Release's, with every tag and commit.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check the Release may go without the maintainer
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ needs.deploy.outputs.tag }}
+          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
+        run: .github/scripts/check-auto-promotion.sh
+
+      - name: Start the Promotion
+        if: steps.decide.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ needs.deploy.outputs.tag }}
+        run: gh workflow run promote.yml --repo "$REPO" --ref main -f version="$VERSION" -f automatic=true
+
   # The Bug in Orbit for a failed deploy. Called from here, since no `workflow_run` follows a run
   # that Auto-release started (MYVGC-932). Not for a run someone cancelled; a job that timed out is
   # reported.
   report:
-    needs: [deploy, retry]
+    needs: [deploy, retry, auto-promote]
     if: >-
       !cancelled() &&
       (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))

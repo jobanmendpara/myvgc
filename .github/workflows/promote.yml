@@ -1,5 +1,11 @@
-# Promotes a Release to Production, by hand (ADR 49, ADR 50). Starting it with a version is the
+# Promotes a Release to Production (ADR 49, ADR 50). Started by hand with a version, it is the
 # maintainer's sign-off; the run records who started it and when.
+#
+# A bot Release is promoted without the maintainer (MYVGC-900): after its smoke test on UAT passes,
+# "Deploy UAT" starts this with `automatic` when every Release since Production's was made by a Data
+# bump or an image bump and changed no risky path (.github/scripts/check-auto-promotion.sh). The
+# `eligible` job decides that again here, once no other Promotion is running, and an automatic run
+# that no longer qualifies promotes nothing and passes.
 #
 #   1. Check the Release may be promoted (.github/scripts/check-promotion.sh): it is the Release UAT
 #      runs now, healthy, with a successful Deployments record on UAT, and a fresh backup was taken
@@ -22,7 +28,8 @@
 # job runs the whole attempt again on a new runner. A second one that never connects fails the run,
 # with the runner's IP in the error. Any other failure fails the run at once.
 #
-# A failed run opens or comments on the Orbit Bug "Promote UAT version to PROD workflow failed" (report-failure.yml).
+# A failed run opens or comments on the Orbit Bug "Promote UAT version to PROD workflow failed". It calls
+# report-failure.yml itself, since no `workflow_run` follows a run that "Deploy UAT" started.
 #
 # Settings (ADR 49), each a repository variable unless noted. Unlike Deploy UAT, a missing one fails
 # the run, since a Promotion was asked for:
@@ -34,7 +41,7 @@
 #   MYVGC_URL_UAT          UAT's public address, to check what UAT runs
 name: Promote UAT version to PROD
 # The version in the run list (MYVGC-926).
-run-name: Promote ${{ inputs.version }} to PROD
+run-name: Promote ${{ inputs.version }} to PROD${{ inputs.automatic && ' (automatic)' || '' }}
 
 on:
   workflow_dispatch:
@@ -47,6 +54,12 @@ on:
         description: >-
           A fresh backup of Production's database was taken (needed when the Releases since
           Production's change a migration)
+        type: boolean
+        default: false
+      automatic:
+        description: >-
+          Set by "Deploy UAT" for a bot Release. Promotes only if it still qualifies to go without
+          the maintainer
         type: boolean
         default: false
 
@@ -63,9 +76,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  eligible:
+    if: inputs.automatic && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+    outputs:
+      eligible: ${{ steps.decide.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The Releases' tags and commits.
+          fetch-depth: 0
+      - name: Check the Release may go without the maintainer
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          MYVGC_URL_UAT: ${{ vars.MYVGC_URL_UAT }}
+        run: .github/scripts/check-auto-promotion.sh
+
   promote:
-    # Only main's copy of the scripts promotes.
-    if: github.ref == 'refs/heads/main'
+    needs: eligible
+    # Only main's copy of the scripts promotes. By hand, `eligible` is skipped.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (!inputs.automatic || needs.eligible.outputs.eligible == 'true')
     uses: ./.github/workflows/promote-attempt.yml
     with:
       version: ${{ inputs.version }}
@@ -76,7 +116,8 @@ jobs:
   # The whole attempt again on a new runner, when the first never connected to the server.
   retry:
     needs: promote
-    if: needs.promote.outputs.retry == 'true'
+    # `!cancelled()`, or a skipped `eligible` would skip this too.
+    if: "!cancelled() && needs.promote.outputs.retry == 'true'"
     uses: ./.github/workflows/promote-attempt.yml
     with:
       version: ${{ inputs.version }}
@@ -84,3 +125,17 @@ jobs:
       # Production's tag before the first runner touched it, to put back if this attempt fails.
       previous: ${{ needs.promote.outputs.previous }}
     secrets: inherit
+
+  # The Bug in Orbit for a failed Promotion. Not for a run someone cancelled; a job that timed out is
+  # reported.
+  report:
+    needs: [eligible, promote, retry]
+    if: >-
+      !cancelled() &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    uses: ./.github/workflows/report-failure.yml
+    with:
+      workflow: Promote UAT version to PROD
+    secrets:
+      ORBIT_URL: ${{ secrets.ORBIT_URL }}
+      ORBIT_TOKEN: ${{ secrets.ORBIT_TOKEN }}
