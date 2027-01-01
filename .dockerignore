@@ -9,6 +9,8 @@
 .github
 .scratch
 docs
+# The iOS shell is built on a Mac, never into the image.
+ios-shell
 .env
 .env.*
 !.env.example

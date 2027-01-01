@@ -32,6 +32,7 @@
 - `apps/web`: Nuxt (`ssr: false`), shadcn-vue components in `app/components/ui`, TanStack Query for server state.
 - `packages/core`: domain logic. `@myvgc/core` loads Showdown's data, extracted into `data/showdown` by `pnpm --filter @myvgc/core showdown:extract <commit>` (ADR 41; about 510 KB gzipped), so the web app imports only `@myvgc/core/schema` and gets display names from the API.
 - `e2e`: the Playwright smoke test, run against the built image in Compose.
+- `ios-shell`: a thin Capacitor iOS app that opens `https://myvgc.app`, loaded from a Mac (see its README). Outside the pnpm workspace and CI.
 
 ## Commands
 

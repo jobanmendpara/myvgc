@@ -220,4 +220,4 @@ A personal build doesn't need the full Capacitor work: a shell that only opens t
 
 ### Where it stands
 
-Trying the free route: a Capacitor shell, loaded from the Mac. It lives on its own branch and is not merged, so dropping it means deleting the branch and the app from the phone. Nothing about a public app is decided.
+The free route works: the maintainer loaded the Capacitor shell from their Mac and likes it. It is in `ios-shell/` on the `main-mobile` branch, not on `main`, and `ios-shell/renew.sh` re-signs it each week. Nothing about a public app is decided.

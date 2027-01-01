@@ -1,0 +1,5 @@
+node_modules/
+build/
+# npm is what locks this folder; pnpm may write its own when run here.
+pnpm-lock.yaml
+.device
