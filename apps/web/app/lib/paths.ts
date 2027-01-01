@@ -1,5 +1,5 @@
 // The paths to the web app's pages, built in one place.
-import { type TypeId, typeName } from '@myvgc/core/schema'
+import type { TypeId } from '@myvgc/core/schema'
 import type { SettingsSectionKey } from './settings-sections'
 
 /** The path the app opens at, which sends a logged-in User on to the Dashboard. */
@@ -85,12 +85,6 @@ export const pokedexTypePath = (type: string) => `${pokedexTypesPath}/${type}`
  * works in a new tab.
  */
 export const pokedexTypesPickPath = (type: TypeId) => `${pokedexTypesPath}?type=${type}`
-
-/** The type a Types page address asks to pick, or undefined for no type or one that isn't one of the 18. */
-export function pickedTypeFromQuery(value: unknown): TypeId | undefined {
-  const id = Array.isArray(value) ? value[0] : value
-  return typeof id === 'string' && typeName(id) ? (id as TypeId) : undefined
-}
 
 /** The path to a move's Pokédex entry, such as "/pokedex/moves/fakeout". */
 export const pokedexMovePath = (move: string) => `${pokedexPath}/moves/${move}`

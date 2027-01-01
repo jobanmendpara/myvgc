@@ -1,5 +1,5 @@
 import { pickedTypesFrom, type TypeId, type TypePlaces, typePlacesFrom } from '@myvgc/core/schema'
-import { readSessionStored, writeSessionStored } from '@/lib/storage'
+import { readSessionStored, writeSessionStored } from '../lib/storage'
 
 /**
  * The keys each set of picked types is kept under, named `pokedex-<where>-picked`: the Types

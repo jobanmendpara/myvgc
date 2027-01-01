@@ -39,8 +39,7 @@ const learners = computed(() =>
     <header class="flex flex-col gap-2">
       <h1 class="page-title break-words">{{ name }}</h1>
       <div class="flex flex-wrap items-center gap-1.5">
-        <TypeLink v-if="type" :type="type" labelled />
-        <TypeIcon v-else labelled />
+        <TypeLink :type="type" labelled />
         <MoveCategoryBadge v-if="details" :category="details.category" />
         <span
           v-if="details?.priority"
