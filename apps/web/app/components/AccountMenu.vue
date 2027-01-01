@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { adminPath, settingsPagePath } from '@/lib/paths'
 import { useOnline } from '@vueuse/core'
-import { ChevronDownIcon, LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from '@lucide/vue'
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  LogOutIcon,
+  SettingsIcon,
+  ShieldIcon,
+  UserIcon,
+} from '@lucide/vue'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -14,8 +21,10 @@ import {
 // MainMenuDrawer holds them instead. With no connection, the
 // User is the last known one saved on the device (ADR 17). Admin shows to an Admin or the
 // Superadmin, and only online, since the role comes from the live session (DEV-452).
-// `iconOnly` is the collapsed sidebar's: the icon alone, with the menu beside it.
-const props = defineProps<{ iconOnly?: boolean }>()
+// `sidebar` is the foot of the desktop sidebar's: a row as wide as the sidebar, whatever the
+// email's length, with the menu above it. `iconOnly` is the collapsed sidebar's: the icon alone,
+// with the menu beside it.
+const props = defineProps<{ sidebar?: boolean; iconOnly?: boolean }>()
 const user = useCurrentUser()
 const logOut = useLogOut()
 const sessionAdmin = useSessionAdmin()
@@ -26,8 +35,23 @@ const MENU_ITEM = 'menu-item'
 
 <template>
   <DropdownMenuRoot>
-    <DropdownMenuTrigger as-child>
+    <!-- Keyed, so the menu is placed by the new button after the sidebar collapses or opens. -->
+    <DropdownMenuTrigger :key="String(props.iconOnly)" as-child>
+      <button
+        v-if="props.sidebar && !props.iconOnly"
+        type="button"
+        class="text-muted-foreground hover:text-foreground hover:bg-secondary data-[state=open]:bg-secondary data-[state=open]:text-foreground focus-visible:outline-ring flex min-h-11 w-full min-w-0 items-center gap-2 px-4 text-[13px] font-medium focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-solid"
+        aria-label="Account"
+        :title="user?.email"
+      >
+        <UserIcon class="size-4 shrink-0" aria-hidden="true" />
+        <span v-if="user" class="text-foreground truncate" data-testid="current-user">
+          {{ user.email }}
+        </span>
+        <ChevronUpIcon class="ml-auto size-4 shrink-0" aria-hidden="true" />
+      </button>
       <Button
+        v-else
         variant="ghost"
         shape="unslanted-flat"
         :size="props.iconOnly ? 'icon' : 'sm'"
@@ -48,8 +72,9 @@ const MENU_ITEM = 'menu-item'
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent
-        :side="props.iconOnly ? 'right' : 'bottom'"
-        align="end"
+        :side="props.iconOnly ? 'right' : props.sidebar ? 'top' : 'bottom'"
+        :align="props.sidebar && !props.iconOnly ? 'start' : 'end'"
+        :align-offset="props.sidebar && !props.iconOnly ? 16 : 0"
         :side-offset="4"
         class="overlay-box z-30 min-w-40 overflow-hidden"
       >
