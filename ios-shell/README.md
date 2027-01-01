@@ -33,7 +33,7 @@ With a free account the app [stops opening after 7 days](https://developer.apple
 - **Swipe back** from the left edge, and swipe forward from the right.
 - **Haptics** when you pick a tab.
 
-`App/shell.js` is added to every page and is how the bar and the web app talk. It relies on the header's `Main` links and `Menu` button in `apps/web/app/layouts/default.vue`; if those are renamed, the bar stops showing, so change both in one pull request. The `iOS shell` workflow builds the app for the simulator on every push that changes the shell and keeps a screenshot.
+`App/shell.js` is added to every page and is how the bar and the web app talk. It relies on the header's `Main` links and `Menu` button in `apps/web/app/layouts/default.vue`; if those are renamed, the bar stops showing, so change both in one pull request. A smoke test (`e2e/tests/smoke.spec.ts`) runs `shell.js` against the web app and fails if the two no longer match. The `iOS shell` workflow builds the app for the simulator on every push that changes the shell and keeps a screenshot.
 
 ## What to compare with the installed web app
 
