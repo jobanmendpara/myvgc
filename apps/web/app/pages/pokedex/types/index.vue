@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { typeName } from '@myvgc/core/schema'
-import { pickedTypeFromQuery, pokedexPath } from '@/lib/paths'
+import { pokedexPath } from '@/lib/paths'
 import { readSessionStored, writeSessionStored } from '@/lib/storage'
 
 // The Pokédex's Types page, in the User's Types layout (DEV-301, DEV-305), chosen from Display
@@ -17,26 +17,7 @@ const { layout } = useTypesLayout()
 const places = usePickedTypePlaces()
 const picked = computed(() => places.value.filter((type) => type !== null))
 
-// A Type icon elsewhere in the Pokédex opens this page as /pokedex/types?type=fire: pick that type
-// here and for the Pokémon tab's filter, show that tab, then drop the query so the same icon
-// works again and a reload keeps the picks, not the address.
-const route = useRoute()
-const speciesFilter = usePickedTypes(PICKED_TYPES_KEYS.speciesFilter)
-const tab = usePokedexTab()
-watch(
-  () => route.query.type,
-  (asked) => {
-    if (asked === undefined) return
-    const type = pickedTypeFromQuery(asked)
-    if (type) {
-      places.value = [type, null]
-      speciesFilter.value = [type]
-      tab.value = 'species'
-    }
-    void navigateTo({ path: route.path, query: {} }, { replace: true })
-  },
-  { immediate: true },
-)
+usePickedTypeFromAddress()
 
 const pickedName = computed(() => picked.value.map(typeName).join(' / '))
 

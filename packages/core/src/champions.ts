@@ -12,7 +12,7 @@ import {
 import type { ChampionsMod } from './calendar'
 import type { RegulationCorrection, UpstreamEntry } from './regulation-corrections'
 import type { ChampionsNames, Named, NamesTable } from './names-list'
-import { type MovePowerAccuracy, type TypeId, typeName } from './pokemon-type'
+import { isTypeId, type MovePowerAccuracy, type TypeId } from './pokemon-type'
 import { type DexEntry, type DexMove, type ModDex, modDexesOf } from './showdown-dex'
 import type { ExtractedSet } from './showdown-set'
 import type { BaseStats } from './stat-values'
@@ -128,8 +128,8 @@ function baseStatsBySpecies(corrections: readonly BalanceCorrection[]): Record<s
 /** A Showdown type name (`Fire`) as one of the 18 type IDs; it throws on any other. */
 function typeId(name: string): TypeId {
   const id = name.toLowerCase()
-  if (!typeName(id)) throw new Error(`"${name}" is not one of the 18 types.`)
-  return id as TypeId
+  if (!isTypeId(id)) throw new Error(`"${name}" is not one of the 18 types.`)
+  return id
 }
 
 function typesBySpecies(): Record<string, TypeId[]> {

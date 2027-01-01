@@ -40,6 +40,11 @@ export function typeName(id: string): string | undefined {
   return TYPES.find((type) => type.id === id)?.name
 }
 
+/** Whether a value from outside, such as an address's query, is one of the 18 types' IDs. */
+export function isTypeId(value: unknown): value is TypeId {
+  return TYPES.some((type) => type.id === value)
+}
+
 /**
  * A damaging move's power and accuracy. A status move has neither, so the names list leaves it
  * out. `power` is null when it varies (Low Kick) or the move deals fixed damage (Seismic Toss);

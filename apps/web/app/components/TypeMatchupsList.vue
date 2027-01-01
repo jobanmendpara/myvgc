@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { MATCHUP_MULTIPLIERS, type TypeId, typeMatchups } from '@myvgc/core/schema'
 import { multiplierLabel } from '@/lib/format'
-import TypeIcon from './TypeIcon.vue'
-import TypeLink from './TypeLink.vue'
 
 /**
  * One or two types' Type matchups (damage taken), grouped 4× / 2× / ½× / ¼× / 0×, as a species'
@@ -48,13 +46,13 @@ const groups = computed(() => {
         {{ multiplierLabel(group.multiplier) }}
       </dt>
       <dd class="flex flex-wrap gap-1">
-        <component
-          :is="linked ? TypeLink : TypeIcon"
+        <TypeLink
           v-for="type in group.types"
           :key="type"
           :type="type"
           :labelled="labelled"
           :size="size"
+          :linked="linked"
         />
       </dd>
     </div>
