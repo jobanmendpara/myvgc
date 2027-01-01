@@ -23336,7 +23336,7 @@
         "name": "Unremarkable Teacup"
       },
       "upgrade": {
-        "name": "Up-Grade"
+        "name": "Upgrade"
       },
       "utilityumbrella": {
         "name": "Utility Umbrella"
@@ -24689,6 +24689,19 @@
       "contact": true,
       "desc": "This move cannot be selected unless it is the user's first turn on the field.",
       "shortDesc": "Nearly always goes first. First turn out only."
+    },
+    "focuspunch": {
+      "name": "Focus Punch",
+      "type": "Fighting",
+      "category": "Physical",
+      "basePower": 150,
+      "accuracy": 100,
+      "pp": 20,
+      "priority": -3,
+      "target": "normal",
+      "contact": true,
+      "desc": "The user loses its focus and does nothing if it is hit by a damaging attack this turn before it can execute the move.",
+      "shortDesc": "Fails if the user takes damage before it hits."
     },
     "freezedry": {
       "name": "Freeze-Dry",
@@ -27445,19 +27458,6 @@
       "target": "self",
       "desc": "Raises the user's chance for a critical hit by 2 stages. Fails if the user already has the effect. Baton Pass can be used to transfer this effect to an ally.",
       "shortDesc": "Raises the user's critical hit ratio by 2."
-    },
-    "focuspunch": {
-      "name": "Focus Punch",
-      "type": "Fighting",
-      "category": "Physical",
-      "basePower": 150,
-      "accuracy": 100,
-      "pp": 20,
-      "priority": -3,
-      "target": "normal",
-      "contact": true,
-      "desc": "The user loses its focus and does nothing if it is hit by a damaging attack this turn before it can execute the move.",
-      "shortDesc": "Fails if the user takes damage before it hits."
     },
     "followme": {
       "name": "Follow Me",
@@ -31538,6 +31538,11 @@
       "desc": "If held by an Absol, this item allows it to Mega Evolve into Mega Absol Z in battle.",
       "shortDesc": "If held by an Absol, this item allows it to Mega Evolve into Mega Absol Z in battle."
     },
+    "adrenalineorb": {
+      "name": "Adrenaline Orb",
+      "desc": "Raises holder's Speed by 1 stage if it gets affected by Intimidate. Single use.",
+      "shortDesc": "Raises holder's Speed by 1 stage if it gets affected by Intimidate. Single use."
+    },
     "aerodactylite": {
       "name": "Aerodactylite",
       "megaStone": {
@@ -32213,11 +32218,6 @@
       "desc": "If held by a Victreebel, this item allows it to Mega Evolve in battle.",
       "shortDesc": "If held by a Victreebel, this item allows it to Mega Evolve in battle."
     },
-    "adrenalineorb": {
-      "name": "Adrenaline Orb",
-      "desc": "Raises holder's Speed by 1 stage if it gets affected by Intimidate. Single use.",
-      "shortDesc": "Raises holder's Speed by 1 stage if it gets affected by Intimidate. Single use."
-    },
     "airballoon": {
       "name": "Air Balloon",
       "desc": "Holder is immune to Ground-type attacks. Pops when holder is hit.",
@@ -32705,10 +32705,20 @@
       "desc": "50% chance this Pokemon's ally has its non-volatile status condition cured at the end of each turn.",
       "shortDesc": "50% chance this Pokemon's ally has its status cured at the end of each turn."
     },
+    "lightningrod": {
+      "name": "Lightning Rod",
+      "desc": "This Pokemon is immune to Electric-type moves and raises its Special Attack by 1 stage when hit by an Electric-type move. If this Pokemon is not the target of a single-target Electric-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",
+      "shortDesc": "This Pokemon draws Electric moves to itself to raise Sp. Atk by 1; Electric immunity."
+    },
     "megasol": {
       "name": "Mega Sol",
       "desc": "This Pokemon's moves are used as if the effects of Sun were active.",
       "shortDesc": "This Pokemon's moves are used as if the effects of Sun were active."
+    },
+    "motordrive": {
+      "name": "Motor Drive",
+      "desc": "This Pokemon is immune to Electric-type moves and raises its Speed by 1 stage when hit by an Electric-type move.",
+      "shortDesc": "This Pokemon's Speed is raised 1 stage if hit by an Electric move; Electric immunity."
     },
     "naturalcure": {
       "name": "Natural Cure",
@@ -32730,6 +32740,11 @@
       "desc": "No competitive use.",
       "shortDesc": "No competitive use."
     },
+    "sapsipper": {
+      "name": "Sap Sipper",
+      "desc": "This Pokemon is immune to Grass-type moves and raises its Attack by 1 stage when hit by a Grass-type move.",
+      "shortDesc": "This Pokemon's Attack is raised 1 stage if hit by a Grass move; Grass immunity."
+    },
     "specialorder": {
       "name": "Special Order",
       "desc": "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.",
@@ -32744,6 +32759,11 @@
       "name": "Stalwart",
       "desc": "This Pokemon's moves ignore substitutes and cannot be redirected to a different target by any effect.",
       "shortDesc": "This Pokemon's moves ignore substitutes and cannot be redirected by any effect."
+    },
+    "stormdrain": {
+      "name": "Storm Drain",
+      "desc": "This Pokemon is immune to Water-type moves and raises its Special Attack by 1 stage when hit by a Water-type move. If this Pokemon is not the target of a single-target Water-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",
+      "shortDesc": "This Pokemon draws Water moves to itself to raise Sp. Atk by 1; Water immunity."
     },
     "toxicboost": {
       "name": "Toxic Boost",
@@ -33185,11 +33205,6 @@
       "desc": "This Pokemon's weight is halved, rounded down to a tenth of a kilogram. This effect is calculated after the effect of Autotomize, and before the effect of Float Stone. A Pokemon's weight will not drop below 0.1 kg.",
       "shortDesc": "This Pokemon's weight is halved."
     },
-    "lightningrod": {
-      "name": "Lightning Rod",
-      "desc": "This Pokemon is immune to Electric-type moves and raises its Special Attack by 1 stage when hit by an Electric-type move. If this Pokemon is not the target of a single-target Electric-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",
-      "shortDesc": "This Pokemon draws Electric moves to itself to raise Sp. Atk by 1; Electric immunity."
-    },
     "limber": {
       "name": "Limber",
       "desc": "This Pokemon cannot be paralyzed. Gaining this Ability while paralyzed cures it.",
@@ -33269,11 +33284,6 @@
       "name": "Moody",
       "desc": "This Pokemon has a random stat, other than accuracy or evasiveness, raised by 2 stages and another stat lowered by 1 stage at the end of each turn.",
       "shortDesc": "Boosts a random stat (except accuracy/evasion) +2 and another stat -1 every turn."
-    },
-    "motordrive": {
-      "name": "Motor Drive",
-      "desc": "This Pokemon is immune to Electric-type moves and raises its Speed by 1 stage when hit by an Electric-type move.",
-      "shortDesc": "This Pokemon's Speed is raised 1 stage if hit by an Electric move; Electric immunity."
     },
     "moxie": {
       "name": "Moxie",
@@ -33480,11 +33490,6 @@
       "desc": "If Sandstorm is active, the accuracy of moves used against this Pokemon is multiplied by 0.8. This Pokemon takes no damage from Sandstorm.",
       "shortDesc": "If Sandstorm is active, this Pokemon's evasiveness is 1.25×; immunity to Sandstorm."
     },
-    "sapsipper": {
-      "name": "Sap Sipper",
-      "desc": "This Pokemon is immune to Grass-type moves and raises its Attack by 1 stage when hit by a Grass-type move.",
-      "shortDesc": "This Pokemon's Attack is raised 1 stage if hit by a Grass move; Grass immunity."
-    },
     "scrappy": {
       "name": "Scrappy",
       "desc": "This Pokemon can hit Ghost types with Normal- and Fighting-type moves. This Pokemon is immune to the effect of the Intimidate Ability.",
@@ -33629,11 +33634,6 @@
       "name": "Sticky Hold",
       "desc": "This Pokemon cannot lose its held item due to another Pokemon's Ability or attack, unless the attack knocks out this Pokemon. A Sticky Barb will be transferred to other Pokemon regardless of this Ability.",
       "shortDesc": "This Pokemon cannot lose its held item due to another Pokemon's Ability or attack."
-    },
-    "stormdrain": {
-      "name": "Storm Drain",
-      "desc": "This Pokemon is immune to Water-type moves and raises its Special Attack by 1 stage when hit by a Water-type move. If this Pokemon is not the target of a single-target Water-type move used by another Pokemon, this Pokemon redirects that move to itself if it is within the range of that move. If multiple Pokemon could redirect with this Ability, it goes to the one with the highest Speed, or in the case of a tie to the one that has had this Ability active longer.",
-      "shortDesc": "This Pokemon draws Water moves to itself to raise Sp. Atk by 1; Water immunity."
     },
     "strongjaw": {
       "name": "Strong Jaw",
