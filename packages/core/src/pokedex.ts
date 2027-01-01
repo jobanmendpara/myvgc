@@ -4,7 +4,7 @@
 // `pokedex-data.ts`, with Champions' corrections applied.
 import { type ItemCategory, itemCategory } from './item-categories'
 import { type ChampionsNames, type Named, searchNames } from './names-list'
-import { type TypeId, typeName } from './pokemon-type'
+import { isTypeId, type TypeId } from './pokemon-type'
 
 /** A move's damage category. */
 export const MOVE_CATEGORIES = ['Physical', 'Special', 'Status'] as const
@@ -121,16 +121,13 @@ export function togglePickedType(picked: readonly TypeId[], type: TypeId): TypeI
     : [...picked.slice(-1), type]
 }
 
-const isType = (type: unknown): type is TypeId =>
-  typeof type === 'string' && typeName(type) !== undefined
-
 /**
  * Picked types from a value saved earlier: the first two of the 18 types in the saved list,
  * without repeats. Anything that isn't a list picks nothing.
  */
 export function pickedTypesFrom(value: unknown): TypeId[] {
   if (!Array.isArray(value)) return []
-  return [...new Set(value.filter(isType))].slice(0, 2)
+  return [...new Set(value.filter(isTypeId))].slice(0, 2)
 }
 
 /**
@@ -157,7 +154,7 @@ export function toggleTypePlace([column, row]: TypePlaces, type: TypeId): TypePl
  */
 export function typePlacesFrom(value: unknown): TypePlaces {
   const [column, row] = Array.isArray(value) ? value : []
-  return [isType(column) ? column : null, isType(row) && row !== column ? row : null]
+  return [isTypeId(column) ? column : null, isTypeId(row) && row !== column ? row : null]
 }
 
 /**
