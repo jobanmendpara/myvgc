@@ -1,7 +1,7 @@
 # 50. Releases are promoted, and `:latest` means what Production runs
 
 Date: 2026-12-19
-Status: Accepted (MYVGC-881). Amends ADR 49, ADR 43, ADR 35 and ADR 15. Amended by ADR 51: the upgrade smoke test, not the unit test, checks the version an ADR 35 comment names.
+Status: Accepted (MYVGC-881). Amends ADR 49, ADR 43, ADR 35 and ADR 15. Amended by ADR 51: the upgrade smoke test, not the unit test, checks the version an ADR 35 comment names. Amended by ADR 55: a merge that changes only the iOS shell makes no Release.
 
 ## Context
 ADR 49 gives the maintainer's hosted install two environments, UAT and prod. A Release deploys to UAT by itself, and the maintainer promotes a chosen Release version to prod by hand. It leaves several things open or unchanged that no longer fit:

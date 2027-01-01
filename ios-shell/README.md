@@ -1,6 +1,6 @@
-# MyVGC iOS shell (trial)
+# MyVGC iOS shell
 
-A thin [Capacitor](https://capacitorjs.com) app that opens https://myvgc.app, so MyVGC can sit in the App Library. It holds no copy of the web app: what's released to Production is what it shows. It is for personal use, lives on the `main-mobile` branch rather than `main`, and is not part of the pnpm workspace or CI. Background: `docs/research/native-mobile-apps.md`.
+A thin [Capacitor](https://capacitorjs.com) app that opens https://myvgc.app, so MyVGC can sit in the App Library. It holds no copy of the web app: what's released to Production is what it shows. It is for personal use and is not part of the pnpm workspace or the app's image, so a merge that changes only the shell releases nothing (ADR 55). Background: `docs/research/native-mobile-apps.md`.
 
 ## You need
 
@@ -33,7 +33,7 @@ With a free account the app [stops opening after 7 days](https://developer.apple
 - **Swipe back** from the left edge, and swipe forward from the right.
 - **Haptics** when you pick a tab.
 
-`App/shell.js` is added to every page and is how the bar and the web app talk. It relies on the header's `Main` links and `Menu` button in `apps/web/app/layouts/default.vue`; if those are renamed on `main`, the bar stops showing. The `iOS shell` workflow builds the app for the simulator on every push and keeps a screenshot.
+`App/shell.js` is added to every page and is how the bar and the web app talk. It relies on the header's `Main` links and `Menu` button in `apps/web/app/layouts/default.vue`; if those are renamed, the bar stops showing, so change both in one pull request. The `iOS shell` workflow builds the app for the simulator on every push that changes the shell and keeps a screenshot.
 
 ## What to compare with the installed web app
 
@@ -45,4 +45,4 @@ With a free account the app [stops opening after 7 days](https://developer.apple
 
 ## Dropping it
 
-Delete the app from the iPhone and delete the `main-mobile` branch. Nothing on `main` changes.
+Delete the app from the iPhone, `ios-shell/`, its workflow, the `renew:ios` script and the shell's paths in the release scripts (ADR 55).

@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 
 const script = join(import.meta.dirname, '..', '.github', 'scripts', 'next-release-tag.sh')
@@ -110,6 +110,39 @@ describe('next-release-tag.sh', () => {
     git(repo, 'add', 'README.md')
     git(repo, 'commit', '--quiet', '-m', 'Docs only')
     expect(run(git(repo, 'rev-parse', 'HEAD')).output).toBe('tag=v0.4.1')
+  })
+
+  /** A commit that writes these files. */
+  function changing(...files: string[]) {
+    for (const file of files) {
+      mkdirSync(dirname(join(repo, file)), { recursive: true })
+      writeFileSync(join(repo, file), `${file}\n`)
+      git(repo, 'add', file)
+    }
+    git(repo, 'commit', '--quiet', '-m', `Change ${files.join(', ')}`)
+    return git(repo, 'rev-parse', 'HEAD')
+  }
+
+  test('tags nothing when only the iOS shell has changed since the last Release', () => {
+    tagged('v0.4.0')
+    changing('ios-shell/README.md')
+    const result = run(changing('.github/workflows/ios-shell.yml'))
+
+    expect(result).toMatchObject({ ok: true, output: 'tag=' })
+    expect(result.stdout).toContain('Only the iOS shell has changed since v0.4.0')
+    expect(remoteTags()).toEqual([])
+  })
+
+  test('releases a push that changes the iOS shell and the app', () => {
+    tagged('v0.4.0')
+    expect(run(changing('ios-shell/renew.sh', 'apps/web/app.vue')).output).toBe('tag=v0.4.1')
+  })
+
+  // Merges close together share a run, so an earlier one may still be waiting for its Release.
+  test('releases a shell-only push when an earlier merge has no Release yet', () => {
+    tagged('v0.4.0')
+    changing('apps/web/app.vue')
+    expect(run(changing('ios-shell/README.md')).output).toBe('tag=v0.4.1')
   })
 
   test('releases a push that changes a workflow file', () => {

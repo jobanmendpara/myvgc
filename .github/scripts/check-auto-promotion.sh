@@ -127,6 +127,13 @@ fi
 commits=$(git rev-list --first-parent "v$production..v$VERSION") || fail "git didn't list the commits."
 for commit in $commits; do
   what="${commit:0:7} ($(git log -1 --format=%s "$commit"))"
+  files=$(git -c core.quotePath=false diff --no-renames --name-only "$commit^1" "$commit") ||
+    fail "git didn't list $what's files."
+  # None of the iOS shell is in the image, so a commit of only its files changes nothing that
+  # Production would run (ADR 55).
+  if [[ -n $files ]] && ! grep -qvE '^(ios-shell/|\.github/workflows/ios-shell\.yml$)' <<<"$files"; then
+    continue
+  fi
   git rev-parse --quiet --verify "$commit^2" >/dev/null || wait_for_maintainer "$what isn't a bump's merge."
 
   # The merged PRs GitHub names for this merge commit: the bot's, from this repository's own branch.
@@ -146,8 +153,6 @@ for commit in $commits; do
     wait_for_maintainer "$what holds a commit the bot didn't make."
   fi
 
-  files=$(git -c core.quotePath=false diff --no-renames --name-only "$commit^1" "$commit") ||
-    fail "git didn't list $what's files."
   while IFS= read -r file; do
     if is_risky "$file"; then wait_for_maintainer "$what changes $file, a risky path."; fi
   done <<<"$files"

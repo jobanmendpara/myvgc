@@ -1,6 +1,6 @@
 # On every push to main: wait for CI's `check` on that commit, tag the next patch version on it and
 # release it with release.yml (ADR 43, which amends ADR 34). A merge that changes only docs or
-# `.github` releases too.
+# `.github` releases too. One that changes only the iOS shell releases nothing (ADR 55).
 #
 # It waits for CI's `check` job to pass on that commit first (#636): main doesn't require a PR to be
 # up to date, so two PRs that each passed can still break main together. A `check` that fails ends
@@ -76,8 +76,9 @@ jobs:
           AFTER: ${{ github.sha }}
         run: .github/scripts/next-release-tag.sh
 
-  # Skipped when the tag job tagged nothing because main had moved on with a change to
-  # .github/workflows (MYVGC-912): the run for that later push releases this commit with its own.
+  # Skipped when the tag job tagged nothing: only the iOS shell changed (ADR 55), or main had moved
+  # on with a change to .github/workflows (MYVGC-912), and the run for that later push releases this
+  # commit with its own.
   release:
     needs: tag
     if: needs.tag.outputs.tag != ''

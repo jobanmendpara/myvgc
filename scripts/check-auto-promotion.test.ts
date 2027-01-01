@@ -178,6 +178,19 @@ describe('check-auto-promotion.sh', () => {
     promoted('0.4.11')
   })
 
+  test('passes over a merge that changes only the iOS shell, which releases nothing', () => {
+    merge({
+      branch: 'myvgc-1-shell',
+      files: ['ios-shell/README.md', '.github/workflows/ios-shell.yml'],
+      emails: ['maintainer@example.com'],
+      user: 'maintainer',
+    })
+    merge()
+    release('0.4.10')
+    uat('0.4.10')
+    promoted('0.4.10')
+  })
+
   test.each([
     ['a branch of a person', { branch: 'myvgc-1-fix' }, /isn't a bump's merge/],
     ['a PR a person opened from the branch', { user: 'maintainer' }, /isn't a bump's merge/],
