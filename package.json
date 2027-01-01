@@ -26,6 +26,7 @@
     "accuracy": "pnpm --filter @myvgc/api accuracy",
     "smoke": "pnpm --filter @myvgc/e2e smoke",
     "sprites:update": "pnpm --filter @myvgc/core sprites:update",
+    "renew:ios": "bash ios-shell/renew.sh",
     "up:local": "docker compose -f compose.yaml -f compose.build.yaml up -d --build --wait"
   },
   "devDependencies": {

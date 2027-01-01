@@ -8,5 +8,8 @@ docs/
 .claude/skills/
 skills-lock.json
 packages/core/data/
+# The Capacitor iOS project: generated files and Xcode build output.
+ios-shell/ios/
+ios-shell/build/
 # Written by Impeccable in its own format
 **/.impeccable/

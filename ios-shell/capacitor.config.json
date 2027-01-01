@@ -1,0 +1,12 @@
+{
+  "appId": "app.myvgc.ios",
+  "appName": "MyVGC",
+  "webDir": "www",
+  "server": {
+    "url": "https://myvgc.app",
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "limitsNavigationsToAppBoundDomains": true
+  }
+}
