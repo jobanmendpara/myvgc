@@ -55,6 +55,10 @@ async function signUp(page: Page, prefix: string) {
   await submitSignUp(page, prefix)
 }
 
+// The iOS shell adds this script to every page, and its tabs name the paths they open (ADR 55).
+const shellFile = (name: string) =>
+  readFileSync(new URL(`../../ios-shell/ios/App/App/${name}`, import.meta.url), 'utf8')
+
 // The Regulation a new Team starts in: the current one, as the server's calendar says.
 async function currentRegulation(page: Page): Promise<string> {
   const res = await page.request.get('/api/calendar')
@@ -2724,4 +2728,51 @@ test('the desktop Dashboard lists the Tournaments its filters keep', async ({ pa
   await page.goto('/dashboard?regulation=all&setting=online')
   await expect(page.getByTestId('dashboard-empty')).toBeVisible()
   await expect(table).toHaveCount(0)
+})
+
+test("the iOS shell's tab bar finds the header's links and Menu button", async ({ page }) => {
+  test.skip(!onPhone(), 'The tab bar shows on a phone.')
+  const tabPaths = [...shellFile('ShellViewController.swift').matchAll(/path: "([^"]+)"/g)].map(
+    (match) => match[1]!,
+  )
+  expect(tabPaths.length).toBeGreaterThan(0)
+  await signUp(page, 'ios-shell')
+
+  // Stands in for the native side, keeping what the script last told the tab bar.
+  await page.evaluate(() => {
+    Object.assign(window, {
+      webkit: {
+        messageHandlers: {
+          shell: { postMessage: (state: unknown) => Object.assign(window, { shellState: state }) },
+        },
+      },
+    })
+  })
+  await page.evaluate(shellFile('shell.js'))
+  const tabBar = () => page.evaluate(() => (window as unknown as { shellState: object }).shellState)
+  const openTab = (path: string) =>
+    page.evaluate(
+      (to) =>
+        (window as unknown as { myvgcShell: { open(path: string): void } }).myvgcShell.open(to),
+      path,
+    )
+
+  await expect.poll(tabBar).toMatchObject({ path: '/dashboard', tabs: true })
+  await expect(menuButton(page)).toBeHidden()
+
+  // Each tab, the Dashboard last since it is already open.
+  for (const path of [...tabPaths.slice(1), tabPaths[0]!]) {
+    await openTab(path)
+    await expect(page).toHaveURL((url) => url.pathname === path)
+    await expect.poll(tabBar).toMatchObject({ path, tabs: true })
+  }
+
+  // More opens the web app's menu, and the bar hides while it is open.
+  await page.evaluate(() =>
+    (window as unknown as { myvgcShell: { more(): void } }).myvgcShell.more(),
+  )
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+  await expect.poll(tabBar).toMatchObject({ tabs: false })
+  await page.keyboard.press('Escape')
+  await expect.poll(tabBar).toMatchObject({ tabs: true })
 })
